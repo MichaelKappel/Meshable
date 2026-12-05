@@ -1,0 +1,69 @@
+#pragma once
+#include "controller.hpp"
+namespace meshable::pager_app {
+// Nonblocking alert sink contract: true = accepted request, not audible proof.
+class MessageAlert {
+public:
+    virtual ~MessageAlert() = default;
+    virtual bool request(dualmesh::Network network) noexcept = 0;
+    virtual void set_muted(bool muted) noexcept = 0; // suppress queued/new alerts; cancel active on service
+    virtual void service() noexcept = 0;
+};
+struct TickResult {
+    pager_monitor::Poll power;
+    bool processed;
+    dualmesh::Outcome outcome;
+    dualmesh::ServiceState protocol{dualmesh::ServiceState::idle};
+    dualmesh::Error receive_error{dualmesh::Error::none};
+    ArchiveResult receive_archive{ArchiveResult::not_attempted};
+    bool receive_alert_accepted{};
+    bool receive_alert_suppressed{};
+    dualmesh::PumpState transmit{dualmesh::PumpState::idle};
+};
+// error is inbox admission, not a combined delivery/persistence result.
+struct ReceiveResult { dualmesh::Error error; bool alert_accepted; ArchiveResult archive{ArchiveResult::not_attempted}; bool alert_suppressed{}; };
+class Runtime final {
+public:
+    Runtime(Shell& shell, Controller& controls, dualmesh::MessagingService& messages,
+            dualmesh::Inbox& inbox, MessageAlert& alert) noexcept
+        : shell_(shell), controls_(controls), messages_(messages), inbox_(inbox), alert_(alert) {}
+    // No screen/mode gate for power monitoring or queue pumping. A future physical
+    // adapter must continuously service RX and protocol timers in the same loop.
+    TickResult tick(pager_monitor::Millis now) noexcept {
+        controls_.tick(now);
+        alert_.set_muted(!controls_.energy().message_sound);
+        TickResult result{shell_.poll(now),false,{}};
+        dualmesh::Network source{}; dualmesh::DecodedMessage decoded{};
+        result.protocol=messages_.service_active(source,decoded);
+        if(result.protocol==dualmesh::ServiceState::received){
+            const auto rx=receive(source,decoded.sender.view(),decoded.text.view());
+            result.receive_error=rx.error;result.receive_archive=rx.archive;result.receive_alert_accepted=rx.alert_accepted;result.receive_alert_suppressed=rx.alert_suppressed;
+        }
+        if(result.protocol!=dualmesh::ServiceState::fault) {
+            result.transmit=messages_.pump_step(result.outcome);
+            result.processed=result.transmit==dualmesh::PumpState::completed;
+        }
+        alert_.service();
+        return result;
+    }
+    // Already-decoded input only; caller owns protocol authenticity and RX routing.
+    ReceiveResult receive(dualmesh::Network network, std::string_view sender, std::string_view text) noexcept {
+        const auto error = inbox_.receive(network,sender,text);
+        // Invalid decoded input must never enter archive or audio. Capacity
+        // failures must not suppress independent opt-in archive and alerts.
+        if (error != dualmesh::Error::none && error != dualmesh::Error::full && error != dualmesh::Error::exhausted) return {error,false};
+        const auto archive=shell_.archive_received(network,sender,text);
+        const bool muted = !controls_.energy().message_sound;
+        alert_.set_muted(muted);
+        if(muted){if(suppressed_!=UINT32_MAX)++suppressed_;return {error,false,archive,true};}
+        const bool accepted = alert_.request(network);
+        if (!accepted && alert_failures_ != UINT32_MAX) ++alert_failures_;
+        return {error,accepted,archive};
+    }
+    std::uint32_t alert_failures() const noexcept { return alert_failures_; }
+    std::uint32_t suppressed_alerts() const noexcept { return suppressed_; }
+private:
+    Shell& shell_; Controller& controls_; dualmesh::MessagingService& messages_;
+    dualmesh::Inbox& inbox_; MessageAlert& alert_; std::uint32_t alert_failures_{},suppressed_{};
+};
+}

@@ -1,0 +1,5 @@
++ python tools/prepare_native_candidate.py /tmp/m41/candidate
+Candidate preparation failed: ESP-IDF is not installed/exported (IDF_PATH and idf.py required)
++ echo candidate_exit=1
+candidate_exit=1
++ find /tmp/m41/candidate -type f

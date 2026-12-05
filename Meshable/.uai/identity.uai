@@ -1,0 +1,5 @@
+# identity
+record: dualmesh.identity
+review_state: inspected; human review pending
+
+Project: Meshable (umbrella brand), Meshable OS (firmware), Meshable Core (portable engine), Meshable Flash (installer). Former names: DualMesh OS / DualMesh. A Built to Resist project; primary domain meshable.org per operator. Package identity: meshable-os / development handoff 0.1.45 (portal 0.1.11; diagnostic source 0.1.45), local project/developer handoff. Stable legacy internal C++ identifiers and dualmesh.* record IDs are intentionally retained. Initial target ID lilygo-tlora-pager-lr1121. Source authority: repository README, CMake and implementation; product owner/operator is the requesting human, name and legal ownership not verified. Human controls release approval, hosting and future GitHub publication. Agent may inspect, implement locally, test and package as requested; no independent publish/deploy/flash authority. No named team or persona profile.

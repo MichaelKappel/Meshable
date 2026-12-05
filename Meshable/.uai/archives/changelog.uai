@@ -1,0 +1,28 @@
+# Historical evidence — not startup truth
+Initial setup: source ZIP inspected, no previous .uai or Git metadata; native and Python baseline verified. Earlier architectural proposals (React, Flask, database frameworks, Docker) replaced by the dependency-free implementation. See ../long-term-memory.uai for current pointers; do not load as current state.
+
+0.1.5 and earlier: public brand DualMesh OS and primary domain mesh.builttoresist.com. Superseded by operator-approved Meshable / meshable.org strategy at 0.1.6; old reports and IDs preserved.
+
+
+0.1.22: native IDF compile-only candidate, VFS and media session contract, read-only detached I2C, source-level QSPI/expander decisions, native build evidence runner. Actual target builds blocked; no physical authority.
+
+0.1.23: distributed research coverage across ten records, native SPI admission/queued transport candidate, read-only exFAT boot-region inspection and native receipt verifier; no gate promotion. [Evidence](../../docs/long-term-memory/reports/distributed-research-native-bus-proof.md#validation).
+
+0.1.24: section-level structural ledger with explicitly incomplete semantic audit; detached native raw SD read adapter and conservative exFAT layout discovery. [Evidence](../../docs/long-term-memory/reports/section-audit-raw-sd-proof.md#validation).
+
+0.1.25: detached guarded SDSPI session, fresh CID and signed geometry checks, focused original-section review; no gate promotion. [Evidence](../../docs/long-term-memory/reports/sd-session-proof.md#validation).
+0.1.26: offline lease-bound SPI reservation, detached SDK host lifecycle and read-only expander snapshot; focused research and counts correction. [Evidence](../../docs/long-term-memory/reports/offline-sd-owner-proof.md#validation).
+
+0.1.27: prepared logical SD platform, stale reservation admission fix and controller-owned raster focus; no gate promotion. [Evidence](../../docs/long-term-memory/reports/prepared-sd-focus-proof.md#validation).
+
+- 0.1.28: bounded cross-network inbox browse/filter and original-network reply drafts; stable local IDs and explicit unverified sender label. No physical operation or cross-compilation. [Proof](../../docs/long-term-memory/reports/inbox-browse-proof.md#validation).
+
+- 0.1.29: exact decoded sender/network inbox scope, restored selection/filter, bounded read-only loaded archive search. Host/stub only. [Proof](../../docs/long-term-memory/reports/sender-scope-archive-proof.md#validation).
+
+- 0.1.30: bounded contact create/rename, exact-key collision/stale-label checks and explicit RAM/SD boundary. Host/stub only. [Proof](../../docs/long-term-memory/reports/contact-editor-proof.md#validation).
+
+- 0.1.31: valid decoded RX saturation accounting and independent archive/alert attempts. Host/stub only. [Proof](../../docs/long-term-memory/reports/rx-saturation-proof.md#validation).
+
+- 0.1.35: private candidate revalidation and offline Ed25519 review; no release promotion. [Proof](../../docs/long-term-memory/reports/signed-candidate-review-proof.md#validation).
+
+- 0.1.45: exact H10 intake with 18 focused routes; default-deny TX epoch boundary and synthetic radio admission, classical airtime model. Host verified; native/Arduino blocked.

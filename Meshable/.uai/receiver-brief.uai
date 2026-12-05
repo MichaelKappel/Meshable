@@ -1,0 +1,11 @@
+# receiver-brief
+record: dualmesh.receiver-brief
+review_state: inspected; human review pending
+
+Source and diagnostic 0.1.45; portal 0.1.11. Follow startup order and live intake; inspect implementation. [Current state](progress.uai), [architecture](architecture.uai), [Current validation](../docs/long-term-memory/reports/regional-admission-proof.md#validation). Host tests do not authorize physical operation. G0 requires real compile; G1 requires board-specific safety and recovery evidence. Earlier compile receipts cannot validate changed sources. Use [next actions](next-actions.uai). No physical mount, formatting, flashing, publishing or deployment authority.
+
+Both original corpora are preserved; retrieve relevant sections through [research routing](../docs/long-term-memory/research/distributed-research-map.md#coverage-registry) and owning typed records. Semantic review remains incomplete.
+
+Current distributed research routing and native SPI/media implementation: [coverage](../docs/long-term-memory/research/distributed-research-map.md#coverage-registry); [contracts](../docs/long-term-memory/reports/prepared-sd-focus-proof.md#implemented-contracts).
+
+Current H10 regional admission evidence: [regional admission proof](../docs/long-term-memory/reports/regional-admission-proof.md#implemented-contracts). Synthetic host contract only; unresolved national rules, exact RF hardware, pinned protocol behavior and physical acceptance remain TX blockers.

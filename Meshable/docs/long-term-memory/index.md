@@ -1,0 +1,129 @@
+# Durable index
+- [Distribution plan](decisions/distribution.md#package-boundaries)
+- [Code map](architecture/code-map.md#actual-components)
+- [Engineering practices](architecture/engineering.md#review-checklist)
+- [Hardware research boundary](research/hardware.md#evidence-needed)
+- [Implementation history](implementation-history/foundation.md#baseline)
+- [Setup proof](reports/setup-proof.md#validation)
+- [Installer preview proof](reports/installer-preview-proof.md#validation)
+- [Hardware preparation proof](reports/hardware-preparation-proof.md#validation)
+- [Compile readiness proof](reports/compile-readiness-proof.md#validation)
+- [Shared-core diagnostic proof](reports/shared-core-proof.md#validation)
+- [Build evidence verification proof](reports/receipt-verification-proof.md#validation)
+- [Meshable rebrand and cutover proof](reports/meshable-rebrand-proof.md#validation)
+Back: [pointer ledger](../../.uai/long-term-memory.uai).
+
+- [Official installer proof](reports/official-installer-proof.md#validation)
+
+- [Release lookup and private build output](reports/catalog-build-output-proof.md#validation)
+
+- [Full supplied feature and pain-point report](reports/pager-feature-report.md#repository-intake-metadata)
+
+- [Full supplied hardware and ecosystem report with figures](reports/pager-ecosystem-report.md#repository-intake-metadata)
+
+- [Manufacturer safety gate, source conflicts and verification boundaries](research/pager-evidence-review.md#hardware-safety)
+
+- [Stage gates and traceable requirements](architecture/pager-roadmap.md#stage-gates)
+
+- [Risk-based local, physical and release checks](architecture/verification-matrix.md#physical-and-release-evidence)
+
+- [Current source preservation and validation evidence](reports/knowledge-integration-proof.md#validation)
+
+- [Charger bootstrap design](architecture/charger-bootstrap.md#implemented-host-contract)
+- [Charger bootstrap proof](reports/charger-bootstrap-proof.md#validation)
+
+- [Radio lifecycle failure contract](architecture/radio-lifecycle.md#contract-and-failure-paths)
+- [Radio lifecycle validation](reports/radio-lifecycle-proof.md#validation)
+
+- [Owner-directed flagship capability strategy](decisions/flagship-capabilities.md#product-principle)
+
+- [Fuel gauge read-only contract](architecture/fuel-gauge.md#implemented-host-contract)
+- [Fuel gauge validation](reports/fuel-gauge-proof.md#validation)
+
+- [Power monitor contract](architecture/power-monitor.md#implemented-host-contract)
+- [Power monitor evidence](reports/power-monitor-proof.md#validation)
+
+- [Flagship app, input and board integration](architecture/pager-integration.md#implemented-host-contract)
+- [Integrated validation and remaining gates](reports/pager-integration-proof.md#validation)
+
+- [Energy Saver architecture and screen-off behavior](architecture/energy-saver.md#implemented-host-contract)
+- [Energy Saver regression evidence](reports/energy-saver-proof.md#validation)
+
+- [Pager I/O integration](architecture/pager-io-integration.md#implemented-host-contract)
+- [Pager I/O proof](reports/pager-io-integration-proof.md#validation)
+
+- [SD-first state and preferences](architecture/sd-first-state.md#product-directive)
+- [SD-first validation](reports/sd-first-state-proof.md#validation)
+
+- [SD workspace and initialization](architecture/sd-workspace.md#implemented-host-contract)
+- [Workspace validation](reports/sd-workspace-proof.md#validation)
+
+- [Workspace UI and media lease](architecture/workspace-ui-media-lease.md#implemented-host-contract)
+- [Workspace UI validation](reports/workspace-ui-media-lease-proof.md#validation)
+
+- [journal-transaction](architecture/journal-transaction.md#implemented-contract)
+
+- [journal-transaction-proof](reports/journal-transaction-proof.md#validation)
+
+- [Eight-report intake, evidence review and recursive handoff](research/eight-report-intake.md#inventory-and-intake-status)
+
+- [Research-enabled handoff validation](reports/research-handoff-proof.md#validation)
+
+- [Original research inventory](research/originals-manifest.md#exact-byte-inventory)
+- [Integrated specification](research/integrated-engineering.md#claim-and-disposition-matrix)
+- [Research integration evidence](reports/research-integration-proof.md#validation)
+
+- [Native migration decisions](research/native-migration-decisions.md#decision-dispositions)
+- [Native migration validation](reports/native-migration-proof.md#validation)
+
+- [Distributed research coverage](research/distributed-research-map.md#coverage-registry)
+- [Native bus/media and distributed-memory evidence](reports/distributed-research-native-bus-proof.md#validation)
+
+- [Owner continuity protocol](research/owner-continuity-protocol.md#1-mandatory-startup-and-authority)
+- [Research section coverage ledger](research/section-coverage-ledger.md#section-registry)
+- [Section audit and raw SD implementation](reports/section-audit-raw-sd-proof.md#validation)
+
+- [Guarded SDSPI session evidence](reports/sd-session-proof.md#validation)
+
+- [Offline SD ownership and expander observation evidence](reports/offline-sd-owner-proof.md#implemented-contracts)
+
+- [Prepared SD platform and trusted focus proof](reports/prepared-sd-focus-proof.md#implemented-contracts)
+
+- [Cross-network inbox browse and reply proof](reports/inbox-browse-proof.md#implemented-contracts)
+
+- [Sender scope and loaded archive search evidence](reports/sender-scope-archive-proof.md#implemented-contracts)
+
+- [Standalone contact editor proof](reports/contact-editor-proof.md#implemented-contracts)
+
+- [Exact execution log inventory](reports/evidence/README.md#exact-log-inventory)
+
+- [RX saturation and independent notification proof](reports/rx-saturation-proof.md#implemented-contracts)
+
+- [Mute cancellation and alert policy evidence](reports/mute-cancellation-proof.md#implemented-contracts)
+
+- [TX backpressure and queued outbox](reports/tx-backpressure-outbox-proof.md#validation)
+
+- [Website complete-file preflight and private admin](reports/flash-admin-proof.md#validation)
+
+- [Private signed candidate review](reports/signed-candidate-review-proof.md#validation)
+
+- [One-file private candidate workflow](reports/candidate-bundle-proof.md#validation)
+- [SD release recovery proof](reports/sd-release-recovery-proof.md#validation)
+
+- [FAT32 read-only candidate evidence](reports/fat32-candidate-proof.md#validation)
+
+- [Mounted VFS recovery evidence](reports/mounted-vfs-recovery-proof.md#validation)
+
+- [Hardware intake exact originals](research/hardware-originals-manifest.md#exact-byte-inventory)
+- [Hardware section ledger](research/hardware-section-ledger.md#section-registry)
+- [Hardware intake and pin contract proof](reports/hardware-intake-pin-contract-proof.md#validation)
+
+- [Mounted VFS commit verification and fault injection](reports/vfs-commit-verification-proof.md#validation)
+
+- [Native keyboard FIFO candidate](reports/native-keyboard-fifo-proof.md#validation)
+
+- [Distributed hardware memory proof](reports/distributed-hardware-memory-proof.md#implemented-contract).
+
+- [Distributed engineering memory proof](reports/distributed-engineering-memory-proof.md#implemented-contract)
+
+- [Regional radio admission and H10 evidence](reports/regional-admission-proof.md#scope-and-authority)

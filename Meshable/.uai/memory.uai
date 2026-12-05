@@ -1,0 +1,5 @@
+# memory
+record: dualmesh.memory
+review_state: inspected; human review pending
+
+Current truth routes: [progress](progress.uai), [architecture](architecture.uai), [constraints](constraints.uai), [decisions](decisions.uai), [risks](risk-register.uai), [test plan](test-plan.uai), [next actions](next-actions.uai). [Durable ledger](long-term-memory.uai) indexes full historical evidence and source reports. Historical findings are scoped to their original revision; use code/fresh tests to resolve contradictions. Protected product and energy principles: [Totem](totem.uai). Owner-directed SD persistence and initialization in constraints. Keep current facts in owning records, not cumulative release summaries.

@@ -1,0 +1,5 @@
+# overview
+record: dualmesh.overview
+review_state: inspected; human review pending
+
+Deliverables: portable messaging core, Pager application with host-rendered color pixels and PCM alerts, native simulator, SD-first preferences/workspace, private compile-only diagnostic and build tools, separate dependency-free portal with locked installer. Full flagship hardware and native multi-network operation are product goals; physical support is unverified. [Current state](progress.uai), [architecture](architecture.uai), [durable index](../docs/long-term-memory/index.md).

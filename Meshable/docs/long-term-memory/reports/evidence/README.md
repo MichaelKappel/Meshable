@@ -1,0 +1,188 @@
+# Historical execution evidence
+
+[Durable ledger](../../../../.uai/long-term-memory.uai) · [Current progress](../../../../.uai/progress.uai)
+
+## Exact log inventory
+
+Preserved prior outer-package execution logs from versions 0.1.24 through 0.1.43 after checking every incoming manifest entry and archive CRC; logs are historical claims/evidence, not independently rerun. No earlier raw logs were present in the available outer archives. Current pre-package logs are copied byte-identically from local execution. Fresh extraction logs are generated after source packaging and therefore reside in the outer package until the next round; do not create a circular self-reference. Check hashes on pickup. No target or physical proof.
+
+| Version | Log | SHA-256 | Source |
+|---|---|---|---|
+| 0.1.24 | [EMBEDDED-BLOCKERS.txt](v0.1.24/EMBEDDED-BLOCKERS.txt) | 169edb2fab04af4e0c7cd40afe86bdc680ad1a79b6e82848ab7a0c36c23d0d39 | Meshable-OS-v0.1.24-Section-Audit-Raw-SD-Handoff.zip |
+| 0.1.24 | [REGRESSION-LOG.txt](v0.1.24/REGRESSION-LOG.txt) | 3950ca856eb6695d18a8230fba71e0e31d5f87b804485c2bf7cceeef2c721b05 | Meshable-OS-v0.1.24-Section-Audit-Raw-SD-Handoff.zip |
+| 0.1.24 | [UBSAN-LOG.txt](v0.1.24/UBSAN-LOG.txt) | 5ffe2c1a2baebd232f4ca7b67bafbac730feb6b2df351d8c5810a25400128727 | Meshable-OS-v0.1.24-Section-Audit-Raw-SD-Handoff.zip |
+| 0.1.25 | [EMBEDDED-BLOCKERS.txt](v0.1.25/EMBEDDED-BLOCKERS.txt) | f84cabf77d5dfef72069b94e8efff05e5ceb79a8100b922e20a7e4d8efe0531c | Meshable-OS-v0.1.25-SDSPI-Session-Handoff.zip |
+| 0.1.25 | [FRESH-REGRESSION-LOG.txt](v0.1.25/FRESH-REGRESSION-LOG.txt) | b86150f8b6e2d7267ad7ea3522cdf774c93d98e00e36173e4d8a36660ed5d7af | Meshable-OS-v0.1.25-SDSPI-Session-Handoff.zip |
+| 0.1.25 | [INITIAL-REGRESSION-LOG.txt](v0.1.25/INITIAL-REGRESSION-LOG.txt) | f407d878f67801dd808c3ee87824286fd12f25afb7467794696c0ca5dd1db78e | Meshable-OS-v0.1.25-SDSPI-Session-Handoff.zip |
+| 0.1.25 | [REGRESSION-LOG.txt](v0.1.25/REGRESSION-LOG.txt) | 5d0fcddce5298f409722ccae11dec5c64406638c32c8a8851aa2a2fe864ee952 | Meshable-OS-v0.1.25-SDSPI-Session-Handoff.zip |
+| 0.1.25 | [UBSAN-LOG.txt](v0.1.25/UBSAN-LOG.txt) | e7696304ae9e5dac094d654807a5d8914cabba457118ccd9f67d23a539821dae | Meshable-OS-v0.1.25-SDSPI-Session-Handoff.zip |
+| 0.1.26 | [EMBEDDED-BLOCKERS.txt](v0.1.26/EMBEDDED-BLOCKERS.txt) | 6c930292f06be4a1a35b2f45891a0ed3ca22a2bd42c8ff2c6f5db5de07bded08 | Meshable-OS-v0.1.26-Offline-SD-Ownership-Handoff.zip |
+| 0.1.26 | [FRESH-REGRESSION-LOG.txt](v0.1.26/FRESH-REGRESSION-LOG.txt) | fe0f966d34e4c383cc1ccbda839363d6285c02033546b40476e5adabdab84a7b | Meshable-OS-v0.1.26-Offline-SD-Ownership-Handoff.zip |
+| 0.1.26 | [INITIAL-TARGETED-LOG.txt](v0.1.26/INITIAL-TARGETED-LOG.txt) | 939a8a7d131cd18fa79cd93469f85e4d15631df65be394b36a297b7e15577741 | Meshable-OS-v0.1.26-Offline-SD-Ownership-Handoff.zip |
+| 0.1.26 | [REGRESSION-LOG.txt](v0.1.26/REGRESSION-LOG.txt) | e2b90ad9def9545ad3710f32d2ed009d10d76f770c7addc2d2eaa1768c94bb91 | Meshable-OS-v0.1.26-Offline-SD-Ownership-Handoff.zip |
+| 0.1.26 | [UBSAN-LOG.txt](v0.1.26/UBSAN-LOG.txt) | b40bb53de364c71bb9bdf6a5202c0e9a47e1e3e1e708491e724dac886f150ad4 | Meshable-OS-v0.1.26-Offline-SD-Ownership-Handoff.zip |
+| 0.1.27 | [EMBEDDED-BLOCKERS.txt](v0.1.27/EMBEDDED-BLOCKERS.txt) | 5ed18b84eb6b3f61354b84ec22330a2ea7474d426041743c9bf9c0a8731cd070 | Meshable-OS-v0.1.27-Prepared-SD-Trusted-Focus-Handoff.zip |
+| 0.1.27 | [FRESH-REGRESSION-LOG.txt](v0.1.27/FRESH-REGRESSION-LOG.txt) | dfaaa907cefa8dbf72867ca0bfd961f7e6aba71b5dfd5628d88c3088637a9ab5 | Meshable-OS-v0.1.27-Prepared-SD-Trusted-Focus-Handoff.zip |
+| 0.1.27 | [INITIAL-REGRESSION-LOG.txt](v0.1.27/INITIAL-REGRESSION-LOG.txt) | 7436585a451ce04732a5b978b1b269e3a13b2b776b01a928ddaeb13d6aa2189e | Meshable-OS-v0.1.27-Prepared-SD-Trusted-Focus-Handoff.zip |
+| 0.1.27 | [INITIAL-UBSAN-LOG.txt](v0.1.27/INITIAL-UBSAN-LOG.txt) | 4a33f03cb48cb54c06511ead2654fef7224204a46b6f2f0ec8ff6144c735558f | Meshable-OS-v0.1.27-Prepared-SD-Trusted-Focus-Handoff.zip |
+| 0.1.27 | [REGRESSION-LOG.txt](v0.1.27/REGRESSION-LOG.txt) | 2076417470a6d242b8b20a38751208823a24d1ff00cb1d86db4607ca56dbd8c8 | Meshable-OS-v0.1.27-Prepared-SD-Trusted-Focus-Handoff.zip |
+| 0.1.27 | [TARGETED-LOG.txt](v0.1.27/TARGETED-LOG.txt) | 024f65e1e1c472bede75ebeca3ab5f896f5d9e9f9f4be2afeed480295d625587 | Meshable-OS-v0.1.27-Prepared-SD-Trusted-Focus-Handoff.zip |
+| 0.1.27 | [UBSAN-LOG.txt](v0.1.27/UBSAN-LOG.txt) | 3fbc6d7720d73fb4e9b869832fe26cfb43427be270735d83d15d55f34ccb8992 | Meshable-OS-v0.1.27-Prepared-SD-Trusted-Focus-Handoff.zip |
+| 0.1.28 | [EMBEDDED-BLOCKERS.txt](v0.1.28/EMBEDDED-BLOCKERS.txt) | 169edb2fab04af4e0c7cd40afe86bdc680ad1a79b6e82848ab7a0c36c23d0d39 | Meshable-OS-v0.1.28-Cross-Network-Inbox-Handoff.zip |
+| 0.1.28 | [FRESH-REGRESSION-LOG.txt](v0.1.28/FRESH-REGRESSION-LOG.txt) | ed8d7de708e10421baa80c7af0a4edd57b5469d5fcbf02b424377ca6519a48e3 | Meshable-OS-v0.1.28-Cross-Network-Inbox-Handoff.zip |
+| 0.1.28 | [INITIAL-REGRESSION-LOG.txt](v0.1.28/INITIAL-REGRESSION-LOG.txt) | 0ebbac8e1c24f85468292aff05695bed9a65b70da488082987d17f863a5cdc4b | Meshable-OS-v0.1.28-Cross-Network-Inbox-Handoff.zip |
+| 0.1.28 | [REGRESSION-LOG.txt](v0.1.28/REGRESSION-LOG.txt) | be119dbf81e184537039ea3bf0cdf997a8cff46e8de79051f4d65bdb8bc92de5 | Meshable-OS-v0.1.28-Cross-Network-Inbox-Handoff.zip |
+| 0.1.28 | [TARGETED-LOG.txt](v0.1.28/TARGETED-LOG.txt) | e790a7f42a7c838bbfe527d6d2534f18dd3ee5ed59e303b2d8f4ceecfa2993fe | Meshable-OS-v0.1.28-Cross-Network-Inbox-Handoff.zip |
+| 0.1.28 | [UBSAN-LOG.txt](v0.1.28/UBSAN-LOG.txt) | cb243967c207bba4141f8e879545492a92b1169561b0449f485aff5327745038 | Meshable-OS-v0.1.28-Cross-Network-Inbox-Handoff.zip |
+| 0.1.29 | [EMBEDDED-BLOCKERS.txt](v0.1.29/EMBEDDED-BLOCKERS.txt) | 1b619d610b7be589a1eb0b1db6b11cf676783c54502881a40c181da357b33c6a | Meshable-OS-v0.1.29-Sender-Scope-Archive-Handoff.zip |
+| 0.1.29 | [FRESH-REGRESSION-LOG.txt](v0.1.29/FRESH-REGRESSION-LOG.txt) | 10f87430ed45425780711c7e541833b7d6f05b2ade8e58572dbe444f76fb6144 | Meshable-OS-v0.1.29-Sender-Scope-Archive-Handoff.zip |
+| 0.1.29 | [REGRESSION-LOG.txt](v0.1.29/REGRESSION-LOG.txt) | 679495c49d4c4e4542a77ab76a213561da9f5797a06f69c31b85708f44b1f0d6 | Meshable-OS-v0.1.29-Sender-Scope-Archive-Handoff.zip |
+| 0.1.29 | [TARGETED-LOG.txt](v0.1.29/TARGETED-LOG.txt) | 22f9a07b14893a7c004622791c7294ffadd9a5ca32c80f682e496b0179dc4152 | Meshable-OS-v0.1.29-Sender-Scope-Archive-Handoff.zip |
+| 0.1.29 | [UBSAN-LOG.txt](v0.1.29/UBSAN-LOG.txt) | a0aec5e2ef07198d0ba0b924f1aa4d42ae0c305027d3b825d8652eb04e98c03e | Meshable-OS-v0.1.29-Sender-Scope-Archive-Handoff.zip |
+| 0.1.30 | [TARGETED-LOG.txt](v0.1.30/TARGETED-LOG.txt) | 8e4f2b8980b38ba1f0d5e53ff2aaab7eb44c59b0de853f84955695d4c1e6ebc5 | current local execution (pre-package) |
+| 0.1.30 | [PRE-LOG-VERIFIER-REGRESSION-LOG.txt](v0.1.30/PRE-LOG-VERIFIER-REGRESSION-LOG.txt) | b91350e4c3fa70d195a9a1ba5d51fab46a4bc42e883555fdecce60806c068cf2 | current local execution (pre-package) |
+| 0.1.30 | [UBSAN-LOG.txt](v0.1.30/UBSAN-LOG.txt) | 22152bc8a9e413f0279a91fdc7f99ce2fa9c29f09813b4e08e0312f96358700a | current local execution (pre-package) |
+| 0.1.30 | [EMBEDDED-BLOCKERS.txt](v0.1.30/EMBEDDED-BLOCKERS.txt) | cb704e0a70ab36074eb89c0dddae0fa00889bf8e9e570e2021281e66dac1bb34 | current local execution (pre-package) |
+| 0.1.30 | [REGRESSION-LOG.txt](v0.1.30/REGRESSION-LOG.txt) | 03233e3dfea23bb629ebb8e621d338f1c829ab9415d05d2b3482438b8a58ed63 | current local execution (final consolidated pre-package) |
+| 0.1.30 | [FRESH-REGRESSION-LOG.txt](v0.1.30/FRESH-REGRESSION-LOG.txt) | 80c546d2c34aea050be5074f9f5d099d9de685e0ef3a0f02552701eabbf86bde | Meshable-OS-v0.1.30-Contact-Editor-Handoff.zip |
+| 0.1.31 | [BASELINE-EMBEDDED-LOG.txt](v0.1.31/BASELINE-EMBEDDED-LOG.txt) | 0efccd09434203ee173a146ad9ede399fdd554acd92b2e0e39542fe6c81b6c45 | current local execution (baseline v0.1.30 or changed source v0.1.31) |
+| 0.1.31 | [EMBEDDED-BLOCKERS.txt](v0.1.31/EMBEDDED-BLOCKERS.txt) | e0f2fcc2854ae5d4c440d127a991d57ba2aa4dd83bd946ec39a33399b83aafb5 | current local execution (baseline v0.1.30 or changed source v0.1.31) |
+| 0.1.31 | [TARGETED-LOG.txt](v0.1.31/TARGETED-LOG.txt) | 52cefe372f968b1144ede82007dcbf6ead584373ac6614335449caa1e90835bd | current local execution (baseline v0.1.30 or changed source v0.1.31) |
+| 0.1.31 | [REGRESSION-LOG.txt](v0.1.31/REGRESSION-LOG.txt) | e3a507709588ca520f1daf9efeb5ee928ede4f7ed8cecdb65c8113a172ba4a2d | current local execution (baseline v0.1.30 or changed source v0.1.31) |
+| 0.1.31 | [UBSAN-LOG.txt](v0.1.31/UBSAN-LOG.txt) | f1d5cb34a89bd05f7f26f02722e736062c9b80e697d39a2b6042a24cefe15ba3 | current local execution (baseline v0.1.30 or changed source v0.1.31) |
+| 0.1.31 | [FRESH-REGRESSION-LOG.txt](v0.1.31/FRESH-REGRESSION-LOG.txt) | e901e1d289bf0869a85d607c9286b870b7ac51d20b55fa46929872f325c25534 | Meshable-OS-v0.1.31-RX-Saturation-Handoff.zip |
+| 0.1.32 | [TARGETED-LOG.txt](v0.1.32/TARGETED-LOG.txt) | 3701961ce9734f4d14175ba1130a6e8283efc324dbbe8f2c4f10d6ab2cc6964c | Current local execution |
+| 0.1.32 | [TARGETED-FINAL-LOG.txt](v0.1.32/TARGETED-FINAL-LOG.txt) | 028a0332580cbdb8b1bb49c9b18a8d91f1c61ff86a91757d750f96d0b8b54291 | Current local execution |
+| 0.1.32 | [FINAL-EMBEDDED-BLOCKERS.txt](v0.1.32/FINAL-EMBEDDED-BLOCKERS.txt) | 8a43ee9c2e5c57612a3949bdeb7c03610c88f9180516e7df2de9e315c47d787d | Current local execution |
+| 0.1.32 | [REGRESSION-LOG.txt](v0.1.32/REGRESSION-LOG.txt) | 11fa66a28614e330e04652f4f1d7736ff1c70a027630a13a73828a19860f6486 | Current local execution |
+| 0.1.32 | [UBSAN-LOG.txt](v0.1.32/UBSAN-LOG.txt) | 857559d501a68dc13a898e2f850f7ed42688d78afedc54d7ae44b6e99be9c044 | Current local execution |
+| 0.1.32 | [FRESH-REGRESSION-LOG.txt](v0.1.32/FRESH-REGRESSION-LOG.txt) | 7fa819fc8df80c074371c7c7e3d86d849e46f768995aa37c009fcc5c26dcd321 | Meshable-OS-v0.1.32-Mute-Cancellation-Handoff.zip |
+| 0.1.33 | [TARGETED-LOG.txt](v0.1.33/TARGETED-LOG.txt) | fe2eb6c3c38be325e80fd208c7e838ee6300785c85aa85d6833b974d3e40463a | Current local execution |
+| 0.1.33 | [OUTBOX-TARGETED-LOG.txt](v0.1.33/OUTBOX-TARGETED-LOG.txt) | f748b9997e6e74ae3118e3451cca8ce888e10d234fbc7d7cee7e173513368f2e | Current local execution |
+| 0.1.33 | [FINAL-TARGETED-LOG.txt](v0.1.33/FINAL-TARGETED-LOG.txt) | 765c6928f3d47bf64ddb28bef8b3b5e6dfbb1bdf582f152827bcc6dca9d93e7d | Current local execution |
+| 0.1.33 | [UBSAN-LOG.txt](v0.1.33/UBSAN-LOG.txt) | e2b98b0860b8c6da9ae38a8092f2f1608962cae3e84743f337b22728c45e2046 | Current local execution |
+| 0.1.33 | [EMBEDDED-BLOCKERS.txt](v0.1.33/EMBEDDED-BLOCKERS.txt) | f3a65fe2b3e0d32a11f50ddefacb2fba2988e08069fe01ff20cbc29a144c119c | Current local execution |
+| 0.1.33 | [REGRESSION-LOG.txt](v0.1.33/REGRESSION-LOG.txt) | 209b1f710f4fe05608393d89e41a84de426f8ec0e9c16407f5c2a54f9ebbc5d2 | Current local execution; before adding this log |
+| 0.1.33 | [FRESH-REGRESSION-LOG.txt](v0.1.33/FRESH-REGRESSION-LOG.txt) | 1228b4de7f08218f6be98ef44e7c1abbc74c09764b606e2066540fba34a041db | Incoming checksummed outer handoff |
+| 0.1.34 | [PORTAL-LOG.txt](v0.1.34/PORTAL-LOG.txt) | d8da99f70ba378d5ea905b0ead26b802e2cba0acffcbdcff772c21c7e83f1a75 | Current local execution; before final packaging |
+| 0.1.34 | [EMBEDDED-BLOCKERS.txt](v0.1.34/EMBEDDED-BLOCKERS.txt) | 62b70e7cbc28b587df4a77c7460598456b17e29b62bffbfafb39867a15bbd2c7 | Current local execution; before final packaging |
+| 0.1.34 | [BROWSER-LOG.txt](v0.1.34/BROWSER-LOG.txt) | 5d3a3ba454b97cad1a4dcb27097c2960f842e2cc8907c074b2206c8888af8cd1 | Current local execution; before final packaging |
+| 0.1.34 | [INITIAL-REGRESSION-LOG.txt](v0.1.34/INITIAL-REGRESSION-LOG.txt) | 5d98d173b9eacfae6192c7df2a773cd3b0b4df560270ae2df58b1a8bb41e3284 | Current local execution; before final packaging |
+| 0.1.34 | [REGRESSION-LOG.txt](v0.1.34/REGRESSION-LOG.txt) | afa05a37ed187173786371d48973a6f139689a693c6407679843e56b1a65cac9 | Current local execution; before final packaging |
+| 0.1.34 | [UBSAN-LOG.txt](v0.1.34/UBSAN-LOG.txt) | 5ca2fdddcaceb5612a8b1ee32efc54d55791deac28c9e698c9ed404bffc77209 | Current local execution; before final packaging |
+| 0.1.34 | [FRESH-REGRESSION-LOG.txt](v0.1.34/FRESH-REGRESSION-LOG.txt) | b45e4f5c399135da191318d9ad315ca359825142a2bf8ca2216411a5fb5e41db | Incoming checksummed outer handoff |
+| 0.1.35 | [EMBEDDED-BLOCKERS.txt](v0.1.35/EMBEDDED-BLOCKERS.txt) | 5c8869274451ecc96d890cc8cf7ae736f8eea008088fbb4cc2893c78b50936cd | Current local execution before version update |
+| 0.1.35 | [PORTAL-LOG.txt](v0.1.35/PORTAL-LOG.txt) | 4b7406158423b574a4540515060ddf9a61ecbeb10866028567f27cbde974f58c | Current targeted execution before version update |
+| 0.1.35 | [REGRESSION-LOG.txt](v0.1.35/REGRESSION-LOG.txt) | 5bba7122e360932e37405dae71a195c74b0119f64f853b1be1e504db99808359 | Current local execution before final packaging |
+| 0.1.35 | [UBSAN-LOG.txt](v0.1.35/UBSAN-LOG.txt) | f11263252ce1e997e6e058d25b015b796d6d0a983d2bb5a082db0905d621f53b | Current local execution before final packaging |
+| 0.1.35 | [BROWSER-LOG.txt](v0.1.35/BROWSER-LOG.txt) | f6d0835a5f4012e2df9e16730ce0efd0e2911b3846da40411bd2a71443ce7ba2 | Current local execution before final packaging |
+| 0.1.35 | [INTERRUPTED-REGRESSION-LOG.txt](v0.1.35/INTERRUPTED-REGRESSION-LOG.txt) | c0e606e68dcda1ff4252c4ba83cdc90c177fd0a406a0be8648a4d732c9bbb8ca | Current local execution before final packaging |
+| 0.1.35 | [FINAL-EMBEDDED-BLOCKERS.txt](v0.1.35/FINAL-EMBEDDED-BLOCKERS.txt) | 1dfe4ccd9d8c71cf1a057a728280daf31b9bd8aad91d957cd046210274f7c472 | Current local execution before final packaging |
+| 0.1.35 | [FRESH-REGRESSION-LOG.txt](v0.1.35/FRESH-REGRESSION-LOG.txt) | 1499829e1e783d78ed4658b49fbc15d014e2fc1b3b0cb10c50184c70c236de1b | Incoming checksummed outer handoff |
+| 0.1.36 | [BASELINE-INTERRUPTED-LOG.txt](v0.1.36/BASELINE-INTERRUPTED-LOG.txt) | 1c3ccd0f0fca53f455851c62e56e5bef4ae31078279f59368ddaff1f7f478f26 | Current local execution |
+| 0.1.36 | [EMBEDDED-BLOCKERS.txt](v0.1.36/EMBEDDED-BLOCKERS.txt) | 4bbe8f682dec449d4689f769aa2c091c9ef223b34231d48cdb589cf7c7f65baf | Current local execution |
+| 0.1.36 | [PREPARE-BLOCKED-LOG.txt](v0.1.36/PREPARE-BLOCKED-LOG.txt) | af0794b144a00418eda7752255a1182c37b59b689927049de8f3e25f16c92352 | Current local execution |
+| 0.1.36 | [INITIAL-PORTAL-LOG.txt](v0.1.36/INITIAL-PORTAL-LOG.txt) | dd6ce66f764bd22a7f42fc5fd046434aa5a11d8256de19845833761aca638a68 | Current local execution |
+| 0.1.36 | [PORTAL-LOG.txt](v0.1.36/PORTAL-LOG.txt) | 4e80415df4d77ee61667a65fdaa482e1fb7a605afc7e2846db57a71fc7ca9316 | Current local execution |
+| 0.1.36 | [TARGETED-LOG.txt](v0.1.36/TARGETED-LOG.txt) | 66b70627a712825522a8b5cece9f75f7e7a0a0727c125716560f8e80b04667b1 | Current local execution |
+| 0.1.36 | [UBSAN-LOG.txt](v0.1.36/UBSAN-LOG.txt) | d567b4c97612de635f6f7dda70a16800a56e3e352994723ccf2ba989ec70e2ab | Current local execution |
+| 0.1.36 | [BROWSER-LOG.txt](v0.1.36/BROWSER-LOG.txt) | 2feb2fd4113d3d0d5d9fb4a96746e3eabf7c8f6235d9c7a1764c3626dd95cbe1 | Current local execution |
+| 0.1.36 | [INTERRUPTED-REGRESSION-LOG.txt](v0.1.36/INTERRUPTED-REGRESSION-LOG.txt) | db2a711ef66a230eed7b81f6bf3fdb67e8cb55db941202600aa74da9f56d303d | Current local execution |
+| 0.1.36 | [FINAL-VERIFY-LOG.txt](v0.1.36/FINAL-VERIFY-LOG.txt) | 1aef61e5c36e17fb263ef547cee0b619f24460464f2a06d782af468022ab0810 | Current local execution |
+| 0.1.36 | [FRESH-CPP-LOG.txt](v0.1.36/FRESH-CPP-LOG.txt) | 65d06b11698157626ac5f595cf630132e41f09b8d6f3c844f38abf83d52c9717 | Incoming verified outer handoff |
+| 0.1.36 | [FRESH-PYTHON-LOG.txt](v0.1.36/FRESH-PYTHON-LOG.txt) | da8628e52bb83c876374ef46b3165c48d32ef433089679cefca402e42cedbb58 | Incoming verified outer handoff |
+| 0.1.37 | [EMBEDDED-BLOCKERS.txt](v0.1.37/EMBEDDED-BLOCKERS.txt) | 6dc8e58e85bdad12d054dd9eb8bc633b64cb444ec959d70fb1c6064dd3c249fd | Current local execution |
+| 0.1.37 | [FINAL-EMBEDDED-BLOCKERS.txt](v0.1.37/FINAL-EMBEDDED-BLOCKERS.txt) | cbde28f9a20893634fc81a68a933ee1f5166c7f316ebf4a75aae9771c934f562 | Current local execution |
+| 0.1.37 | [PRE-VERIFY-LOG.txt](v0.1.37/PRE-VERIFY-LOG.txt) | 59bd88b129a0fc6e7b68562b00ac6d5b5827423d38e1525393a746b706efdd8c | Current local execution |
+| 0.1.37 | [REGRESSION-LOG.txt](v0.1.37/REGRESSION-LOG.txt) | 14efc9079504f42fc0475403b13cac728c037bac93486ff582cceb55c37d0e3c | Current local execution |
+| 0.1.37 | [TARGETED-LOG.txt](v0.1.37/TARGETED-LOG.txt) | bff25c414c22e416f6cbafaff57f80186ea4064058066106de73517e45bce658 | Current local execution |
+| 0.1.37 | [UBSAN-LOG.txt](v0.1.37/UBSAN-LOG.txt) | 1ad5204c287342b7cceb47ea898e2235c3c20a9aa5bafa111e01ad7a50c8f416 | Current local execution |
+| 0.1.37 | [FRESH-REGRESSION-LOG.txt](v0.1.37/FRESH-REGRESSION-LOG.txt) | 9be0ed6dae656bcde1538693c75f80ecfd2d3ecce4f535ff02ac69ddba433850 | Meshable-OS-v0.1.37-SD-Release-Recovery-Handoff.zip |
+| 0.1.37 | [PACKAGE-LOG.txt](v0.1.37/PACKAGE-LOG.txt) | 755a593297e0e9b2d14008d3ecd244e6103c7ebc8654628134499bb20e09b4cc | Meshable-OS-v0.1.37-SD-Release-Recovery-Handoff.zip |
+| 0.1.38 | [ARDUINO-LOG.txt](v0.1.38/ARDUINO-LOG.txt) | 4e2fdbd1a36475ce7e9a6476cc784a2ec8f5e058f9e0459ff290417298688dee | Local execution v0.1.38 |
+| 0.1.38 | [CANDIDATE-LOG.txt](v0.1.38/CANDIDATE-LOG.txt) | 0aaf7ccada3c4bf71fcf89453bff29e7cdf009909ba0bc31cd27c713f583564a | Local execution v0.1.38 |
+| 0.1.38 | [EMBEDDED-BLOCKERS.txt](v0.1.38/EMBEDDED-BLOCKERS.txt) | 80f4be790ea2161347e6c1ba51cb445a8b4819bb26297ff389b92dd6d34f4007 | Local execution v0.1.38 |
+| 0.1.38 | [FINAL-EMBEDDED-BLOCKERS.txt](v0.1.38/FINAL-EMBEDDED-BLOCKERS.txt) | f76d9b1b82fc5060ccf850865a694866d62f3edf4a83150037139e48580971a5 | Local execution v0.1.38 |
+| 0.1.38 | [PRE-VERIFY-LOG.txt](v0.1.38/PRE-VERIFY-LOG.txt) | 6b321b9dc79a20d1de87f3f4b7270462583650202427f9fccee6afc4c3e1629e | Local execution v0.1.38 |
+| 0.1.38 | [REGRESSION-LOG.txt](v0.1.38/REGRESSION-LOG.txt) | 8ba3645b970b45bebb194f0b445339461936e338a5a1a230df4b9c674d13dfbf | Local execution v0.1.38 |
+| 0.1.38 | [TARGETED-FINAL-LOG.txt](v0.1.38/TARGETED-FINAL-LOG.txt) | bec481c480caf8496aab631f0416edb061faadfc1e125dd492ae5233775fa29a | Local execution v0.1.38 |
+| 0.1.38 | [TARGETED-LOG.txt](v0.1.38/TARGETED-LOG.txt) | b33261e2e133540972a02477a3b15000257c8a59f7c4b51d91152302b21fdf13 | Local execution v0.1.38 |
+| 0.1.38 | [UBSAN-LOG.txt](v0.1.38/UBSAN-LOG.txt) | 781f5b9b85a0ad83026d0131b7455168f9a51da77cf4cc0d68a936efa7ae8b1b | Local execution v0.1.38 |
+| 0.1.38 | [FINAL-VERIFY-LOG.txt](v0.1.38/FINAL-VERIFY-LOG.txt) | fa5ec236770b84a383ff24d1ad2abbb80fdc164d31a212148a0d3040bb071513 | Meshable-OS-v0.1.38-FAT32-Candidate-Handoff.zip |
+| 0.1.38 | [FRESH-REGRESSION-LOG.txt](v0.1.38/FRESH-REGRESSION-LOG.txt) | 52a6f59eb279391a52f97a3a62c365476736fbf74e820af889dfc9c6599adae5 | Meshable-OS-v0.1.38-FAT32-Candidate-Handoff.zip |
+| 0.1.38 | [PACKAGE-LOG.txt](v0.1.38/PACKAGE-LOG.txt) | 44cea8d1da41208b6643c524541be78d0097e670a3630bd0c2db15f007d308c0 | Meshable-OS-v0.1.38-FAT32-Candidate-Handoff.zip |
+| 0.1.39 | [EMBEDDED-BLOCKERS.txt](v0.1.39/EMBEDDED-BLOCKERS.txt) | dea8c566aeadf3a222615c1a34b1d040e00f97172514e05faa22ff205434ca43 | Local v0.1.39 execution |
+| 0.1.39 | [FINAL-EMBEDDED-BLOCKERS.txt](v0.1.39/FINAL-EMBEDDED-BLOCKERS.txt) | dea8c566aeadf3a222615c1a34b1d040e00f97172514e05faa22ff205434ca43 | Local v0.1.39 execution |
+| 0.1.39 | [TARGETED-LOG.txt](v0.1.39/TARGETED-LOG.txt) | 7453c70625663cf4d181a1de94c8307b27cce77a0873f06a428437700f7702c2 | Local v0.1.39 execution |
+| 0.1.39 | [PRE-VERIFY-LOG.txt](v0.1.39/PRE-VERIFY-LOG.txt) | 7a6f630e57ff75deccd6c1b93246e627631b9b8c3278531ee7fc83a35387d406 | Local v0.1.39 execution |
+| 0.1.39 | [REGRESSION-LOG.txt](v0.1.39/REGRESSION-LOG.txt) | 329be308261d5571d22b334125dedd3318fbfcd29e5b4e0c2b534e516204b1a1 | Local v0.1.39 execution |
+| 0.1.39 | [UBSAN-LOG.txt](v0.1.39/UBSAN-LOG.txt) | d602c75ef26e4b31218ce0900992ae6f826c5ac2028f145c8c5fdd37d56f3038 | Local v0.1.39 execution |
+| 0.1.39 | [FRESH-REGRESSION-LOG.txt](v0.1.39/FRESH-REGRESSION-LOG.txt) | c4463ca6407cb1ba217c16e3428fea527f920cde554ca733ccf2444da1391c25 | Meshable-OS-v0.1.39-Mounted-VFS-Recovery-Handoff.zip |
+| 0.1.39 | [PACKAGE-LOG.txt](v0.1.39/PACKAGE-LOG.txt) | d490bc33e8e09b7c46b9909cd556f3350df64979046f8742a53fb2c1d4704bde | Meshable-OS-v0.1.39-Mounted-VFS-Recovery-Handoff.zip |
+| 0.1.40 | [EMBEDDED-BLOCKERS.txt](v0.1.40/EMBEDDED-BLOCKERS.txt) | 4996d33077b96e2c35d2d4e7158b1cb3ac9eaf4d4d71d889ed9a1438a1789213 | local execution |
+| 0.1.40 | [TARGETED-LOG.txt](v0.1.40/TARGETED-LOG.txt) | ab65d7da075e86e0a37f3db7e9e6109d4d529ae82ef92c396cf98b7ec24360ee | local execution |
+| 0.1.40 | [HARDWARE-TEST-LOG.txt](v0.1.40/HARDWARE-TEST-LOG.txt) | 148574a7c2d56b35b070176d62589ff92af9ddd59b2f5ad2645b9c0281dc1665 | local execution |
+| 0.1.40 | [NEGATIVE-PIN-LOG.txt](v0.1.40/NEGATIVE-PIN-LOG.txt) | 1d043132fce60837044d1c3879d5cf5723ca7fb5c25cc775b5d0e31edbad4113 | local execution |
+| 0.1.40 | [FINAL-TARGETED-LOG.txt](v0.1.40/FINAL-TARGETED-LOG.txt) | e982cdaaa7527d251a8790a5e7d28290570f737b0fd7e288735e4156efaaf15a | local execution |
+| 0.1.40 | [PRE-VERIFY-LOG.txt](v0.1.40/PRE-VERIFY-LOG.txt) | 057220930b0a8b2998564282bbc8494bc755388798a27ba3078485ca5a6b6d02 | local execution |
+| 0.1.40 | [REGRESSION-LOG.txt](v0.1.40/REGRESSION-LOG.txt) | 5fffd10e05a0325e8decda33dbbe3c1814c3b56291b6711261eba3259673aef4 | local execution |
+| 0.1.40 | [FINAL-VERIFY-LOG.txt](v0.1.40/FINAL-VERIFY-LOG.txt) | d225e399a81c81a0dbae35955026ce4374f4b7c3140d9ebd93054856c0b1d2c7 | local execution |
+| 0.1.40 | [UBSAN-LOG.txt](v0.1.40/UBSAN-LOG.txt) | ebb281449a5cd9f37a694f89f2e4d9aaa23b9441dd586f7da6258e756efe5d7d | local execution |
+| 0.1.40 | [FINAL-EMBEDDED-BLOCKERS.txt](v0.1.40/FINAL-EMBEDDED-BLOCKERS.txt) | ffdec8800f19f1bc30c84e013e2f1b79a3f201f69e565772ab837f75cea074e2 | local execution |
+| 0.1.40 | [FRESH-CPP-LOG.txt](v0.1.40/FRESH-CPP-LOG.txt) | 1478218c6ee468f119b08c3d831f4f4d75451884965c4d576a0038ba6da2991f | verified incoming outer manifest |
+| 0.1.40 | [FRESH-PYTHON-LOG.txt](v0.1.40/FRESH-PYTHON-LOG.txt) | 252ea044d2c74922adcdb3f25ee98d2abe215076f10e70e83864965b0e6dd9f0 | verified incoming outer manifest |
+| 0.1.40 | [PACKAGE-LOG.txt](v0.1.40/PACKAGE-LOG.txt) | 83a7dac30903224c9ab8711205a5751f135fb5ee21beb1787752d76c19915f56 | verified incoming outer manifest |
+| 0.1.41 | [EMBEDDED-LOG.txt](v0.1.41/EMBEDDED-LOG.txt) | 4996d33077b96e2c35d2d4e7158b1cb3ac9eaf4d4d71d889ed9a1438a1789213 | local execution |
+| 0.1.41 | [TARGETED-LOG.txt](v0.1.41/TARGETED-LOG.txt) | 0b01b5f6bff4513b8550b33bdf369ee4e25c1296eab1abe6c2675f93e11d0643 | local execution |
+| 0.1.41 | [UBSAN-LOG.txt](v0.1.41/UBSAN-LOG.txt) | 472eb58bed7703cd4e3fe0763403aaab107e148fa693d5f37cdc70c675ceac07 | local execution |
+| 0.1.41 | [PRE-VERIFY-LOG.txt](v0.1.41/PRE-VERIFY-LOG.txt) | b97932817248b75b1150a5294091728617b8ca13e57e8997e79a3a8c3155225e | local execution |
+| 0.1.41 | [REGRESSION-LOG.txt](v0.1.41/REGRESSION-LOG.txt) | efefb9b4eaf46ea9068a956ba0d07ca20317a750e22fd28a482e7105f30bc11f | local execution |
+| 0.1.41 | [FINAL-EMBEDDED-LOG.txt](v0.1.41/FINAL-EMBEDDED-LOG.txt) | 36a4284b55345a6ccfb076618c6a10144701fa4b78803a0abba961aeeb763845 | local execution |
+| 0.1.41 | [CANDIDATE-LOG.txt](v0.1.41/CANDIDATE-LOG.txt) | 12cbe6c53d17772f12d93ac39b46a90fbae3f98c331176ccc7908bf93dc3edc8 | local execution |
+| 0.1.41 | [FRESH-REGRESSION-LOG.txt](v0.1.41/FRESH-REGRESSION-LOG.txt) | 3401e47e00f5bfdd7640dd79abc0b6fb7eaac06a77aa00ecdffbe031c5f905b0 | Meshable-OS-v0.1.41-VFS-Commit-Verification-Handoff.zip |
+| 0.1.41 | [PACKAGE-LOG.txt](v0.1.41/PACKAGE-LOG.txt) | 1be04b4b81fc36372ca4cf1d6bf5c5e6f383a25612d229940fedb88fd86eb885 | Meshable-OS-v0.1.41-VFS-Commit-Verification-Handoff.zip |
+| 0.1.42 | [BASELINE-EMBEDDED-LOG.txt](v0.1.42/BASELINE-EMBEDDED-LOG.txt) | a59ff6014dce3c908bbc70852915ed9d71c6cc3f2570898826b11c0dbabd99bd | current local execution |
+| 0.1.42 | [FINAL-EMBEDDED-LOG.txt](v0.1.42/FINAL-EMBEDDED-LOG.txt) | b3d527cf1efef7dedd3bf355d8b707ee81f3d8be8f3d83758bc74b80d5cb57a8 | current local execution |
+| 0.1.42 | [TARGETED-LOG.txt](v0.1.42/TARGETED-LOG.txt) | b4fae7476b3262c4fd6f5184269fd942370960bc4a16ec46d20122aa2ac7ace6 | current local execution |
+| 0.1.42 | [TARGETED-FINAL-LOG.txt](v0.1.42/TARGETED-FINAL-LOG.txt) | e9cf4ac12444ac805997dfe246a3de88845a76dfb3ba1b86fd993d92bf328187 | current local execution |
+| 0.1.42 | [TARGETED-REVISED-LOG.txt](v0.1.42/TARGETED-REVISED-LOG.txt) | e9cf4ac12444ac805997dfe246a3de88845a76dfb3ba1b86fd993d92bf328187 | current local execution |
+| 0.1.42 | [UBSAN-LOG.txt](v0.1.42/UBSAN-LOG.txt) | 3fa25a31aaea227834e7eda0a2ad2be9f92a367db4451f2488f9512ad14b4f8d | current local execution |
+| 0.1.42 | [REGRESSION-LOG.txt](v0.1.42/REGRESSION-LOG.txt) | e0108669d3d203c6dc5777524838d77b95ad406f825a9ed6ff37c120a8deabf4 | current local execution |
+| 0.1.42 | [PRE-VERIFY-LOG.txt](v0.1.42/PRE-VERIFY-LOG.txt) | 135da78d12a1cfa1555f20c1dec6ab66e5e92ea10a5f54f09f70fddd549f23be | current local execution |
+| 0.1.42 | [FINAL-VERIFY-LOG.txt](v0.1.42/FINAL-VERIFY-LOG.txt) | ab5558655c19ffee7861a7dd90292c5a5fda539e08c6f9ca3a24de5d6095fd60 | Meshable-OS-v0.1.42-Native-Keyboard-FIFO-Handoff.zip |
+| 0.1.42 | [FRESH-CPP-LOG.txt](v0.1.42/FRESH-CPP-LOG.txt) | 3a9b65b9cba04b974f620ca45cd647c7ec91b8e9ede4b549588645c83ee38c5c | Meshable-OS-v0.1.42-Native-Keyboard-FIFO-Handoff.zip |
+| 0.1.42 | [FRESH-PYTHON-LOG.txt](v0.1.42/FRESH-PYTHON-LOG.txt) | 1384918f1289162253766033a6de2ce59a9b7a8de0e6741bd56b476d5ed89a6b | Meshable-OS-v0.1.42-Native-Keyboard-FIFO-Handoff.zip |
+| 0.1.42 | [PACKAGE-LOG.txt](v0.1.42/PACKAGE-LOG.txt) | a5ad7b845fe9046cbd2f54abeb73327ec235d24922ee3300cbabeb4ed7732cc2 | Meshable-OS-v0.1.42-Native-Keyboard-FIFO-Handoff.zip |
+| 0.1.43 | [BASELINE-EMBEDDED-LOG.txt](v0.1.43/BASELINE-EMBEDDED-LOG.txt) | f05d9523cdc786045553aafde41495f1b5c1fe346784707b2e6f0ea90cbbfdba | current local execution |
+| 0.1.43 | [TARGETED-LOG.txt](v0.1.43/TARGETED-LOG.txt) | c6cd133e5264ae3ced03a0eb5ae0c62cb29571355e02f47a2c8003d11172bf49 | current local execution |
+| 0.1.43 | [TARGETED-FINAL-LOG.txt](v0.1.43/TARGETED-FINAL-LOG.txt) | 7d647de3420dab587618abf3ce841b9d1ee7ca767cb6b56bd073d00c2b8f58bd | current local execution |
+| 0.1.43 | [REGRESSION-LOG.txt](v0.1.43/REGRESSION-LOG.txt) | 274872da9b65fbcb21e2382d62bf0e6816431bda2b97cef4abd01328699da0b0 | current local execution |
+| 0.1.43 | [UBSAN-LOG.txt](v0.1.43/UBSAN-LOG.txt) | 4d935bdb4d511ffee1471d2a50273bb516406ebab6f5a08ef07d01e4c12d13f6 | current local execution |
+| 0.1.43 | [FINAL-EMBEDDED-LOG.txt](v0.1.43/FINAL-EMBEDDED-LOG.txt) | ffdec8800f19f1bc30c84e013e2f1b79a3f201f69e565772ab837f75cea074e2 | current local execution |
+| 0.1.43 | [FRESH-REGRESSION-LOG.txt](v0.1.43/FRESH-REGRESSION-LOG.txt) | c15403643c99d2e0850574bb239623a91c6b4f307fc9c51816b6121859e32554 | Meshable-OS-v0.1.43-Distributed-Hardware-Memory-Handoff.zip |
+| 0.1.43 | [PACKAGE-LOG.txt](v0.1.43/PACKAGE-LOG.txt) | 763af61333a08c9a0eba038e3e976aa2f8cb27004f116b89c1d2060f223d0dd0 | Meshable-OS-v0.1.43-Distributed-Hardware-Memory-Handoff.zip |
+| 0.1.44 | [EMBEDDED-LOG.txt](v0.1.44/EMBEDDED-LOG.txt) | 9655b5902cdfb87e9e3b0f040d649dae536b52012ff50cfde8d92c3ac5bf3425 | local execution |
+| 0.1.44 | [TARGETED-LOG.txt](v0.1.44/TARGETED-LOG.txt) | e81e80d9850e98dc497b9defceb826eb6afe87fcf581fbbf0981a621ea2a7837 | local execution |
+| 0.1.44 | [FINAL-EMBEDDED-LOG.txt](v0.1.44/FINAL-EMBEDDED-LOG.txt) | ffdec8800f19f1bc30c84e013e2f1b79a3f201f69e565772ab837f75cea074e2 | local execution |
+| 0.1.44 | [INITIAL-REGRESSION-LOG.txt](v0.1.44/INITIAL-REGRESSION-LOG.txt) | 85e46a1bd589b021a3734d5462fc821cf272f0fbab8f14665c6938a459cf102d | local execution |
+| 0.1.44 | [INITIAL-UBSAN-LOG.txt](v0.1.44/INITIAL-UBSAN-LOG.txt) | 06bd0832e154cae2a241b3093fce2d4dc206a0bf054a365e3da85e876d54c294 | local execution |
+| 0.1.44 | [REGRESSION-LOG.txt](v0.1.44/REGRESSION-LOG.txt) | 1afb3f8233f29e52314ef7ceb24b63000277184b1eee4654af4463ebf14f5692 | local execution |
+| 0.1.44 | [UBSAN-LOG.txt](v0.1.44/UBSAN-LOG.txt) | 285c5e0d1da96215c591a159ed65250ce64691640b18ff1b191a03c000eb4099 | local execution |
+| 0.1.44 | [VERIFY-LOG.txt](v0.1.44/VERIFY-LOG.txt) | 09afa7c906c75acfcc885369d4d37c80bb6a868b8a0b353f3abdfc3ce8b2329e | local execution |
+| 0.1.44 | [FRESH-REGRESSION-LOG.txt](v0.1.44/FRESH-REGRESSION-LOG.txt) | 086765f2412d2b3c493e1a26707607c5cd231ca99c74f9e065d4eae2ad8c6222 | prior outer evidence, not rerun |
+| 0.1.44 | [PACKAGE-LOG.txt](v0.1.44/PACKAGE-LOG.txt) | 91fb660bdc9f4940bde21d38576dcb42353525586cf38a8b07381980db852b71 | prior outer evidence, not rerun |
+| 0.1.45 | [ARDUINO-BEFORE-RETRY.txt](v0.1.45/ARDUINO-BEFORE-RETRY.txt) | 99c1a22e34b0f2dbb0d5afcd9ff1d70fea8f03ea6357d08054dd6b6b776d3cc3 | local execution; interrupted, no final status |
+| 0.1.45 | [ARDUINO-BEFORE.txt](v0.1.45/ARDUINO-BEFORE.txt) | b7a5fced8bcaa246fa5829ddc4b4dbcffb75dba3c9990df55ba4ad2d21d5a692 | local execution; see actual exit/status |
+| 0.1.45 | [ARDUINO-DIRECT-BEFORE.txt](v0.1.45/ARDUINO-DIRECT-BEFORE.txt) | 13c6040423d8ae7e5737709a21e4f8e90f805514e8427684a8e90e867298e43e | local execution; see actual exit/status |
+| 0.1.45 | [ARDUINO-FINAL.txt](v0.1.45/ARDUINO-FINAL.txt) | 13c6040423d8ae7e5737709a21e4f8e90f805514e8427684a8e90e867298e43e | local execution; see actual exit/status |
+| 0.1.45 | [INCOMING.txt](v0.1.45/INCOMING.txt) | 2630736bcb965f103c5a8a526d79c3a318b3eaed867fc0dbf78eea187ef28503 | local execution; see actual exit/status |
+| 0.1.45 | [NATIVE-BEFORE-RETRY.txt](v0.1.45/NATIVE-BEFORE-RETRY.txt) | 38186d1633f95c25171f83e394b52b47cabd7e0bc76ef018c7f5882e1ed48c47 | local execution; see actual exit/status |
+| 0.1.45 | [NATIVE-BEFORE.txt](v0.1.45/NATIVE-BEFORE.txt) | 4f0c2b625d4d0eb6624cbbb936b06596c3dc16ead5f0cc2b76bed1e6c4632524 | local execution; see actual exit/status |
+| 0.1.45 | [NATIVE-FINAL.txt](v0.1.45/NATIVE-FINAL.txt) | 38186d1633f95c25171f83e394b52b47cabd7e0bc76ef018c7f5882e1ed48c47 | local execution; see actual exit/status |
+| 0.1.45 | [REGIONAL-TARGETED.txt](v0.1.45/REGIONAL-TARGETED.txt) | f273adf72957e02f68c4665c287be7530379899a72a70e94d834b7fb2952efb6 | local execution; see actual exit/status |
+| 0.1.45 | [REGRESSION-FINAL.txt](v0.1.45/REGRESSION-FINAL.txt) | 7e59cd870094a7efbf96a1496a239a75452aa8c5f8927f29ba9ecb953a68d9f2 | local execution; see actual exit/status |
+| 0.1.45 | [REGRESSION-INTERRUPTED.txt](v0.1.45/REGRESSION-INTERRUPTED.txt) | 342feb6e205a02320fff0cd7a51b7ee257a62fdd0da4728c6a81f081fac3374d | local execution; interrupted, no final status |
+| 0.1.45 | [RELEASE.txt](v0.1.45/RELEASE.txt) | 1b106c9c74ffdd4bc73044b6405ef0151b723645ede11aa8cc288b71e7e63422 | local execution; see actual exit/status |
+| 0.1.45 | [UBSAN-FINAL.txt](v0.1.45/UBSAN-FINAL.txt) | ee3b6bd294e013f83b51f8546f3d2db4d2a3f4f28e0845c6c9689848a0b1fae7 | local execution; see actual exit/status |
+| 0.1.45 | [UBSAN.txt](v0.1.45/UBSAN.txt) | 46d991f5c9c00fb1d830b595a3552cbf4436e1c471164d51fda70e5fccfac71d | local execution; see actual exit/status |
+| 0.1.45 | [VERIFY-INITIAL.txt](v0.1.45/VERIFY-INITIAL.txt) | f7f31266587575ef17744daa378063b2a6b85c52e8c0d527821ae74565b707dd | local execution; see actual exit/status |

@@ -1,0 +1,5 @@
+# owners
+record: dualmesh.owners
+review_state: inspected; human review pending
+
+Requesting human is product/deployment authority; identity and repository ownership not independently verified. Agent is local implementer/reviewer, not release approver. Hardware owner/operator must authorize physical flashing and prove recovery. Hosting operator controls cPanel, DNS and MySQL. No additional named reviewers known.

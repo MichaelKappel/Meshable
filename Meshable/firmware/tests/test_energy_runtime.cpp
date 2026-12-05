@@ -1,0 +1,141 @@
+#include "../boards/lilygo/tlora-pager-lr1121/app/shell.hpp"
+#include "../boards/lilygo/tlora-pager-lr1121/app/controller.hpp"
+#include "../boards/lilygo/tlora-pager-lr1121/app/runtime.hpp"
+#include "../boards/lilygo/tlora-pager-lr1121/app/frame.hpp"
+#include "../boards/lilygo/tlora-pager-lr1121/app/alert_queue.hpp"
+#include <cstdlib>
+#include <iostream>
+#include <string>
+#define CHECK(x) do { if (!(x)) { std::cerr << "Failed: " #x << '\n'; return EXIT_FAILURE; } } while (false)
+using namespace dualmesh;
+using namespace meshable;
+using namespace pager_app;
+class Adapter final : public IProtocol {
+public:
+    // Explicit synthetic admission: this adapter cannot emit RF.
+    std::uint32_t tx_epoch() const noexcept override { return 1; }
+    Error admit_tx(const Message&) noexcept override { return Error::none; }
+
+    Network n_;
+public:
+    bool running{}, fail_stop{}; unsigned submissions{}; Error next_submit{Error::none}; bool incoming{}; unsigned service_calls{};
+    explicit Adapter(Network n):n_(n){}
+    Network network() const noexcept override { return n_; }
+    bool start() noexcept override { running=true; return true; }
+    bool stop() noexcept override { if(fail_stop)return false; running=false;return true; }
+    ServiceState service(DecodedMessage& d) noexcept override {++service_calls;if(!incoming)return ServiceState::idle;incoming=false;d.sender.assign("p");d.text.assign("during TX deferral");return ServiceState::received;}
+    Error submit(const Message&) noexcept override { ++submissions;if(next_submit!=Error::none){auto e=next_submit;next_submit=Error::none;return e;}return running?Error::none:Error::offline; }
+};
+class Port final : public pager_power::RegisterIo, public pager_gauge::WordReader {
+public:
+    bool read(std::uint8_t reg,std::uint8_t& value) noexcept override { value=reg==0x14?2:reg==4?10:0;return true; }
+    bool write(std::uint8_t,std::uint8_t) noexcept override { return false; }
+    bool read(std::uint8_t reg,std::uint8_t& lo,std::uint8_t& hi) noexcept override {
+        unsigned value=0;
+        switch(reg) { case 0x0a:value=8;break;case 0x3a:value=32;break;case 8:value=3900;break;case 6:value=2981;break;case 0x10:value=750;break;case 0x12:value=1500;break;case 0x2c:value=50;break; }
+        lo=value&255;hi=value>>8;return true;
+    }
+};
+class Alert final : public MessageAlert {
+public:
+    unsigned count{}, services{}; bool fail{}; Network last{};
+    void service() noexcept override { ++services; }
+    void set_muted(bool) noexcept override {}
+    bool request(Network n) noexcept override { ++count;last=n;return !fail; }
+};
+class Tone final : public TonePort {
+public:
+    unsigned starts{}, polls{};bool start_fail{};ToneState state{ToneState::playing};Network last{};
+    bool start(Network n) noexcept override {++starts;last=n;return !start_fail;}
+    ToneState poll() noexcept override {++polls;return state;}
+    bool cancel() noexcept override {return true;}
+};
+int main(){
+    Adapter mt(Network::meshtastic),mc(Network::meshcore);MessagingService messages(mt,mc);Inbox inbox;Port port;
+    pager_monitor::Monitor monitor(port,port);Workspace workspace;workspace.set_recording(true);Shell shell(messages,inbox,monitor,&workspace);Controller controls(shell);Alert alert;
+    Runtime runtime(shell,controls,messages,inbox,alert);
+    auto tap=[&](Action a){auto result=controls.key(1,true,a);controls.key(1,false,a);return result;};
+    CHECK(runtime.tick(0).power==pager_monitor::Poll::sampled);
+    CHECK(controls.rotate(false)==ActionResult::accepted && controls.focus_index()==home_items-1);
+    CHECK(tap(Action::select)==ActionResult::accepted && controls.energy().mode==EnergyMode::saver);
+    CHECK(tap(Action::select)==ActionResult::accepted && controls.energy().mode==EnergyMode::normal);
+    CHECK(controls.energy().mode==EnergyMode::normal && controls.energy().screen && controls.energy().keyboard_light && controls.energy().optional_work);
+    CHECK(shell.open(Screen::networks)&&shell.select(Network::meshtastic)==Error::none);
+    CHECK(tap(Action::toggle_saver)==ActionResult::accepted);runtime.tick(0);
+    CHECK(controls.energy().mode==EnergyMode::saver&&!controls.energy().keyboard_light&&!controls.energy().optional_work);
+    CHECK(std::string_view(make_frame(shell,controls,0).lines[0].data()).find("ENERGY SAVER ON")!=std::string_view::npos);
+    runtime.tick(14999);CHECK(controls.awake());runtime.tick(15000);CHECK(!controls.awake());
+    CHECK(make_frame(shell,controls,15000).blank);
+    for(auto n:{Network::meshtastic,Network::meshcore}){
+        CHECK(shell.select(n)==Error::none);
+        for(auto mode:{EnergyMode::saver,EnergyMode::normal}){
+            if(controls.energy().mode!=mode){CHECK(tap(Action::select)==ActionResult::consumed);CHECK(tap(Action::toggle_saver)==ActionResult::accepted);controls.sleep();}
+            CHECK(!controls.awake()&&controls.energy().messaging&&controls.energy().message_sound);
+            const auto queued=messages.enqueue(n,"peer","queued");CHECK(queued.error==Error::none);
+            const auto received=runtime.receive(n,"peer","received");CHECK(received.error==Error::none&&received.alert_accepted&&alert.last==n);
+            auto tick=runtime.tick(16000);CHECK(tick.processed&&tick.outcome.id==queued.id&&tick.outcome.delivery==Delivery::submitted);
+            CHECK(!controls.awake()&&messages.active_network()==n);
+        }
+    }
+    CHECK(alert.count==4 && inbox.pending()==4 && alert.services>=7 && workspace.history_size()==4);
+    alert.fail=true;CHECK(runtime.receive(Network::meshcore,"peer","retained").error==Error::none&&runtime.alert_failures()==1&&inbox.pending()==5);
+    CHECK(runtime.receive(Network::meshcore,"","bad").error==Error::invalid&&alert.count==5);
+    for(std::size_t i=inbox.pending();i<inbox_capacity;++i)CHECK(runtime.receive(Network::meshcore,"p","q").error==Error::none);
+    const auto full=runtime.receive(Network::meshcore,"p","full");
+    CHECK(full.error==Error::full&&!full.alert_accepted&&full.archive==ArchiveResult::rejected&&alert.count==inbox_capacity+1&&workspace.history_size()==history_capacity&&workspace.dropped()==1&&inbox.rejected()==1);
+    // Archive and alert can still succeed independently while inbox is saturated.
+    workspace.clear_history();alert.fail=false;
+    const auto retained=runtime.receive(Network::meshcore,"p","archived despite full inbox");
+    CHECK(retained.error==Error::full&&retained.alert_accepted&&retained.archive==ArchiveResult::retained&&workspace.history_size()==1&&inbox.rejected()==2&&!controls.awake());
+    workspace.set_recording(false);const auto disabled=runtime.receive(Network::meshcore,"p","no archive");
+    CHECK(disabled.error==Error::full&&disabled.alert_accepted&&disabled.archive==ArchiveResult::disabled&&workspace.history_size()==1&&inbox.rejected()==3);
+    const auto bad=runtime.receive(Network::meshcore,"","bad");CHECK(bad.error==Error::invalid&&bad.archive==ArchiveResult::not_attempted&&!bad.alert_accepted&&inbox.rejected()==3);
+    workspace.set_recording(true);for(std::size_t i=workspace.history_size();i<history_capacity;++i)CHECK(workspace.add_history(HistoryKind::received,Network::meshcore,"p","fill"));
+    CHECK(tap(Action::toggle_saver)==ActionResult::consumed&&controls.awake()); // wake is not toggle
+    CHECK(std::string_view(make_frame(shell,controls,16000).lines[1].data()).find("Miss:3")!=std::string_view::npos);
+    CHECK(shell.open(Screen::diagnostics));CHECK(std::string_view(make_frame(shell,controls,16000).lines[6].data())=="RX not retained in inbox: 3");
+    const auto before=controls.energy().mode;CHECK(tap(Action::toggle_saver)==ActionResult::accepted&&controls.energy().mode!=before);
+    CHECK(tap(Action::toggle_saver)==ActionResult::accepted&&controls.energy().mode==EnergyMode::normal);
+    runtime.tick(17000);runtime.tick(76999);CHECK(controls.awake());runtime.tick(77000);CHECK(!controls.awake());
+    CHECK(shell.compose(Network::meshcore)&&shell.set_destination(std::string(80,'D'))&&shell.set_text(std::string(160,'M'))&&shell.review());
+    CHECK(tap(Action::confirm)==ActionResult::consumed&&shell.status().screen==Screen::review&&messages.pending()==0);
+    const auto frame=make_frame(shell,controls,77000);CHECK(!frame.blank&&std::string_view(frame.lines[4].data()).size()==60&&std::string_view(frame.lines[5].data()).size()==20&&std::string_view(frame.lines[9].data()).size()==40);
+    CHECK(tap(Action::toggle_saver)==ActionResult::accepted&&shell.status().screen==Screen::review);
+    CHECK(tap(Action::screen_off)==ActionResult::accepted&&!controls.awake());
+    CHECK(tap(Action::confirm)==ActionResult::consumed&&messages.pending()==0);
+    CHECK(tap(Action::confirm)==ActionResult::accepted&&messages.pending()==1);
+    runtime.tick(78000);runtime.tick(77999);CHECK(controls.energy_clock_fault());runtime.tick(UINT64_MAX);CHECK(controls.awake());
+    Frame sanitized{};sanitized.put(0,"a\x1b" "b");CHECK(std::string_view(sanitized.lines[0].data())=="a?b");
+    CHECK(messages.shutdown()==Error::none);
+    // Alert scheduler receives and services requests with the screen off; it does
+    // not alter the inbox on queue overflow or audio backend failure.
+    Tone tone;AlertQueue sounds(tone);Runtime audio_runtime(shell,controls,messages,inbox,sounds);
+    IncomingMessage old{};while(inbox.pop(old)){}
+    controls.sleep();
+    for(std::size_t i=0;i<AlertQueue::capacity;++i)CHECK(audio_runtime.receive(i%2?Network::meshcore:Network::meshtastic,"p","a").alert_accepted);
+    auto overflow=audio_runtime.receive(Network::meshcore,"p","retained");CHECK(overflow.error==Error::none&&!overflow.alert_accepted&&audio_runtime.alert_failures()==1);
+    CHECK(inbox.pending()==AlertQueue::capacity+1);
+    audio_runtime.tick(78000);CHECK(sounds.active()&&tone.starts==1&&tone.last==Network::meshtastic&&!controls.awake());
+    audio_runtime.tick(78001);CHECK(tone.polls==1&&tone.starts==1);
+    tone.state=ToneState::finished;audio_runtime.tick(78002);CHECK(!sounds.active());
+    audio_runtime.tick(78003);CHECK(sounds.active()&&tone.last==Network::meshcore);
+    tone.state=ToneState::failed;audio_runtime.tick(78004);CHECK(sounds.failures()==1&&!sounds.active());
+    tone.start_fail=true;audio_runtime.tick(78005);CHECK(sounds.failures()==2&&!sounds.active());
+    CHECK(inbox.pending()==AlertQueue::capacity+1&&workspace.dropped()>0);
+    CHECK(messages.activate(Network::meshcore)==Error::none);
+    auto delayed=messages.enqueue(Network::meshcore,"peer","deferred");
+    mc.next_submit=Error::busy;mc.incoming=true;
+    const auto calls=mc.service_calls, notifications=alert.count, service=alert.services;
+    const auto deferred=runtime.tick(78006);
+    CHECK(deferred.transmit==PumpState::deferred&&!deferred.processed&&deferred.outcome.id==delayed.id&&deferred.protocol==ServiceState::received);
+    CHECK(messages.pending()==1&&mc.service_calls==calls+1&&alert.count==notifications+1&&alert.services==service+1&&!controls.awake());
+    mc.next_submit=Error::uncertain;mc.fail_stop=true;
+    const auto unknown=runtime.tick(78007);
+    CHECK(unknown.processed&&unknown.transmit==PumpState::completed&&unknown.outcome.delivery==Delivery::uncertain&&messages.release_pending()&&messages.pending()==0);
+    const auto attempts=mc.submissions;
+    CHECK(runtime.tick(78008).transmit==PumpState::idle&&mc.submissions==attempts);
+    CHECK(tap(Action::select)==ActionResult::consumed&&shell.open(Screen::diagnostics));
+    CHECK(std::string_view(make_frame(shell,controls,78008).lines[9].data()).find("uncertain; not retried")!=std::string_view::npos);
+    mc.fail_stop=false;CHECK(messages.shutdown()==Error::none);
+    std::cout<<"Energy/display/alert runtime contract passed\n";return EXIT_SUCCESS;
+}

@@ -1,0 +1,19 @@
+# startup-packet
+record: dualmesh.startup-packet
+review_state: inspected; human review pending
+
+Read AGENTS.md, then exact order in [index](index.uai), all hot records and protected anchors; scan both intake buckets and inspect actual source, tests, tools and authority. Current state: [progress](progress.uai); current evidence: [Distributed hardware memory evidence](../docs/long-term-memory/reports/regional-admission-proof.md#validation). Product compass: [Totem](totem.uai); SD-first and initialization requirements: [constraints](constraints.uai). G0 embedded compile and G1 safe board bootstrap are blockers; no flash/boot, format or deployment. Retrieve relevant durable sections via [ledger](long-term-memory.uai), not old reports as current truth. Work scope: [next actions](next-actions.uai), [recursive prompt](next-recursive-prompt.uai).
+
+Both original corpora are preserved; retrieve relevant sections through [research routing](../docs/long-term-memory/research/distributed-research-map.md#coverage-registry) and owning typed records. Semantic review remains incomplete.
+
+Research coverage is distributed, not a single summary: [coverage registry](../docs/long-term-memory/research/distributed-research-map.md#coverage-registry); maintain owning records and direct source links on every round.
+
+Owner completion protocol active: [Owner continuity protocol](../docs/long-term-memory/research/owner-continuity-protocol.md#1-mandatory-startup-and-authority); [Section ledger](../docs/long-term-memory/research/section-coverage-ledger.md#section-registry) (357 spans; 153 focused, remaining semantic review open). Do not treat counts as comprehension.
+
+New hardware intake H01–H10: [exact manifest](../docs/long-term-memory/research/hardware-originals-manifest.md#exact-byte-inventory) and [section ledger](../docs/long-term-memory/research/hardware-section-ledger.md#section-registry). Consult these before board, radio, power or portability work. The eight-report corpus remains unchanged; all new non-Pager targets research-only.
+
+Before board/power/input/installation work, follow [focused hardware routes](../docs/long-term-memory/research/distributed-research-map.md#focused-hardware-memory-routes) to the typed owner and exact original. Do not skip unreviewed relevant spans.
+
+Follow [focused engineering section routes](../docs/long-term-memory/research/distributed-research-map.md#focused-engineering-section-routes) as well as curated routes; inspect original spans and qualification fields.
+
+Current H10 regional admission evidence: [regional admission proof](../docs/long-term-memory/reports/regional-admission-proof.md#implemented-contracts). Synthetic host contract only; unresolved national rules, exact RF hardware, pinned protocol behavior and physical acceptance remain TX blockers.

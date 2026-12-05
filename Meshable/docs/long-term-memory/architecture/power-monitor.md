@@ -1,0 +1,15 @@
+# Flagship power-monitor service
+
+## Implemented host contract
+
+CAP-03/CAP-04: [Monitor](../../../firmware/boards/lilygo/tlora-pager-lr1121/power/power_monitor.hpp) composes the existing read-only charger inspection and gauge snapshot reader. One cooperative caller supplies a 64-bit monotonic millisecond timestamp at poll start and for each view. First poll is immediate; subsequent polls are limited to one per 1000 ms, without catch-up bursts. At age >=5000 ms both observations become stale and values are hidden. These timings are provisional UI policy, not hardware safety or power-budget requirements. A backward timestamp on either poll or view latches clock_error until service recreation; no further reads or values. A valid clock must extend any underlying 32-bit tick counter. At most three charger and twelve gauge read calls per due poll; no writes or transport retries. Caller must bound I/O latency and serialize access; the class is not a scheduler or thread-safe arbiter.
+
+Each source is independent: a failed gauge read discards the previous battery sample immediately; a charger mismatch/error is exposed separately even if gauge data is valid. Charger fresh means only the inhibited configuration matched at inspection, not electrically safe or permission to enable charge. Charger failed includes a mismatch or read failure, not a claim that the charger has physically failed. Both source observations are non-atomic and age from poll start. A view is a point-in-time copy; UI must reacquire it to maintain freshness. Raw gauge current direction (positive/negative/zero) does not establish USB presence, charger mode or guaranteed runtime. No inferred battery percentage, no conversion to a safety signal, no hardware control.
+
+## Integration and acceptance
+
+Keep one board-owned service independent of network selection, usable for the status bar, power monitor and local diagnostics across offline, MeshCore, Meshtastic and switch/recovery states. The current code has no UI or protocol integration; independence is a design boundary, not a tested physical cross-network claim. UI must distinguish unknown, failed, stale, and fresh values and show gauge-reported warnings; charge indication needs independent charger status and USB evidence. No persistence, remote telemetry or low-battery shutdown action. Tune cadence and freshness after measuring bus contention and power consumption. Before physical boot, G0/G1 remain mandatory: [charger gate](charger-bootstrap.md#remaining-physical-safety-gate). Exact gauge/charger electrical behavior, reset/watchdog effects, transport and real time source remain unverified. See [fuel gauge](fuel-gauge.md#ui-and-cross-network-acceptance) and [flagship strategy](../decisions/flagship-capabilities.md#cross-network-acceptance).
+
+Back: [architecture](../../../.uai/architecture.uai), [ledger](../../../.uai/long-term-memory.uai).
+
+Current 0.1.15: composed into the [flagship Shell](pager-integration.md#implemented-host-contract) and compile-only sketch with deliberately unattached read port. Terminal simulation renders synthetic values; no physical observation or charger authorization.

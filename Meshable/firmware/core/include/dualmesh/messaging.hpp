@@ -1,0 +1,105 @@
+#pragma once
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <string_view>
+#include <optional>
+
+namespace dualmesh {
+enum class Network : std::uint8_t { meshtastic, meshcore };
+enum class Error : std::uint8_t { none, invalid, offline, full, transport, exhausted, busy, uncertain };
+enum class Delivery : std::uint8_t { queued, submitted, failed, deferred, uncertain };
+enum class PumpState : std::uint8_t { idle, deferred, completed };
+constexpr std::size_t max_address = 80, max_text = 160, queue_capacity = 16;
+constexpr bool valid_network(Network n) noexcept {
+    return n == Network::meshtastic || n == Network::meshcore;
+}
+
+template<std::size_t N> struct FixedText {
+    std::array<char,N> bytes{};
+    std::size_t length{};
+    bool assign(std::string_view value) noexcept {
+        if (value.empty() || value.size() > N || value.find('\0') != std::string_view::npos) return false;
+        for (std::size_t i=0;i<value.size();++i) bytes[i]=value[i];
+        length=value.size(); return true;
+    }
+    std::string_view view() const noexcept { return {bytes.data(),length}; }
+};
+struct Message {
+    std::uint32_t id{};
+    Network network{};
+    FixedText<max_address> destination;
+    FixedText<max_text> text;
+    std::uint32_t tx_epoch{}; // volatile authorization, never restored
+};
+// Adapter output is already decoded; sender/text validated before inbox insertion.
+struct DecodedMessage { FixedText<max_address> sender; FixedText<max_text> text; };
+enum class ServiceState { idle, received, fault };
+struct Receipt { std::uint32_t id{}; Error error{Error::none}; };
+struct Outcome { std::uint32_t id{}; Delivery delivery{}; Error error{}; };
+
+// Single-owner cooperative event loop. No adapter may retain a Message reference.
+// start() success means acquired. Failure may leave ownership uncertain.
+// stop() is idempotent, even after partial/failed start; true confirms no lease.
+// A false stop blocks further starts/submissions until explicit shutdown succeeds.
+// Adapters must outlive the service. A physical arbiter must enforce exclusivity
+// independently; destruction is best-effort, not a hardware recovery guarantee.
+// submit() is one bounded admission attempt. Error::none means accepted by
+// the adapter, NOT delivered over RF. Error::busy means provably no acceptance,
+// no transmission, and no retained copy; a later attempt is safe. Error::uncertain
+// means acceptance/transmission cannot be ruled out: do not retry, stop adapter.
+// All other documented errors mean definitive rejection without retained work.
+// In particular, an ambiguous physical transport failure MUST be uncertain,
+// not transport or busy. Invalid enum values are treated as uncertain.
+class IProtocol {
+public:
+    virtual ~IProtocol() = default;
+    virtual Network network() const noexcept = 0;
+    virtual bool start() noexcept = 0;
+    virtual bool stop() noexcept = 0;
+    // Default denies TX; a future physical adapter must bind all emission paths.
+    virtual std::uint32_t tx_epoch() const noexcept { return 0; }
+    virtual Error admit_tx(const Message&) noexcept { return Error::invalid; }
+    // Called before checked stop after ambiguous admission/submission; gate must latch.
+    virtual void tx_uncertain() noexcept {}
+    virtual Error submit(const Message&) noexcept = 0;
+    // One bounded cooperative service step, including native timers/ACKs.
+    // Fault triggers explicit shutdown; idle may still have serviced timers.
+    virtual ServiceState service(DecodedMessage&) noexcept = 0;
+};
+class MessagingService final {
+public:
+    MessagingService(IProtocol& a, IProtocol& b) noexcept;
+    ~MessagingService() { (void)shutdown(); }
+    MessagingService(const MessagingService&)=delete;
+    MessagingService& operator=(const MessagingService&)=delete;
+    Error activate(Network n) noexcept;
+    // Call explicitly and check the result before destroying or replacing the service.
+    Error shutdown() noexcept;
+    Receipt enqueue(Network n, std::string_view destination, std::string_view text) noexcept;
+    // Idle leaves result untouched. Deferred reports an attempt but retains FIFO.
+    // Completed removes exactly one item; uncertain completion is never retried.
+    PumpState pump_step(Outcome& result) noexcept;
+    bool pump(Outcome& result) noexcept { return pump_step(result)==PumpState::completed; }
+    std::optional<Outcome> last_attempt() const noexcept { return last_attempt_; }
+    ServiceState service_active(Network& source, DecodedMessage& decoded) noexcept;
+    bool queued_at(std::size_t index, Message& result) const noexcept;
+    bool find_queued(std::uint32_t id, Message& result) const noexcept;
+    bool cancel(std::uint32_t id) noexcept; // Only queued messages; never retracts a submission.
+    std::size_t pending(Network n) const noexcept;
+    std::size_t pending() const noexcept { return count_; }
+    std::optional<Network> active_network() const noexcept {
+        return online() ? std::optional<Network>{active_->network()} : std::nullopt;
+    }
+    bool online() const noexcept { return active_ != nullptr && !release_pending_; }
+    bool release_pending() const noexcept { return release_pending_; }
+private:
+    IProtocol* find(Network n) const noexcept;
+    void erase(std::size_t index) noexcept;
+    IProtocol& a_; IProtocol& b_; IProtocol* active_{};
+    bool release_pending_{};
+    std::optional<Outcome> last_attempt_{};
+    std::array<Message,queue_capacity> queue_{};
+    std::size_t count_{}; std::uint32_t next_id_{1};
+};
+} // namespace dualmesh

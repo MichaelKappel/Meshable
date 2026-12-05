@@ -1,0 +1,134 @@
+# Meshable OS — v0.1.45 development handoff
+
+Meshable (formerly DualMesh OS) is the umbrella brand; Meshable OS is the firmware, Meshable Core the portable messaging engine, and Meshable Flash the web installer. Meshable Flash is official-release-first; portal 0.1.11 verifies the locked release API with retry and explicit failure states, and supports private application-only build retention. The full Pager reports and delivery gates are retained; The earlier radio lifecycle release-failure contract remains; the host-only charger prototype remains unchanged. Local file verification and complete three-part compile-only preflight are separate advanced tools; private password-protected admin stores candidate packages without publication or flashing. Diagnostic source is 0.1.45; host-tested board/application integration. Internal C++ names and UAIX record IDs remain stable.
+
+**Independent communications. Multiple platforms. One operating system.**
+
+Meshable OS is a standalone, offline-first LoRa mesh communications operating system for an expanding ecosystem of handhelds, wearables, portable communicators and embedded devices. Native MeshCore and Meshtastic are primary development objectives. The LILYGO T-LoRa Pager LR1121 (ESP32-S3) is the initial flagship development platform, not the exclusive hardware target. New platforms must extend reach without reducing flagship features. Primary deployment target: https://meshable.org (registration reported by operator; operator reported using the new installer; live version and TLS not independently verified). Legacy site https://mesh.builttoresist.com was reported working earlier. Spaceship hosting and MySQL when persistent storage is needed remain the plan. This private GitHub-import preparation is not public release authorization.
+
+## What's working
+- Regional admission candidate: volatile authorization epoch at messaging submit boundary, default-denied physical interface, synthetic-only profile/rule checks and bounded SF7–12 airtime model. No actual RF rules or regional menu. See [regional evidence](docs/long-term-memory/reports/regional-admission-proof.md#implemented-contracts).
+- C++17 messaging service, bounded outbound queue, validated inputs, explicit adapter lifecycle and manual network switching, pending-message cancellation and per-network queue counts. The native simulator uses fake adapters only.
+- Python WSGI portal with device catalog, release API, portal version endpoint `/api/v1/status` and health endpoints. HTML/CSS and vanilla JavaScript with no third-party runtime dependencies. Dedicated device-first installer, recovery and release pages; no published versions, passive capability checks, same-origin catalog lookup with retry and a preparation checklist without USB access. The optional `/tools/file-check` page calculates local SHA-256; no upload.
+- Bounded volatile incoming-message FIFO for already-decoded messages; stable local IDs, cross-network rotary browsing, ASCII filtering, explicit dismissal and reply-to-draft. No sender authentication or native RF support.
+- Compile-only ESP32-S3 diagnostic sketch that exercises messaging, application controller and intentionally unattached SDK-facing power ports using fake protocol adapters, tested with a host Arduino stub; actual ESP32 compilation and physical testing pending. See the [board guide](firmware/boards/lilygo/tlora-pager-lr1121/README.md).
+- Native C++ contract checks and standard-library Python tests.
+
+## Run locally
+Requires CMake 3.20+, a C++17 compiler and Python 3.10+.
+
+```sh
+cmake -S . -B build
+cmake --build build
+ctest --test-dir build --output-on-failure
+./build/dualmesh_simulator
+```
+
+On Windows with multi-config generators, add `--config Release` to build, `-C Release` to ctest, and run `build/Release/dualmesh_simulator.exe`.
+
+```sh
+cd backend
+python -m unittest discover -s tests -v
+python run.py
+```
+
+Open http://127.0.0.1:8000/install. Optional local checks: from the repository root run `node backend/tests/check_installer.js`, `node backend/tests/check_file.js` and `python tools/check_browser.py` (Playwright/Chromium, if installed and permitted). The local server is not for public deployment.
+
+## Compile-only diagnostic
+On a development machine with Arduino CLI and Espressif core 3.3.0 installed, run `python tools/compile_probe.py --receipt ../dualmesh-compile-receipt.json`. The wrapper stages the canonical core and board application/power/bus/display/audio/input sources into a temporary Arduino library, requires a nonempty app binary within the 3 MiB candidate partition and discards it by default; the optional receipt records source and app hashes, not release approval. No upload; see the board guide. Verify a returned receipt against this checkout with `python tools/verify_compile_receipt.py ../dualmesh-compile-receipt.json`. An optional `--application` argument compares a separately retained local app file. A consistent receipt is not independently authenticated compiler evidence or approval. Run `python -m unittest discover -s tools -p "test_*.py"` to test the wrapper without Arduino CLI.
+
+To retain the application-only diagnostic privately, use `python tools/compile_probe.py --receipt ../meshable-receipt.json --application ../meshable-diagnostic.bin`, then `python tools/verify_compile_receipt.py ../meshable-receipt.json --application ../meshable-diagnostic.bin`. Outputs must be distinct new paths outside the source tree. No flash layout or release approval is implied; do not upload or flash this file.
+
+## Source layout
+- `firmware/core/`: portable message queue and protocol interface.
+- `firmware/protocols/`: future real protocol adapters.
+- `firmware/boards/`: first physical target and bring-up requirements.
+- `simulator/`: native simulation only.
+- `backend/`: read-only portal, WSGI entry point and tests.
+- `docs/`: scope, architecture and next steps.
+
+## Boundaries and limitations
+No embedded compilation or physical test yet. No actual radio driver, protocol encoding/decoding, RF receive path, encryption, physical pager GUI, flashable binary or USB flasher is implemented. A simulated submission is not an RF transmission or delivery acknowledgement. The live outgoing queue and inbox are volatile; separate explicitly saved preferences, opt-in archive, contacts and draft records persist in the desktop SD surrogate. No automatic replay, authentication, deduplication or real RF receive adapter yet. Manual switching only; no hybrid or bridge. The first physical target is in development, not supported for installation. Operator reports using the Meshable installer at the new domain after a Passenger startup error; the live version and hosting configuration are not independently verified. No deployment was performed by this agent. No MySQL connection has been tested. Optional authenticated private candidate intake exists; no public release writes or flashing endpoints. The portal cannot flash a device. The owner has selected GPLv3 as the intended license for project-owned software. Rights, dependencies and third-party research redistribution remain subject to review before public release; see [Licensing](LICENSING.md).
+
+See `docs/architecture.md` and `backend/DEPLOY.md`.
+
+## AI handoff and distribution
+Read [AGENTS.md](AGENTS.md) and the [human memory guide](.uai/readme.human). See the [distribution plan](docs/long-term-memory/decisions/distribution.md) and [engineering practices](docs/long-term-memory/architecture/engineering.md). The full source ZIP is private handoff material; deploy only the separate website ZIP. Run `python tools/verify_handoff.py` and `python tools/package.py --output /tmp/meshable-packages` from the repository root.
+
+## Hardware research and next delivery gates
+See [full report index](docs/long-term-memory/index.md), [evidence review](docs/long-term-memory/research/pager-evidence-review.md#hardware-safety), and [hardware roadmap](docs/long-term-memory/architecture/pager-roadmap.md#stage-gates). The current diagnostic is compile-only: it does not initialize the charger. Do not boot it on a physical Pager until safe PMIC configuration and recovery are established. Portal 0.1.11 adds private signed candidate review; no deployment performed.
+
+## Charger prototype
+See [host contract](docs/long-term-memory/architecture/charger-bootstrap.md#implemented-host-contract) and [remaining safety gate](docs/long-term-memory/architecture/charger-bootstrap.md#remaining-physical-safety-gate). The candidate register-write routine is not invoked by the diagnostic. The read-only observation code is included, with transport unattached. No physical boot or flash.
+
+## Radio lifecycle reliability
+See [contract and failure paths](docs/long-term-memory/architecture/radio-lifecycle.md#contract-and-failure-paths). A failed stop or partial startup blocks further activation and submissions until explicit confirmed shutdown; queued messages are retained. TX busy now retains the exact queued head; uncertain admission removes that ID without retry and requests checked stop. Network menu includes a queue-only outbox with reviewed exact-ID cancellation; last-attempt diagnostics do not imply delivery. See [TX evidence](docs/long-term-memory/reports/tx-backpressure-outbox-proof.md#implemented-contracts). This does not establish actual radio safety or hardware interoperability.
+
+## Flagship product principle
+
+The owner-directed [Totem](.uai/totem.uai) makes complete Pager hardware enablement the product destination. See the [capability inventory and network acceptance strategy](docs/long-term-memory/decisions/flagship-capabilities.md#capability-inventory). Portal now 0.1.11; diagnostic 0.1.45.
+
+## Fuel gauge
+
+Read-only BQ27220 snapshot prototype, host-tested, not connected to hardware. See [contract](docs/long-term-memory/architecture/fuel-gauge.md#implemented-host-contract).
+
+## Power monitor
+
+Read-only board-local service combines charger inspection and gauge data, suppresses stale samples and rejects clock rollback. [Host contract](docs/long-term-memory/architecture/power-monitor.md#implemented-host-contract); host application integration via Shell; actual hardware and graphical renderer remain unverified.
+
+## Flagship application integration
+
+Read the [integration specification](docs/long-term-memory/architecture/pager-integration.md#implemented-host-contract) and [validation report](docs/long-term-memory/reports/pager-integration-proof.md#validation). The Pager shell and logical input controller implement network-bound drafts, review/confirm, inbox, network selection and power views. The real SDK-facing Wire read adapter is intentionally unattached in the compile-only diagnostic. No device I/O.
+
+Run the actual application in a native terminal (synthetic data only): `./build/meshable_pager_simulator` (Windows: `build/Release/meshable_pager_simulator.exe` for multi-config generators). Type `help` for commands. For a basic scenario, enter `networks`, `mc`, `compose mt`, `to peer`, `text Hello`, `review`, `confirm`, `networks`, `mt`, `pump`, `power`, `quit`. Submission is not delivery.
+
+Complete local verification: `python tools/check_project.py`. On a development host with the pinned SDK, `python tools/check_project.py --embedded --evidence-dir /path/to/existing/private-directory` requires a real compile and verifies the retained private receipt/application. Optional `--browser` requires a real browser smoke test. All retained evidence paths must be new and outside source. No flash or deploy.
+
+## Screen-off messaging and Energy Saver
+
+The owner-directed [Totem](.uai/totem.uai) makes screen-off messaging and sounds, conspicuous Saver and easy reversal core requirements. [Host energy/runtime contract](docs/long-term-memory/architecture/energy-saver.md#implemented-host-contract). Native commands: `saver`, `screen-off`, `wake`, `tick`, `frame`; `receive mt peer hello` injects synthetic decoded input while display off; `tick` pumps and services tone requests. No physical audio/display or measured power savings; no physical boot. [Physical acceptance](docs/long-term-memory/architecture/energy-saver.md#physical-integration-and-acceptance).
+
+## Integrated display, PCM and adapter service
+
+[Current I/O contract](docs/long-term-memory/architecture/pager-io-integration.md#implemented-host-contract). Native RGB565 raster, bounded PCM alert generator, explicit input-event decoder and active adapter service path run against synthetic ports. The raster test can export a 480x222 PPM: `./build/test_pager_io /tmp/meshable-frame.ppm` (use a new private path outside source). Values are synthetic. No panel/codec/keyboard wiring is initialized. Do not flash the diagnostic.
+
+### SD-first device preferences (host)
+
+Use `./build/meshable_pager_simulator --state-dir /path/to/existing/private-directory` to simulate persistent SD state with local files. Commands: `settings`, `next`, `select`, `save`, `reload`, `frame`. Settings restore at startup, but network starts offline. No actual card or hardware. See [SD-first state](docs/long-term-memory/architecture/sd-first-state.md#product-directive). Do not flash the diagnostic.
+
+## SD workspace and initialization (host)
+
+The same private `--state-dir` supports opt-in `archive-on`, `contact mt peer Label`, `history`, `contacts`, `draft-save`, `draft-open`, `workspace-save`, and `workspace-status`. Explicit save persists the archive and draft; restart remains offline and does not replay any messages. Use synthetic content only; records are plaintext. Back up recognized state files while writers are stopped with `python tools/backup_state.py backup SOURCE EMPTY_BACKUP`, verify with `verify BACKUP`, restore with `restore BACKUP EMPTY_RESTORE`. No overwrite or automatic repair. [Workspace contract](docs/long-term-memory/architecture/sd-workspace.md#implemented-host-contract).
+
+Standalone contact UI (synthetic only): `contacts-view`, wheel via `next`, `select` an Add entry, `select` toggles network, `next` changes field, `type p` enters one character, `confirm` commits RAM. Existing contacts: `confirm` renames label, `select` composes a draft. Back cancels edits. `workspace-save` is a separate explicit SD-surrogate save; contact edits alone never persist or transmit. [Contact proof](docs/long-term-memory/reports/contact-editor-proof.md#implemented-contracts).
+
+Owner requires a user-facing offer to initialize incompatible/unformatted SD cards, not automatic formatting. Try the synthetic workflow `sd-demo unsupported`, `sd-review`, `sd-confirm ERASE SD` while offline; `sd-cancel` cancels. This does not format a card or touch a state directory. Physical SD detection, safe exclusive ownership, FAT32 formatter and LCD controls remain unbound. [Initialization policy](docs/long-term-memory/architecture/sd-workspace.md#owner-directed-sd-initialization).
+
+## Native workspace and SD media lease
+
+Native workspace/history/contacts navigation, reviewed initialization and explicit save requests remain. In 0.1.21 SDK-facing FS slots hold one verified owner lease across each full journal read/save, check identity around slot I/O and publish loaded data only after confirmed release. Preference saves require an observed baseline; reload explicitly after failed or stale writes. No physical mount or format. [Specification](docs/long-term-memory/architecture/workspace-ui-media-lease.md#implemented-host-contract).
+
+## Research-enabled handoff
+
+All 17 engineering and hardware research reports and both earlier user reports are preserved in the private archive. [Original inventory](docs/long-term-memory/research/originals-manifest.md#exact-byte-inventory); [integrated specification and backlog](docs/long-term-memory/research/integrated-engineering.md#dependency-ordered-backlog). Detailed verification remains open. The prior research integration round preserved the originals. Current 0.1.45 retains the native ESP-IDF compile-only candidate, source-verified pin map, detached I2C and VFS journal/session contracts with detached queued SPI transport, exFAT/card-layout inspection, offline raw reader, guarded SDSPI attach/CID/release, lease-qualified offline SPI reservation, detached SDK SPI2/SDSPI host lifecycle, read-only XL9555 snapshot and guarded logical prepared platform. Stale leases are rejected. Controller-owned focus metadata prevents untrusted text from selecting pixel rows. The inbox supports bounded cross-network browse, filter, exact decoded sender/network scope and reply-to-draft without activation or enqueue. Confirm opens sender scope in inbox; Back restores prior selection/query. History view supports read-only text filtering of at most 16 loaded RAM archive records; no disk search or canonical thread identity. Contact UI adds network-qualified creation and label-only rename; Confirm commits to RAM and explicit workspace save is required. Valid decoded RX rejected by inbox saturation still attempts opt-in RAM archive and notification; visible Miss count, separate results and no overwrite. No actual electrical owner or physical mount. Distributed topic and section coverage (79 curated engineering topics, 90 supplemental focused engineering sections and 37 focused hardware routes) is verified structurally, not comprehensive semantic ingestion. See [native migration](firmware/native-idf/README.md). Portal now includes optional authenticated private firmware candidate intake; no actual target compilation or physical operation yet.
+
+[Distributed research map](docs/long-term-memory/research/distributed-research-map.md#coverage-registry) · [Current development proof](docs/long-term-memory/reports/contact-editor-proof.md#validation).
+
+Section-level audit (not complete semantic ingestion): [coverage ledger](docs/long-term-memory/research/section-coverage-ledger.md#coverage-and-review-boundaries). The native candidate now includes read-only direct/single-primary exFAT layout discovery and detached offline SDK sector-read adapter; no mount/format or hardware authorization.
+
+Portal adds optional private signed candidate review and stored bundle revalidation. See [deployment](backend/DEPLOY.md#optional-signed-candidate-review). No production release or USB transport.
+
+Private one-file candidate preparation: [SDK build-host procedure](firmware/native-idf/README.md#one-file-private-admin-handoff). Upload the exact ZIP in `/admin`; it is not approved for flashing.
+
+## SD release recovery
+
+Native SDK-stub recovery now propagates a fault after electrical finish and preserves last attempted lifecycle stage. See [recovery proof](docs/long-term-memory/reports/sd-release-recovery-proof.md#validation). No physical or target validation. Website unchanged.
+
+FAT32 read-only geometry candidate checks are integrated in the existing raw session; no physical mount/format or writable support. [Proof](docs/long-term-memory/reports/fat32-candidate-proof.md#implemented-contracts).
+
+Nine hardware research reports preserved separately from the original eight engineering reports. See [hardware intake](docs/long-term-memory/research/hardware-originals-manifest.md#exact-byte-inventory) and [pin contract](docs/long-term-memory/reports/hardware-intake-pin-contract-proof.md#implemented-contracts). Additional models are not supported targets.
+
+
+## Community and repository
+
+Official repository: https://github.com/MichaelKappel/Meshable. See [contribution guidance](CONTRIBUTING.md), [governance](GOVERNANCE.md), [brand policy](TRADEMARKS.md), [security](SECURITY.md), [compatibility](COMPATIBILITY.md), and [third-party notices](THIRD_PARTY_NOTICES.md). For importing the complete private repository, see [GitHub import guide](GITHUB-IMPORT.md). The entire `.uai` memory and research are private development materials; do not make this checkout public without a separate owner and rights review.

@@ -1,0 +1,24 @@
+build/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.env
+.pio/
+*.bin
+meshable-prefs-a.bin
+meshable-prefs-b.bin
+
+# Keep private deployment credentials, signing material and local state outside Git.
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.der
+admin.json
+credentials.json
+secrets.json
+meshable-workspace-*.bin
+exports/

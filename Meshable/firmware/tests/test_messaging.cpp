@@ -1,0 +1,134 @@
+#include "dualmesh/messaging.hpp"
+#include <cstdlib>
+#include <iostream>
+#include <string>
+using namespace dualmesh;
+#define CHECK(x) do { if(!(x)){std::cerr << "Failed: " #x << " at " << __LINE__ << '\n';std::exit(1);} }while(false)
+struct Fake final:IProtocol {
+public:
+    // Explicit synthetic admission: this adapter cannot emit RF.
+    std::uint32_t tx_epoch() const noexcept override { return 1; }
+    Error admit_tx(const Message&) noexcept override { return Error::none; }
+
+    explicit Fake(Network n,int& owners):n(n),owners(owners){}
+    Network n; int& owners; bool fail_start{},partial_start{},fail_stop{},running{},fail_send{}; unsigned sends{},starts{},stops{}; Error next_submit{Error::none}; std::uint32_t last_id{};
+    Network network() const noexcept override{return n;}
+    bool start() noexcept override{CHECK(owners==0);++starts;if(fail_start && !partial_start)return false;running=true;++owners;return !fail_start;}
+    bool stop() noexcept override{++stops;if(fail_stop)return false;if(running){running=false;--owners;}return true;}
+    ServiceState service(DecodedMessage&) noexcept override {return ServiceState::idle;} // synthetic adapter
+    Error submit(const Message& m) noexcept override{CHECK(running && m.network==n);++sends;last_id=m.id;if(next_submit!=Error::none){auto e=next_submit;next_submit=Error::none;return e;}return fail_send?Error::transport:Error::none;}
+};
+int main(){
+    int owners=0; Fake mt(Network::meshtastic,owners),mc(Network::meshcore,owners);
+    {
+        MessagingService s(mt,mc); Outcome o{};
+        CHECK(!s.pump(o)); CHECK(s.enqueue(Network::meshcore,"","hi").error==Error::invalid);
+        CHECK(s.enqueue(Network::meshcore,"a",std::string(161,'x')).error==Error::invalid);
+        CHECK(s.enqueue(static_cast<Network>(9),"a","b").error==Error::invalid);
+        CHECK(s.enqueue(Network::meshcore,"a",std::string("a\0b",3)).error==Error::invalid);
+        auto a=s.enqueue(Network::meshcore,"a","first"),b=s.enqueue(Network::meshtastic,"b","second");
+        CHECK(a.error==Error::none && b.error==Error::none && a.id!=b.id);
+        CHECK(s.activate(Network::meshtastic)==Error::none && owners==1);
+        CHECK(s.activate(Network::meshtastic)==Error::none && owners==1);
+        CHECK(s.pump(o) && o.id==b.id && o.delivery==Delivery::submitted);
+        CHECK(!s.pump(o) && s.pending()==1);
+        mc.fail_start=true; CHECK(s.activate(Network::meshcore)==Error::transport && !s.online() && owners==0);
+        mc.fail_start=false; CHECK(s.activate(Network::meshcore)==Error::none && owners==1);
+        mc.fail_send=true; CHECK(s.pump(o) && o.id==a.id && o.delivery==Delivery::failed);
+        for(std::size_t i=0;i<queue_capacity;i++) CHECK(s.enqueue(Network::meshcore,"a","m").error==Error::none);
+        CHECK(s.enqueue(Network::meshcore,"a","overflow").error==Error::full);
+        CHECK(s.pending()==queue_capacity);
+        CHECK(s.pending(Network::meshcore)==queue_capacity);
+        CHECK(s.pending(Network::meshtastic)==0);
+        CHECK(!s.cancel(a.id) && !s.cancel(0));
+        // Full queue: cancel the second pending item, preserve FIFO and reclaim capacity.
+        CHECK(s.cancel(b.id+2));
+        CHECK(!s.cancel(b.id+2) && s.pending()==queue_capacity-1);
+        auto last=s.enqueue(Network::meshtastic,"a","replacement");
+        CHECK(last.error==Error::none && s.pending(Network::meshtastic)==1);
+        mc.fail_send=false;
+        CHECK(s.pump(o) && o.id==b.id+1);
+        CHECK(s.pump(o) && o.id==b.id+3);
+        CHECK(s.cancel(last.id) && s.pending(Network::meshtastic)==0);
+    }
+    CHECK(owners==0);
+    {
+        MessagingService s(mt,mc); Outcome out{};
+        auto queued=s.enqueue(Network::meshtastic,"a","preserve");
+        auto other=s.enqueue(Network::meshcore,"b","preserve too");
+        CHECK(s.activate(Network::meshtastic)==Error::none);
+        mt.fail_stop=true;
+        const auto starts=mc.starts, stops=mt.stops, sends=mt.sends;
+        CHECK(s.activate(Network::meshcore)==Error::transport);
+        CHECK(!s.online() && s.release_pending() && owners==1 && mt.running);
+        CHECK(mc.starts==starts && mt.stops==stops+1);
+        CHECK(s.activate(Network::meshtastic)==Error::transport);
+        CHECK(s.activate(Network::meshcore)==Error::transport);
+        CHECK(!s.pump(out) && mt.sends==sends && s.pending()==2);
+        CHECK(mt.stops==stops+1 && mc.starts==starts);
+        CHECK(s.shutdown()==Error::transport && s.release_pending() && owners==1);
+        mt.fail_stop=false;
+        CHECK(s.shutdown()==Error::none && !s.release_pending() && !s.online() && owners==0);
+        CHECK(s.shutdown()==Error::none);
+        CHECK(s.activate(Network::meshtastic)==Error::none);
+        CHECK(s.pump(out) && out.id==queued.id);
+        CHECK(s.activate(Network::meshcore)==Error::none);
+        CHECK(s.pump(out) && out.id==other.id);
+        CHECK(s.shutdown()==Error::none && owners==0);
+    }
+    {
+        MessagingService s(mt,mc); Outcome out{};
+        mc.fail_start=true; mc.partial_start=true; mc.fail_stop=true;
+        auto queued=s.enqueue(Network::meshcore,"a","pending");
+        const auto starts=mt.starts;
+        CHECK(s.activate(Network::meshcore)==Error::transport);
+        CHECK(s.release_pending() && !s.online() && owners==1 && mc.running);
+        CHECK(s.activate(Network::meshtastic)==Error::transport && mt.starts==starts);
+        CHECK(!s.pump(out) && s.pending()==1);
+        mc.fail_stop=false;
+        CHECK(s.shutdown()==Error::none && !s.release_pending() && owners==0);
+        // Failed start with a partial lease that can be cleaned up immediately.
+        CHECK(s.activate(Network::meshcore)==Error::transport && !s.release_pending() && owners==0);
+        mc.fail_start=false; mc.partial_start=false;
+        CHECK(s.activate(Network::meshcore)==Error::none);
+        CHECK(s.pump(out) && out.id==queued.id);
+        CHECK(s.shutdown()==Error::none);
+    }
+    CHECK(owners==0);
+    {
+        MessagingService s(mt,mc); Outcome out{};
+        CHECK(!s.last_attempt());
+        auto first=s.enqueue(Network::meshcore,"p","first");
+        auto other=s.enqueue(Network::meshtastic,"p","other");
+        auto second=s.enqueue(Network::meshcore,"p","second");
+        CHECK(s.activate(Network::meshcore)==Error::none);
+        for(int i=0;i<3;++i){
+            mc.next_submit=Error::busy;
+            CHECK(s.pump_step(out)==PumpState::deferred && out.id==first.id && out.delivery==Delivery::deferred && out.error==Error::busy);
+            CHECK(s.pending()==3 && mc.last_id==first.id && s.online() && s.last_attempt()->id==first.id);
+        }
+        // Busy means not accepted; cancellation is safe and does not submit the next item.
+        CHECK(s.cancel(first.id)&&s.pending()==2);
+        mc.next_submit=Error::busy;CHECK(!s.pump(out)&&out.id==second.id&&s.pending()==2);
+        mc.next_submit=Error::uncertain;mc.fail_stop=true;
+        CHECK(s.pump_step(out)==PumpState::completed&&out.id==second.id&&out.delivery==Delivery::uncertain&&out.error==Error::uncertain);
+        CHECK(!s.cancel(second.id)&&s.pending()==1&&s.release_pending()&&!s.online()&&owners==1);
+        const auto sent=mc.sends;
+        CHECK(s.pump_step(out)==PumpState::idle&&out.id==second.id&&mc.sends==sent);
+        CHECK(s.activate(Network::meshtastic)==Error::transport);
+        mc.fail_stop=false;CHECK(s.shutdown()==Error::none&&owners==0);
+        CHECK(s.activate(Network::meshtastic)==Error::none&&s.pump(out)&&out.id==other.id&&out.delivery==Delivery::submitted);
+        CHECK(s.activate(Network::meshcore)==Error::none&&!s.pump(out)&&mc.sends==sent);
+        // Invalid adapter results are uncertain, not successful or retriable.
+        auto invalid=s.enqueue(Network::meshcore,"p","invalid");
+        mc.next_submit=static_cast<Error>(255);
+        CHECK(s.pump_step(out)==PumpState::completed&&out.id==invalid.id&&out.delivery==Delivery::uncertain&&out.error==Error::uncertain);
+        CHECK(!s.online()&&!s.release_pending()&&owners==0&&s.pending()==0);
+        CHECK(s.last_attempt()->id==invalid.id);
+        CHECK(s.activate(Network::meshcore)==Error::none);
+        auto retriable=s.enqueue(Network::meshcore,"p","deferred then accepted");
+        mc.next_submit=Error::busy;CHECK(s.pump_step(out)==PumpState::deferred);
+        CHECK(s.pump_step(out)==PumpState::completed&&out.id==retriable.id&&out.delivery==Delivery::submitted&&s.pending()==0);
+    }
+    CHECK(owners==0); std::cout<<"Messaging contract checks passed\n";
+}

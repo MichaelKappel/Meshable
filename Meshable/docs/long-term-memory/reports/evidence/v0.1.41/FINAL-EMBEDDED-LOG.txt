@@ -1,0 +1,16 @@
++ python tools/build_native_idf.py --evidence-dir /tmp/m41/final-native
+Native compile failed or blocked: ESP-IDF is not installed/exported (IDF_PATH and idf.py required)
++ echo native_exit=1
+native_exit=1
++ python tools/compile_probe.py --receipt /tmp/m41/final-arduino/receipt.json --application /tmp/m41/final-arduino/probe.bin
+BLOCKED: arduino-cli not installed; see the board guide.
++ echo arduino_exit=2
+arduino_exit=2
++ python tools/prepare_native_candidate.py /tmp/m41/candidate
+Candidate preparation failed: Restrict the private work directory to mode 700
++ echo candidate_exit=1
+candidate_exit=1
++ ls -la /tmp/m41/candidate
+total 8
+drwxr-xr-x  2 root root 4096 Dec  5 21:10 .
+drwx------ 11 root root 4096 Dec  5 21:10 ..

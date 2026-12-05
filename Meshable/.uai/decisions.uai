@@ -1,0 +1,61 @@
+# decisions
+record: dualmesh.decisions
+review_state: inspected; human review pending
+
+Accepted owner intent: Meshable/meshable.org, standalone Meshtastic + MeshCore, portable core with LR1121 first, minimal dependencies, Spaceship root WSGI and MySQL only when necessary, GitHub deferred, official-release-first installer (no required file upload). Source/website separation; preserve stable internal IDs. [Distribution](../docs/long-term-memory/decisions/distribution.md#package-boundaries).
+
+Implementation choices pending review: C++17/CMake, Python stdlib, static catalog, locked installer, compile-only Arduino 3.3.0 candidate, optional application/receipt outside source. Prior proof reports remain authoritative for their historical slices. Superseded: React/FastAPI/PostgreSQL/Docker and expansive frameworks. This update: full reports under docs; compact typed memory and safety-first stage gates. Full hardware coverage is owner-directed product scope; specific color UI, battery, backlight, BLE sleep, sensor and OTA implementation proposals remain subject to review. No upstream code/license or hardware claim. [Roadmap](../docs/long-term-memory/architecture/pager-roadmap.md#stage-gates); [conflict review](../docs/long-term-memory/research/pager-evidence-review.md#evidence-conflicts).
+
+Charger candidate (review pending): 640 mA nominal charge-current configuration with charging inhibited, no physical transport, no watchdog changes. [Evidence and scope](../docs/long-term-memory/architecture/charger-bootstrap.md#evidence-and-scope).
+
+Current implementation choice, review pending: require confirmed adapter release and explicit recovery after uncertainty; keep queued messages and avoid automatic fallback. [radio lifecycle contract](../docs/long-term-memory/architecture/radio-lifecycle.md#contract-and-failure-paths).
+
+Owner directive: full available LR1121 Pager feature support across multiple networks is the defining product goal. This supersedes the prior view of extended hardware as merely optional product scope; sequencing and individual implementations remain subject to evidence and review. [flagship capability strategy](../docs/long-term-memory/decisions/flagship-capabilities.md#product-principle).
+
+Use gauge-reported SOC with explicit unknown readings; temperature source and USB/charge status remain separate evidence. [Fuel-gauge acceptance](../docs/long-term-memory/architecture/fuel-gauge.md#ui-and-cross-network-acceptance).
+
+Candidate UI cadence: 1000 ms minimum poll interval, 5000 ms freshness, latch backward clock; no charge permission from gauge or readback. Measure and tune before physical release. [Power-monitor contract](../docs/long-term-memory/architecture/power-monitor.md#implemented-host-contract).
+
+Current implementation choices pending review: network-bound drafts with distinct explicit confirmation; logical input wake/repeat gate; terminal renderer shares actual Shell; candidate Wire read port is detached and denies all data writes. No new production dependencies. Preserve physical lock. [Integration contract](../docs/long-term-memory/architecture/pager-integration.md#implemented-host-contract).
+
+Owner explicitly authorized Totem energy addition. Normal default unless restored preference; provisional 60 s/15 s idle thresholds, global shortcut + home toggle, visible ON/OFF, eight pending alert requests, no auto wake on ordinary RX. Preferences and logical PCM now implemented; physical shortcut, codec and optional rail gating pending; measured policy must retain communications. [Energy policy and runtime](../docs/long-term-memory/architecture/energy-saver.md#implemented-host-contract)
+
+I/O implementation: mandatory active adapter service before TX, malformed/fault triggers shutdown; panel failures isolated from messaging; one dirty RGB565 strip instead of full framebuffer, authored interim font; 16 kHz mono PCM tones in 128-sample offers; explicit volume 0 is separate from energy mode; input map externally supplied and loss quarantined. No physical settings approved. [I/O integration contract](../docs/long-term-memory/architecture/pager-io-integration.md#implemented-host-contract).
+
+Owner-directed persistence: SD-first persistent state; explicit Save/Reload; versioned two-slot settings journal and independent mute/brightness/backlight/volume/Saver preferences. Reserve internal flash for necessary boot/recovery/hardware-bound state, not fallback. [State categories](../docs/long-term-memory/architecture/sd-first-state.md#persistent-state-roadmap).
+
+Workspace choice (review pending): bounded opt-in plaintext archive, explicit save, separate two-slot journal, network-qualified labels and saved draft reopens editor only; no replay. Owner directs an initialization offer for incompatible/unformatted card, not automatic formatting. [Workspace contract](../docs/long-term-memory/architecture/sd-workspace.md#implemented-host-contract); [Initialization policy](../docs/long-term-memory/architecture/sd-workspace.md#owner-directed-sd-initialization)
+
+Native UI: navigation, explicit save draft and media confirmation UI; retain schema and plaintext warning, no implicit replay or formatting. [UI contract](../docs/long-term-memory/architecture/workspace-ui-media-lease.md#implemented-host-contract).
+
+Journal decision: one lease per whole operation, validate current media, defer publication of loaded state until confirmed release; preferences require explicit load/verified missing state before save and reject external record changes; never equate readback with physical durability. [Journal transaction contract](../docs/long-term-memory/architecture/journal-transaction.md#implemented-contract).
+
+Preserve all eight originals; native IDF 5.5.6 development candidate, QSPI, typed expander mapping, and XChaCha20-Poly1305 vault design selected. Keep existing inhibited charger candidate and no physical authorization; no GPL import or crypto implementation. Portal unchanged. [Native decisions](../docs/long-term-memory/research/native-migration-decisions.md#decision-dispositions).
+
+Accept narrow read-only exFAT candidate discovery via single primary MBR 07h or direct volume, and strict FAT32 candidate via single primary MBR 0Bh/0Ch or direct BPB. No GPT, blank or other filesystem classification from this parser; no format binding.
+
+Offline SD SDK host lifecycle separated from physical platform proof; no automatic power/reset after uncertainty. Keep FAT32 write target without claiming FAT16 or exFAT patent clearance. [Original R02](../docs/long-term-memory/research/raw/Meshable%20OS%20SD%20Storage%20Architecture.md#why-additional-filesystems-are-not-worth-supporting-for-write-operations) [Original R03](../docs/long-term-memory/research/raw/Meshable%20OS%20Embedded%20Software%20Architecture.md#shared-i2c0-bus-arbitration-power-gating-and-uncertain-state-recovery)
+
+## Research-backed domain guidance
+Status labels describe local disposition, not independent source verification or physical evidence.
+- **R02-FAT** (accepted-direction): FAT32 target, A/B records and rebuildable segmented history; no exFAT write support pending dependency/license review. FAT16 fallback proposed, not accepted yet. [Original section](../docs/long-term-memory/research/raw/Meshable%20OS%20SD%20Storage%20Architecture.md#core-architectural-verdict).
+- **R05-SLEEP** (proposal): Automatic Light-Sleep/tickless idle with verified wake sources and PSRAM retention candidate; no deep sleep or radio duty cycling for active messaging. Current Saver logical only. [Original section](../docs/long-term-memory/research/raw/Meshable%20OS%20Power%20Management%20Research.md#evaluating-esp32-s3-power-modes-against-always-active-messaging).
+- **R06-MULTI** (accepted-direction): Manual exclusive switching first; scheduled windows/external second radio possible future, time slicing lossy experimental only. No concurrent single-radio RX promise or implicit bridge. [Original section](../docs/long-term-memory/research/raw/Meshable%20OS%20Multi-Network%20Architecture.md#multi-network-operating-modes-comparison).
+
+FAT32 cluster-type decision uses Microsoft v1.03 count thresholds; FAT16 4085–65524, FAT32 begins 65525. FatFs version and writable support still unverified. [FAT32 candidate proof](../docs/long-term-memory/reports/fat32-candidate-proof.md#implemented-contracts).
+
+## Focused engineering section guidance
+
+Reviewed sections without a curated-topic route; evidence and uncertainty remain in the section ledger. Pending requirement extraction is not an accepted requirement.
+
+- Section **R02-S011** (implemented and host-tested): Correct FAT16 range to 4085–65524 clusters and FAT32 threshold to 65525 from Microsoft specification v1.03. FAT label is not authoritative. Candidate checks do not validate FAT contents. Requirement: SD-10/11: classify by cluster count and bounded geometry; malformed media stays unknown. [Original section](../docs/long-term-memory/research/raw/Meshable%20OS%20SD%20Storage%20Architecture.md#detailed-storage--filesystem-trade-offs).
+
+## Hardware research-backed guidance
+- **H10-S006** (informational; not authority): US915 FSB1–8 is LoRaWAN channel-mask convention, not a mesh slot plan Requirement: Do not use FSB settings for native mesh; keep protocol profiles separate [Original section](../docs/long-term-memory/research/raw-hardware/LoRa%20Regional%20Frequency%20Plans.md#selecting-a-us915-frequency-sub-band-fsb1fsb8).
+- **H10-S014** (accepted constraint): Hardware selection must not reduce flagship capability or assume gateway concentrator is a mesh transceiver Requirement: Maintain flagship priority and exact board profile boundaries [Original section](../docs/long-term-memory/research/raw-hardware/LoRa%20Regional%20Frequency%20Plans.md#hardware-gateway-and-use-case-selection-playbook).
+
+Current H10 regional admission evidence: [regional admission proof](../docs/long-term-memory/reports/regional-admission-proof.md#implemented-contracts). Synthetic host contract only; unresolved national rules, exact RF hardware, pinned protocol behavior and physical acceptance remain TX blockers.
+
+## GitHub import and software licensing direction
+
+Owner follow-up selected the GPLv3 community model with separate official branding, upstream-first contributions and multi-platform positioning. The private GitHub import targets MichaelKappel/Meshable and contains the full source, site and memory. See [licensing scope](../LICENSING.md), [brand policy](../TRADEMARKS.md) and [import guide](../GITHUB-IMPORT.md). Intended project-owned software license is GPL-3.0-only; final rights and dependency review, third-party research redistribution, public visibility and release remain separately gated. Prior GitHub deferral now means public publication remains deferred; no remote action performed. The initial Pager remains flagship, not exclusive. No protected anchor or firmware behavior change.

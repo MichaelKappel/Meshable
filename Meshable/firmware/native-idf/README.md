@@ -1,0 +1,85 @@
+# Native ESP-IDF migration candidate — compile only
+
+This project is deliberately separate from the Arduino 3.3.0 diagnostic and root host CMake project. It reuses canonical `firmware/core` and Pager application sources; no copied core and no real board I/O in `app_main`. It is not a flashable release or permission to boot. Native VFS and I2C ports are candidates, not physical bindings. No native protocol engine yet. The target uses a synthetic one-shot integration check, not a FreeRTOS production actor scheduler. `sdkconfig.defaults` is compile-only, not a production partition/security layout.
+
+## Authorized SDK-host procedure
+
+Use an isolated Linux workstation with network access and no attached device. Acquire official ESP-IDF v5.5.6 at immutable commit `880a203ae603d08a94d06aa01e0d6761958e5e9e` (signed release page: https://github.com/espressif/esp-idf/releases/tag/v5.5.6). Check the tag/signature and commit against the official release before use. Example setup, run manually outside source root:
+
+```sh
+git clone --branch v5.5.6 --recursive https://github.com/espressif/esp-idf.git esp-idf-5.5.6
+cd esp-idf-5.5.6
+git rev-parse HEAD
+./install.sh esp32s3
+. ./export.sh
+```
+
+From the Meshable repository root, with an existing **empty private** evidence directory outside source:
+
+```sh
+python tools/build_native_idf.py --evidence-dir /absolute/private/native-evidence
+```
+
+The tool checks the checkout, tracked cleanliness, submodules and reported SDK version, runs build and size, verifies target configuration and basic Xtensa ELF/ESP32-S3 app headers, and records source/config/artifact hashes. This is consistency evidence, not a signature or attestation. Review compiler/linker and size output, sdkconfig, map and artifact hashes. SDK tools installed by the upstream installer are not yet independently digest-pinned. Repeat in a second clean environment to demonstrate bit reproducibility. No application or toolchain binaries included in the private source package. Do not issue flash/monitor commands. Preserve the existing Arduino diagnostic G0 check separately:
+
+```sh
+python tools/check_project.py --embedded --evidence-dir /absolute/private/arduino-evidence
+```
+
+## Integration boundary
+
+The VFS adapter performs exact-sized slot I/O with checked close and fsync, under a logical media lease. SessionAccess detects stale insertion generation or CID, denies unverified missing files and latches uncertain release. A real FAT mount, fresh card observations, SPI transaction arbitration, bounded storage worker, and encryption are still needed. Existing CRC workspace records are plaintext; do not bind the native workspace port to private user data before vault design and migration review. No autoformat, fallback persistence or replay. The native I2C port requires externally created, verified handles, enforces read-only register allowlists and latches bus errors. The expander source mapping is not electrical proof; rail polarity, display reset, charger CE/ILIM and RF remain unresolved. No peripheral enable path is present.
+
+## Native bus and media candidates
+
+The detached `IdfSpi` port uses SDK interrupt-queued SPI with zero-tick queue/result calls, a copied fixed-size 512-byte transaction buffer, and exact descriptor completion. `SpiGate` is dispatcher-owned, not thread safe or a physical mutex; radio-pending admission prevents new optional grants, but does not preempt ongoing DMA. A deadline or uncertain release latches the gate. No actual handles or peripheral configuration supplied. This does not handle SDSPI or full display command/data sequencing. The read-only `inspect_exfat` checks two boot regions of a previously bounded 512-byte-sector volume under a current media lease; it cannot identify partitions, prove whole-media emptiness, mount or authorize a format.
+
+On the authorized SDK host, verify the resulting private evidence directory against the exact source:
+
+```sh
+python tools/verify_native_receipt.py /absolute/private/native-evidence
+```
+
+This validates source inventory, SDK/target fields, basic ELF/image headers, config and log/artifact hashes, not builder authenticity or physical validation. No private build binaries belong in the distributed handoff.
+
+## Read-only raw media integration candidate
+
+`storage/card_layout.hpp` discovers strict direct or single primary MBR exFAT (07h) and FAT32 (0Bh/0Ch) candidates. FAT32 validates geometry, backup BPB and FSInfo; neither candidate proves filesystem health. It performs at most 25 sector reads and returns a candidate, never a whole-card erase decision. GPT, extended/multiple partitions, blank or damaged media and unknown filesystems are not eligible for initialization based on this result. `main/idf_raw_sd.hpp` implements a detached `SectorReader` using the SDK SDMMC read API, one 512-byte sector per call, checked CSD capacity, current raw-media lease and an explicit offline-exclusive authority callback. It uses `SpiGate` and copies data out only after a successful, timely return and current lease revalidation. Synchronous SDK calls cannot be cancelled by the gate; the timeout is detected after return. Use only in future authorized offline maintenance, not during active reception. The detached `main/idf_sd_session.hpp` now reserves a future board-proven offline window, attaches an SDSPI device and initializes an SD memory card, verifies fresh CMD10 CID against the initialized decoded CID, and checks fresh identity before/after reads and detach. It rejects invalid signed CSD capacity. A detached SDK host-lifecycle owner is now implemented; no concrete electrical owner, actual SPI startup, FAT mount, formatting or live-RX integration exists. Faults retain the external reservation for reviewed recovery; no automatic cleanup after uncertainty. Candidate 10 MHz, 500 ms command timeout and 1 s post-return read/CID deadlines are not measured total-operation bounds. The SDK-stub contract is not cross-compile or DMA memory proof.
+
+## Offline SDK host ownership
+
+`main/idf_offline_sd_board.hpp` owns SPI2/SDSPI initialize/deinitialize behind an OfflineSdPlatform proving authorization, quiescence, rails, CS and current generation. `SpiGate` reserves offline admission before board claim; wrong lease or any ordinary client is rejected, radio arrival faults. `main/idf_sd_detect.hpp` reads XL9555 Port1 input/config/polarity under a verified I2C owner; no polarity guess, register data writes, edge continuity or rail proof. Input reads may acknowledge interrupts. The concrete logical `main/idf_prepared_sd_platform.hpp` binds the detector and SDK owner to an external PreparedSdOwner, brackets observations with stable edge epoch/current authority and denies stale leases. Physical edge/rail owner and actual G0/G1 validation remain required; app_main is detached. See [current evidence](../../docs/long-term-memory/reports/prepared-sd-focus-proof.md#implemented-contracts).
+
+The compile-only synthetic probe exercises the portable inbox filter and network-qualified draft reply, without RF, queue submission or board I/O. See [inbox proof](../../docs/long-term-memory/reports/inbox-browse-proof.md#implemented-contracts).
+
+## Private flash-file preflight
+
+The compile receipt now also validates and records SHA-256 and sizes for the SDK-generated flasher_args.json, bootloader, partition table and native app. Offsets come from the actual build and are checked against the SDK config and factory partition; no default address is assumed for the application. This narrowly supports the compile-only factory-layout candidate, not production OTA or arbitrary firmware. After a genuine successful compile and verified receipt, use an existing empty private directory outside the source and evidence:
+
+```sh
+python tools/native_flash_plan.py /absolute/private/native-evidence /absolute/private/candidate-files
+```
+
+The directory receives flash-plan.json, bootloader.bin, partition-table.bin and meshable_native_probe.bin. Open the local portal `/tools/flash-plan` to inspect hashes, sizes and offsets. Neither the files nor the plan authorize flashing or boot. Do not deploy them; the native probe is synthetic. No release signature, production partition policy, actual device check or serial transport exists. If any validation fails, discard only the failed private staging directory after inspection; do not change generated files to make them pass.
+
+## One-file private admin handoff
+
+After exporting the pinned SDK, from the private source root create a separate empty private directory (mode 700 on POSIX), then run:
+
+```sh
+python tools/prepare_native_candidate.py /absolute/private/candidate-work
+```
+
+This orchestrates the existing compile-only build, receipt verification and exact flash-plan staging. For an existing matching receipt add `--evidence /absolute/private/native-evidence`. It writes `meshable-candidate.zip` only after validation; the build receipt/logs remain outside the uploaded ZIP. Upload that file through the private admin and compare SHA-256. Failed builds do not produce a candidate. Do not flash or boot this diagnostic. A consistency-checked or signed ZIP is not physical approval or authenticated compiler provenance.
+
+## Final offline release and recovery
+
+The session holds the gate reservation through device removal, host teardown and electrical finish. If final gate release fails after finish, propagate the recovery latch even from a closed platform. All clients must remain serialized until session release succeeds; the real external owner must inhibit even after finish. `Stage` reports last attempted lifecycle step, not SDK success or cleanup authority. Keep graph alive; no automatic reset, cleanup or power cycle. [Recovery evidence](../../docs/long-term-memory/reports/sd-release-recovery-proof.md#validation).
+
+## Mounted VFS recovery boundary
+
+Native VfsJournalSlots accepts one shared SessionAccess for settings and workspace. Uncertain I/O or identity/release faults invalidate the session and notify MountedMediaPort::recovery_required once. Verified missing and positively invalid records remain distinct. No hardware recovery in a destructor; owner outlives session and inhibits even after logical relinquish. No actual mount or power-loss proof. See [evidence](../../docs/long-term-memory/reports/mounted-vfs-recovery-proof.md#implemented-contracts).
+
+## Detached native keyboard candidate
+
+`main/idf_keyboard.hpp` uses an externally prepared synchronous I2C device handle and verified `Events` mapping. It polls one register per call, checks both overflow configuration bits and status before and after bounded capture, and passes only validated event batches to the existing controller. Startup requires an empty observed FIFO and independently verified all-released state. No hardware initialization, IRQ acknowledgement, reset or physical pin/rail binding. Input observations can restart before nonempty capture on a UI revision change; uncertain captured history quarantines input, not RX or notifications. Actual input worker, timing, mapping and recovery require G0/G1. See [keyboard evidence](../../docs/long-term-memory/reports/native-keyboard-fifo-proof.md#implemented-contracts).

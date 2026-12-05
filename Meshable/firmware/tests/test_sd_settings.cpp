@@ -1,0 +1,52 @@
+#include "arduino_stub/MediaAccessStub.hpp"
+#include "../boards/lilygo/tlora-pager-lr1121/storage/arduino_sd.hpp"
+#include <cstdlib>
+#include <iostream>
+#define CHECK(x) do{if(!(x)){std::cerr<<"Failed line "<<__LINE__<<": " #x "\n";return EXIT_FAILURE;}}while(false)
+using namespace meshable::pager_app;
+using namespace meshable::pager_storage;
+class Slots final:public SlotIo {
+public:
+    Record data[2]{};SlotState states[2]{SlotState::missing,SlotState::missing};unsigned writes{};bool torn{},fail{};
+    SlotState read(unsigned i,Record& r)noexcept override{if(states[i]==SlotState::ok)r=data[i];return states[i];}
+    bool replace(unsigned i,const Record& r)noexcept override{++writes;if(fail)return false;data[i]=r;states[i]=SlotState::ok;if(torn){data[i][0]^=1;return false;}return true;}
+};
+int main(){
+    PreferencesState initial{},changed{25,80,false,true,true},out{};
+    const auto a=encode_settings(initial),b=encode_settings(changed);CHECK(decode_settings(b,out)&&out==changed);
+    for(unsigned bit=0;bit<128;++bit){auto bad=b;bad[bit/8]^=1u<<(bit%8);out=initial;CHECK(!decode_settings(bad,out)&&out==initial);}
+    Slots slots;SdSettings card(slots);DeviceSettings ui;CHECK(!ui.load(card)&&ui.status()==SettingsStatus::missing);CHECK(!ui.service_save(card));
+    ui.request_save();CHECK(ui.service_save(card)&&slots.writes==1);CHECK(ui.replace(changed));ui.request_save();CHECK(ui.service_save(card)&&slots.writes==2);
+    DeviceSettings reboot;CHECK(reboot.load(card)&&reboot.value()==changed);reboot.request_save();CHECK(reboot.service_save(card)&&slots.writes==2);
+    // Interrupted save to older slot preserves previous generation.
+    slots.torn=true;CHECK(ui.replace(initial));ui.request_save();CHECK(!ui.service_save(card)&&ui.status()==SettingsStatus::failed);slots.torn=false;
+    DeviceSettings recovery;CHECK(recovery.load(card)&&recovery.value()==changed&&recovery.status()==SettingsStatus::recovered);auto count=slots.writes;recovery.request_save();CHECK(!recovery.service_save(card)&&slots.writes==count);
+    slots.states[0]=SlotState::unavailable;CHECK(!recovery.load(card)&&recovery.value()==changed&&recovery.status()==SettingsStatus::unavailable);
+    slots.states[0]=SlotState::ok;slots.data[0]=encode(a,2);CHECK(!recovery.load(card)&&recovery.status()==SettingsStatus::invalid);CHECK(!card.write(a));
+    slots.data[0]=encode(a,UINT32_MAX);CHECK(!card.write(b));
+    // Card swap must not report a cached save as success.
+    SettingsBlob out_blob{};Slots second;SdSettings other(second);reboot.request_save();CHECK(!reboot.service_save(other)&&second.writes==0);
+    CHECK(!reboot.load(other)&&reboot.status()==SettingsStatus::missing);reboot.request_save();CHECK(reboot.service_save(other)&&second.writes==1);
+    // Same mounted session but externally advanced record: stale preferences cannot overwrite it.
+    second.data[1]=encode(a,2);second.states[1]=SlotState::ok;
+    CHECK(!other.write(b)&&second.writes==1);CHECK(other.read(out_blob)==StorageRead::ok&&out_blob==a);
+    fs::FS fs;FakeMediaAccess owner(fs);ArduinoSdSlots port(fs,owner,1);SdSettings sdk(port);SettingsBlob blob{};CHECK(sdk.read(blob)==StorageRead::unavailable&&fs.opens==0);owner.current=1;CHECK(sdk.read(blob)==StorageRead::missing);CHECK(sdk.write(a)&&sdk.write(b));CHECK(sdk.read(blob)==StorageRead::ok&&blob==b);owner.busy=true;auto opens=fs.opens;CHECK(!sdk.write(a)&&fs.opens==opens);owner.busy=false;
+    fs.failed=true;CHECK(sdk.read(blob)==StorageRead::unavailable);fs.failed=false;
+    owner.lose_on_release=true;CHECK(sdk.read(blob)==StorageRead::unavailable&&blob==b);owner.lose_on_release=false;
+    opens=fs.opens;CHECK(!sdk.write(a)&&fs.opens==opens);CHECK(owner.acquisitions==owner.releases);
+    port.detach();CHECK(!sdk.write(a));
+    // A single owner lease covers both scans, write and readback. No unleased slot I/O.
+    fs::FS fs2;FakeMediaAccess owner2(fs2);owner2.current=7;ArduinoSdSlots port2(fs2,owner2,7);SdSettings journal(port2);
+    Record direct{};CHECK(port2.read(0,direct)==SlotState::unavailable&&fs2.opens==0);
+    CHECK(journal.read(blob)==StorageRead::missing&&owner2.acquisitions==1&&owner2.releases==1);
+    opens=fs2.opens;CHECK(journal.write(a)&&owner2.acquisitions==2&&owner2.releases==2&&fs2.opens==opens+4);
+    CHECK(journal.write(b)&&owner2.acquisitions==3&&owner2.releases==3);
+    // Lose identity after two slot reads and before destructive open.
+    const auto before=fs2.files;owner2.lose_on_check=owner2.checks+5;opens=fs2.opens;
+    CHECK(!journal.write(a)&&fs2.files==before&&fs2.opens==opens+2);
+    CHECK(owner2.acquisitions==owner2.releases&&!journal.write(a));
+    fs::FS fs3;FakeMediaAccess owner3(fs3);owner3.current=9;ArduinoSdSlots port3(fs3,owner3,9);SdSettings uncertain(port3);
+    CHECK(uncertain.read(blob)==StorageRead::missing);owner3.lose_on_release=true;CHECK(!uncertain.write(a)&&fs3.files.size()==1); // outcome uncertain, not rolled back
+    CHECK(!uncertain.write(b));
+    std::cout<<"SD settings journal and preference codec passed\n";return EXIT_SUCCESS;
+}

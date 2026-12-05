@@ -1,0 +1,9 @@
+# intake-outcome-ledger
+record: dualmesh.intake-outcome-ledger
+review_state: inspected; human review pending
+
+Both live buckets contain only zero-byte placeholders. R01–R08 supplied as attachments; all archived unmodified with 30 inline PNGs (see manifest for exact counts); no original discarded. [Exact original inventory](../docs/long-term-memory/research/originals-manifest.md#exact-byte-inventory); [Integrated specification and disposition matrix](../docs/long-term-memory/research/integrated-engineering.md#claim-and-disposition-matrix). Detailed review remains open. Earlier two original reports remain intact. No new runtime input imported.
+
+Ten H01–H10 hardware/regional attachments archived byte-exact, 73 inline PNGs, 405 spans inventoried; 55 focused, 350 triaged. No runtime input, credentials or third-party binaries imported. [Exact manifest](../docs/long-term-memory/research/hardware-originals-manifest.md#exact-byte-inventory); [Hardware sections](../docs/long-term-memory/research/hardware-section-ledger.md#section-registry).
+
+Current H10 regional admission evidence: [regional admission proof](../docs/long-term-memory/reports/regional-admission-proof.md#implemented-contracts). Synthetic host contract only; unresolved national rules, exact RF hardware, pinned protocol behavior and physical acceptance remain TX blockers.

@@ -1,0 +1,1 @@
+Handoff checks passed: 34 active records, 3097 local links, 75 checksummed durable pointers; 8 original engineering reports and 9 hardware originals (67 inline PNGs, 387 spans, 18 focused); 79 research topics in 10 owning records; 357 inventoried research spans, 143 non-triage dispositions; 127 exact execution logs; structural checks only; intake placeholder-only.

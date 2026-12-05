@@ -1,0 +1,213 @@
+"""Private candidate intake. No release promotion or serial transport."""
+import base64
+import hashlib
+import hmac
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import tempfile
+from zipfile import ZipFile, ZIP_STORED
+from app.domain.flash_validation import LIMIT, unpack_candidate
+from app.domain.candidate_review import bounded_file, inspect_bundle, verify_review, key_bytes, MAX_BUNDLE, MAX_REVIEW
+
+MAX_UPLOAD = LIMIT+65540
+ITERATIONS = 600000
+MAX_CANDIDATES = 8
+ID = re.compile(r'[a-f0-9]{32}')
+APP_ROOT = Path(__file__).resolve().parents[2]
+
+
+def verifier(value, salt):
+    return hashlib.pbkdf2_hmac('sha256',value.encode('ascii'),salt,ITERATIONS).hex()
+
+
+def configured_dir():
+    value = os.environ.get('MESHABLE_ADMIN_DIR')
+    if not value:
+        return None
+    p = Path(value)
+    if not p.is_absolute() or p.resolve()!=p or not p.is_dir() or p.is_relative_to(APP_ROOT) or APP_ROOT.is_relative_to(p):
+        return None
+    if os.name=='posix' and p.stat().st_mode & 0o077:
+        return None
+    return p
+
+
+def config(path):
+    file = path/'admin.json'
+    if not file.is_file() or file.is_symlink() or file.stat().st_size>4096 or (os.name=='posix' and file.stat().st_mode & 0o077):
+        raise ValueError('Invalid admin configuration')
+    obj=json.loads(file.read_text())
+    if not isinstance(obj,dict) or set(obj)!={'schema','salt','verifier'} or type(obj['schema']) is not int or obj['schema']!=1 or not re.fullmatch('[a-f0-9]{32}',obj['salt']) or not re.fullmatch('[a-f0-9]{64}',obj['verifier']):
+        raise ValueError('Invalid admin configuration')
+    return obj
+
+
+def authorized(env, obj):
+    raw=env.get('HTTP_AUTHORIZATION','')
+    if len(raw)>512 or not raw.startswith('Basic '):
+        return False
+    try:
+        user, sep, value=base64.b64decode(raw[6:],validate=True).decode('ascii').partition(':')
+        return user=='admin' and sep==':' and 32<=len(value)<=128 and hmac.compare_digest(verifier(value,bytes.fromhex(obj['salt'])),obj['verifier'])
+    except (ValueError, UnicodeError):
+        return False
+
+
+def secure(env):
+    if env.get('wsgi.url_scheme')=='https':
+        return True
+    host=env.get('HTTP_HOST','')
+    return env.get('meshable.local_development') is True and env.get('REMOTE_ADDR') in ('127.0.0.1','::1') and re.fullmatch(r'(localhost|127\.0\.0\.1|\[::1\])(:\d+)?',host,re.I) is not None
+
+
+def receive_bytes(env, limit, operation):
+    expected=env.get('wsgi.url_scheme','')+'://'+env.get('HTTP_HOST','')
+    if env.get('HTTP_ORIGIN')!=expected or env.get('HTTP_X_MESHABLE_ADMIN')!=operation or env.get('CONTENT_TYPE')!='application/octet-stream':
+        raise PermissionError('Same-origin upload required')
+    length=int(env.get('CONTENT_LENGTH','0'))
+    if not 0<length<=limit:
+        raise ValueError('Upload exceeds limit or missing length')
+    raw=env['wsgi.input'].read(length)
+    if len(raw)!=length:
+        raise ValueError('Incomplete upload')
+    return raw
+
+
+def receive(env):
+    return unpack_candidate(receive_bytes(env, MAX_UPLOAD, 'candidate-v1'))
+
+
+def store_bundle(base, raw):
+    # Revalidate the exact bytes that will be persisted; never rezip an imported bundle.
+    details = inspect_bundle(raw)
+    lock=base/'.upload-lock'
+    try:
+        lock.mkdir(mode=0o700)
+    except FileExistsError:
+        raise ValueError('Upload in progress or interrupted; operator review required')
+    try:
+        if len(list(base.glob('candidate-*.zip')))>=MAX_CANDIDATES:
+            raise ValueError('Candidate storage full; remove old candidates privately')
+        name='candidate-'+secrets.token_hex(16)+'.zip'
+        fd,tmp=tempfile.mkstemp(prefix='.candidate-',dir=base)
+        try:
+            with os.fdopen(fd,'wb') as stream:
+                stream.write(raw)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.link(tmp,base/name)  # never overwrite an existing candidate
+        finally:
+            os.unlink(tmp)
+        return name,details['sha256']
+    finally:
+        lock.rmdir()
+
+
+def store(base, plan, files):
+    from io import BytesIO
+    stream=BytesIO()
+    with ZipFile(stream,'w',ZIP_STORED) as z:
+        z.writestr('flash-plan.json',json.dumps(plan,indent=2,sort_keys=True)+'\n')
+        for fname,data in files.items(): z.writestr(fname,data)
+    return store_bundle(base,stream.getvalue())[0]
+
+
+def list_candidates(base):
+    return sorted(p.name for p in base.glob('candidate-*.zip') if p.is_file() and not p.is_symlink() and ID.fullmatch(p.name[10:-4]))
+
+
+
+def candidate_details(base, name):
+    if name not in list_candidates(base):
+        raise FileNotFoundError('Unknown candidate')
+    raw=bounded_file(base/name,MAX_BUNDLE)
+    details=inspect_bundle(raw)
+    key=base/'review-public.der'
+    review=base/(name+'.review.json')
+    details['review_status']='unsigned'
+    details['review_key_sha256']=None
+    if key.exists() or key.is_symlink():
+        try:
+            details['review_key_sha256']=hashlib.sha256(key_bytes(key)).hexdigest()
+            if review.exists() or review.is_symlink():
+                details['review_key_sha256']=verify_review(bounded_file(review,MAX_REVIEW),details,key)
+                details['review_status']='signature_valid'
+        except (ValueError,OSError,TypeError,RecursionError):
+            details['review_status']='invalid_or_unavailable'
+    elif review.exists() or review.is_symlink():
+        details['review_status']='invalid_or_unavailable'
+    details['flashing_enabled']=False
+    return raw,details
+
+
+def store_review(base,name,raw):
+    _,details=candidate_details(base,name)
+    fingerprint=verify_review(raw,details,base/'review-public.der')
+    # Create exactly once; never replace evidence, even if later found invalid.
+    fd,tmp=tempfile.mkstemp(prefix='.review-',dir=base)
+    try:
+        with os.fdopen(fd,'wb') as stream:
+            stream.write(raw)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.link(tmp,base/(name+'.review.json'))
+    finally:
+        os.unlink(tmp)
+    return fingerprint
+
+def handle(env, page):
+    """Return status, media type, body, additional headers; no public write routes."""
+    def result(status, obj, headers=()):
+        return status,'application/json; charset=utf-8',json.dumps(obj).encode(),list(headers)
+    try:
+        base=configured_dir()
+        if base is None:
+            return result('503 Service Unavailable',{'error':'admin_not_configured'})
+        obj=config(base)
+    except (OSError,ValueError,TypeError,KeyError):
+        return result('503 Service Unavailable',{'error':'admin_not_configured'})
+    if not secure(env):
+        return result('403 Forbidden',{'error':'https_required'})
+    if not authorized(env,obj):
+        return result('401 Unauthorized',{'error':'authentication_required'},[('WWW-Authenticate','Basic realm="Meshable private admin", charset="UTF-8"')])
+    path, method=env.get('PATH_INFO'),env.get('REQUEST_METHOD')
+    try:
+        if path=='/admin' and method in ('GET','HEAD'):
+            return '200 OK','text/html; charset=utf-8',page.encode(),[]
+        if path=='/admin/api/candidates' and method in ('GET','HEAD'):
+            return result('200 OK',{'candidates':list_candidates(base),'flashing_enabled':False})
+        if path=='/admin/api/candidates' and method=='POST':
+            plan, files=receive(env)
+            name=store(base,plan,files)
+            return result('201 Created',{'candidate':name,'flashing_enabled':False})
+        if path=='/admin/api/bundles' and method=='POST':
+            raw=receive_bytes(env,MAX_BUNDLE,'bundle-v1')
+            name,digest=store_bundle(base,raw)
+            return result('201 Created',{'candidate':name,'sha256':digest,'flashing_enabled':False})
+        if path.startswith('/admin/api/candidate/'):
+            name=path.removeprefix('/admin/api/candidate/')
+            if method in ('GET','HEAD'):
+                _,details=candidate_details(base,name)
+                return result('200 OK',details)
+            if method=='POST':
+                raw=receive_bytes(env,MAX_REVIEW,'review-v1')
+                key=store_review(base,name,raw)
+                return result('201 Created',{'review_key_sha256':key,'flashing_enabled':False})
+        if path.startswith('/admin/download/') and method in ('GET','HEAD'):
+            name=path.removeprefix('/admin/download/')
+            raw,_=candidate_details(base,name)
+            return '200 OK','application/zip',raw,[('Content-Disposition',f'attachment; filename="{name}"')]
+        return result('404 Not Found',{'error':'not_found'})
+    except FileNotFoundError:
+        return result('404 Not Found',{'error':'not_found_or_review_key_missing'})
+    except FileExistsError:
+        return result('409 Conflict',{'error':'review_already_exists'})
+    except PermissionError:
+        return result('403 Forbidden',{'error':'upload_not_authorized'})
+    except (ValueError,TypeError,KeyError,UnicodeError,OverflowError,RecursionError):
+        return result('400 Bad Request',{'error':'candidate_invalid_or_storage_full'})
+    except OSError:
+        return result('503 Service Unavailable',{'error':'private_storage_unavailable'})

@@ -1,0 +1,2 @@
+Candidate preparation failed: ESP-IDF is not installed/exported (IDF_PATH and idf.py required)
+exit=1

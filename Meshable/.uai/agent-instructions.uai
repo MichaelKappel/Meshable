@@ -1,0 +1,21 @@
+# agent-instructions
+record: dualmesh.agent-instructions
+review_state: inspected; human review pending
+
+Use AGENTS.md and startup order as authority routing. Inspect code/tests before edits, never assume earlier conversation proposals exist. Work in small reversible slices. No remote actions without permission. Record current facts separately from proposals and gaps; preserve source and redacted evidence. Run tests and package verifier, then update hot records and next prompt. See [constraints](constraints.uai).
+
+Treat the owner-directed [Totem](totem.uai) as the product compass. Do not trade away Pager functionality for hypothetical hardware portability. [flagship capability strategy](../docs/long-term-memory/decisions/flagship-capabilities.md#product-principle).
+
+Owner requests substantial integrated increments: combine related implementation, integration and verification in a single handoff. Keep reversible slices internally; do not stop at cosmetic documentation or one isolated prototype when useful related work is possible. Provide next recursive prompt with each package, full evidence under docs and typed compact memory. No simulated success for blocked gates.
+
+Treat display blanking and energy profile as separate from messaging and notification sounds; preserve active network and easy reversal, verify physical ENG acceptance before claims. [Physical energy acceptance ENG-01–06](../docs/long-term-memory/architecture/energy-saver.md#physical-integration-and-acceptance)
+
+Refresh active records rather than append dated status paragraphs; correct superseded facts and document provenance in durable reports.
+
+Both original corpora are preserved; retrieve relevant sections through [research routing](../docs/long-term-memory/research/distributed-research-map.md#coverage-registry) and owning typed records. Semantic review remains incomplete.
+
+Preserve and maintain [distributed report coverage](../docs/long-term-memory/research/distributed-research-map.md#maintenance-contract) every round, checking actual code before changing dispositions. Do not drop a topic just to shorten memory or satisfy verifier.
+
+Mandatory [Owner continuity protocol](../docs/long-term-memory/research/owner-continuity-protocol.md#1-mandatory-startup-and-authority): inspect original spans and linked specs before subsystem changes, update section and curated topic dispositions from evidence, record blocked/unreadable content. Full copyable next prompt in final response is mandatory alongside both identical copies, even when blocked.
+
+For hardware work follow the focused hardware routes to the owning typed guidance and read the original span. [Hardware routes](../docs/long-term-memory/research/distributed-research-map.md#focused-hardware-memory-routes).

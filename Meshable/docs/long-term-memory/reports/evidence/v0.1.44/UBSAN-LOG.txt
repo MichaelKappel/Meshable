@@ -1,0 +1,80 @@
+[  3%] Built target test_charger_probe
+[  9%] Built target dualmesh_core
+[ 16%] Built target test_fuel_gauge
+[ 16%] Built target test_power_monitor
+[ 20%] Built target test_pager_shell
+[ 24%] Built target test_wire_power
+[ 28%] Built target test_pager_io
+[ 32%] Built target test_energy_runtime
+[ 35%] Built target test_sd_settings
+[ 39%] Built target test_workspace
+[ 43%] Built target test_sd_initialize
+[ 47%] Built target test_native_probe
+[ 50%] Built target test_idf_spi
+[ 54%] Built target test_native_bus_media
+[ 58%] Built target test_idf_raw_sd
+[ 62%] Built target test_idf_sd_session
+[ 66%] Built target test_idf_sd_detect
+[ 69%] Built target test_idf_offline_sd_board
+[ 73%] Built target test_idf_prepared_sd_platform
+[ 77%] Built target test_vfs_faults
+[ 81%] Built target test_idf_keyboard
+[ 84%] Built target dualmesh_simulator
+[ 88%] Built target meshable_pager_simulator
+[ 92%] Built target test_messaging
+[ 96%] Built target test_inbox
+[ 98%] Building CXX object CMakeFiles/test_bringup.dir/firmware/tests/test_bringup.cpp.o
+[100%] Linking CXX executable test_bringup
+[100%] Built target test_bringup
+Internal ctest changing into directory: /tmp/m44/ubsan
+Test project /tmp/m44/ubsan
+      Start  1: messaging_contract
+ 1/23 Test  #1: messaging_contract ..............................   Passed    0.00 sec
+      Start  2: inbox_contract
+ 2/23 Test  #2: inbox_contract ..................................   Passed    0.00 sec
+      Start  3: bringup_host_contract
+ 3/23 Test  #3: bringup_host_contract ...........................   Passed    0.00 sec
+      Start  4: charger_probe_host_contract
+ 4/23 Test  #4: charger_probe_host_contract .....................   Passed    0.00 sec
+      Start  5: fuel_gauge_host_contract
+ 5/23 Test  #5: fuel_gauge_host_contract ........................   Passed    0.00 sec
+      Start  6: power_monitor_host_contract
+ 6/23 Test  #6: power_monitor_host_contract .....................   Passed    0.00 sec
+      Start  7: wire_power_host_contract
+ 7/23 Test  #7: wire_power_host_contract ........................   Passed    0.00 sec
+      Start  8: pager_shell_host_contract
+ 8/23 Test  #8: pager_shell_host_contract .......................   Passed    0.00 sec
+      Start  9: energy_runtime_host_contract
+ 9/23 Test  #9: energy_runtime_host_contract ....................   Passed    0.00 sec
+      Start 10: pager_io_host_contract
+10/23 Test #10: pager_io_host_contract ..........................   Passed    0.02 sec
+      Start 11: sd_settings_host_contract
+11/23 Test #11: sd_settings_host_contract .......................   Passed    0.00 sec
+      Start 12: workspace_host_contract
+12/23 Test #12: workspace_host_contract .........................   Passed    0.73 sec
+      Start 13: sd_initialize_host_contract
+13/23 Test #13: sd_initialize_host_contract .....................   Passed    0.00 sec
+      Start 14: native_idf_portable_contract
+14/23 Test #14: native_idf_portable_contract ....................   Passed    0.00 sec
+      Start 15: native_bus_media_host_contract
+15/23 Test #15: native_bus_media_host_contract ..................   Passed    0.00 sec
+      Start 16: idf_spi_stub_contract
+16/23 Test #16: idf_spi_stub_contract ...........................   Passed    0.00 sec
+      Start 17: idf_raw_sd_stub_contract
+17/23 Test #17: idf_raw_sd_stub_contract ........................   Passed    0.00 sec
+      Start 18: idf_sd_session_stub_contract
+18/23 Test #18: idf_sd_session_stub_contract ....................   Passed    0.00 sec
+      Start 19: idf_offline_sd_board_stub_contract
+19/23 Test #19: idf_offline_sd_board_stub_contract ..............   Passed    0.00 sec
+      Start 20: idf_sd_detect_stub_contract
+20/23 Test #20: idf_sd_detect_stub_contract .....................   Passed    0.00 sec
+      Start 21: native_idf_prepared_sd_platform_stub_contract
+21/23 Test #21: native_idf_prepared_sd_platform_stub_contract ...   Passed    0.00 sec
+      Start 22: mounted_vfs_fault_injection
+22/23 Test #22: mounted_vfs_fault_injection .....................   Passed    0.04 sec
+      Start 23: idf_keyboard_stub_contract
+23/23 Test #23: idf_keyboard_stub_contract ......................   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 23
+
+Total Test time (real) =   0.85 sec

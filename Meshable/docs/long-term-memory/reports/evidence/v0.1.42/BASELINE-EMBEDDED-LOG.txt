@@ -1,0 +1,13 @@
+idf.py absent
+arduino-cli absent
+xtensa-esp32s3-elf-g++ absent
+xtensa-esp-elf-g++ absent
+docker absent
+podman absent
+DNS exit=2
+Native compile failed or blocked: ESP-IDF is not installed/exported (IDF_PATH and idf.py required)
+native exit=1
+BLOCKED: arduino-cli not installed; see the board guide.
+Arduino exit=2
+Candidate preparation failed: ESP-IDF is not installed/exported (IDF_PATH and idf.py required)
+candidate exit=1
