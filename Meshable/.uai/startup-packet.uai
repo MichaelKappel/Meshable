@@ -23,3 +23,7 @@ Read current synthetic airtime contract and retained historical regional researc
 Mandatory automated verification: [Automated verification proof](../docs/long-term-memory/reports/automated-verification-proof.md#implemented-contract). Run required test inventory, full regression and all applicable profiles, preserve exact failures and skipped gates.
 
 Current storage continuity and fuzzing: read the exact new proof before journal or parser work; retain all mandatory automated verification profiles. [Storage mutation proof](../docs/long-term-memory/reports/storage-mutation-proof.md#implemented-contract)
+
+Current lifecycle safety evidence and flat GitHub packaging requirement. [Messaging lifecycle proof](../docs/long-term-memory/reports/messaging-lifecycle-proof.md#implemented-contract).
+
+Current audio release safety evidence; read before audio/notification integration. [Audio release proof](../docs/long-term-memory/reports/audio-release-proof.md#implemented-contract).

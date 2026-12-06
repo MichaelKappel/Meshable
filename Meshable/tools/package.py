@@ -74,17 +74,73 @@ def write_zip(path, files):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def write_github_update(path, version):
+    """One flat private import archive, with no nested archives or Git metadata."""
+    entries = [(p, 'Meshable/' + name.removeprefix('meshable-os/'))
+               for p, name in source_files()]
+    entries += [(p, 'Meshable-Web/' + name) for p, name in web_files()]
+    names = [name for _, name in entries]
+    if len(set(names)) != len(names) or not all(
+        any(name.startswith(prefix) for name in names)
+        for prefix in ('Meshable/', 'Meshable-Web/')
+    ):
+        raise ValueError('Duplicate entries or missing independent repository tree')
+    payload = {}
+    for p, name in entries:
+        if Path(name).suffix.lower() in {'.zip', '.tar', '.gz', '.7z', '.rar', '.xz', '.bz2'}:
+            raise ValueError('Nested archive prohibited: ' + name)
+        data = check_file(p)
+        if data.startswith((b'PK\x03\x04', b'PK\x05\x06', b'PK\x07\x08')):
+            raise ValueError('Nested ZIP content prohibited: ' + name)
+        payload[name] = data
+    payload['START-HERE.md'] = f"""# Meshable GitHub update — {version}
+
+Private development, not a release. Extract once. `Meshable/` is the complete
+OS repository including hidden memory, integrated backend and evidence;
+`Meshable-Web/` is the independent website import. No nested archives.
+Verify SHA256SUMS.txt from the extracted root. Copy each tree into its own
+existing checkout, including dotfiles, preserving .git and unrelated work.
+Confirm private visibility before upload. Review diff and test locally.
+Never automatically publish, deploy, flash, format or transmit RF.
+Read Meshable/AGENTS.md and Meshable/HANDOFF-PROMPT.md for continuity.
+See the durable proof and execution logs for the current verification status.
+""".encode('utf-8')
+    payload['SHA256SUMS.txt'] = ''.join(
+        f'{hashlib.sha256(data).hexdigest()}  {name}\n'
+        for name, data in sorted(payload.items())
+    ).encode('utf-8')
+    with ZipFile(path, 'w', ZIP_DEFLATED) as archive:
+        for name, data in sorted(payload.items()):
+            info = ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+            info.compress_type = ZIP_DEFLATED
+            info.external_attr = 0o100644 << 16
+            archive.writestr(info, data)
+    with ZipFile(path) as archive:
+        if archive.testzip() is not None or archive.namelist() != sorted(payload):
+            raise ValueError('Flat archive integrity or inventory mismatch')
+        for name, data in payload.items():
+            if archive.read(name) != data:
+                raise ValueError('Flat archive byte mismatch: ' + name)
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def main():
     from verify_handoff import verify
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--github-update', action='store_true', help='One flat private GitHub import ZIP; no nested archives')
     args = parser.parse_args()
     verify()
     output = args.output.resolve()
     if output.is_relative_to(ROOT):
         raise ValueError('Package into a directory outside the source root')
     output.mkdir(parents=True, exist_ok=True)
-    artifacts = [('meshable-os-v0.1.50-uaix.zip', source_files()), ('meshable-web-v0.1.11-preview.zip', web_files())]
+    if args.github_update:
+        version = re.search(r'project\(Meshable VERSION ([0-9.]+) LANGUAGES CXX\)', (ROOT/'CMakeLists.txt').read_text()).group(1)
+        name = f'Meshable-GitHub-v{version}-Complete-Update.zip'
+        print(f'{write_github_update(output/name, version)}  {name}')
+        return
+    artifacts = [('meshable-os-v0.1.52-uaix.zip', source_files()), ('meshable-web-v0.1.11-preview.zip', web_files())]
     checksums = []
     for name, files in artifacts:
         digest = write_zip(output/name, files)

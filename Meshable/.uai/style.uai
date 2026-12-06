@@ -64,3 +64,5 @@ Regional status UI remains future: distinguish expired/stale/denied TX from RX s
 Keep RAM edits after failed save; distinguish failed/uncertain from saved, and require explicit reload/reconcile rather than silently overwriting changed SD state. No new UI implemented. [Current proof](../docs/long-term-memory/reports/two-slot-continuity-proof.md#implemented-contract).
 
 Home keeps conspicuous Energy Saver and adds Countdown status. Wheel selects preset, Select requests start, Confirm cancels active timer or acknowledges expiry, Back leaves timer running; first wake edge consumed. Explicit RAM-only/not safety alarm, expiry/clock fault and sound admission status; already queued audio may still play after acknowledge. [Countdown runtime proof](../docs/long-term-memory/reports/countdown-runtime-proof.md#implemented-contract).
+
+Fault status must distinguish audio release uncertainty from ordinary mute and successful notification; actual UI recovery remains future work. [Audio release proof](../docs/long-term-memory/reports/audio-release-proof.md#implemented-contract).

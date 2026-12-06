@@ -2,7 +2,7 @@
 record: dualmesh.operations
 review_state: inspected; human review pending
 
-From source root run `python tools/check_project.py` for local baseline; `--embedded --evidence-dir /path/to/existing/private-directory` requires real Arduino CLI/core 3.3.0 and retains new private receipt/application, then verifies hashes; `--browser` requires real Chromium. [Board guide](../firmware/boards/lilygo/tlora-pager-lr1121/README.md); [verification](../docs/long-term-memory/architecture/verification-matrix.md#local-baseline). Compile-only, never flash; new input inventory 0.1.50 invalidates earlier receipts. Run `./build/meshable_pager_simulator` after CMake build for interactive synthetic Shell; commands in [README](../README.md).
+From source root run `python tools/check_project.py` for local baseline; `--embedded --evidence-dir /path/to/existing/private-directory` requires real Arduino CLI/core 3.3.0 and retains new private receipt/application, then verifies hashes; `--browser` requires real Chromium. [Board guide](../firmware/boards/lilygo/tlora-pager-lr1121/README.md); [verification](../docs/long-term-memory/architecture/verification-matrix.md#local-baseline). Compile-only, never flash; new input inventory 0.1.52 invalidates earlier receipts. Run `./build/meshable_pager_simulator` after CMake build for interactive synthetic Shell; commands in [README](../README.md).
 
 Package `python tools/package.py --output /tmp/meshable-packages`; verify fresh extraction, separate private source/web. Portal 0.1.11 exact private ZIP import and build-host preparation added; prior signed review retained; no redeploy. Spaceship [DEPLOY](../backend/DEPLOY.md), preserve private app root, HTTPS and installer lock. No live deployment/redirect/MySQL changes or hardware operations without separate permission. [Board transport and safety](../docs/long-term-memory/architecture/pager-integration.md#board-transport-and-safety).
 
@@ -77,3 +77,9 @@ On stale-slot save denial reload/reconcile explicitly, do not automatically retr
 Simulator: timer, select, tick, saver, screen-off, advance 60000, tick, wake, frame, confirm. Timer state is volatile and starts at next runtime tick; real monotonic clock/wake and audio owner remain unverified. [Countdown runtime proof](../docs/long-term-memory/reports/countdown-runtime-proof.md#implemented-contract).
 
 Run storage fuzzer only on synthetic host data: CXX=clang++ cmake -S . -B /private/build -DMESHABLE_FUZZ_STORAGE=ON; build target fuzz_storage_records; run bounded -seed=1701 -runs=20000 -max_len=96 -timeout=5 -rss_limit_mb=512 in an external private directory. No corpus/crash binaries in source. Private CI storage-fuzz job is compile/host only, not remotely executed. [Storage mutation proof](../docs/long-term-memory/reports/storage-mutation-proof.md#implemented-contract)
+
+Distribute a single flat GitHub ZIP with Meshable/ and Meshable-Web/ at root and no nested archives. Preserve both independent source trees and exact evidence. [Messaging lifecycle proof](../docs/long-term-memory/reports/messaging-lifecycle-proof.md#implemented-contract).
+
+For owner delivery use `python tools/package.py --output /absolute/private/output --github-update`; legacy separate archives remain internal verification mode only. Verify exact manifest and both trees after extraction.
+
+On audio release uncertainty preserve fault, do not retry, reset or cut rails; native recovery needs separately verified owner. [Audio release proof](../docs/long-term-memory/reports/audio-release-proof.md#implemented-contract).

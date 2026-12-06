@@ -33,3 +33,5 @@ Validate target memory/latency for full snapshots and both final scans; actual m
 Bind native monotonic time across sleep and bounded deadline scheduling; verify wake latency and audio path. Decide whether authenticated durable user alarms, multiple timers and RTC support are required and design explicit restore semantics before persisting. [Countdown runtime proof](../docs/long-term-memory/reports/countdown-runtime-proof.md#implemented-contract).
 
 Real owner must distinguish provably harmless contention from uncertain media continuity before considering any less conservative save policy. Target toolchain, authenticated storage, actual RF and physical acceptance remain open. [Storage mutation proof](../docs/long-term-memory/reports/storage-mutation-proof.md#implemented-contract)
+
+Native audio owner must distinguish partial start, verified no lease, completion, and authorized recovery. [Audio release proof](../docs/long-term-memory/reports/audio-release-proof.md#implemented-contract).

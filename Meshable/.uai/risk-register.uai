@@ -99,3 +99,7 @@ Full exact two-slot snapshots add 10174 workspace array bytes before replaced fi
 Countdown is not an RTC alarm or safety alarm; runtime delays, missed wake, monotonic clock continuity, shared alert saturation, acoustic onset/release and target resource cost remain unmeasured. An accepted sound request is not audible proof. [Countdown runtime proof](../docs/long-term-memory/reports/countdown-runtime-proof.md#implemented-contract).
 
 Failed write acquisition formerly retained stale observation. Now reload required even on contention; this trades convenience for conservative continuity, not proof of card identity. Fuzzer explores structured mutations, not exhaustive safety or physical persistence. [Storage mutation proof](../docs/long-term-memory/reports/storage-mutation-proof.md#implemented-contract)
+
+Host callback notification does not establish physical disarm, verified radio release or native emission coverage. [Messaging lifecycle proof](../docs/long-term-memory/reports/messaging-lifecycle-proof.md#implemented-contract).
+
+Uncertain audio ownership could leave a codec/amp active; host quarantine is not physical release proof. [Audio release proof](../docs/long-term-memory/reports/audio-release-proof.md#implemented-contract).

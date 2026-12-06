@@ -70,3 +70,5 @@ Both journals retain exact full observed slot state/bytes and verify the untouch
 Accept one RAM-only countdown and five presets (1/5/15/30/60 minutes) as a bounded first application. Explicit start/cancel/acknowledge. Next-tick start avoids anchoring to a stale display timestamp. Physical audio and time-source integration remain gated. [Countdown runtime proof](../docs/long-term-memory/reports/countdown-runtime-proof.md#implemented-contract).
 
 Conservative decision: bool begin() cannot distinguish safe contention from media continuity loss; disarm observation after any failed save. No new schema, owner, format, authentication or physical operation. [Storage mutation proof](../docs/long-term-memory/reports/storage-mutation-proof.md#implemented-contract)
+
+Retain existing bounded audio queue and port, add explicit uncertain terminal state; confirmed abort permits the next independent alert. [Audio release proof](../docs/long-term-memory/reports/audio-release-proof.md#implemented-contract).

@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/tmp/mesh51.9LhixZ/Meshable/tools/verify_handoff.py", line 144, in <module>
+    verify()
+    ~~~~~~^^
+  File "/tmp/mesh51.9LhixZ/Meshable/tools/verify_handoff.py", line 124, in verify
+    require(hashlib.sha256(target.read_bytes()).hexdigest() == digest, f'Stale pointer {stable_id}')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/mesh51.9LhixZ/Meshable/tools/verify_handoff.py", line 14, in require
+    raise ValueError(detail)
+ValueError: Stale pointer dualmesh.execution-log-inventory

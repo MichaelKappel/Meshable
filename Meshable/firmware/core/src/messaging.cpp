@@ -16,7 +16,8 @@ Error MessagingService::activate(Network n) noexcept {
     if (shutdown()!=Error::none) return Error::transport;
     active_=target;
     if (!target->start()) {
-        // Partial startup may hold the radio. Confirm release before another start.
+        // Partial startup may hold the radio or have started autonomous activity.
+        target->tx_uncertain();
         (void)shutdown();
         return Error::transport;
     }
@@ -25,6 +26,8 @@ Error MessagingService::activate(Network n) noexcept {
 Error MessagingService::shutdown() noexcept {
     if (!active_) return Error::none;
     if (!active_->stop()) {
+        // Failed release cannot exclude autonomous protocol emissions.
+        if (!release_pending_) active_->tx_uncertain();
         release_pending_=true;
         return Error::transport;
     }
@@ -66,7 +69,9 @@ PumpState MessagingService::pump_step(Outcome& result) noexcept {
         // Stale or unset authorization is terminal, never upgraded in place.
         auto e=(!message.tx_epoch || message.tx_epoch!=active_->tx_epoch()) ? Error::invalid : active_->admit_tx(message);
         // Admission may itself discover a changed or revoked profile.
-        if(e==Error::none) e=message.tx_epoch==active_->tx_epoch() ? active_->submit(message) : Error::invalid;
+        if ((e==Error::none || e==Error::busy) && message.tx_epoch!=active_->tx_epoch())
+            e=Error::invalid;
+        if(e==Error::none) e=active_->submit(message);
         switch(e) {
             case Error::busy:
                 result={id,Delivery::deferred,e};

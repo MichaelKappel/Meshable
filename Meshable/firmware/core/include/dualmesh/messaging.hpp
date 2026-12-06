@@ -60,7 +60,8 @@ public:
     // Default denies TX; a future physical adapter must bind all emission paths.
     virtual std::uint32_t tx_epoch() const noexcept { return 0; }
     virtual Error admit_tx(const Message&) noexcept { return Error::invalid; }
-    // Called before checked stop after ambiguous admission/submission or a service fault; gate must latch.
+    // Called on ambiguous admission/submission, service fault, failed start or first failed stop.
+    // Must be idempotent and latch physical authorization uncertainty; may be called twice during cleanup.
     virtual void tx_uncertain() noexcept {}
     virtual Error submit(const Message&) noexcept = 0;
     // One bounded cooperative service step, including native timers/ACKs.

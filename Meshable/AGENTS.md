@@ -14,3 +14,5 @@ New H01–H10 hardware research: [exact original inventory](docs/long-term-memor
 [Focused hardware memory routes](docs/long-term-memory/research/distributed-research-map.md#focused-hardware-memory-routes) must remain reconciled with the owning active records and original sections.
 
 [Focused engineering section routes](docs/long-term-memory/research/distributed-research-map.md#focused-engineering-section-routes) supplement the 79 curated topics; verify both and the 55 hardware routes.
+
+Owner-required GitHub export: a single ZIP with `Meshable/` and `Meshable-Web/` directly at root, no nested archives. Retain integrated backend, hidden memory and unpacked verification evidence; the previous nested handoff layout is historical. No publication authority.

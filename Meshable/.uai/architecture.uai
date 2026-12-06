@@ -137,3 +137,7 @@ Synthetic frame-length airtime and fixed 16-charge window ledger; one dispatcher
 Countdown: one volatile user timer owned by Controller, request starts on next monotonic runtime tick; expiration checked on every tick independent of display, Saver or active network. Runtime gives RX admission first priority, then attempts a single typed timer alert through existing bounded queue; no fake network or send. [Countdown runtime proof](../docs/long-term-memory/reports/countdown-runtime-proof.md#implemented-contract).
 
 A failed JournalAccess::begin on either save now invalidates the observed two-slot baseline. Subsequent save/no-op requires verified reload even if the exact bytes return unchanged. [Storage mutation proof](../docs/long-term-memory/reports/storage-mutation-proof.md#implemented-contract)
+
+Failed start and first failed stop propagate authorization uncertainty; busy with revoked epoch becomes definitive rejection. Physical adapter callback must latch and be idempotent. [Messaging lifecycle proof](../docs/long-term-memory/reports/messaging-lifecycle-proof.md#implemented-contract).
+
+Audio poll completion now distinguishes confirmed release from uncertainty; quarantine clears pending requests without gating RX or timer state. [Audio release proof](../docs/long-term-memory/reports/audio-release-proof.md#implemented-contract).

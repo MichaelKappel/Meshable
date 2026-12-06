@@ -38,10 +38,10 @@ public:
 };
 class Audio final:public pager_audio::PcmPort{
 public:
-    std::array<std::int16_t,3200> data{}; std::size_t samples{},limit{128}; unsigned starts{},aborts{},drains{};bool busy{},bad{},abort_fail{},drain_busy{},begin_fail{};
+    std::array<std::int16_t,3200> data{}; std::size_t samples{},limit{128}; unsigned starts{},aborts{},drains{};bool busy{},bad{},abort_fail{},drain_busy{},begin_fail{},unknown_offer{},unknown_drain{};
     bool begin()noexcept override{++starts;samples=0;return !begin_fail;}
-    pager_audio::Io offer(const std::int16_t* p,std::size_t n,std::size_t& used)noexcept override{if(busy){used=0;return pager_audio::Io::busy;}if(bad){used=n+1;return pager_audio::Io::ready;}used=std::min(n,limit);if(samples+used>data.size())return pager_audio::Io::failed;std::copy_n(p,used,data.begin()+samples);samples+=used;return pager_audio::Io::ready;}
-    pager_audio::Io drain()noexcept override{++drains;return drain_busy?pager_audio::Io::busy:pager_audio::Io::ready;}
+    pager_audio::Io offer(const std::int16_t* p,std::size_t n,std::size_t& used)noexcept override{if(unknown_offer){used=1;return static_cast<pager_audio::Io>(99);}if(busy){used=0;return pager_audio::Io::busy;}if(bad){used=n+1;return pager_audio::Io::ready;}used=std::min(n,limit);if(samples+used>data.size())return pager_audio::Io::failed;std::copy_n(p,used,data.begin()+samples);samples+=used;return pager_audio::Io::ready;}
+    pager_audio::Io drain()noexcept override{++drains;if(unknown_drain)return static_cast<pager_audio::Io>(99);return drain_busy?pager_audio::Io::busy:pager_audio::Io::ready;}
     bool abort()noexcept override{++aborts;return !abort_fail;}
 };
 int main(int argc,char** argv){
@@ -125,7 +125,32 @@ int main(int argc,char** argv){
     controls.sleep();panel.fail=true;mc.next=ServiceState::received;auto result=loop.tick(3000);CHECK(!result.panel_ok&&result.runtime.protocol==ServiceState::received&&inbox.pending()==1);for(unsigned i=0;i<100;++i)loop.tick(3000);CHECK(audio.samples==3200&&!alert.active());
     mc.next=ServiceState::received;mc.malformed=true;mc.stop_fails=true;const auto q=messages.enqueue(Network::meshcore,"peer","keep");CHECK(q.error==Error::none);result=loop.tick(3000);CHECK(result.runtime.protocol==ServiceState::fault&&messages.release_pending()&&messages.pending()==1);const auto calls=mc.calls;loop.tick(3000);CHECK(mc.calls==calls);mc.stop_fails=false;CHECK(messages.shutdown()==Error::none);
     CHECK(!tone.volume(101)&&tone.volume(0));CHECK(tone.start(Network::meshcore));for(unsigned i=0;i<100;++i){if(tone.poll()!=ToneState::playing)break;}CHECK(audio.samples==3200&&std::all_of(audio.data.begin(),audio.data.end(),[](auto x){return x==0;}));CHECK(tone.volume(60));
-    CHECK(tone.start(Network::meshcore));audio.busy=true;for(unsigned i=0;i<255;++i)CHECK(tone.poll()==ToneState::playing);CHECK(tone.poll()==ToneState::failed&&audio.aborts==before_abort+2);audio.busy=false;CHECK(tone.start(Network::meshcore));audio.bad=true;audio.abort_fail=true;CHECK(tone.poll()==ToneState::failed&&tone.fault()&&!tone.start(Network::meshcore));
+    CHECK(tone.start(Network::meshcore));audio.busy=true;for(unsigned i=0;i<255;++i)CHECK(tone.poll()==ToneState::playing);CHECK(tone.poll()==ToneState::failed&&audio.aborts==before_abort+2);audio.busy=false;CHECK(tone.start(Network::meshcore));audio.bad=true;audio.abort_fail=true;CHECK(tone.poll()==ToneState::uncertain&&tone.fault()&&!tone.start(Network::meshcore));
+    // Poll failures with unconfirmed release quarantine the whole queue, not just PCM.
+    for(bool drain:{false,true}) {
+        Audio a;pager_audio::PcmAlert t(a);AlertQueue q(t);
+        CHECK(q.request_timer());q.service();CHECK(q.active());CHECK(q.request(Network::meshcore));
+        if(drain){for(unsigned i=0;i<25;++i)q.service();a.unknown_drain=true;}
+        else a.unknown_offer=true;
+        a.abort_fail=true;q.service();
+        CHECK(q.blocked()&&!q.active()&&!q.pending()&&q.failures()==1&&t.fault()&&a.aborts==1);
+        q.set_muted(true);q.set_muted(false);CHECK(!q.request_timer()&&!q.request(Network::meshtastic));
+        for(unsigned i=0;i<20;++i){q.service();}CHECK(a.starts==1&&a.aborts==1&&q.failures()==1);
+    }
+    // An unknown offer with confirmed abort is a definite failure, not success;
+    // the next independent alert may still start.
+    {Audio a;pager_audio::PcmAlert t(a);AlertQueue q(t);CHECK(q.request_timer());q.service();
+     CHECK(q.request(Network::meshcore));a.unknown_offer=true;q.service();
+     CHECK(!q.blocked()&&!q.active()&&q.pending()==1&&q.failures()==1&&a.aborts==1);
+     a.unknown_offer=false;q.service();CHECK(q.active()&&a.starts==2);}
+    // Direct mute cancellation with unknown release must propagate uncertainty.
+    {Audio a;pager_audio::PcmAlert t(a);CHECK(t.start_timer());t.mute(true);a.abort_fail=true;
+     CHECK(t.poll()==ToneState::uncertain&&t.poll()==ToneState::uncertain&&a.aborts==1);}
+    // Unknown TonePort result cannot be treated as a successful release.
+    {struct UnknownTone final:TonePort{unsigned starts{};bool start(Network)noexcept override{++starts;return true;}
+      ToneState poll()noexcept override{return static_cast<ToneState>(99);}bool cancel()noexcept override{return false;}} t;
+     AlertQueue q(t);CHECK(q.request(Network::meshcore));q.service();CHECK(q.request_timer());q.service();
+     CHECK(q.blocked()&&!q.pending()&&q.failures()==1&&!q.request_timer());q.service();CHECK(t.starts==1);}
     // Countdown tone is a distinct generated PCM waveform, not RF or a fake network.
     {Audio a;pager_audio::PcmAlert t(a);CHECK(t.start_timer());for(unsigned i=0;i<25;++i)CHECK(t.poll()==ToneState::playing);
      CHECK(t.poll()==ToneState::finished&&a.samples==3200&&a.drains==1);const auto timer_pcm=a.data;

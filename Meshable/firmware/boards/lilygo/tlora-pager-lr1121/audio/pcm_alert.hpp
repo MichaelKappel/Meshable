@@ -35,8 +35,9 @@ public:
     }
     pager_app::ToneState poll() noexcept override {
         using pager_app::ToneState;
+        if(fault_)return ToneState::uncertain;
         if(!active_)return ToneState::failed;
-        if(cancel_pending_)return cancel()?ToneState::finished:ToneState::failed;
+        if(cancel_pending_)return cancel()?ToneState::finished:ToneState::uncertain;
         if(silent_){active_=false;return ToneState::finished;}
         if(position_==sample_count){
             const auto result=port_.drain();if(result==Io::ready){active_=false;return ToneState::finished;}
@@ -54,7 +55,7 @@ public:
             buffer_[i]=static_cast<std::int16_t>(triangle*static_cast<int>(muted_?0:volume_)*static_cast<int>(envelope)*8/static_cast<int>(period*16));
         }
         std::size_t consumed=0;const auto result=port_.offer(buffer_.data(),count,consumed);
-        if(result==Io::failed||consumed>count||(result==Io::busy&&consumed))return fail();
+        if((result!=Io::ready&&result!=Io::busy)||consumed>count||(result==Io::busy&&consumed))return fail();
         if(!consumed)return stall();
         position_+=consumed;stalls_=0;return ToneState::playing;
     }
@@ -65,7 +66,7 @@ private:
         position_=0;stalls_=0;network_=n;timer_=timer;active_=true;return true;
     }
     pager_app::ToneState stall() noexcept {return ++stalls_>=256?fail():pager_app::ToneState::playing;}
-    pager_app::ToneState fail() noexcept {active_=false;if(!port_.abort())fault_=true;return pager_app::ToneState::failed;}
+    pager_app::ToneState fail() noexcept {active_=false;if(!port_.abort()){fault_=true;return pager_app::ToneState::uncertain;}return pager_app::ToneState::failed;}
     PcmPort& port_;std::array<std::int16_t,chunk> buffer_{};std::size_t position_{},stalls_{};unsigned volume_{60};
     dualmesh::Network network_{};bool active_{},fault_{},muted_{},silent_{},cancel_pending_{},timer_{};
 };

@@ -384,7 +384,7 @@ supersedes: none
 
 stable_id: dualmesh.energy-saver
 path: docs/long-term-memory/architecture/energy-saver.md
-sha256: de05ba687e6115dd3a5e9d2e5ba9dacc71a37c0b35474654005f1c684bb7a2ac
+sha256: b93ab32e918d8b42ad3260a32f43eed4b17f68a91df11f743e2647a478afc09d
 label: [energy-saver](../docs/long-term-memory/architecture/energy-saver.md#implemented-host-contract)
 routing_summary: Owner energy policy and host integration evidence
 authority: owner directive, inspected source and tests
@@ -640,7 +640,7 @@ supersedes: current status only; original evidence preserved
 
 stable_id: dualmesh.section-coverage-ledger
 path: docs/long-term-memory/research/section-coverage-ledger.md
-sha256: f015eeba471086a2faa9a835270392ab249c3af4e614bec414fc1b752b630371
+sha256: 0a8dca7027058f1815868f5f5f411745361657a66444f25ddfe37bd428043e1a
 label: [section-coverage-ledger](../docs/long-term-memory/research/section-coverage-ledger.md#section-registry)
 routing_summary: Section inventory, focused dispositions and pending semantic review
 authority: owner instructions or inspected local evidence as identified in document
@@ -734,7 +734,7 @@ supersedes: current status only; prior evidence retained
 
 stable_id: dualmesh.execution-log-inventory
 path: docs/long-term-memory/reports/evidence/README.md
-sha256: 12db9d05177cf0ad3b45969e8921d6c3f151a94d85fd0c881b77bf4fe4f0106b
+sha256: 5c40113f2df1ca5583eb6dc89f0bfe1895c120aa2fc64a4494f72432b5a0b2b6
 label: [Exact historical execution logs](../docs/long-term-memory/reports/evidence/README.md#exact-log-inventory)
 routing_summary: Byte-preserved prior and current pre-package execution logs; fresh extraction log resides in outer handoff until next round
 authority: verified incoming manifests and actual current executions
@@ -973,4 +973,22 @@ label: [Storage mutation proof](../docs/long-term-memory/reports/storage-mutatio
 routing_summary: Journal observation invalidation on failed begin and structured synthetic record mutation/fuzz testing
 authority: local source and host tests; selected R02/R08 review
 truth_boundary: host synthetic only; no native compilation, physical persistence or authentication proof
+review_status: human review pending
+
+stable_id: dualmesh.messaging-lifecycle-proof
+path: docs/long-term-memory/reports/messaging-lifecycle-proof.md
+sha256: 4cfa3ba21ec41a654096fa54503a0db18a33a1edcffdbcfefb8ae2ae497f04b2
+label: [Messaging lifecycle proof](../docs/long-term-memory/reports/messaging-lifecycle-proof.md#implemented-contract)
+routing_summary: Lifecycle uncertainty propagation and stale busy admission
+authority: local source and synthetic host tests
+truth_boundary: no native or physical proof
+review_status: human review pending
+
+stable_id: dualmesh.audio-release-proof
+path: docs/long-term-memory/reports/audio-release-proof.md
+sha256: e42169e01244cea6e3ca7ab8d15b0b163b62ea918fbbb2d1130615bcc71ec82a
+label: [Audio release proof](../docs/long-term-memory/reports/audio-release-proof.md#implemented-contract)
+routing_summary: Confirmed versus uncertain audio port release and queue quarantine
+authority: local source and synthetic host test evidence
+truth_boundary: no physical audio or target compilation proof
 review_status: human review pending

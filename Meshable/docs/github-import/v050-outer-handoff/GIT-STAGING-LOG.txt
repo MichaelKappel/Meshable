@@ -1,0 +1,5 @@
+Staged files 631
+Staged .uai files 36
+.github/workflows/ci.yml
+.github/workflows/embedded.yml
+EXIT=0

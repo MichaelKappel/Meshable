@@ -55,3 +55,7 @@ Reuse exact two-slot snapshots/final scan in actual mounted owner and bounded st
 Preserve new user countdown, RX-first alert admission, no replay and independent mute. Do not add duplicate timer wrappers; implement actual monotonic clock/wake/audio owner and measure scheduling latency once G0/G1 close. [Countdown runtime proof](../docs/long-term-memory/reports/countdown-runtime-proof.md#implemented-contract).
 
 Retain all 28 required CTest cases, prior 120,000 model iterations and the new deterministic storage mutation case. Run separate Clang ASan/UBSan fuzz smoke; expand to raw frame/manifest codecs when implemented. Prioritize genuine native build and owners over test wrappers. [Storage mutation proof](../docs/long-term-memory/reports/storage-mutation-proof.md#implemented-contract)
+
+Advance native compiler and physical owner gates; review explicit queue freeze design before native protocols. Keep flat GitHub packaging. [Messaging lifecycle proof](../docs/long-term-memory/reports/messaging-lifecycle-proof.md#implemented-contract).
+
+Bind verified audio owner and expose fault recovery only after evidence; retain independent RX and countdown. [Audio release proof](../docs/long-term-memory/reports/audio-release-proof.md#implemented-contract).

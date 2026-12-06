@@ -7,8 +7,11 @@ using namespace dualmesh;
 struct Fake final:IProtocol {
 public:
     // Explicit synthetic admission: this adapter cannot emit RF.
-    std::uint32_t tx_epoch() const noexcept override { return 1; }
-    Error admit_tx(const Message&) noexcept override { return Error::none; }
+    std::uint32_t tx_epoch() const noexcept override { return epoch; }
+    Error admit_tx(const Message&) noexcept override { if (revoke_on_admit) ++epoch; return next_admit; }
+    void tx_uncertain() noexcept override { ++uncertainties; if (revoke_on_fault) epoch=0; }
+    std::uint32_t epoch{1}; unsigned uncertainties{};
+    bool revoke_on_admit{}, revoke_on_fault{}; Error next_admit{Error::none};
 
     explicit Fake(Network n,int& owners):n(n),owners(owners){}
     Network n; int& owners; bool fail_start{},partial_start{},fail_stop{},running{},fail_send{}; unsigned sends{},starts{},stops{}; Error next_submit{Error::none}; std::uint32_t last_id{};
@@ -129,6 +132,40 @@ int main(){
         auto retriable=s.enqueue(Network::meshcore,"p","deferred then accepted");
         mc.next_submit=Error::busy;CHECK(s.pump_step(out)==PumpState::deferred);
         CHECK(s.pump_step(out)==PumpState::completed&&out.id==retriable.id&&out.delivery==Delivery::submitted&&s.pending()==0);
+    }
+    CHECK(owners==0);
+    // Independent synthetic adapters whose authorization really disarms on fault.
+    {
+        Fake a(Network::meshtastic,owners), b(Network::meshcore,owners);
+        a.revoke_on_fault=true; b.revoke_on_fault=true;
+        MessagingService s(a,b); Outcome out{};
+        auto old=s.enqueue(Network::meshtastic,"p","old");
+        auto other=s.enqueue(Network::meshcore,"p","other");
+        a.fail_start=true; a.partial_start=true; a.fail_stop=true;
+        CHECK(s.activate(Network::meshtastic)==Error::transport && a.epoch==0);
+        CHECK(a.uncertainties==2 && s.release_pending() && owners==1);
+        CHECK(s.shutdown()==Error::transport && a.uncertainties==2);
+        a.fail_stop=false; a.fail_start=false;
+        CHECK(s.shutdown()==Error::none && owners==0);
+        a.epoch=2; CHECK(s.activate(Network::meshtastic)==Error::none);
+        CHECK(s.pump_step(out)==PumpState::completed && out.id==old.id && out.delivery==Delivery::failed && a.sends==0);
+        auto stale=s.enqueue(Network::meshtastic,"p","revoked busy");
+        a.revoke_on_admit=true; a.next_admit=Error::busy;
+        CHECK(s.pump_step(out)==PumpState::completed && out.id==stale.id && out.error==Error::invalid && a.sends==0);
+        a.revoke_on_admit=false; a.next_admit=Error::none;
+        auto pending=s.enqueue(Network::meshtastic,"p","failed release");
+        a.fail_stop=true; CHECK(s.activate(Network::meshcore)==Error::transport && a.epoch==0 && a.uncertainties==3);
+        CHECK(b.starts==0 && s.release_pending());
+        a.fail_stop=false; CHECK(s.shutdown()==Error::none);
+        a.epoch=4; CHECK(s.activate(Network::meshtastic)==Error::none);
+        CHECK(s.pump_step(out)==PumpState::completed && out.id==pending.id && out.delivery==Delivery::failed && a.sends==0);
+        CHECK(s.activate(Network::meshcore)==Error::none);
+        CHECK(s.pump_step(out)==PumpState::completed && out.id==other.id && out.delivery==Delivery::submitted && b.sends==1);
+        // Uncertain admission must never be downgraded by a concurrent epoch change.
+        auto uncertain=s.enqueue(Network::meshcore,"p","uncertain");
+        b.revoke_on_admit=true; b.next_admit=Error::uncertain;
+        CHECK(s.pump_step(out)==PumpState::completed && out.id==uncertain.id && out.delivery==Delivery::uncertain);
+        CHECK(b.epoch==0 && b.uncertainties==1 && b.sends==1 && !s.online());
     }
     CHECK(owners==0); std::cout<<"Messaging contract checks passed\n";
 }

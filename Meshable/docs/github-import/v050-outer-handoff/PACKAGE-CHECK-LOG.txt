@@ -1,0 +1,5 @@
+meshable-os-v0.1.50-uaix.zip: OK
+meshable-web-v0.1.11-preview.zip: OK
+No errors detected in compressed data of meshable-os-v0.1.50-uaix.zip.
+No errors detected in compressed data of meshable-web-v0.1.11-preview.zip.
+EXIT=0

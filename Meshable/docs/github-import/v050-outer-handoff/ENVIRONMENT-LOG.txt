@@ -1,0 +1,12 @@
+usage: compile_probe.py [-h] [--receipt RECEIPT] [--application APPLICATION]
+
+Compile the USB diagnostic with the pinned Arduino core; never upload.
+
+options:
+  -h, --help            show this help message and exit
+  --receipt RECEIPT     Optional new JSON file outside the source tree; no raw
+                        logs
+  --application APPLICATION
+                        Retain app-only binary outside source tree for
+                        inspection; requires --receipt; NOT a flash package
+CLI_LOOKUP_EXIT=1

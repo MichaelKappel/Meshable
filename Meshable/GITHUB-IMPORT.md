@@ -12,7 +12,7 @@ git add -A
 git status --short
 git ls-files .uai
 git diff --cached --stat
-git commit -m "Import Meshable OS v0.1.45 private development baseline"
+git commit -m "Import Meshable OS v0.1.48 private development baseline"
 git remote add origin https://github.com/MichaelKappel/Meshable.git
 git push -u origin main
 ```
@@ -26,3 +26,5 @@ Run `python tools/verify_handoff.py` and `python tools/check_project.py` from th
 The root `LICENSE` is the full GNU GPL v3 text for the intended project-owned software licensing direction; read [LICENSING.md](LICENSING.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Private engineering memory and third-party research remain subject to review before public publication. Do not change repository visibility or publish release binaries without separate owner authorization. The separate website ZIP is a preview, not authorization to deploy it. No physical hardware or RF operation is authorized.
 
 Preserve the exact setup and update URL: https://uaix.org/en-us/tools/ai-memory-package-wizard/?memory=docs-folder&file-handoff=1&loops=1
+
+Owner-required GitHub export: a single ZIP with `Meshable/` and `Meshable-Web/` directly at root, no nested archives. Retain integrated backend, hidden memory and unpacked verification evidence; the previous nested handoff layout is historical. No publication authority.

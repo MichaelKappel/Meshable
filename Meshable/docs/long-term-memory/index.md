@@ -137,3 +137,7 @@ Back: [pointer ledger](../../.uai/long-term-memory.uai).
 - [Automated verification proof](reports/automated-verification-proof.md#implemented-contract)
 
 - [Storage lease continuity and parser mutation proof](reports/storage-mutation-proof.md#implemented-contract)
+
+- [Messaging lifecycle proof](reports/messaging-lifecycle-proof.md#implemented-contract)
+
+- [Audio release uncertainty proof](reports/audio-release-proof.md#implemented-contract)

@@ -62,3 +62,7 @@ Use explicit uint64 microseconds; checked end and expiry sums; bound PHY byte vi
 Check integer deadline addition; use monotonic milliseconds, rounded-up remaining seconds without overflow, single expiry disposition. Keep local timer event distinct from network message and avoid any repeated audio after denial or unmute. [Countdown runtime proof](../docs/long-term-memory/reports/countdown-runtime-proof.md#implemented-contract).
 
 Use checksum-repaired malformed synthetic records to reach semantic parser checks; CRC rejection alone is not a parser robustness test. Preserve canonical accepted-record round trips and unchanged settings outputs on rejection. [Storage mutation proof](../docs/long-term-memory/reports/storage-mutation-proof.md#implemented-contract)
+
+Recheck epoch on both successful and busy admission; preserve ambiguous results. Idempotent uncertainty callback may be called twice during cleanup. [Messaging lifecycle proof](../docs/long-term-memory/reports/messaging-lifecycle-proof.md#implemented-contract).
+
+Reject unknown Io and ToneState enum results; a positive consumed count cannot validate an unknown offer. [Audio release proof](../docs/long-term-memory/reports/audio-release-proof.md#implemented-contract).

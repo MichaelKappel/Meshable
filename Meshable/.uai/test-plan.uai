@@ -94,3 +94,7 @@ Current tests exercise a valid equal-generation/CRC collision, older-slot change
 Countdown checks: start on next tick, exact deadline and rounded remainder, wrap/overflow/backward clock, cancellation, explicit acknowledgement, Saver/screen-off RX and TX at expiry, message sound before timer sound, mute/no replay, full audio queue, distinct generated PCM, simulator scenario. [Countdown validation](../docs/long-term-memory/reports/countdown-runtime-proof.md#validation).
 
 Add storage_record_mutation_contract (4,000 fixed-seed inputs, 768 exhaustive settings field values, one mutation at each non-CRC workspace byte). Separate Linux Clang libFuzzer ASan/UBSan synthetic smoke, 20,000 executions, fixed seed. Rejection must not change settings output; accepted records must round-trip exactly. Existing tests cover failed acquisition followed by stale save/no-op and explicit reload. No physical claim. [Storage mutation proof](../docs/long-term-memory/reports/storage-mutation-proof.md#implemented-contract)
+
+Messaging regression covers partial start, repeated failed stop, disarmed stale queue, other-network isolation and admission epoch changes. [Messaging lifecycle proof](../docs/long-term-memory/reports/messaging-lifecycle-proof.md#implemented-contract).
+
+Audio tests cover unknown offer/drain, failed abort, mute cancellation, queue purge and confirmed-release continuation. [Audio release proof](../docs/long-term-memory/reports/audio-release-proof.md#implemented-contract).
