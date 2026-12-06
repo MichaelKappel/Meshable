@@ -1,0 +1,145 @@
+[  3%] Built target test_charger_probe
+[  8%] Built target dualmesh_core
+[ 12%] Built target test_power_monitor
+[ 15%] Built target test_fuel_gauge
+[ 19%] Built target test_wire_power
+[ 22%] Built target test_pager_shell
+[ 26%] Built target test_pager_io
+[ 29%] Built target test_energy_runtime
+[ 33%] Built target test_sd_settings
+[ 36%] Built target test_sd_initialize
+[ 40%] Built target test_workspace
+[ 43%] Built target test_native_probe
+[ 47%] Built target test_native_bus_media
+[ 50%] Built target test_idf_spi
+[ 54%] Built target test_idf_raw_sd
+[ 56%] Building CXX object CMakeFiles/test_idf_offline_sd_board.dir/firmware/tests/test_idf_offline_sd_board.cpp.o
+[ 57%] Building CXX object CMakeFiles/test_idf_sd_session.dir/firmware/tests/test_idf_sd_session.cpp.o
+[ 59%] Linking CXX executable test_idf_sd_session
+[ 61%] Linking CXX executable test_idf_offline_sd_board
+[ 61%] Built target test_idf_sd_session
+[ 64%] Built target test_idf_sd_detect
+[ 66%] Building CXX object CMakeFiles/test_idf_prepared_sd_platform.dir/firmware/tests/test_idf_prepared_sd_platform.cpp.o
+[ 66%] Built target test_idf_offline_sd_board
+[ 70%] Built target test_vfs_faults
+[ 73%] Built target test_idf_keyboard
+[ 77%] Built target test_regional_admission
+[ 80%] Built target test_model_properties
+[ 84%] Built target dualmesh_simulator
+[ 87%] Built target meshable_pager_simulator
+[ 91%] Built target test_messaging
+[ 94%] Built target test_inbox
+[ 98%] Built target test_bringup
+[100%] Linking CXX executable test_idf_prepared_sd_platform
+[100%] Built target test_idf_prepared_sd_platform
+Internal ctest changing into directory: /tmp/mesh49.SRr74m/coverage
+Test project /tmp/mesh49.SRr74m/coverage
+      Start  1: messaging_contract
+ 1/27 Test  #1: messaging_contract ..............................   Passed    0.00 sec
+      Start  2: inbox_contract
+ 2/27 Test  #2: inbox_contract ..................................   Passed    0.00 sec
+      Start  3: bringup_host_contract
+ 3/27 Test  #3: bringup_host_contract ...........................   Passed    0.01 sec
+      Start  4: charger_probe_host_contract
+ 4/27 Test  #4: charger_probe_host_contract .....................   Passed    0.00 sec
+      Start  5: fuel_gauge_host_contract
+ 5/27 Test  #5: fuel_gauge_host_contract ........................   Passed    0.01 sec
+      Start  6: power_monitor_host_contract
+ 6/27 Test  #6: power_monitor_host_contract .....................   Passed    0.01 sec
+      Start  7: wire_power_host_contract
+ 7/27 Test  #7: wire_power_host_contract ........................   Passed    0.00 sec
+      Start  8: pager_shell_host_contract
+ 8/27 Test  #8: pager_shell_host_contract .......................   Passed    0.00 sec
+      Start  9: energy_runtime_host_contract
+ 9/27 Test  #9: energy_runtime_host_contract ....................   Passed    0.00 sec
+      Start 10: pager_io_host_contract
+10/27 Test #10: pager_io_host_contract ..........................   Passed    0.04 sec
+      Start 11: sd_settings_host_contract
+11/27 Test #11: sd_settings_host_contract .......................   Passed    0.01 sec
+      Start 12: workspace_host_contract
+12/27 Test #12: workspace_host_contract .........................   Passed    2.03 sec
+      Start 13: sd_initialize_host_contract
+13/27 Test #13: sd_initialize_host_contract .....................   Passed    0.00 sec
+      Start 14: native_idf_portable_contract
+14/27 Test #14: native_idf_portable_contract ....................   Passed    0.01 sec
+      Start 15: native_bus_media_host_contract
+15/27 Test #15: native_bus_media_host_contract ..................   Passed    0.01 sec
+      Start 16: idf_spi_stub_contract
+16/27 Test #16: idf_spi_stub_contract ...........................   Passed    0.00 sec
+      Start 17: idf_raw_sd_stub_contract
+17/27 Test #17: idf_raw_sd_stub_contract ........................   Passed    0.04 sec
+      Start 18: idf_sd_session_stub_contract
+18/27 Test #18: idf_sd_session_stub_contract ....................   Passed    0.01 sec
+      Start 19: idf_offline_sd_board_stub_contract
+19/27 Test #19: idf_offline_sd_board_stub_contract ..............   Passed    0.01 sec
+      Start 20: idf_sd_detect_stub_contract
+20/27 Test #20: idf_sd_detect_stub_contract .....................   Passed    0.01 sec
+      Start 21: native_idf_prepared_sd_platform_stub_contract
+21/27 Test #21: native_idf_prepared_sd_platform_stub_contract ...   Passed    0.00 sec
+      Start 22: mounted_vfs_fault_injection
+22/27 Test #22: mounted_vfs_fault_injection .....................   Passed    0.10 sec
+      Start 23: idf_keyboard_stub_contract
+23/27 Test #23: idf_keyboard_stub_contract ......................   Passed    0.01 sec
+      Start 24: regional_admission_synthetic_contract
+24/27 Test #24: regional_admission_synthetic_contract ...........   Passed    0.00 sec
+      Start 25: model_inbox_properties
+25/27 Test #25: model_inbox_properties ..........................   Passed    0.35 sec
+      Start 26: model_countdown_properties
+26/27 Test #26: model_countdown_properties ......................   Passed    0.01 sec
+      Start 27: model_airtime_properties
+27/27 Test #27: model_airtime_properties ........................   Passed    0.03 sec
+
+100% tests passed, 0 tests failed out of 27
+
+Label Time Summary:
+host     =   0.39 sec*proc (3 tests)
+model    =   0.39 sec*proc (3 tests)
+
+Total Test time (real) =   2.72 sec
+   32/33     96.97% firmware/boards/lilygo/tlora-pager-lr1121/app/alert_queue.hpp
+  138/160    86.25% firmware/boards/lilygo/tlora-pager-lr1121/app/controller.hpp
+   31/31    100.00% firmware/boards/lilygo/tlora-pager-lr1121/app/countdown.hpp
+    9/9     100.00% firmware/boards/lilygo/tlora-pager-lr1121/app/energy.hpp
+   74/145    51.03% firmware/boards/lilygo/tlora-pager-lr1121/app/frame.hpp
+   16/16    100.00% firmware/boards/lilygo/tlora-pager-lr1121/app/input_gate.hpp
+   35/37     94.59% firmware/boards/lilygo/tlora-pager-lr1121/app/preferences.hpp
+    8/8     100.00% firmware/boards/lilygo/tlora-pager-lr1121/app/presentation.hpp
+   33/34     97.06% firmware/boards/lilygo/tlora-pager-lr1121/app/runtime.hpp
+  251/260    96.54% firmware/boards/lilygo/tlora-pager-lr1121/app/shell.hpp
+   31/31    100.00% firmware/boards/lilygo/tlora-pager-lr1121/app/workspace.hpp
+   42/42    100.00% firmware/boards/lilygo/tlora-pager-lr1121/audio/pcm_alert.hpp
+   98/100    98.00% firmware/boards/lilygo/tlora-pager-lr1121/bringup/bringup.ino
+    2/2     100.00% firmware/boards/lilygo/tlora-pager-lr1121/bus/pager_pins.hpp
+   28/28    100.00% firmware/boards/lilygo/tlora-pager-lr1121/bus/spi_gate.hpp
+   32/32    100.00% firmware/boards/lilygo/tlora-pager-lr1121/bus/wire_power.hpp
+   36/36    100.00% firmware/boards/lilygo/tlora-pager-lr1121/display/raster.hpp
+   17/18     94.44% firmware/boards/lilygo/tlora-pager-lr1121/input/key_events.hpp
+   23/23    100.00% firmware/boards/lilygo/tlora-pager-lr1121/power/charger_probe.hpp
+   34/34    100.00% firmware/boards/lilygo/tlora-pager-lr1121/power/fuel_gauge.hpp
+   34/34    100.00% firmware/boards/lilygo/tlora-pager-lr1121/power/power_monitor.hpp
+   33/33    100.00% firmware/boards/lilygo/tlora-pager-lr1121/storage/arduino_sd.hpp
+   40/40    100.00% firmware/boards/lilygo/tlora-pager-lr1121/storage/card_layout.hpp
+   32/32    100.00% firmware/boards/lilygo/tlora-pager-lr1121/storage/exfat_inspect.hpp
+   35/35    100.00% firmware/boards/lilygo/tlora-pager-lr1121/storage/fat32_inspect.hpp
+    1/1     100.00% firmware/boards/lilygo/tlora-pager-lr1121/storage/media_access.hpp
+   16/16    100.00% firmware/boards/lilygo/tlora-pager-lr1121/storage/sd_initialize.hpp
+   69/69    100.00% firmware/boards/lilygo/tlora-pager-lr1121/storage/sd_settings.hpp
+   76/76    100.00% firmware/boards/lilygo/tlora-pager-lr1121/storage/sd_workspace.hpp
+   24/24    100.00% firmware/boards/lilygo/tlora-pager-lr1121/storage/session_access.hpp
+   42/42    100.00% firmware/boards/lilygo/tlora-pager-lr1121/storage/vfs_sd.hpp
+    2/2     100.00% firmware/core/include/dualmesh/inbox.hpp
+   13/13    100.00% firmware/core/include/dualmesh/lora_airtime.hpp
+   17/19     89.47% firmware/core/include/dualmesh/messaging.hpp
+   58/58    100.00% firmware/core/include/dualmesh/regional_admission.hpp
+   41/41    100.00% firmware/core/src/inbox.cpp
+   87/88     98.86% firmware/core/src/messaging.cpp
+   53/54     98.15% firmware/native-idf/main/idf_keyboard.hpp
+   41/41    100.00% firmware/native-idf/main/idf_offline_sd_board.hpp
+   38/38    100.00% firmware/native-idf/main/idf_prepared_sd_platform.hpp
+   13/13    100.00% firmware/native-idf/main/idf_raw_sd.hpp
+   14/14    100.00% firmware/native-idf/main/idf_sd_detect.hpp
+   78/78    100.00% firmware/native-idf/main/idf_sd_session.hpp
+   21/21    100.00% firmware/native-idf/main/idf_spi.hpp
+   61/62     98.39% firmware/native-idf/main/native_probe.hpp
+HOST PRODUCTION LINE COVERAGE: 1909/2023 (94.36%); compiled lines only, not branch or target coverage
+EXIT=0

@@ -9,6 +9,7 @@ class TonePort {
 public:
     virtual ~TonePort() = default;
     virtual bool start(dualmesh::Network network) noexcept = 0; // false: not started
+    virtual bool start_timer() noexcept { return false; } // no session acquired by default
     virtual ToneState poll() noexcept = 0; // finished/failed: no further polling required
     virtual bool cancel() noexcept = 0; // true only if release confirmed
 };
@@ -17,8 +18,10 @@ public:
     static constexpr std::size_t capacity=8;
     explicit AlertQueue(TonePort& port) noexcept : port_(port) {}
     bool request(dualmesh::Network n) noexcept override {
-        if(muted_||blocked_||cancel_pending_||!dualmesh::valid_network(n)||count_==capacity)return false;
-        queue_[(head_+count_)%capacity]=n;++count_;return true;
+        return dualmesh::valid_network(n)&&enqueue({false,n});
+    }
+    bool request_timer() noexcept override {
+        return enqueue({true,{}});
     }
     void set_muted(bool value) noexcept override {
         muted_=value;
@@ -39,7 +42,7 @@ public:
         }
         if(!count_)return;
         const auto n=queue_[head_];head_=(head_+1)%capacity;--count_;
-        active_=port_.start(n);if(!active_)fail();
+        active_=n.timer?port_.start_timer():port_.start(n.network);if(!active_)fail();
     }
     std::size_t pending() const noexcept{return count_;}
     bool active() const noexcept{return active_;}
@@ -47,7 +50,12 @@ public:
     std::uint32_t failures() const noexcept{return failures_;}
 private:
     void fail() noexcept{if(failures_!=UINT32_MAX)++failures_;}
-    TonePort& port_;std::array<dualmesh::Network,capacity> queue_{};
+    struct Item {bool timer{};dualmesh::Network network{};};
+    bool enqueue(Item item)noexcept{
+        if(muted_||blocked_||cancel_pending_||count_==capacity)return false;
+        queue_[(head_+count_)%capacity]=item;++count_;return true;
+    }
+    TonePort& port_;std::array<Item,capacity> queue_{};
     std::size_t head_{},count_{};bool active_{},muted_{},cancel_pending_{},blocked_{};std::uint32_t failures_{};
 };
 }

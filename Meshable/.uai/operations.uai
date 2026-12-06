@@ -2,7 +2,7 @@
 record: dualmesh.operations
 review_state: inspected; human review pending
 
-From source root run `python tools/check_project.py` for local baseline; `--embedded --evidence-dir /path/to/existing/private-directory` requires real Arduino CLI/core 3.3.0 and retains new private receipt/application, then verifies hashes; `--browser` requires real Chromium. [Board guide](../firmware/boards/lilygo/tlora-pager-lr1121/README.md); [verification](../docs/long-term-memory/architecture/verification-matrix.md#local-baseline). Compile-only, never flash; new input inventory 0.1.45 invalidates earlier receipts. Run `./build/meshable_pager_simulator` after CMake build for interactive synthetic Shell; commands in [README](../README.md).
+From source root run `python tools/check_project.py` for local baseline; `--embedded --evidence-dir /path/to/existing/private-directory` requires real Arduino CLI/core 3.3.0 and retains new private receipt/application, then verifies hashes; `--browser` requires real Chromium. [Board guide](../firmware/boards/lilygo/tlora-pager-lr1121/README.md); [verification](../docs/long-term-memory/architecture/verification-matrix.md#local-baseline). Compile-only, never flash; new input inventory 0.1.50 invalidates earlier receipts. Run `./build/meshable_pager_simulator` after CMake build for interactive synthetic Shell; commands in [README](../README.md).
 
 Package `python tools/package.py --output /tmp/meshable-packages`; verify fresh extraction, separate private source/web. Portal 0.1.11 exact private ZIP import and build-host preparation added; prior signed review retained; no redeploy. Spaceship [DEPLOY](../backend/DEPLOY.md), preserve private app root, HTTPS and installer lock. No live deployment/redirect/MySQL changes or hardware operations without separate permission. [Board transport and safety](../docs/long-term-memory/architecture/pager-integration.md#board-transport-and-safety).
 
@@ -25,6 +25,9 @@ Offline raw session uses lease-qualified SPI admission and guarded logical platf
 Future audio owner must prove bounded DMA/codec/amp cancellation and release; synchronous I2S writes with timeouts do not establish nonblocking service or silence. [Mute cancellation proof](../docs/long-term-memory/reports/mute-cancellation-proof.md#implemented-contracts)
 
 On uncertain TX, the affected local ID is not retried; verify checked stop and explicitly recover/reselect only after confirmed release. Queue-only cancellation is not a TX abort. [TX contract](../docs/long-term-memory/reports/tx-backpressure-outbox-proof.md#implemented-contracts).
+
+
+Prepared private-only GitHub Actions push/PR/manual host verification and manual private-main compile-only workflow; never publish source/credentials/artifacts or attach devices. Owner must confirm repository privacy and enable CI/required branch checks; hosted execution not verified. Use `python tools/check_project.py --profile release|ubsan|asan|coverage` (choose one). [Automated verification proof](../docs/long-term-memory/reports/automated-verification-proof.md#implemented-contract).
 
 ## Research-backed domain guidance
 Status labels describe local disposition, not independent source verification or physical evidence.
@@ -65,4 +68,12 @@ New polling-only TCA8418 candidate intentionally does not clear K_INT; actual ow
 - **H10-S016** (accepted constraint): Indoor/outdoor/mobile estimates mix vendor, modeled and field evidence; antenna load matters Requirement: Require separate approved antenna and board acceptance; do not extrapolate runtime/range [Original section](../docs/long-term-memory/research/raw-hardware/LoRa%20Regional%20Frequency%20Plans.md#deployment-matrix-indoor-outdoor-and-mobile-use-cases).
 - **H10-S017** (conflicting evidence): Deployment checklist mixes law, protocol and network conventions; three user inputs cannot establish compliance Requirement: Keep installer locked and provisioning explicit; require equipment evidence and no restored replay [Original section](../docs/long-term-memory/research/raw-hardware/LoRa%20Regional%20Frequency%20Plans.md#pre-deployment-verification-checklist).
 
-Current H10 regional admission evidence: [regional admission proof](../docs/long-term-memory/reports/regional-admission-proof.md#implemented-contracts). Synthetic host contract only; unresolved national rules, exact RF hardware, pinned protocol behavior and physical acceptance remain TX blockers.
+Prior H10 regional admission evidence: [regional admission proof](../docs/long-term-memory/reports/regional-admission-proof.md#implemented-contracts). Synthetic host contract only; unresolved national rules, exact RF hardware, pinned protocol behavior and physical acceptance remain TX blockers.
+
+GitHub repository metadata reported public/main/size 0; owner reports commit, expected commit message returned, hidden prompt lookup 404; remote tree not confirmed. Local verified archive baseline; no push. Keep repository private until review. Synthetic clock supplied by caller; tick advance even during RX. [Current airtime-window proof](../docs/long-term-memory/reports/airtime-window-proof.md#implemented-contract).
+
+On stale-slot save denial reload/reconcile explicitly, do not automatically retry or repair. Native post-replacement uncertainty requires reviewed recovery and new session; no auto-format. [Current proof](../docs/long-term-memory/reports/two-slot-continuity-proof.md#implemented-contract).
+
+Simulator: timer, select, tick, saver, screen-off, advance 60000, tick, wake, frame, confirm. Timer state is volatile and starts at next runtime tick; real monotonic clock/wake and audio owner remain unverified. [Countdown runtime proof](../docs/long-term-memory/reports/countdown-runtime-proof.md#implemented-contract).
+
+Run storage fuzzer only on synthetic host data: CXX=clang++ cmake -S . -B /private/build -DMESHABLE_FUZZ_STORAGE=ON; build target fuzz_storage_records; run bounded -seed=1701 -runs=20000 -max_len=96 -timeout=5 -rss_limit_mb=512 in an external private directory. No corpus/crash binaries in source. Private CI storage-fuzz job is compile/host only, not remotely executed. [Storage mutation proof](../docs/long-term-memory/reports/storage-mutation-proof.md#implemented-contract)

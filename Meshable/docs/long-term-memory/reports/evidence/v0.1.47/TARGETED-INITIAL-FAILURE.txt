@@ -1,0 +1,43 @@
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/mesh47.HxXmVy/target
+[ 20%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[ 40%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[ 60%] Linking CXX static library libdualmesh_core.a
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_workspace.dir/firmware/tests/test_workspace.cpp.o
+[100%] Linking CXX executable test_workspace
+[100%] Built target test_workspace
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_sd_settings.dir/firmware/tests/test_sd_settings.cpp.o
+[100%] Linking CXX executable test_sd_settings
+[100%] Built target test_sd_settings
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_vfs_faults.dir/firmware/tests/test_vfs_faults.cpp.o
+[100%] Linking CXX executable test_vfs_faults
+[100%] Built target test_vfs_faults
+Internal ctest changing into directory: /tmp/mesh47.HxXmVy/target
+Test project /tmp/mesh47.HxXmVy/target
+    Start 11: sd_settings_host_contract
+1/3 Test #11: sd_settings_host_contract ........   Passed    0.00 sec
+    Start 12: workspace_host_contract
+2/3 Test #12: workspace_host_contract ..........***Failed    0.16 sec
+Failed line 69: !shell.restore_draft(restored)
+
+    Start 22: mounted_vfs_fault_injection
+3/3 Test #22: mounted_vfs_fault_injection ......   Passed    0.02 sec
+
+67% tests passed, 1 tests failed out of 3
+
+Total Test time (real) =   0.19 sec
+
+The following tests FAILED:
+	 12 - workspace_host_contract (Failed)
+Errors while running CTest
+EXIT=8

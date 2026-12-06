@@ -60,10 +60,13 @@ public:
         return result;
     }
     bool save(const Workspace& live)noexcept{
-        if(!io_.begin())return false;
+        // Failed acquisition cannot distinguish contention from lost continuity.
+        // A new verified observation is required even for a later no-op.
+        if(!io_.begin()){observed_=false;return false;}
         const bool result=save_locked(live);
-        if(!io_.end()){observed_=false;return false;}
-        return result;
+        const bool released=io_.end();
+        if(!released||!result)observed_=false;
+        return released&&result;
     }
 private:
     StorageRead load_locked()noexcept{
@@ -83,28 +86,30 @@ private:
         // Verify the complete final scan, not merely a generation/CRC pair.
         const auto final_scan=scan();
         if(final_scan.uncertain||final_scan.invalid||final_scan.conflict||
-           final_scan.latest!=static_cast<int>(slot)||records_[slot]!=buffer_){
+           final_scan.latest!=static_cast<int>(slot)||records_[slot]!=buffer_||
+           !same_slot(final_scan,1u-slot)){
             io_.commit_uncertain();observed_=false;return false;
         }
         remember(final_scan);return true;
     }
 private:
-    struct Scan {int latest{-1};bool uncertain{},invalid{},conflict{};};
-    // Optimistic record-change guard, not a hardware media identifier or MAC.
-    bool matches(const Scan& s)const noexcept{
-        return s.latest<0?base_generation_==0:base_generation_==workspace_word(records_[s.latest],8)&&base_crc_==workspace_word(records_[s.latest],workspace_size-4);
+    struct Scan {int latest{-1};bool uncertain{},invalid{},conflict{};SlotState states[2]{SlotState::missing,SlotState::missing};};
+    // Full observed slot inventory, not a checksum-only identity, MAC or media lease.
+    bool same_slot(const Scan& s,unsigned i)const noexcept{
+        return baseline_states_[i]==s.states[i]&&
+            (s.states[i]==SlotState::missing||(s.states[i]==SlotState::ok&&baseline_[i]==records_[i]));
     }
+    bool matches(const Scan& s)const noexcept{return same_slot(s,0)&&same_slot(s,1);}
     void remember(const Scan& s)noexcept{
         observed_=!s.uncertain&&!s.invalid&&!s.conflict;
-        base_generation_=s.latest<0?0:workspace_word(records_[s.latest],8);
-        base_crc_=s.latest<0?0:workspace_word(records_[s.latest],workspace_size-4);
+        for(unsigned i=0;i<2;++i){baseline_states_[i]=s.states[i];if(s.states[i]==SlotState::ok)baseline_[i]=records_[i];else baseline_[i].fill(0);}
     }
     Scan scan()noexcept{
-        Scan s{};for(unsigned i=0;i<2;++i){auto state=io_.read(i,records_[i]);if(state==SlotState::missing)continue;if(state==SlotState::unavailable){s.uncertain=true;continue;}if(state!=SlotState::ok||!decode_workspace(records_[i],scratch_)){s.invalid=true;continue;}
+        Scan s{};for(unsigned i=0;i<2;++i){auto state=io_.read(i,records_[i]);s.states[i]=state;if(state==SlotState::missing)continue;if(state==SlotState::unavailable){s.uncertain=true;continue;}if(state!=SlotState::ok||!decode_workspace(records_[i],scratch_)){s.invalid=true;continue;}
             if(s.latest<0||workspace_word(records_[i],8)>workspace_word(records_[s.latest],8))s.latest=static_cast<int>(i);
             else if(workspace_word(records_[i],8)==workspace_word(records_[s.latest],8)&&records_[i]!=records_[s.latest])s.conflict=true;
         }return s;
     }
-    WorkspaceSlots& io_;WorkspaceRecord records_[2]{},buffer_{};Workspace scratch_{};bool observed_{};std::uint32_t base_generation_{},base_crc_{};
+    WorkspaceSlots& io_;WorkspaceRecord records_[2]{},buffer_{},baseline_[2]{};Workspace scratch_{};bool observed_{};SlotState baseline_states_[2]{};
 };
 }

@@ -2,7 +2,7 @@
 record: dualmesh.open-questions
 review_state: inspected; human review pending
 
-G0: real native ESP-IDF 5.5.6 and retained Arduino 3.3.0 builds/receipts absent; compatibility of later vendor library SDK unresolved. G1: exact physical SKU/PCB, charger default and safe initialization/readback, power rails, schematic, region, recovery image and partition layout unverified. G3+: UI driver set, actual runtime, BLE sleep and wake semantics, protocol licenses and ACK behavior unknown. Host: live TLS/status, app root and current Passenger fix unknown; MySQL untested, Git metadata absent. [Evidence conflicts](../docs/long-term-memory/research/pager-evidence-review.md#evidence-conflicts).
+G0: real native ESP-IDF 5.5.6 and retained Arduino 3.3.0 builds/receipts absent; compatibility of later vendor library SDK unresolved. G1: exact physical SKU/PCB, charger default and safe initialization/readback, power rails, schematic, region, recovery image and partition layout unverified. G3+: UI driver set, actual runtime, BLE sleep and wake semantics, protocol licenses and ACK behavior unknown. Host: live TLS/status, app root and current Passenger fix unknown; MySQL untested, remote commit message observed, full tree unverified. [Evidence conflicts](../docs/long-term-memory/research/pager-evidence-review.md#evidence-conflicts).
 
 Need exact board CE wiring, pre-host boot state, current limit across reset/watchdog, thermal/voltage protection and recovery proof. [Remaining gate](../docs/long-term-memory/architecture/charger-bootstrap.md#remaining-physical-safety-gate).
 
@@ -18,10 +18,18 @@ SD: verified mount/rail/card identity, bounded SPI arbitration, physical power-c
 
 Physical filesystem classification, card identity/lease, FAT32 format API, verified safe maintenance and remount, workspace privacy/migration and capacity remain open. [Physical SD owner](../docs/long-term-memory/architecture/sd-workspace.md#physical-sd-owner-and-acceptance); [Initialization policy](../docs/long-term-memory/architecture/sd-workspace.md#owner-directed-sd-initialization)
 
-Native SDK candidate, PSRAM and source-level expander mapping selected; verify actual SDK build, physical polarity and schematic, vault format and dependency pins, owner licensing strategy, RF compliance and detailed claims. [Native decisions](../docs/long-term-memory/research/native-migration-decisions.md#decision-dispositions). [Integrated specification and disposition matrix](../docs/long-term-memory/research/integrated-engineering.md#claim-and-disposition-matrix)
+Native SDK candidate, PSRAM and source-level expander mapping selected; verify actual SDK build, physical polarity and schematic, vault format and dependency pins, selected GPLv3-only project-owned software scope, dependency rights/provenance and RF compliance and detailed claims. [Native decisions](../docs/long-term-memory/research/native-migration-decisions.md#decision-dispositions). [Integrated specification and disposition matrix](../docs/long-term-memory/research/integrated-engineering.md#claim-and-disposition-matrix)
 
 ## Hardware research-backed guidance
 - **H10-S004** (requires independent verification): Japan/Korea LBT, Australia exclusion, Brazil split band, China and Philippines exceptions need local evidence Requirement: Leave each national rule disabled pending primary regulator and equipment review [Original section](../docs/long-term-memory/research/raw-hardware/LoRa%20Regional%20Frequency%20Plans.md#navigating-asia-pacific-latin-america-and-country-level-exceptions).
 - **H10-S018** (requires independent verification): Reference 61 is an unknown URL; many vendor and community references remain unchecked Requirement: Retain original; track unavailable and outdated evidence; independently verify technical and legal claims [Original section](../docs/long-term-memory/research/raw-hardware/LoRa%20Regional%20Frequency%20Plans.md#works-cited).
 
-Current H10 regional admission evidence: [regional admission proof](../docs/long-term-memory/reports/regional-admission-proof.md#implemented-contracts). Synthetic host contract only; unresolved national rules, exact RF hardware, pinned protocol behavior and physical acceptance remain TX blockers.
+Prior H10 regional admission evidence: [regional admission proof](../docs/long-term-memory/reports/regional-admission-proof.md#implemented-contracts). Synthetic host contract only; unresolved national rules, exact RF hardware, pinned protocol behavior and physical acceptance remain TX blockers.
+
+Native exact-frame reservation/submit transaction, clock provenance, completion/abort and reboot-continuity evidence remain open. Confirm GitHub privacy and full remote tree before authorized upload. [Current airtime-window proof](../docs/long-term-memory/reports/airtime-window-proof.md#implemented-contract).
+
+Validate target memory/latency for full snapshots and both final scans; actual mounted owner, exclusive serialized worker, physical durability and encrypted vault remain open. [Current proof](../docs/long-term-memory/reports/two-slot-continuity-proof.md#implemented-contract).
+
+Bind native monotonic time across sleep and bounded deadline scheduling; verify wake latency and audio path. Decide whether authenticated durable user alarms, multiple timers and RTC support are required and design explicit restore semantics before persisting. [Countdown runtime proof](../docs/long-term-memory/reports/countdown-runtime-proof.md#implemented-contract).
+
+Real owner must distinguish provably harmless contention from uncertain media continuity before considering any less conservative save policy. Target toolchain, authenticated storage, actual RF and physical acceptance remain open. [Storage mutation proof](../docs/long-term-memory/reports/storage-mutation-proof.md#implemented-contract)

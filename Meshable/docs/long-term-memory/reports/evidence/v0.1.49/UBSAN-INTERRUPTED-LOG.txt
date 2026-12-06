@@ -1,0 +1,72 @@
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/mesh49.SRr74m/ubsan
+[  1%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[  3%] Building CXX object CMakeFiles/test_fuel_gauge.dir/firmware/tests/test_fuel_gauge.cpp.o
+[  5%] Building CXX object CMakeFiles/test_charger_probe.dir/firmware/tests/test_charger_probe.cpp.o
+[  7%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[  8%] Linking CXX executable test_fuel_gauge
+[  8%] Built target test_fuel_gauge
+[ 10%] Linking CXX static library libdualmesh_core.a
+[ 12%] Linking CXX executable test_charger_probe
+[ 14%] Building CXX object CMakeFiles/test_power_monitor.dir/firmware/tests/test_power_monitor.cpp.o
+[ 14%] Built target dualmesh_core
+[ 14%] Built target test_charger_probe
+[ 15%] Building CXX object CMakeFiles/test_wire_power.dir/firmware/tests/test_wire_power.cpp.o
+[ 17%] Building CXX object CMakeFiles/test_pager_shell.dir/firmware/tests/test_pager_shell.cpp.o
+[ 19%] Linking CXX executable test_wire_power
+[ 19%] Built target test_wire_power
+[ 21%] Building CXX object CMakeFiles/test_energy_runtime.dir/firmware/tests/test_energy_runtime.cpp.o
+[ 22%] Linking CXX executable test_power_monitor
+[ 22%] Built target test_power_monitor
+[ 24%] Building CXX object CMakeFiles/test_pager_io.dir/firmware/tests/test_pager_io.cpp.o
+[ 26%] Linking CXX executable test_pager_shell
+[ 26%] Built target test_pager_shell
+[ 28%] Building CXX object CMakeFiles/test_sd_settings.dir/firmware/tests/test_sd_settings.cpp.o
+[ 29%] Linking CXX executable test_energy_runtime
+[ 29%] Built target test_energy_runtime
+[ 31%] Building CXX object CMakeFiles/test_workspace.dir/firmware/tests/test_workspace.cpp.o
+[ 33%] Linking CXX executable test_pager_io
+[ 35%] Linking CXX executable test_sd_settings
+[ 35%] Built target test_pager_io
+[ 36%] Building CXX object CMakeFiles/test_sd_initialize.dir/firmware/tests/test_sd_initialize.cpp.o
+[ 36%] Built target test_sd_settings
+[ 38%] Building CXX object CMakeFiles/test_native_probe.dir/firmware/tests/test_native_probe.cpp.o
+[ 40%] Linking CXX executable test_sd_initialize
+[ 40%] Built target test_sd_initialize
+[ 42%] Building CXX object CMakeFiles/test_native_bus_media.dir/firmware/tests/test_native_bus_media.cpp.o
+[ 43%] Linking CXX executable test_native_bus_media
+[ 43%] Built target test_native_bus_media
+[ 45%] Building CXX object CMakeFiles/test_idf_spi.dir/firmware/tests/test_idf_spi.cpp.o
+[ 47%] Linking CXX executable test_workspace
+[ 47%] Built target test_workspace
+[ 49%] Building CXX object CMakeFiles/test_idf_raw_sd.dir/firmware/tests/test_idf_raw_sd.cpp.o
+[ 50%] Linking CXX executable test_idf_spi
+[ 50%] Built target test_idf_spi
+[ 52%] Building CXX object CMakeFiles/test_idf_sd_session.dir/firmware/tests/test_idf_sd_session.cpp.o
+[ 54%] Linking CXX executable test_idf_raw_sd
+[ 54%] Built target test_idf_raw_sd
+[ 56%] Building CXX object CMakeFiles/test_idf_offline_sd_board.dir/firmware/tests/test_idf_offline_sd_board.cpp.o
+[ 57%] Linking CXX executable test_native_probe
+[ 57%] Built target test_native_probe
+[ 59%] Building CXX object CMakeFiles/test_idf_sd_detect.dir/firmware/tests/test_idf_sd_detect.cpp.o
+[ 61%] Linking CXX executable test_idf_sd_detect
+[ 61%] Built target test_idf_sd_detect
+[ 63%] Building CXX object CMakeFiles/test_idf_prepared_sd_platform.dir/firmware/tests/test_idf_prepared_sd_platform.cpp.o
+[ 64%] Linking CXX executable test_idf_sd_session
+[ 64%] Built target test_idf_sd_session
+[ 66%] Building CXX object CMakeFiles/test_vfs_faults.dir/firmware/tests/test_vfs_faults.cpp.o
+[ 68%] Linking CXX executable test_idf_offline_sd_board
+[ 68%] Built target test_idf_offline_sd_board
+[ 70%] Building CXX object CMakeFiles/test_idf_keyboard.dir/firmware/tests/test_idf_keyboard.cpp.o
+gmake[2]: *** [CMakeFiles/test_idf_prepared_sd_platform.dir/build.make:79: CMakeFiles/test_idf_prepared_sd_platform.dir/firmware/tests/test_idf_prepared_sd_platform.cpp.o] Terminated
+gmake[1]: *** [CMakeFiles/Makefile2:1828: CMakeFiles/test_idf_prepared_sd_platform.dir/all] Terminated
+gmake: *** [Makefile:101: all] Terminated
+gmake[2]: *** [CMakeFiles/test_vfs_faults.dir/build.make:79: CMakeFiles/test_vfs_faults.dir/firmware/tests/test_vfs_faults.cpp.o] Terminated
+gmake[2]: *** [CMakeFiles/test_idf_keyboard.dir/build.make:79: CMakeFiles/test_idf_keyboard.dir/firmware/tests/test_idf_keyboard.cpp.o] Terminated

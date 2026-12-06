@@ -126,6 +126,11 @@ int main(int argc,char** argv){
     mc.next=ServiceState::received;mc.malformed=true;mc.stop_fails=true;const auto q=messages.enqueue(Network::meshcore,"peer","keep");CHECK(q.error==Error::none);result=loop.tick(3000);CHECK(result.runtime.protocol==ServiceState::fault&&messages.release_pending()&&messages.pending()==1);const auto calls=mc.calls;loop.tick(3000);CHECK(mc.calls==calls);mc.stop_fails=false;CHECK(messages.shutdown()==Error::none);
     CHECK(!tone.volume(101)&&tone.volume(0));CHECK(tone.start(Network::meshcore));for(unsigned i=0;i<100;++i){if(tone.poll()!=ToneState::playing)break;}CHECK(audio.samples==3200&&std::all_of(audio.data.begin(),audio.data.end(),[](auto x){return x==0;}));CHECK(tone.volume(60));
     CHECK(tone.start(Network::meshcore));audio.busy=true;for(unsigned i=0;i<255;++i)CHECK(tone.poll()==ToneState::playing);CHECK(tone.poll()==ToneState::failed&&audio.aborts==before_abort+2);audio.busy=false;CHECK(tone.start(Network::meshcore));audio.bad=true;audio.abort_fail=true;CHECK(tone.poll()==ToneState::failed&&tone.fault()&&!tone.start(Network::meshcore));
+    // Countdown tone is a distinct generated PCM waveform, not RF or a fake network.
+    {Audio a;pager_audio::PcmAlert t(a);CHECK(t.start_timer());for(unsigned i=0;i<25;++i)CHECK(t.poll()==ToneState::playing);
+     CHECK(t.poll()==ToneState::finished&&a.samples==3200&&a.drains==1);const auto timer_pcm=a.data;
+     CHECK(t.start(Network::meshcore));for(unsigned i=0;i<25;++i)CHECK(t.poll()==ToneState::playing);
+     CHECK(t.poll()==ToneState::finished&&a.data!=timer_pcm);}
     // Synthetic binding only; actual Pager matrix remains unverified.
     pager_input::KeyMap map{};map[0]={true,Action::confirm,0};map[1]={true,Action::toggle_saver,0};pager_input::Events keys(controls,map);
     CHECK(shell.compose(Network::meshcore)&&shell.set_destination("peer")&&shell.set_text("review")&&shell.review());

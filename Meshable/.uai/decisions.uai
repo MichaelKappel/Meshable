@@ -36,6 +36,9 @@ Accept narrow read-only exFAT candidate discovery via single primary MBR 07h or 
 
 Offline SD SDK host lifecycle separated from physical platform proof; no automatic power/reset after uncertainty. Keep FAT32 write target without claiming FAT16 or exFAT patent clearance. [Original R02](../docs/long-term-memory/research/raw/Meshable%20OS%20SD%20Storage%20Architecture.md#why-additional-filesystems-are-not-worth-supporting-for-write-operations) [Original R03](../docs/long-term-memory/research/raw/Meshable%20OS%20Embedded%20Software%20Architecture.md#shared-i2c0-bus-arbitration-power-gating-and-uncertain-state-recovery)
 
+
+Owner requests extensive automated testing. Use existing checker plus explicit compiler/sanitizer profiles and deterministic model tests. Coverage informational; no universal percentage or certification claim. [Automated verification proof](../docs/long-term-memory/reports/automated-verification-proof.md#implemented-contract).
+
 ## Research-backed domain guidance
 Status labels describe local disposition, not independent source verification or physical evidence.
 - **R02-FAT** (accepted-direction): FAT32 target, A/B records and rebuildable segmented history; no exFAT write support pending dependency/license review. FAT16 fallback proposed, not accepted yet. [Original section](../docs/long-term-memory/research/raw/Meshable%20OS%20SD%20Storage%20Architecture.md#core-architectural-verdict).
@@ -54,8 +57,16 @@ Reviewed sections without a curated-topic route; evidence and uncertainty remain
 - **H10-S006** (informational; not authority): US915 FSB1–8 is LoRaWAN channel-mask convention, not a mesh slot plan Requirement: Do not use FSB settings for native mesh; keep protocol profiles separate [Original section](../docs/long-term-memory/research/raw-hardware/LoRa%20Regional%20Frequency%20Plans.md#selecting-a-us915-frequency-sub-band-fsb1fsb8).
 - **H10-S014** (accepted constraint): Hardware selection must not reduce flagship capability or assume gateway concentrator is a mesh transceiver Requirement: Maintain flagship priority and exact board profile boundaries [Original section](../docs/long-term-memory/research/raw-hardware/LoRa%20Regional%20Frequency%20Plans.md#hardware-gateway-and-use-case-selection-playbook).
 
-Current H10 regional admission evidence: [regional admission proof](../docs/long-term-memory/reports/regional-admission-proof.md#implemented-contracts). Synthetic host contract only; unresolved national rules, exact RF hardware, pinned protocol behavior and physical acceptance remain TX blockers.
+Prior H10 regional admission evidence: [regional admission proof](../docs/long-term-memory/reports/regional-admission-proof.md#implemented-contracts). Synthetic host contract only; unresolved national rules, exact RF hardware, pinned protocol behavior and physical acceptance remain TX blockers.
 
 ## GitHub import and software licensing direction
 
 Owner follow-up selected the GPLv3 community model with separate official branding, upstream-first contributions and multi-platform positioning. The private GitHub import targets MichaelKappel/Meshable and contains the full source, site and memory. See [licensing scope](../LICENSING.md), [brand policy](../TRADEMARKS.md) and [import guide](../GITHUB-IMPORT.md). Intended project-owned software license is GPL-3.0-only; final rights and dependency review, third-party research redistribution, public visibility and release remain separately gated. Prior GitHub deferral now means public publication remains deferred; no remote action performed. The initial Pager remains flagship, not exclusive. No protected anchor or firmware behavior change.
+
+Replace non-refilling scalar synthetic budget with conservative full-charge-until-end-plus-window model. Reject when history full; no physical rule adoption. [Current airtime-window proof](../docs/long-term-memory/reports/airtime-window-proof.md#implemented-contract).
+
+Both journals retain exact full observed slot state/bytes and verify the untouched peer after replacement; no schema migration. Trade fixed extra RAM and settings reads for stronger stale-state/commit rejection, pending target measurements. [Current proof](../docs/long-term-memory/reports/two-slot-continuity-proof.md#implemented-contract).
+
+Accept one RAM-only countdown and five presets (1/5/15/30/60 minutes) as a bounded first application. Explicit start/cancel/acknowledge. Next-tick start avoids anchoring to a stale display timestamp. Physical audio and time-source integration remain gated. [Countdown runtime proof](../docs/long-term-memory/reports/countdown-runtime-proof.md#implemented-contract).
+
+Conservative decision: bool begin() cannot distinguish safe contention from media continuity loss; disarm observation after any failed save. No new schema, owner, format, authentication or physical operation. [Storage mutation proof](../docs/long-term-memory/reports/storage-mutation-proof.md#implemented-contract)

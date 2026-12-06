@@ -28,6 +28,9 @@ Audio policy is dispatcher-owned: synchronize before service/receive; cancellati
 
 Adapter submit is one bounded attempt. Return busy only when no acceptance, TX or retained copy is provable; other documented errors are definitive rejection, uncertain/unknown is never retried. Preserve FIFO; bool pump reports terminal removal only. No references retained across ownership boundaries. [TX contract](../docs/long-term-memory/reports/tx-backpressure-outbox-proof.md#implemented-contracts).
 
+
+Retain always-on CHECK in Release, independent reference models and fixed seed diagnostics; coverage counts unique instrumented lines only. Do not reduce test inventory or mask sanitizer errors. RawIdentity CID buffer alignment at least natural and four bytes; physical DMA proof outstanding. [Automated verification proof](../docs/long-term-memory/reports/automated-verification-proof.md#implemented-contract).
+
 ## Research-backed domain guidance
 Status labels describe local disposition, not independent source verification or physical evidence.
 - **R03-ISR** (proposal): ISR signals task only; no SPI/I2C/filesystem, allocation or protocol parsing in ISR. Verify IRAM/cache and notification semantics on SDK target. [Original section](../docs/long-term-memory/research/raw/Meshable%20OS%20Embedded%20Software%20Architecture.md#interrupt-service-routine-isr-contract).
@@ -43,7 +46,7 @@ Use shared typed SessionAccess for native VFS. Unverified absence, short/failed 
 
 Keep port/bit notation typed; Arduino selected-variant static assertions must match shared pin map. Do not turn source candidate IRQ/rail constants into physical bindings without G1. [Current proof](../docs/long-term-memory/reports/hardware-intake-pin-contract-proof.md#validation).
 
-Use mandatory exact readback after replacement; workspace final scan must select the written slot with identical bytes; default hook is no-op on non-native ports. [Commit verification evidence](../docs/long-term-memory/reports/vfs-commit-verification-proof.md#validation)
+Use full exact slot state/bytes, not generation/CRC alone, for stale observation checks. Both final scans must select exact written bytes and preserve observed peer state/bytes; failed verification invokes commit_uncertain (default no-op on non-native ports). [Current proof](../docs/long-term-memory/reports/two-slot-continuity-proof.md#implemented-contract)
 
 TCA8418 SCPS215G overflow errata requires CFG bits 5 and 3 together. Pointer reads consume FIFO entries; bracket batch with configuration/status and reject invalid edges before dispatch. Never use asynchronous I2C callbacks with stack-local buffers. [Keyboard FIFO proof](../docs/long-term-memory/reports/native-keyboard-fifo-proof.md#implemented-contracts)
 
@@ -52,4 +55,10 @@ Preserve typed hardware route IDs and verify against source span, owner and requ
 ## Hardware research-backed guidance
 - **H10-S007** (conflicting evidence): Airtime needs actual PHY frame size and header/CRC/preamble/SF/BW/CR/DE; duty budget differs from dwell Requirement: Use integer Hz and microseconds, explicit assumptions and independent test fixtures; no unverified model as permit [Original section](../docs/long-term-memory/research/raw-hardware/LoRa%20Regional%20Frequency%20Plans.md#how-dwell-time-and-duty-cycle-constrain-real-world-payloads).
 
-Current H10 regional admission evidence: [regional admission proof](../docs/long-term-memory/reports/regional-admission-proof.md#implemented-contracts). Synthetic host contract only; unresolved national rules, exact RF hardware, pinned protocol behavior and physical acceptance remain TX blockers.
+Prior H10 regional admission evidence: [regional admission proof](../docs/long-term-memory/reports/regional-admission-proof.md#implemented-contracts). Synthetic host contract only; unresolved national rules, exact RF hardware, pinned protocol behavior and physical acceptance remain TX blockers.
+
+Use explicit uint64 microseconds; checked end and expiry sums; bound PHY byte view to 1–255 and reject unsupported modulation. Do not calculate from application payload or copy ledger. [Current airtime-window proof](../docs/long-term-memory/reports/airtime-window-proof.md#implemented-contract).
+
+Check integer deadline addition; use monotonic milliseconds, rounded-up remaining seconds without overflow, single expiry disposition. Keep local timer event distinct from network message and avoid any repeated audio after denial or unmute. [Countdown runtime proof](../docs/long-term-memory/reports/countdown-runtime-proof.md#implemented-contract).
+
+Use checksum-repaired malformed synthetic records to reach semantic parser checks; CRC rejection alone is not a parser robustness test. Preserve canonical accepted-record round trips and unchanged settings outputs on rejection. [Storage mutation proof](../docs/long-term-memory/reports/storage-mutation-proof.md#implemented-contract)

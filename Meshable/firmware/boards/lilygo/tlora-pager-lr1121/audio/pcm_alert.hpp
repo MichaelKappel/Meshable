@@ -21,9 +21,10 @@ public:
     void mute(bool value) noexcept {muted_=value;if(value&&active_&&!silent_)cancel_pending_=true;}
     bool fault()const noexcept{return fault_;}
     bool start(dualmesh::Network n) noexcept override {
-        if(active_||fault_||!dualmesh::valid_network(n))return false;
-        silent_=muted_;if(!silent_&&!port_.begin())return false;
-        position_=0;stalls_=0;network_=n;active_=true;return true;
+        return dualmesh::valid_network(n)&&begin(false,n);
+    }
+    bool start_timer() noexcept override {
+        return begin(true,{});
     }
     bool cancel() noexcept override {
         if(fault_)return false;
@@ -44,7 +45,7 @@ public:
         const auto remaining=sample_count-position_;const auto count=remaining<chunk?remaining:chunk;
         for(std::size_t i=0;i<count;++i){
             const auto index=position_+i;
-            const unsigned period=network_==dualmesh::Network::meshcore?20:16;
+            const unsigned period=timer_?32:network_==dualmesh::Network::meshcore?20:16;
             const int phase=static_cast<int>(index%period); // triangle, not square, bounded amplitude
             const int triangle=phase<static_cast<int>(period/2)?phase*4-static_cast<int>(period):static_cast<int>(period)*3-phase*4;
             const auto trailing=sample_count-1-index;
@@ -58,9 +59,14 @@ public:
         position_+=consumed;stalls_=0;return ToneState::playing;
     }
 private:
+    bool begin(bool timer,dualmesh::Network n)noexcept{
+        if(active_||fault_)return false;
+        silent_=muted_;if(!silent_&&!port_.begin())return false;
+        position_=0;stalls_=0;network_=n;timer_=timer;active_=true;return true;
+    }
     pager_app::ToneState stall() noexcept {return ++stalls_>=256?fail():pager_app::ToneState::playing;}
     pager_app::ToneState fail() noexcept {active_=false;if(!port_.abort())fault_=true;return pager_app::ToneState::failed;}
     PcmPort& port_;std::array<std::int16_t,chunk> buffer_{};std::size_t position_{},stalls_{};unsigned volume_{60};
-    dualmesh::Network network_{};bool active_{},fault_{},muted_{},silent_{},cancel_pending_{};
+    dualmesh::Network network_{};bool active_{},fault_{},muted_{},silent_{},cancel_pending_{},timer_{};
 };
 }

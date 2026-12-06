@@ -41,6 +41,9 @@ Physical audio stop latency, buffered DMA tail, codec/amp release and settings-o
 
 Busy admission may defer indefinitely; native adapter must own regulatory budget/backoff, bounded scheduling, RF/ACK state and checked release. No guarantee of progress or elapsed deadline from one attempt per tick; uncertainty must not become an automatic retry. [R06 recovery](../docs/long-term-memory/research/raw/Meshable%20OS%20Multi-Network%20Architecture.md#15-fault-injection-and-recovery-tests) [TX evidence](../docs/long-term-memory/reports/tx-backpressure-outbox-proof.md#implemented-contracts).
 
+
+CI confidentiality and supply chain: pinned checkout and SDK commit, no uploaded binary, read-only permissions, privacy gate, no self-hosted untrusted PR runner. Hosted image and transitive dependency digests, browser and physical evidence pending. [Automated verification proof](../docs/long-term-memory/reports/automated-verification-proof.md#implemented-contract).
+
 ## Research-backed domain guidance
 Status labels describe local disposition, not independent source verification or physical evidence.
 - **R02-BUSY** (proposal): Bound worker queues and measure SD busy-tail/ACK latency under contention; synchronous SD I/O may block radio despite a mutex; keep real-time tasks out of FAT calls. [Original section](../docs/long-term-memory/research/raw/Meshable%20OS%20SD%20Storage%20Architecture.md#17-performance-benchmarks-and-acceptance-targets).
@@ -87,4 +90,12 @@ Reviewed sections without a curated-topic route; evidence and uncertainty remain
 - Section **R05-S029** (proposed): Mixed Saver 0.05*85+0.95*12.7=16.315mA and 1350/16.315=82.75h; 106.3/119.5h screen-off estimates depend on model, not measurements. Do not disable RX boost merely to meet a runtime target. Requirement: Dedicated requirement extraction pending; see knowledge/disposition [Original section](../docs/long-term-memory/research/raw/Meshable%20OS%20Power%20Management%20Research.md#calculated-runtime-scenario-table).
 - Section **R06-S037** (conflicting evidence): Reported 1500mAh and sleep/off currents are not messaging-first RX measurements. Proposed <=750mA charger write does not establish safe startup; detached 640mA candidate remains inhibited. Requirement: Do not cut RX or set charger from this report; verify hardware and measure continuous receive/Saver separately. [Original section](../docs/long-term-memory/research/raw/Meshable%20OS%20Multi-Network%20Architecture.md#16-energy-saver-and-storage-integration-requirements).
 
-Current H10 regional admission evidence: [regional admission proof](../docs/long-term-memory/reports/regional-admission-proof.md#implemented-contracts). Synthetic host contract only; unresolved national rules, exact RF hardware, pinned protocol behavior and physical acceptance remain TX blockers.
+Prior H10 regional admission evidence: [regional admission proof](../docs/long-term-memory/reports/regional-admission-proof.md#implemented-contracts). Synthetic host contract only; unresolved national rules, exact RF hardware, pinned protocol behavior and physical acceptance remain TX blockers.
+
+Caller-provided clock, frame length and access evidence are not trusted hardware; full conservative charge may underutilize allowed budget. Actual completion, per-channel accounting and reboot persistence unresolved. [Current airtime-window proof](../docs/long-term-memory/reports/airtime-window-proof.md#implemented-contract).
+
+Full exact two-slot snapshots add 10174 workspace array bytes before replaced fields/padding, and two final settings reads. Measure target memory placement, task stack and SD latency under RF/audio; exact bytes do not establish authenticity, rollback protection or physical durability. [Current proof](../docs/long-term-memory/reports/two-slot-continuity-proof.md#implemented-contract).
+
+Countdown is not an RTC alarm or safety alarm; runtime delays, missed wake, monotonic clock continuity, shared alert saturation, acoustic onset/release and target resource cost remain unmeasured. An accepted sound request is not audible proof. [Countdown runtime proof](../docs/long-term-memory/reports/countdown-runtime-proof.md#implemented-contract).
+
+Failed write acquisition formerly retained stale observation. Now reload required even on contention; this trades convenience for conservative continuity, not proof of card identity. Fuzzer explores structured mutations, not exhaustive safety or physical persistence. [Storage mutation proof](../docs/long-term-memory/reports/storage-mutation-proof.md#implemented-contract)

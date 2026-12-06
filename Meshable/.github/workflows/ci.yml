@@ -1,0 +1,97 @@
+name: Meshable verification
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: meshable-ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  privacy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require private repository
+        env:
+          PRIVATE_REPO: ${{ github.event.repository.private }}
+        run: test "$PRIVATE_REPO" = true
+  regression:
+    needs: privacy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - compiler: g++
+            profile: release
+          - compiler: clang++
+            profile: release
+          - compiler: g++
+            profile: ubsan
+          - compiler: g++
+            profile: asan
+          - compiler: g++
+            profile: coverage
+    env:
+      CXX: ${{ matrix.compiler }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Full regression
+        run: python3 tools/check_project.py --profile '${{ matrix.profile }}'
+  browser:
+    needs: privacy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install reviewed browser test dependency
+        run: |
+          python3 -m venv "$RUNNER_TEMP/browser-venv"
+          "$RUNNER_TEMP/browser-venv/bin/pip" install playwright==1.57.0
+          "$RUNNER_TEMP/browser-venv/bin/python" -m playwright install --with-deps chromium
+      - name: Local-only browser smoke test
+        run: |
+          "$RUNNER_TEMP/browser-venv/bin/python" tools/check_browser.py
+  package:
+    needs: privacy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build and re-extract complete private archive
+        run: |
+          python3 tools/package.py --output "$RUNNER_TEMP/meshable-packages"
+          cd "$RUNNER_TEMP/meshable-packages"
+          sha256sum -c SHA256SUMS.txt
+          set -- meshable-os-v*-uaix.zip
+          test "$#" -eq 1
+          python3 -m zipfile -e "$1" extracted
+          cd extracted/meshable-os
+          cmp HANDOFF-PROMPT.md .uai/next-recursive-prompt.uai
+          python3 tools/check_project.py
+  storage-fuzz:
+    needs: privacy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build instrumented synthetic storage fuzzer
+        run: |
+          CXX=clang++ cmake -S . -B "$RUNNER_TEMP/storage-fuzz-build" -DCMAKE_BUILD_TYPE=Release -DMESHABLE_FUZZ_STORAGE=ON
+          cmake --build "$RUNNER_TEMP/storage-fuzz-build" --target fuzz_storage_records --parallel 2
+      - name: Run bounded synthetic fuzz smoke test
+        run: |
+          mkdir -m 700 "$RUNNER_TEMP/storage-fuzz-corpus"
+          cd "$RUNNER_TEMP"
+          ./storage-fuzz-build/fuzz_storage_records -seed=1701 -runs=20000 -max_len=96 -timeout=5 -rss_limit_mb=512 -artifact_prefix="$RUNNER_TEMP/" "$RUNNER_TEMP/storage-fuzz-corpus"

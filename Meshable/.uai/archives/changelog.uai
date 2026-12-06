@@ -26,3 +26,5 @@ Initial setup: source ZIP inspected, no previous .uai or Git metadata; native an
 - 0.1.35: private candidate revalidation and offline Ed25519 review; no release promotion. [Proof](../../docs/long-term-memory/reports/signed-candidate-review-proof.md#validation).
 
 - 0.1.45: exact H10 intake with 18 focused routes; default-deny TX epoch boundary and synthetic radio admission, classical airtime model. Host verified; native/Arduino blocked.
+
+- 0.1.46: synthetic fixed-window charge ledger, frame-length model, expiry and access sequence; post-admit epoch recheck and service fault latch. [Proof](../../docs/long-term-memory/reports/airtime-window-proof.md#validation).

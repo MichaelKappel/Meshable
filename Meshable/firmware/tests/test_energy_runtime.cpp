@@ -45,8 +45,9 @@ public:
 };
 class Tone final : public TonePort {
 public:
-    unsigned starts{}, polls{};bool start_fail{};ToneState state{ToneState::playing};Network last{};
+    unsigned starts{}, polls{}, timer_starts{};bool start_fail{};ToneState state{ToneState::playing};Network last{};
     bool start(Network n) noexcept override {++starts;last=n;return !start_fail;}
+    bool start_timer() noexcept override {++timer_starts;return !start_fail;}
     ToneState poll() noexcept override {++polls;return state;}
     bool cancel() noexcept override {return true;}
 };
@@ -137,5 +138,39 @@ int main(){
     CHECK(tap(Action::select)==ActionResult::consumed&&shell.open(Screen::diagnostics));
     CHECK(std::string_view(make_frame(shell,controls,78008).lines[9].data()).find("uncertain; not retried")!=std::string_view::npos);
     mc.fail_stop=false;CHECK(messages.shutdown()==Error::none);
-    std::cout<<"Energy/display/alert runtime contract passed\n";return EXIT_SUCCESS;
+    // Countdown is an explicit local event, not a fabricated network message.
+    {Countdown timer;CHECK(timer.minutes()==1&&timer.choose(false)&&timer.minutes()==60&&timer.choose(true));
+     CHECK(timer.request_start()&&!timer.choose(true)&&!timer.request_start());timer.observe(100);
+     CHECK(timer.state()==CountdownState::running&&timer.seconds_remaining()==60);timer.observe(60099);
+     CHECK(timer.seconds_remaining()==1&&timer.alert()==CountdownAlert::none);timer.observe(60100);
+     CHECK(timer.state()==CountdownState::expired&&timer.alert()==CountdownAlert::pending);
+     CHECK(!timer.finish_alert(CountdownAlert::none)&&timer.finish_alert(CountdownAlert::rejected));timer.observe(90000);
+     CHECK(timer.alert()==CountdownAlert::rejected&&!timer.finish_alert(CountdownAlert::accepted));
+     CHECK(timer.cancel_or_acknowledge()&&timer.request_start()&&timer.cancel_or_acknowledge());timer.observe(100000);
+     CHECK(timer.state()==CountdownState::ready);timer.observe(99999);CHECK(timer.state()==CountdownState::clock_fault&&!timer.request_start());}
+    {Countdown timer;CHECK(timer.request_start());timer.observe(UINT64_MAX-59999);CHECK(timer.state()==CountdownState::clock_fault);}
+    {Countdown timer;CHECK(timer.request_start());timer.observe(UINT64_MAX-60000);timer.observe(UINT64_MAX);CHECK(timer.state()==CountdownState::expired);}
+    {Adapter a(Network::meshtastic),b(Network::meshcore);MessagingService m(a,b);Inbox in;Port p;
+     pager_monitor::Monitor mon(p,p);Shell sh(m,in,mon);Controller c(sh);Tone t;AlertQueue q(t);Runtime r(sh,c,m,in,q);
+     auto press=[&](Action ac){auto v=c.key(1,true,ac);c.key(1,false,ac);return v;};
+     CHECK(c.rotate(false)==ActionResult::accepted&&c.rotate(false)==ActionResult::accepted&&press(Action::select)==ActionResult::accepted&&sh.status().screen==Screen::countdown);
+     CHECK(press(Action::select)==ActionResult::accepted&&c.countdown().state()==CountdownState::starting);
+     CHECK(press(Action::toggle_saver)==ActionResult::accepted&&m.activate(Network::meshcore)==Error::none);
+     r.tick(100);CHECK(c.countdown().state()==CountdownState::running);
+     CHECK(press(Action::back)==ActionResult::accepted);c.sleep();b.incoming=true;auto pending=m.enqueue(Network::meshcore,"peer","message");
+     CHECK(pending.error==Error::none);auto at=r.tick(60100);
+     CHECK(at.timer_alert==CountdownAlert::accepted&&at.protocol==ServiceState::received&&at.processed&&in.pending()==1&&!c.awake()&&t.starts==1&&t.timer_starts==0&&q.pending()==1);
+     t.state=ToneState::finished;r.tick(60101);r.tick(60102);CHECK(t.timer_starts==1&&t.starts==1&&c.countdown().alert()==CountdownAlert::accepted);
+     r.tick(60103);CHECK(r.tick(80000).timer_alert==CountdownAlert::none&&t.timer_starts==1);
+     CHECK(press(Action::select)==ActionResult::consumed&&sh.open(Screen::countdown));
+     CHECK(std::string_view(make_frame(sh,c,80000).lines[4].data())=="TIMER EXPIRED");
+     CHECK(press(Action::confirm)==ActionResult::accepted&&press(Action::select)==ActionResult::accepted);
+     r.tick(80000);auto prefs=c.settings().value();prefs.mute=true;CHECK(c.settings().replace(prefs));c.sleep();
+     CHECK(r.tick(140000).timer_alert==CountdownAlert::suppressed&&t.timer_starts==1&&!c.awake());
+     prefs.mute=false;CHECK(c.settings().replace(prefs));CHECK(r.tick(140001).timer_alert==CountdownAlert::none&&t.timer_starts==1);
+     CHECK(press(Action::select)==ActionResult::consumed&&press(Action::confirm)==ActionResult::accepted&&press(Action::select)==ActionResult::accepted);
+     r.tick(140001);for(std::size_t i=0;i<AlertQueue::capacity;++i)CHECK(q.request(Network::meshcore));
+     CHECK(r.tick(200001).timer_alert==CountdownAlert::rejected&&t.timer_starts==1);
+     CHECK(r.tick(200002).timer_alert==CountdownAlert::none);}
+    std::cout<<"Energy/display/alert runtime and countdown contract passed\n";return EXIT_SUCCESS;
 }

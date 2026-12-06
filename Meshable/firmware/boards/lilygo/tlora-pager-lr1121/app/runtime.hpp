@@ -6,6 +6,7 @@ class MessageAlert {
 public:
     virtual ~MessageAlert() = default;
     virtual bool request(dualmesh::Network network) noexcept = 0;
+    virtual bool request_timer() noexcept { return false; } // separate local event
     virtual void set_muted(bool muted) noexcept = 0; // suppress queued/new alerts; cancel active on service
     virtual void service() noexcept = 0;
 };
@@ -19,6 +20,7 @@ struct TickResult {
     bool receive_alert_accepted{};
     bool receive_alert_suppressed{};
     dualmesh::PumpState transmit{dualmesh::PumpState::idle};
+    CountdownAlert timer_alert{CountdownAlert::none};
 };
 // error is inbox admission, not a combined delivery/persistence result.
 struct ReceiveResult { dualmesh::Error error; bool alert_accepted; ArchiveResult archive{ArchiveResult::not_attempted}; bool alert_suppressed{}; };
@@ -42,6 +44,11 @@ public:
         if(result.protocol!=dualmesh::ServiceState::fault) {
             result.transmit=messages_.pump_step(result.outcome);
             result.processed=result.transmit==dualmesh::PumpState::completed;
+        }
+        if(controls_.countdown().alert()==CountdownAlert::pending){
+            result.timer_alert=!controls_.energy().message_sound?CountdownAlert::suppressed:
+                alert_.request_timer()?CountdownAlert::accepted:CountdownAlert::rejected;
+            (void)controls_.finish_countdown_alert(result.timer_alert);
         }
         alert_.service();
         return result;

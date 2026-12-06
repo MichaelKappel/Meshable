@@ -1,0 +1,74 @@
+name: Meshable compile-only verification
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  privacy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require private main branch
+        env:
+          PRIVATE_REPO: ${{ github.event.repository.private }}
+        run: test "$PRIVATE_REPO" = true && test "$GITHUB_REF" = refs/heads/main
+  native:
+    needs: privacy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Acquire pinned official ESP-IDF source
+        run: |
+          git clone --branch v5.5.6 --recursive https://github.com/espressif/esp-idf.git "$RUNNER_TEMP/esp-idf"
+          test "$(git -C "$RUNNER_TEMP/esp-idf" rev-parse HEAD)" = 880a203ae603d08a94d06aa01e0d6761958e5e9e
+          "$RUNNER_TEMP/esp-idf/install.sh" esp32s3
+      - name: Compile and verify native receipt
+        run: |
+          . "$RUNNER_TEMP/esp-idf/export.sh"
+          mkdir -m 700 "$RUNNER_TEMP/native-evidence"
+          python3 tools/build_native_idf.py --evidence-dir "$RUNNER_TEMP/native-evidence"
+          python3 tools/verify_native_receipt.py "$RUNNER_TEMP/native-evidence"
+      - name: Record native diagnostics in private job log
+        if: always()
+        run: |
+          for name in build.log failed-build.log native-receipt.json; do
+            file="$RUNNER_TEMP/native-evidence/$name"
+            if test -f "$file"; then cat "$file"; fi
+          done
+      - name: Remove private build output
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/native-evidence"
+  arduino:
+    needs: privacy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned Arduino CLI and diagnostic core
+        run: |
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --remote-name https://github.com/arduino/arduino-cli/releases/download/v1.3.1/arduino-cli_1.3.1_Linux_64bit.tar.gz
+          curl --fail --silent --show-error --location --remote-name https://github.com/arduino/arduino-cli/releases/download/v1.3.1/1.3.1-checksums.txt
+          grep '  arduino-cli_1.3.1_Linux_64bit.tar.gz$' 1.3.1-checksums.txt | sha256sum -c -
+          mkdir -m 700 arduino-bin
+          tar -xzf arduino-cli_1.3.1_Linux_64bit.tar.gz -C arduino-bin arduino-cli
+          echo "$RUNNER_TEMP/arduino-bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/arduino-bin/arduino-cli" core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          "$RUNNER_TEMP/arduino-bin/arduino-cli" core install esp32:esp32@3.3.0 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+      - name: Compile and verify retained diagnostic
+        run: |
+          mkdir -m 700 "$RUNNER_TEMP/arduino-evidence"
+          python3 tools/check_project.py --embedded --evidence-dir "$RUNNER_TEMP/arduino-evidence"
+      - name: Record Arduino receipt in private job log
+        if: always()
+        run: |
+          file="$RUNNER_TEMP/arduino-evidence/meshable-receipt.json"
+          if test -f "$file"; then cat "$file"; fi
+      - name: Remove private build output
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/arduino-evidence"

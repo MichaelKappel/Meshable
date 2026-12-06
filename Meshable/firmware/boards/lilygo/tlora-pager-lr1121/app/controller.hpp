@@ -2,6 +2,7 @@
 #include "shell.hpp"
 #include "input_gate.hpp"
 #include "energy.hpp"
+#include "countdown.hpp"
 #include "preferences.hpp"
 #include "../storage/sd_initialize.hpp"
 namespace meshable::pager_app {
@@ -9,7 +10,7 @@ namespace meshable::pager_app {
 // debounced logical actions with stable key IDs; no guessed keyboard matrix.
 enum class Action { previous, next, select, back, confirm, discard, dismiss, character, erase, toggle_saver, screen_off, save_draft };
 enum class ActionResult { consumed, accepted, rejected };
-inline constexpr std::size_t home_items = 9, network_items = 4, settings_items = 6, workspace_items = 6;
+inline constexpr std::size_t home_items = 10, network_items = 4, settings_items = 6, workspace_items = 6;
 enum class WorkspaceStatus { unavailable, missing, loaded, recovered, invalid, requested, saved, failed };
 class Controller final {
 public:
@@ -47,9 +48,12 @@ public:
             exclusive_ready&&!status.active&&!status.release_pending);
         cancel_initialization();observe_media(current);return result;
     }
+    const Countdown& countdown()const noexcept{return countdown_;}
+    bool finish_countdown_alert(CountdownAlert result)noexcept{return countdown_.finish_alert(result);}
     bool energy_clock_fault() const noexcept { return energy_.clock_fault(); }
     // Call on every cooperative loop, independent of display and network state.
     void tick(std::uint64_t now) noexcept {
+        countdown_.observe(now);
         if (energy_.idle(now, activity_,mode())) sleep();
         activity_ = false;
     }
@@ -83,7 +87,8 @@ public:
                     const auto status=shell_.status();
                     ok=initialize_.armed()&&initialization_phrase()=="ERASE SD"&&!status.active&&!status.release_pending;
                     init_requested_=ok;if(!ok)cancel_initialization();
-                }else if(shell_.status().screen==Screen::inbox){ok=shell_.enter_sender_scope();}
+                }else if(shell_.status().screen==Screen::countdown){ok=countdown_.cancel_or_acknowledge();}
+                else if(shell_.status().screen==Screen::inbox){ok=shell_.enter_sender_scope();}
                 else if(shell_.status().screen==Screen::outbox){ok=shell_.confirm_outbox_cancel();}
                 else if(shell_.status().screen==Screen::contacts){ok=shell_.begin_contact_edit(focus_);}
                 else if(shell_.status().screen==Screen::contact_edit){ok=shell_.commit_contact_edit();if(ok){focus_=0;contact_dirty_=true;}}
@@ -111,6 +116,7 @@ private:
     void toggle_energy()noexcept{auto value=settings_.value();value.saver=!value.saver;settings_.replace(value);}
     bool move(bool forward) noexcept {
         const auto screen=shell_.status().screen;
+        if(screen==Screen::countdown) return countdown_.choose(forward);
         if(screen==Screen::inbox) return shell_.browse_inbox(forward);
         if(screen==Screen::outbox) return shell_.browse_outbox(forward);
         if(screen==Screen::history) return shell_.browse_history(forward);
@@ -136,7 +142,8 @@ private:
                     case 5:return shell_.open(Screen::diagnostics);
                     case 6:return shell_.open(Screen::settings);
                     case 7:return shell_.open(Screen::workspace);
-                    case 8:toggle_energy();focus_=8;return true;
+                    case 8:return shell_.open(Screen::countdown);
+                    case 9:toggle_energy();focus_=9;return true;
                 }
                 return false;
             }
@@ -171,6 +178,7 @@ private:
                 if(shell_.workspace()&&focus_==shell_.workspace()->contact_size())return shell_.begin_contact_edit(focus_);
                 const bool ok=shell_.compose_contact(focus_);if(ok)focus_=0;return ok;
             }
+            case Screen::countdown:return countdown_.request_start();
             case Screen::contact_edit:return shell_.toggle_contact_network();
             case Screen::inbox: return shell_.reply_inbox();
             case Screen::outbox: return shell_.review_outbox_cancel();
@@ -193,6 +201,7 @@ private:
     Shell& shell_;
     InputGate gate_;
     EnergyPolicy energy_;
+    Countdown countdown_;
     DeviceSettings settings_;
     bool activity_{true};
     std::uint64_t input_revision_{};

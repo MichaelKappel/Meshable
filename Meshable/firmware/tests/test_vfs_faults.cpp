@@ -83,7 +83,7 @@ static bool scenario(Fault mode,bool workspace){
 int main(){
     for(auto f:{Fault::short_read,Fault::short_write,Fault::sync,Fault::close_after_write,Fault::readback})
         for(bool workspace:{false,true})if(!scenario(f,workspace))return EXIT_FAILURE;
-    if(!scenario(Fault::final_scan,true))return EXIT_FAILURE;
-    std::cout<<"11 fault scenarios passed: actual host calls, injected reported faults, sibling inhibition and old slots preserved\n";
+    for(bool workspace:{false,true})if(!scenario(Fault::final_scan,workspace))return EXIT_FAILURE;
+    std::cout<<"12 fault scenarios passed: actual host calls, injected reported faults, sibling inhibition and old slots preserved\n";
     return EXIT_SUCCESS;
 }

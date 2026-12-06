@@ -9,7 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE_FIXED = {'AGENTS.md', 'README.md', '.gitignore', '.gitattributes', 'CMakeLists.txt',
                 'LICENSE', 'LICENSING.md', 'TRADEMARKS.md', 'CONTRIBUTING.md', 'GOVERNANCE.md',
                 'SECURITY.md', 'COMPATIBILITY.md', 'THIRD_PARTY_NOTICES.md', 'CODE_OF_CONDUCT.md',
-                'GITHUB-IMPORT.md', 'HANDOFF-PROMPT.md'}
+                'GITHUB-IMPORT.md', 'HANDOFF-PROMPT.md', '.github/workflows/ci.yml',
+                '.github/workflows/embedded.yml'}
 SOURCE_DIRS = {'firmware', 'simulator', 'backend', 'docs', '.uai', 'tools', 'agent-file-handoff'}
 SOURCE_SUFFIXES = {'.md', '.uai', '.human', '.cpp', '.hpp', '.py', '.txt', '.css', '.html', '.js', '.ino', '.h'}
 WEB_FIXED = {'START-HERE.md', 'DEPLOY.md', 'passenger_wsgi.py', 'requirements.txt', 'run.py', 'setup_admin.py', 'review_candidate.py'}
@@ -83,7 +84,7 @@ def main():
     if output.is_relative_to(ROOT):
         raise ValueError('Package into a directory outside the source root')
     output.mkdir(parents=True, exist_ok=True)
-    artifacts = [('meshable-os-v0.1.45-uaix.zip', source_files()), ('meshable-web-v0.1.11-preview.zip', web_files())]
+    artifacts = [('meshable-os-v0.1.50-uaix.zip', source_files()), ('meshable-web-v0.1.11-preview.zip', web_files())]
     checksums = []
     for name, files in artifacts:
         digest = write_zip(output/name, files)

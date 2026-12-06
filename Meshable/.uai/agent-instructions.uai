@@ -19,3 +19,5 @@ Preserve and maintain [distributed report coverage](../docs/long-term-memory/res
 Mandatory [Owner continuity protocol](../docs/long-term-memory/research/owner-continuity-protocol.md#1-mandatory-startup-and-authority): inspect original spans and linked specs before subsystem changes, update section and curated topic dispositions from evidence, record blocked/unreadable content. Full copyable next prompt in final response is mandatory alongside both identical copies, even when blocked.
 
 For hardware work follow the focused hardware routes to the owning typed guidance and read the original span. [Hardware routes](../docs/long-term-memory/research/distributed-research-map.md#focused-hardware-memory-routes).
+
+Automated testing is mandatory: new work includes tests and full regression, distinct evidence for skipped/failed host, embedded and hardware stages. [Automated verification proof](../docs/long-term-memory/reports/automated-verification-proof.md#implemented-contract).

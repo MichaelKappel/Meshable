@@ -2,4 +2,4 @@
 record: dualmesh.system-profile
 review_state: inspected; human review pending
 
-Local Linux staging with GCC/CMake, Python and Node. No exported IDF, idf.py, Arduino CLI, Xtensa compiler or Docker/Podman; both compile commands blocked before compiler invocation; GitHub DNS lookup failed. No authorized external build machine, Git repository metadata, live hosting or physical device access. Browser unchanged and not rerun after earlier policy blocker. Recheck environment on pickup. [Current validation](../docs/long-term-memory/reports/distributed-engineering-memory-proof.md#validation).
+Local Linux staging with GCC/CMake, Python and Node. No exported IDF, idf.py, Arduino CLI, Xtensa compiler or Docker/Podman; both compile commands blocked before compiler invocation; GitHub DNS lookup failed. No authorized external build machine, Git repository metadata, live hosting or physical device access. Browser unchanged and not rerun after earlier policy blocker. Recheck environment on pickup. [Countdown validation](../docs/long-term-memory/reports/countdown-runtime-proof.md#validation).

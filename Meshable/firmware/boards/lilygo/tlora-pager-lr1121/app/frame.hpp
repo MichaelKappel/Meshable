@@ -39,8 +39,29 @@ inline Frame make_frame(Shell& shell, const Controller& controls, pager_monitor:
     std::snprintf(line,sizeof(line),"Battery %s | MT:%zu MC:%zu In:%zu%s",battery,status.meshtastic_pending,status.meshcore_pending,status.inbox_pending,energy.message_sound?"":" | MUTE");if(status.inbox_rejected){std::snprintf(line,sizeof(line),"Bat %s MT:%zu MC:%zu In:%zu Miss:%lu%s",battery,status.meshtastic_pending,status.meshcore_pending,status.inbox_pending,static_cast<unsigned long>(status.inbox_rejected),energy.message_sound?"":" MUTE");}frame.put(1,line);
     switch(status.screen){
         case Screen::home: {
-            const char* const items[]={"Networks","Compose Meshtastic","Compose MeshCore","Inbox","Power","Diagnostics","Settings","SD workspace",energy.mode==EnergyMode::saver?"Energy Saver: ON (select to disable)":"Energy Saver: OFF (select to enable)"};
+            const char* const items[]={"Networks","Compose Meshtastic","Compose MeshCore","Inbox","Power","Diagnostics","Settings","SD workspace",controls.countdown().state()==CountdownState::expired?"Timer: EXPIRED":controls.countdown().state()==CountdownState::running||controls.countdown().state()==CountdownState::starting?"Timer: active":controls.countdown().state()==CountdownState::clock_fault?"Timer: clock fault":"Countdown timer",energy.mode==EnergyMode::saver?"Energy Saver: ON (select to disable)":"Energy Saver: OFF (select to enable)"};
             for(std::size_t i=0;i<home_items;++i){std::snprintf(line,sizeof(line),"%c %s",controls.focus_index()==i?'>':' ',items[i]);frame.put(2+i,line,controls.focus_index()==i);} break;}
+        case Screen::countdown: {
+            const auto& timer=controls.countdown();
+            frame.put(2,"Countdown | RAM only | Not a safety alarm");
+            switch(timer.state()){
+                case CountdownState::ready:
+                    std::snprintf(line,sizeof(line),"> %u minutes",timer.minutes());frame.put(4,line,true);
+                    frame.put(6,"Wheel: duration | Select: start");break;
+                case CountdownState::starting:
+                case CountdownState::running: {
+                    const auto seconds=timer.seconds_remaining();
+                    std::snprintf(line,sizeof(line),"%s %llu:%02llu remaining",timer.state()==CountdownState::starting?"Starting":"Running",static_cast<unsigned long long>(seconds/60),static_cast<unsigned long long>(seconds%60));frame.put(4,line);
+                    frame.put(6,"Confirm: cancel | Back: keep running");break;}
+                case CountdownState::expired:
+                    frame.put(4,"TIMER EXPIRED");
+                    frame.put(5,timer.alert()==CountdownAlert::accepted?"Sound request accepted; not audible proof":timer.alert()==CountdownAlert::suppressed?"Sound suppressed (mute / volume zero)":timer.alert()==CountdownAlert::rejected?"Sound request rejected; no retry":"Sound request pending");
+                    frame.put(6,"Confirm: acknowledge | No repeat");frame.put(7,"Already queued sound may still play");break;
+                case CountdownState::clock_fault:
+                    frame.put(4,"Clock fault: timer unavailable");frame.put(6,"No alarm inferred from uncertain time");break;
+            }
+            frame.put(8,"Screen off / Saver do not stop the timer");
+            frame.put(9,"Mute independent | No restart recovery");break;}
         case Screen::networks: {
             constexpr const char* items[]={"Meshtastic","MeshCore","Offline / Recover","Queued outbox"};
             for(std::size_t i=0;i<network_items;++i){std::snprintf(line,sizeof(line),"%c %s",controls.focus_index()==i?'>':' ',items[i]);frame.put(3+i,line,controls.focus_index()==i);}break;}
@@ -145,6 +166,7 @@ inline Frame make_frame(Shell& shell, const Controller& controls, pager_monitor:
             if(status.last_tx_attempt&&status.last_tx_attempt->delivery==dualmesh::Delivery::uncertain)frame.put(10,"Check destination before sending again");
             break;
     }
-    frame.put(11,status.screen==Screen::compose?"Save draft shortcut | Saver / Screen off shortcuts":"Saver shortcut: toggle | Screen off: shortcut");frame.put(12,"Messaging + message alerts independent of display");return frame;
+    if(status.screen!=Screen::home)frame.put(11,status.screen==Screen::compose?"Save draft shortcut | Saver / Screen off shortcuts":"Saver shortcut: toggle | Screen off: shortcut");
+    frame.put(12,"Messaging + message alerts independent of display");return frame;
 }
 }

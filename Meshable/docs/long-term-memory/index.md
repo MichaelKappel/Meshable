@@ -127,3 +127,13 @@ Back: [pointer ledger](../../.uai/long-term-memory.uai).
 - [Distributed engineering memory proof](reports/distributed-engineering-memory-proof.md#implemented-contract)
 
 - [Regional radio admission and H10 evidence](reports/regional-admission-proof.md#scope-and-authority)
+
+- [Synthetic airtime window and authorization continuity](reports/airtime-window-proof.md#implemented-contract)
+
+- [Two-slot SD journal continuity proof](reports/two-slot-continuity-proof.md#implemented-contract)
+
+- [Local countdown runtime proof](reports/countdown-runtime-proof.md#implemented-contract)
+
+- [Automated verification proof](reports/automated-verification-proof.md#implemented-contract)
+
+- [Storage lease continuity and parser mutation proof](reports/storage-mutation-proof.md#implemented-contract)

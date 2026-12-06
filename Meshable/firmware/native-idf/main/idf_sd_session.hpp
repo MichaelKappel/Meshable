@@ -104,7 +104,7 @@ private:
     // the native SD-mode R2 response). Check R1 separately: idle is not ready.
     bool read_identity(RawIdentity& out)noexcept {
         if(!safe())return false;
-        alignas(4) RawIdentity fresh{};fresh.generation=lease_;
+        alignas(alignof(RawIdentity) > 4 ? alignof(RawIdentity) : 4) RawIdentity fresh{};fresh.generation=lease_;
         sdmmc_command_t command{};command.opcode=10;command.arg=0;
         command.flags=SCF_CMD_ADTC|SCF_CMD_READ;
         command.data=fresh.cid.data();command.datalen=fresh.cid.size();

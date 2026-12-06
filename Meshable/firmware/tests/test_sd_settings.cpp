@@ -7,9 +7,10 @@ using namespace meshable::pager_app;
 using namespace meshable::pager_storage;
 class Slots final:public SlotIo {
 public:
-    Record data[2]{};SlotState states[2]{SlotState::missing,SlotState::missing};unsigned writes{};bool torn{},fail{};
+    Record data[2]{};SlotState states[2]{SlotState::missing,SlotState::missing};unsigned writes{},uncertainties{};bool torn{},fail{},lose_peer{},change_peer{};
+    void commit_uncertain()noexcept override{++uncertainties;}
     SlotState read(unsigned i,Record& r)noexcept override{if(states[i]==SlotState::ok)r=data[i];return states[i];}
-    bool replace(unsigned i,const Record& r)noexcept override{++writes;if(fail)return false;data[i]=r;states[i]=SlotState::ok;if(torn){data[i][0]^=1;return false;}return true;}
+    bool replace(unsigned i,const Record& r)noexcept override{++writes;if(fail)return false;data[i]=r;states[i]=SlotState::ok;if(lose_peer)states[1-i]=SlotState::missing;if(change_peer){data[1-i]=encode(encode_settings(PreferencesState{25,80,false,true,true}),word(data[1-i],16));}if(torn){data[i][0]^=1;return false;}return true;}
 };
 int main(){
     PreferencesState initial{},changed{25,80,false,true,true},out{};
@@ -30,7 +31,16 @@ int main(){
     // Same mounted session but externally advanced record: stale preferences cannot overwrite it.
     second.data[1]=encode(a,2);second.states[1]=SlotState::ok;
     CHECK(!other.write(b)&&second.writes==1);CHECK(other.read(out_blob)==StorageRead::ok&&out_blob==a);
+    Slots old;SdSettings old_disk(old);CHECK(old_disk.read(out_blob)==StorageRead::missing&&old_disk.write(a)&&old_disk.write(b));
+    old.states[0]=SlotState::missing;CHECK(!old_disk.write(b)&&old.writes==2&&old.uncertainties==0);
+    old.states[0]=SlotState::ok;CHECK(!old_disk.write(b)&&old.writes==2);
+    CHECK(old_disk.read(out_blob)==StorageRead::ok);old.lose_peer=true;
+    CHECK(!old_disk.write(a)&&old.writes==3&&old.uncertainties==1);CHECK(!old_disk.write(a)&&old.writes==3);
+    Slots changed_peer;SdSettings changed_disk(changed_peer);CHECK(changed_disk.read(out_blob)==StorageRead::missing&&changed_disk.write(a));
+    changed_peer.change_peer=true;CHECK(!changed_disk.write(b)&&changed_peer.uncertainties==1);
     fs::FS fs;FakeMediaAccess owner(fs);ArduinoSdSlots port(fs,owner,1);SdSettings sdk(port);SettingsBlob blob{};CHECK(sdk.read(blob)==StorageRead::unavailable&&fs.opens==0);owner.current=1;CHECK(sdk.read(blob)==StorageRead::missing);CHECK(sdk.write(a)&&sdk.write(b));CHECK(sdk.read(blob)==StorageRead::ok&&blob==b);owner.busy=true;auto opens=fs.opens;CHECK(!sdk.write(a)&&fs.opens==opens);owner.busy=false;
+    CHECK(!sdk.write(a)&&fs.opens==opens+2); // scan only; no replacement
+    CHECK(sdk.read(blob)==StorageRead::ok&&blob==b);
     fs.failed=true;CHECK(sdk.read(blob)==StorageRead::unavailable);fs.failed=false;
     owner.lose_on_release=true;CHECK(sdk.read(blob)==StorageRead::unavailable&&blob==b);owner.lose_on_release=false;
     opens=fs.opens;CHECK(!sdk.write(a)&&fs.opens==opens);CHECK(owner.acquisitions==owner.releases);
@@ -39,7 +49,7 @@ int main(){
     fs::FS fs2;FakeMediaAccess owner2(fs2);owner2.current=7;ArduinoSdSlots port2(fs2,owner2,7);SdSettings journal(port2);
     Record direct{};CHECK(port2.read(0,direct)==SlotState::unavailable&&fs2.opens==0);
     CHECK(journal.read(blob)==StorageRead::missing&&owner2.acquisitions==1&&owner2.releases==1);
-    opens=fs2.opens;CHECK(journal.write(a)&&owner2.acquisitions==2&&owner2.releases==2&&fs2.opens==opens+4);
+    opens=fs2.opens;CHECK(journal.write(a)&&owner2.acquisitions==2&&owner2.releases==2&&fs2.opens==opens+6);
     CHECK(journal.write(b)&&owner2.acquisitions==3&&owner2.releases==3);
     // Lose identity after two slot reads and before destructive open.
     const auto before=fs2.files;owner2.lose_on_check=owner2.checks+5;opens=fs2.opens;

@@ -74,6 +74,8 @@ def verify():
     verify_current_versions(ROOT)
     log_count=verify_execution_logs(ROOT)
     memory = ROOT / '.uai'
+    require((ROOT/'HANDOFF-PROMPT.md').read_bytes() == (memory/'next-recursive-prompt.uai').read_bytes(),
+            'Standalone and embedded recursive prompts differ')
     actual = {p.stem for p in memory.glob('*.uai')}
     require(REQUIRED <= actual, f'Missing records: {REQUIRED - actual}')
     index = (memory / 'index.uai').read_text(encoding='utf-8')

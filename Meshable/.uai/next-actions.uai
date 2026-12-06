@@ -15,6 +15,9 @@ Continue semantic review of pending spans in [Section ledger](../docs/long-term-
 
 Audio cancellation policy now implemented; next actual audio work is verified I2S/codec/amp owner and acoustic onset/stop/release measurements, not another logical mute wrapper. [Mute cancellation proof](../docs/long-term-memory/reports/mute-cancellation-proof.md#implemented-contracts)
 
+
+P0 testing continuation: run private CI after owner verifies privacy, review all required checks, execute native compile-only jobs, resolve genuine compiler diagnostics, extend seeded parser/property/fuzz and fault tests; never use CI as physical authority. [Automated verification proof](../docs/long-term-memory/reports/automated-verification-proof.md#implemented-contract).
+
 ## Research-backed domain guidance
 Status labels describe local disposition, not independent source verification or physical evidence.
 - **R01-ROADMAP** (proposal): Deliver physical input and shell first, then Hub/search, accessible themes and field workflows; keep GNSS/NFC and other flagship functions in scope. [Original section](../docs/long-term-memory/research/raw/Meshable%20OS%20Handheld%20UI%20Design.md#5-implementation-priority-roadmap-for-meshable-os-v10).
@@ -35,7 +38,7 @@ Reuse commit verification and Linux fault tests in future native mount integrati
 
 Reuse detached IdfKeyboard rather than another decoder. Verify actual matrix/FN/encoder, synchronous I2C ownership and IRQ/overflow acknowledgement, bounded worker and recovery before attachment. No physical initialization sequence approved. [Keyboard FIFO proof](../docs/long-term-memory/reports/native-keyboard-fifo-proof.md#implemented-contracts)
 
-Research P1: maintain all 55 focused hardware routes, 79 curated engineering routes and 90 supplemental engineering section routes; review remaining 350 hardware and 204 engineering spans, including figures and merged subsections; adjudicate primary evidence and extract explicit versions/tests. [Coverage](../docs/long-term-memory/research/distributed-research-map.md#focused-hardware-memory-routes).
+Research P1: maintain all 55 focused hardware routes, 79 curated engineering routes and 91 supplemental engineering section routes; review remaining 350 hardware and 203 engineering spans, including figures and merged subsections; adjudicate primary evidence and extract explicit versions/tests. [Coverage](../docs/long-term-memory/research/distributed-research-map.md#focused-hardware-memory-routes).
 
 ## Focused engineering section guidance
 
@@ -43,4 +46,12 @@ Reviewed sections without a curated-topic route; evidence and uncertainty remain
 
 - Section **R02-S024** (accepted development direction): Maintain dependency order: safe physical board, positive classification, worker and A/B, scalable logs, vault/migration, then bulk assets and burn-in. Do not treat host archive filter as 50k-message disk search or gate completion. Requirement: Dedicated requirement extraction pending; see knowledge/disposition [Original section](../docs/long-term-memory/research/raw/Meshable%20OS%20SD%20Storage%20Architecture.md#18-prioritized-implementation-roadmap).
 
-Current H10 regional admission evidence: [regional admission proof](../docs/long-term-memory/reports/regional-admission-proof.md#implemented-contracts). Synthetic host contract only; unresolved national rules, exact RF hardware, pinned protocol behavior and physical acceptance remain TX blockers.
+Prior H10 regional admission evidence: [regional admission proof](../docs/long-term-memory/reports/regional-admission-proof.md#implemented-contracts). Synthetic host contract only; unresolved national rules, exact RF hardware, pinned protocol behavior and physical acceptance remain TX blockers.
+
+Prioritize actual pinned build host and hardware ownership, then bind real encoded frame plus checked native emission/clock evidence; synthetic window contract is not physical authorization. [Current airtime-window proof](../docs/long-term-memory/reports/airtime-window-proof.md#implemented-contract).
+
+Reuse exact two-slot snapshots/final scan in actual mounted owner and bounded storage worker; budget memory placement and additional reads, no extra journal wrapper. Authenticate private records and indexes before private use. [Current proof](../docs/long-term-memory/reports/two-slot-continuity-proof.md#implemented-contract).
+
+Preserve new user countdown, RX-first alert admission, no replay and independent mute. Do not add duplicate timer wrappers; implement actual monotonic clock/wake/audio owner and measure scheduling latency once G0/G1 close. [Countdown runtime proof](../docs/long-term-memory/reports/countdown-runtime-proof.md#implemented-contract).
+
+Retain all 28 required CTest cases, prior 120,000 model iterations and the new deterministic storage mutation case. Run separate Clang ASan/UBSan fuzz smoke; expand to raw frame/manifest codecs when implemented. Prioritize genuine native build and owners over test wrappers. [Storage mutation proof](../docs/long-term-memory/reports/storage-mutation-proof.md#implemented-contract)

@@ -53,6 +53,8 @@ ServiceState MessagingService::service_active(Network& source, DecodedMessage& d
         source=active_->network(); decoded=candidate; return state;
     }
     // Malformed adapter data or a fault is an adapter failure, not a packet to forward.
+    // A service fault may also involve native timer/relay/ACK activity.
+    active_->tx_uncertain();
     (void)shutdown(); return ServiceState::fault;
 }
 PumpState MessagingService::pump_step(Outcome& result) noexcept {
@@ -63,7 +65,8 @@ PumpState MessagingService::pump_step(Outcome& result) noexcept {
         const auto& message=queue_[i];
         // Stale or unset authorization is terminal, never upgraded in place.
         auto e=(!message.tx_epoch || message.tx_epoch!=active_->tx_epoch()) ? Error::invalid : active_->admit_tx(message);
-        if(e==Error::none) e=active_->submit(message);
+        // Admission may itself discover a changed or revoked profile.
+        if(e==Error::none) e=message.tx_epoch==active_->tx_epoch() ? active_->submit(message) : Error::invalid;
         switch(e) {
             case Error::busy:
                 result={id,Delivery::deferred,e};

@@ -1,0 +1,2 @@
+.github/workflows/ci.yml YAML parsed; shell blocks syntax checked; no hosted execution
+.github/workflows/embedded.yml YAML parsed; shell blocks syntax checked; no hosted execution

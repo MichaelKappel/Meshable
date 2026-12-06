@@ -3,7 +3,7 @@ record: dualmesh.agent-pickup
 review_state: inspected; human review pending
 
 Setup and future update URL: https://uaix.org/en-us/tools/ai-memory-package-wizard/?memory=docs-folder&file-handoff=1&loops=1
-Package meshable-os 0.1.45; diagnostic 0.1.45; portal 0.1.11. Follow AGENTS.md, protected [Totem](totem.uai), [startup packet](startup-packet.uai). Run `python tools/check_project.py`; prioritize G0/G1 and actual physical bindings. [Journal transaction contract](../docs/long-term-memory/architecture/journal-transaction.md#implemented-contract); [Current validation](../docs/long-term-memory/reports/regional-admission-proof.md#validation). Use [recursive prompt](next-recursive-prompt.uai) for current work. No physical actions or publication authority.
+Package meshable-os 0.1.50; diagnostic 0.1.50; portal 0.1.11. Follow AGENTS.md, protected [Totem](totem.uai), [startup packet](startup-packet.uai). Run `python tools/check_project.py`; prioritize G0/G1 and actual physical bindings. [Journal transaction contract](../docs/long-term-memory/architecture/journal-transaction.md#implemented-contract); [Storage mutation proof](../docs/long-term-memory/reports/storage-mutation-proof.md#implemented-contract). Use [recursive prompt](next-recursive-prompt.uai) for current work. No physical actions or publication authority.
 
 Both original corpora are preserved; retrieve relevant sections through [research routing](../docs/long-term-memory/research/distributed-research-map.md#coverage-registry) and owning typed records. Semantic review remains incomplete.
 

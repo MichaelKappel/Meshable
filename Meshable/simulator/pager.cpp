@@ -66,7 +66,7 @@ public:
 const char* screen_name(Screen s) {
     switch(s){case Screen::home:return "HOME";case Screen::networks:return "NETWORKS";
     case Screen::compose:return "COMPOSE";case Screen::review:return "REVIEW (queue only)";
-    case Screen::inbox:return "INBOX";case Screen::power:return "POWER";case Screen::diagnostics:return "DIAGNOSTICS";case Screen::settings:return "SETTINGS";case Screen::workspace:return "WORKSPACE";case Screen::history:return "HISTORY";case Screen::contacts:return "CONTACTS";case Screen::contact_edit:return "CONTACT EDIT";case Screen::sd_initialize:return "SD INITIALIZATION REVIEW";case Screen::outbox:return "OUTBOX";}
+    case Screen::inbox:return "INBOX";case Screen::power:return "POWER";case Screen::diagnostics:return "DIAGNOSTICS";case Screen::settings:return "SETTINGS";case Screen::workspace:return "WORKSPACE";case Screen::history:return "HISTORY";case Screen::contacts:return "CONTACTS";case Screen::contact_edit:return "CONTACT EDIT";case Screen::sd_initialize:return "SD INITIALIZATION REVIEW";case Screen::outbox:return "OUTBOX";case Screen::countdown:return "COUNTDOWN";}
     return "UNKNOWN";
 }
 void render(Shell& ui,pager_monitor::Millis now) {
@@ -94,10 +94,11 @@ public:
     bool start(Network n) noexcept override {
         std::cout << "SIMULATED tone start " << name(n) << (fail?" rejected":" accepted") << '\n';return !fail;
     }
+    bool start_timer() noexcept override {std::cout << "SIMULATED timer tone " << (fail?"rejected":"accepted") << '\n';return !fail;}
     ToneState poll() noexcept override {return ToneState::finished;}
     bool cancel() noexcept override {return true;}
 };
-void help(){std::cout << "Commands: home, networks, mt, mc, offline, compose mt|mc, to ADDRESS, text MESSAGE, focus to|text, type CHAR, backspace, review, edit, confirm, discard, inbox, dismiss, receive mt|mc SENDER TEXT, power, diagnostics, poll, advance MS, pump, gauge-fail, charger-fail, outbox, stop-fail mt|mc, tx-busy mt|mc, tx-uncertain mt|mc, saver, screen-off, wake, tick, frame, alert-fail, settings, next, select, back, save, reload, archive-on, archive-off, history, contact mt|mc PEER LABEL, contacts, draft-save, draft-open, draft-clear, workspace, history-view, contacts-view, draft-save-key, workspace-save, workspace-status, history-clear, sd-demo unsupported|unformatted|error|corrupt|ready|absent, sd-review, sd-cancel, sd-confirm ERASE SD, quit\n";}
+void help(){std::cout << "Commands: home, timer, networks, mt, mc, offline, compose mt|mc, to ADDRESS, text MESSAGE, focus to|text, type CHAR, backspace, review, edit, confirm, discard, inbox, dismiss, receive mt|mc SENDER TEXT, power, diagnostics, poll, advance MS, pump, gauge-fail, charger-fail, outbox, stop-fail mt|mc, tx-busy mt|mc, tx-uncertain mt|mc, saver, screen-off, wake, tick, frame, alert-fail, settings, next, select, back, save, reload, archive-on, archive-off, history, contact mt|mc PEER LABEL, contacts, draft-save, draft-open, draft-clear, workspace, history-view, contacts-view, draft-save-key, workspace-save, workspace-status, history-clear, sd-demo unsupported|unformatted|error|corrupt|ready|absent, sd-review, sd-cancel, sd-confirm ERASE SD, quit\n";}
 int main(int argc,char** argv){
     if(argc!=1&&(argc!=3||std::string_view(argv[1])!="--state-dir"||!std::filesystem::is_directory(argv[2]))){std::cerr<<"Use --state-dir EXISTING_PRIVATE_DIRECTORY\n";return 2;}
     std::optional<meshable::simulator::DirectorySlots> slots;
@@ -136,6 +137,7 @@ int main(int argc,char** argv){
         else if(cmd=="sd-cancel"){initialize.cancel();ok=true;}
         else if(cmd=="sd-confirm"){std::getline(input>>std::ws,arg);ok=initialize.confirm(arg,media,controls.awake(),!messages.active_network()&&!messages.release_pending()).has_value();if(ok)std::cout<<"SIMULATED initialization request accepted; no card or files changed\n";}
         else if(cmd=="home")ok=ui.open(Screen::home);
+        else if(cmd=="timer")ok=ui.open(Screen::countdown);
         else if(cmd=="networks")ok=ui.open(Screen::networks);
         else if(cmd=="mt"||cmd=="mc")ok=ui.select(*parse_network(cmd))==Error::none;
         else if(cmd=="offline")ok=ui.offline()==Error::none;
@@ -148,7 +150,7 @@ int main(int argc,char** argv){
         else if(cmd=="backspace")ok=ui.backspace();
         else if(cmd=="review")ok=ui.review();
         else if(cmd=="edit")ok=ui.edit();
-        else if(cmd=="confirm"&&(ui.status().screen==Screen::sd_initialize||ui.status().screen==Screen::inbox||ui.status().screen==Screen::contacts||ui.status().screen==Screen::contact_edit||ui.status().screen==Screen::outbox))ok=tap(Action::confirm)==ActionResult::accepted;
+        else if(cmd=="confirm"&&(ui.status().screen==Screen::sd_initialize||ui.status().screen==Screen::inbox||ui.status().screen==Screen::contacts||ui.status().screen==Screen::contact_edit||ui.status().screen==Screen::outbox||ui.status().screen==Screen::countdown))ok=tap(Action::confirm)==ActionResult::accepted;
         else if(cmd=="confirm"){auto r=ui.confirm();ok=r.error==Error::none;if(ok)std::cout << "Queued #" << r.id << " (not delivered)\n";}
         else if(cmd=="discard")ok=tap(Action::discard)==ActionResult::accepted;
         else if(cmd=="inbox")ok=ui.open(Screen::inbox);

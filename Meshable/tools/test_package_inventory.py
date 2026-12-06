@@ -16,3 +16,14 @@ class SourceInventoryTests(unittest.TestCase):
             with patch.object(package,'ROOT',root):
                 with self.assertRaisesRegex(ValueError,'Unexpected symlink'):
                     list(package.source_files())
+
+    def test_workflow_allowlist(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td); path=root/'.github/workflows'; path.mkdir(parents=True)
+            (path/'ci.yml').write_text('reviewed')
+            (path/'embedded.yml').write_text('reviewed')
+            with patch.object(package,'ROOT',root):
+                self.assertEqual(len(list(package.source_files())),2)
+                (path/'unexpected.yml').write_text('unreviewed')
+                with self.assertRaisesRegex(ValueError,'Unclassified source file'):
+                    list(package.source_files())

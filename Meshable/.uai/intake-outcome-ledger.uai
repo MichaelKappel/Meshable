@@ -6,4 +6,10 @@ Both live buckets contain only zero-byte placeholders. R01–R08 supplied as att
 
 Ten H01–H10 hardware/regional attachments archived byte-exact, 73 inline PNGs, 405 spans inventoried; 55 focused, 350 triaged. No runtime input, credentials or third-party binaries imported. [Exact manifest](../docs/long-term-memory/research/hardware-originals-manifest.md#exact-byte-inventory); [Hardware sections](../docs/long-term-memory/research/hardware-section-ledger.md#section-registry).
 
-Current H10 regional admission evidence: [regional admission proof](../docs/long-term-memory/reports/regional-admission-proof.md#implemented-contracts). Synthetic host contract only; unresolved national rules, exact RF hardware, pinned protocol behavior and physical acceptance remain TX blockers.
+Prior H10 regional admission evidence: [regional admission proof](../docs/long-term-memory/reports/regional-admission-proof.md#implemented-contracts). Synthetic host contract only; unresolved national rules, exact RF hardware, pinned protocol behavior and physical acceptance remain TX blockers.
+
+Current continuation supplied verified incoming source/site and byte-identical recursive prompt; both live intake buckets placeholder-only. No new research corpus inputs. Prior outer logs ingested. [Current proof](../docs/long-term-memory/reports/two-slot-continuity-proof.md#scope-and-authority).
+
+Verified incoming v047 outer archive and pasted recursive prompt. No new research attachment; both live intake buckets remain placeholders. Prior outer-only execution evidence preserved. [Countdown runtime proof](../docs/long-term-memory/reports/countdown-runtime-proof.md#implemented-contract).
+
+Owner request for extensive automated testing applied to existing checker, host test profiles and private workflows; no new research original added. [Automated verification proof](../docs/long-term-memory/reports/automated-verification-proof.md#implemented-contract).

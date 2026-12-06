@@ -2,6 +2,7 @@
 No dependency installation, device access, publication, or web deployment.
 """
 import argparse
+import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -15,6 +16,51 @@ def run(args, cwd=ROOT, **kwargs):
     print('+', ' '.join(str(x) for x in args), flush=True)
     return subprocess.run([str(x) for x in args], cwd=cwd, check=True, timeout=600, **kwargs)
 
+
+# Linux CI baseline: additions welcome, removals require explicit reviewed changes.
+REQUIRED_LINUX_TESTS = frozenset("""
+messaging_contract
+inbox_contract
+bringup_host_contract
+charger_probe_host_contract
+fuel_gauge_host_contract
+power_monitor_host_contract
+wire_power_host_contract
+pager_shell_host_contract
+energy_runtime_host_contract
+pager_io_host_contract
+sd_settings_host_contract
+workspace_host_contract
+sd_initialize_host_contract
+native_idf_portable_contract
+native_bus_media_host_contract
+idf_spi_stub_contract
+idf_raw_sd_stub_contract
+idf_sd_session_stub_contract
+idf_offline_sd_board_stub_contract
+idf_sd_detect_stub_contract
+native_idf_prepared_sd_platform_stub_contract
+mounted_vfs_fault_injection
+idf_keyboard_stub_contract
+regional_admission_synthetic_contract
+model_inbox_properties
+model_countdown_properties
+model_airtime_properties
+storage_record_mutation_contract
+""".split())
+
+def verify_test_inventory(data):
+    tests = data["tests"]
+    names = [test["name"] for test in tests]
+    if not names or len(names) != len(set(names)):
+        raise ValueError("Empty or duplicate CTest inventory")
+    if sys.platform.startswith("linux") and not REQUIRED_LINUX_TESTS <= set(names):
+        raise ValueError("Missing required CTest cases: " + str(sorted(REQUIRED_LINUX_TESTS - set(names))))
+    for test in tests:
+        props = {p["name"]: p["value"] for p in test.get("properties", [])}
+        if props.get("DISABLED") or "SKIP_RETURN_CODE" in props or "SKIP_REGULAR_EXPRESSION" in props:
+            raise ValueError("Disabled or skippable CTest case: " + test["name"])
+    print(f"Verified CTest inventory: {len(names)} cases")
 
 def binary(build, name):
     suffix = '.exe' if sys.platform == 'win32' else ''
@@ -49,6 +95,14 @@ def check_simulator(executable):
     if any(item not in out for item in expected) or out.count('Queued #1 (not delivered)') != 1 or out.count('SIMULATED tone start') != 1:
         raise ValueError('Pager screen-off and Energy Saver scenario failed')
     print('Screen-off/Energy Saver end-to-end scenario passed (synthetic data only).')
+    countdown = ('networks\nmc\ntimer\nselect\ntick\nsaver\nscreen-off\nadvance 60000\n'
+                 'receive mc peer timer-rx\ntick\ntick\ntick\nwake\nframe\nconfirm\nframe\nquit\n')
+    out=run([executable],input=countdown,capture_output=True,text=True).stdout
+    if (out.count('SIMULATED timer tone accepted')!=1 or 'TIMER EXPIRED' not in out or
+            'SIMULATED alert request MeshCore accepted' not in out or 'ENERGY SAVER ON | Screen off' not in out or
+            'Wheel: duration | Select: start' not in out):
+        raise ValueError('Countdown screen-off, RX and acknowledgment scenario failed')
+    print('Countdown, screen-off RX, separate tone and acknowledgment passed (synthetic only).')
     tx = ('networks\nmc\ncompose mc\nto peer\ntext first\nreview\nconfirm\n'
           'compose mc\nto peer\ntext second\nreview\nconfirm\n'
           'tx-busy mc\nscreen-off\ntick\nreceive mc peer during-deferral\n'
@@ -185,6 +239,8 @@ def main():
     parser.add_argument('--embedded', action='store_true', help='Require actual compile after native checks; no upload')
     parser.add_argument('--evidence-dir', type=Path, help='Existing private directory outside source for NEW receipt/app files; requires --embedded')
     parser.add_argument('--browser', action='store_true', help='Require optional real Chromium smoke test')
+    parser.add_argument('--profile', choices=('release', 'ubsan', 'asan', 'coverage'), default='release',
+                        help='Host-only CMake test instrumentation profile')
     args = parser.parse_args()
     try:
         if args.evidence_dir and not args.embedded:
@@ -201,11 +257,15 @@ def main():
                 raise ValueError('Missing local check dependency: '+tool)
         with tempfile.TemporaryDirectory(prefix='meshable-check-') as temp:
             build = Path(temp)/'build'
-            run(['cmake', '-S', ROOT, '-B', build, '-DCMAKE_BUILD_TYPE=Release'])
+            run(['cmake', '-S', ROOT, '-B', build, '-DCMAKE_BUILD_TYPE=Release', '-DMESHABLE_TEST_PROFILE='+args.profile])
             run(['cmake', '--build', build, '--config', 'Release', '--parallel', '2'])
-            run(['ctest', '--test-dir', build, '-C', 'Release', '--output-on-failure'])
+            inventory = run(['ctest', '--test-dir', build, '-C', 'Release', '--show-only=json-v1'], capture_output=True, text=True)
+            verify_test_inventory(json.loads(inventory.stdout))
+            run(['ctest', '--test-dir', build, '-C', 'Release', '--no-tests=error', '--output-on-failure'])
             run([binary(build, 'dualmesh_simulator')])
             check_simulator(binary(build, 'meshable_pager_simulator'))
+            if args.profile == 'coverage':
+                run([sys.executable, ROOT/'tools/coverage_report.py', build])
         run([sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-v'], ROOT/'backend')
         run([sys.executable, '-m', 'unittest', 'discover', '-s', 'tools', '-p', 'test_*.py', '-v'])
         for script in ('check_installer.js', 'check_file.js', 'check_flash_plan.js'):

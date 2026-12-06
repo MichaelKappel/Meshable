@@ -38,4 +38,12 @@ Reviewed sections without a curated-topic route; evidence and uncertainty remain
 - Section **R06-S013** (requires independent verification): Report proposes MeshCore v1.19.0 a292187 module extraction and replacing crypto dependencies; named files and reported disabled signature verification need independent source review. Requirement: Pin and audit upstream core and crypto, preserve verified wire semantics and test signed/invalid packets before native activation. [Original section](../docs/long-term-memory/research/raw/Meshable%20OS%20Multi-Network%20Architecture.md#recommended-path-for-meshcore-selective-extraction-of-upstream-mit-core-strategy-2-net-011).
 - Section **R08-S031** (conflicting evidence): Report pins 5.5.5; project selects 5.5.6, example config not production-approved; exact SDK toolchain digest/repeat build pending. Requirement: Dedicated requirement extraction pending; see knowledge/disposition [Original section](../docs/long-term-memory/research/raw/Meshable%20OS%20Production%20Engineering%20Plan.md#191-esp-idf-reproducible--rollback-defaults-sdkconfigdefaultstlora_pager_lr1121).
 
-Current H10 regional admission evidence: [regional admission proof](../docs/long-term-memory/reports/regional-admission-proof.md#implemented-contracts). Synthetic host contract only; unresolved national rules, exact RF hardware, pinned protocol behavior and physical acceptance remain TX blockers.
+Prior H10 regional admission evidence: [regional admission proof](../docs/long-term-memory/reports/regional-admission-proof.md#implemented-contracts). Synthetic host contract only; unresolved national rules, exact RF hardware, pinned protocol behavior and physical acceptance remain TX blockers.
+
+C++17 fixed-size std::array ledger, bounded integer airtime and std::string_view synthetic encoded length; no new dependency or native protocol import. [Current airtime-window proof](../docs/long-term-memory/reports/airtime-window-proof.md#implemented-contract).
+
+Owner selected GPL-3.0-only direction for project-owned software; this does not approve any upstream import or third-party redistribution. See [licensing scope](../LICENSING.md) and [dependency notices](../THIRD_PARTY_NOTICES.md).
+
+No new dependency: exact fixed-size slot snapshots and existing native shared-session recovery hook; actual target memory/latency unmeasured. [Current proof](../docs/long-term-memory/reports/two-slot-continuity-proof.md#implemented-contract).
+
+Countdown uses fixed C++17 state, existing cooperative Runtime and PCM alert queue, no new dependency or physical SDK call. [Countdown runtime proof](../docs/long-term-memory/reports/countdown-runtime-proof.md#implemented-contract).

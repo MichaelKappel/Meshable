@@ -10,9 +10,11 @@ using namespace meshable::pager_storage;
 using namespace dualmesh;
 class Slots final:public WorkspaceSlots{
 public:
-    WorkspaceRecord data[2]{};SlotState state[2]{SlotState::missing,SlotState::missing};unsigned writes{};bool torn{};
+    WorkspaceRecord data[2]{};SlotState state[2]{SlotState::missing,SlotState::missing};unsigned writes{},uncertainties{};bool busy{},torn{},lose_peer{},change_peer{};
+    bool begin()noexcept override{return !busy;}
+    void commit_uncertain()noexcept override{++uncertainties;}
     SlotState read(unsigned i,WorkspaceRecord& out)noexcept override{if(state[i]==SlotState::ok)out=data[i];return state[i];}
-    bool replace(unsigned i,const WorkspaceRecord& r)noexcept override{++writes;data[i]=r;state[i]=SlotState::ok;if(torn){data[i][0]^=1;return false;}return true;}
+    bool replace(unsigned i,const WorkspaceRecord& r)noexcept override{++writes;data[i]=r;state[i]=SlotState::ok;if(lose_peer)state[1-i]=SlotState::missing;if(change_peer){data[1-i][4]^=1;workspace_put_word(data[1-i],workspace_size-4,workspace_crc(data[1-i]));}if(torn){data[i][0]^=1;return false;}return true;}
 };
 class Adapter final:public IProtocol{
 public:
@@ -41,12 +43,33 @@ int main(){
     for(std::size_t i:{3u,4u,5u,6u,7u,12u,16u,17u,18u,20u}){auto bad=r;bad[i]=255;workspace_put_word(bad,bad.size()-4,workspace_crc(bad));CHECK(!decode_workspace(bad,scratch));}
     Slots slots;SdWorkspace disk(slots);CHECK(disk.load(restored)==StorageRead::missing);CHECK(disk.save(w)&&slots.writes==1);CHECK(disk.save(w)&&slots.writes==1);
     CHECK(disk.load(restored)==StorageRead::ok&&restored.history(1)->kind==HistoryKind::queued&&restored.recording());
+    slots.busy=true;CHECK(!disk.save(w));slots.busy=false;CHECK(!disk.save(w)&&slots.writes==1);
+    CHECK(disk.load(restored)==StorageRead::ok&&disk.save(w)&&slots.writes==1);
     CHECK(w.save_draft(Network::meshtastic,"","partial"));CHECK(disk.save(w)&&slots.writes==2);CHECK(disk.load(restored)==StorageRead::ok&&restored.draft()->peer.view().empty());
     slots.torn=true;w.clear_draft();CHECK(!disk.save(w));slots.torn=false;CHECK(disk.load(restored)==StorageRead::recovered&&restored.draft()->body.view()=="partial"&&!restored.recording());auto writes=slots.writes;CHECK(!disk.save(w)&&slots.writes==writes);
     slots.state[0]=SlotState::unavailable;CHECK(disk.load(restored)==StorageRead::unavailable&&restored.draft()->body.view()=="partial");
     slots.state[0]=SlotState::ok;encode_workspace(w,2,slots.data[0]);CHECK(disk.load(restored)==StorageRead::invalid);CHECK(!disk.save(w));
     encode_workspace(w,UINT32_MAX,slots.data[0]);CHECK(disk.load(restored)==StorageRead::ok);CHECK(!disk.save(scratch));
     Slots swap;SdWorkspace swapped(swap);CHECK(swapped.load(restored)==StorageRead::missing);encode_workspace(w,5,swap.data[0]);swap.state[0]=SlotState::ok;CHECK(!swapped.save(w)&&swap.writes==0);CHECK(swapped.load(restored)==StorageRead::ok&&swapped.save(w)&&swap.writes==0);
+    {
+    Workspace test_restore;
+    // Equal-generation CRC32 collision between distinct canonical workspace records.
+    Workspace first,second;CHECK(first.save_draft(Network::meshcore,"peer","0DwN8b1hAdnK"));CHECK(second.save_draft(Network::meshcore,"peer","NoY91fwN4XuG"));
+    WorkspaceRecord one{},two{};encode_workspace(first,7,one);encode_workspace(second,7,two);
+    CHECK(one!=two&&workspace_crc(one)==workspace_crc(two)&&decode_workspace(one,test_restore)&&decode_workspace(two,test_restore));
+    Slots collision;collision.data[0]=one;collision.state[0]=SlotState::ok;SdWorkspace collision_disk(collision);
+    CHECK(collision_disk.load(test_restore)==StorageRead::ok);collision.data[0]=two;
+    CHECK(!collision_disk.save(first)&&collision.writes==0&&collision.uncertainties==0);
+    collision.data[0]=one;CHECK(!collision_disk.save(first)&&collision.writes==0);
+    CHECK(collision_disk.load(test_restore)==StorageRead::ok&&collision_disk.save(first)&&collision.writes==0);
+    Slots old;SdWorkspace old_disk(old);CHECK(old_disk.load(test_restore)==StorageRead::missing&&old_disk.save(first)&&old_disk.save(second));
+    old.state[0]=SlotState::missing;CHECK(!old_disk.save(second)&&old.writes==2&&old.uncertainties==0);
+    CHECK(old_disk.load(test_restore)==StorageRead::ok);old.lose_peer=true;
+    CHECK(!old_disk.save(first)&&old.writes==3&&old.uncertainties==1);
+    CHECK(!old_disk.save(first)&&old.writes==3);
+    Slots altered;SdWorkspace altered_disk(altered);CHECK(altered_disk.load(test_restore)==StorageRead::missing&&altered_disk.save(first));
+    altered.change_peer=true;CHECK(!altered_disk.save(second)&&altered.uncertainties==1);
+    }
     // Restored state is archive only; explicitly reopen into editor, never TX.
     Adapter mt(Network::meshtastic),mc(Network::meshcore);MessagingService messages(mt,mc);Inbox inbox;Power power;meshable::pager_monitor::Monitor monitor(power,power);Shell shell(messages,inbox,monitor,&restored);
     CHECK(!messages.active_network()&&messages.pending()==0&&inbox.pending()==0);CHECK(!shell.restore_draft(restored));
@@ -61,7 +84,8 @@ int main(){
     // Real controller and frame path, without queue replay or network activation.
     Workspace app_state;CHECK(app_state.put_contact(Network::meshcore,"same","Core")&&app_state.put_contact(Network::meshtastic,"same","Tastic"));
     Shell app(messages,inbox,monitor,&app_state);Controller controls(app);auto tap=[&](Action a){auto r=controls.key(1,true,a);controls.key(1,false,a);return r;};
-    CHECK(controls.rotate(false)==ActionResult::accepted&&controls.rotate(false)==ActionResult::accepted&&tap(Action::select)==ActionResult::accepted&&app.status().screen==Screen::workspace);
+    // Home gained a countdown between workspace and Saver.
+    CHECK(controls.rotate(false)==ActionResult::accepted&&controls.rotate(false)==ActionResult::accepted&&controls.rotate(false)==ActionResult::accepted&&tap(Action::select)==ActionResult::accepted&&app.status().screen==Screen::workspace);
     CHECK(std::string_view(make_frame(app,controls,0).lines[2].data()).find("plaintext")!=std::string_view::npos);
     CHECK(controls.rotate(true)==ActionResult::accepted&&tap(Action::select)==ActionResult::accepted&&app.status().screen==Screen::contacts);
     CHECK(controls.rotate(true)==ActionResult::accepted&&tap(Action::select)==ActionResult::accepted&&app.draft_network()==Network::meshtastic&&app.destination()=="same");

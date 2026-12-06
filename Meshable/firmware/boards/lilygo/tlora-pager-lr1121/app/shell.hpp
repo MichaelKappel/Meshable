@@ -7,7 +7,7 @@
 namespace meshable::pager_app {
 // Flagship application controller; renderer and key mapper are separate.
 // Single caller; no dynamic allocation, hardware access or background threads.
-enum class Screen { home, networks, compose, review, inbox, power, diagnostics, settings, workspace, history, contacts, contact_edit, sd_initialize, outbox };
+enum class Screen { home, networks, compose, review, inbox, power, diagnostics, settings, workspace, history, contacts, contact_edit, sd_initialize, outbox, countdown };
 enum class Field { destination, body };
 enum class ContactField { network, peer, label };
 enum class ContactEditError { none, incomplete, duplicate, changed, full, invalid };
@@ -32,7 +32,7 @@ public:
     }
     bool open(Screen screen) noexcept {
         if (draft_network_ || screen_==Screen::contact_edit || (screen != Screen::home && screen != Screen::networks &&
-            screen != Screen::inbox && screen != Screen::power && screen != Screen::diagnostics && screen != Screen::settings && screen != Screen::workspace && screen != Screen::history && screen != Screen::contacts && screen != Screen::sd_initialize && screen != Screen::outbox)) return false;
+            screen != Screen::inbox && screen != Screen::power && screen != Screen::diagnostics && screen != Screen::settings && screen != Screen::workspace && screen != Screen::history && screen != Screen::contacts && screen != Screen::sd_initialize && screen != Screen::outbox && screen != Screen::countdown)) return false;
         screen_ = screen;
         outbox_selection_=0;outbox_review_=false;
         if(screen==Screen::outbox){dualmesh::Message m{};if(messages_.queued_at(0,m))outbox_selection_=m.id;}
