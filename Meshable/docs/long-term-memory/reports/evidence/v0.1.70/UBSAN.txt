@@ -1,0 +1,219 @@
+-- Configuring done (0.1s)
+-- Generating done (0.3s)
+-- Build files have been written to: /tmp/mesh70.9jMM/build-UBSAN
+[  2%] Built target test_charger_probe
+[  3%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/wire_frame.cpp.o
+[  6%] Built target test_fuel_gauge
+[  8%] Built target test_power_monitor
+[ 10%] Built target test_wire_power
+[ 13%] Built target test_button_debounce
+[ 15%] Built target test_quadrature
+[ 18%] Built target test_sd_initialize
+[ 20%] Built target test_native_bus_media
+[ 23%] Built target test_idf_clock
+[ 25%] Built target test_idf_power
+[ 28%] Built target test_idf_spi
+[ 30%] Built target test_idf_raw_sd
+[ 32%] Built target test_idf_sd_session
+[ 35%] Built target test_idf_offline_sd_board
+[ 37%] Built target test_idf_sd_detect
+[ 40%] Built target test_idf_prepared_sd_platform
+[ 41%] Linking CXX static library libdualmesh_core.a
+[ 43%] Built target dualmesh_core
+[ 45%] Building CXX object CMakeFiles/dualmesh_simulator.dir/simulator/main.cpp.o
+[ 46%] Building CXX object CMakeFiles/meshable_pager_simulator.dir/simulator/pager.cpp.o
+[ 47%] Linking CXX executable dualmesh_simulator
+[ 47%] Built target dualmesh_simulator
+[ 48%] Building CXX object CMakeFiles/test_messaging.dir/firmware/tests/test_messaging.cpp.o
+[ 50%] Linking CXX executable test_messaging
+[ 50%] Built target test_messaging
+[ 51%] Building CXX object CMakeFiles/test_inbox.dir/firmware/tests/test_inbox.cpp.o
+[ 52%] Linking CXX executable test_inbox
+[ 52%] Built target test_inbox
+[ 53%] Building CXX object CMakeFiles/test_bringup.dir/firmware/tests/test_bringup.cpp.o
+[ 54%] Linking CXX executable meshable_pager_simulator
+[ 54%] Built target meshable_pager_simulator
+[ 56%] Linking CXX executable test_pager_shell
+[ 57%] Built target test_pager_shell
+[ 58%] Linking CXX executable test_energy_runtime
+[ 59%] Built target test_energy_runtime
+[ 60%] Linking CXX executable test_pager_io
+[ 62%] Built target test_pager_io
+[ 63%] Linking CXX executable test_sd_settings
+[ 64%] Built target test_sd_settings
+[ 65%] Linking CXX executable test_workspace
+[ 67%] Built target test_workspace
+[ 68%] Linking CXX executable test_native_probe
+[ 69%] Built target test_native_probe
+[ 70%] Linking CXX executable test_vfs_faults
+[ 71%] Built target test_vfs_faults
+[ 73%] Linking CXX executable test_idf_keyboard
+[ 74%] Built target test_idf_keyboard
+[ 75%] Linking CXX executable test_regional_admission
+[ 76%] Built target test_regional_admission
+[ 78%] Linking CXX executable test_model_properties
+[ 79%] Built target test_model_properties
+[ 80%] Linking CXX executable test_record_mutations
+[ 81%] Built target test_record_mutations
+[ 82%] Linking CXX executable test_workspace_lifecycle
+[ 84%] Built target test_workspace_lifecycle
+[ 85%] Linking CXX executable test_workspace_model
+[ 86%] Built target test_workspace_model
+[ 87%] Linking CXX executable test_network_controls
+[ 89%] Built target test_network_controls
+[ 90%] Linking CXX executable test_mounted_directory
+[ 91%] Built target test_mounted_directory
+[ 92%] Linking CXX executable meshable_frame_inspector
+[ 93%] Built target meshable_frame_inspector
+[ 95%] Building CXX object CMakeFiles/test_wire_frame.dir/firmware/tests/test_wire_frame.cpp.o
+[ 96%] Linking CXX executable test_wire_frame
+[ 96%] Built target test_wire_frame
+[ 97%] Building CXX object CMakeFiles/test_mt_data.dir/firmware/tests/test_mt_data.cpp.o
+[ 98%] Linking CXX executable test_bringup
+[ 98%] Built target test_bringup
+[100%] Linking CXX executable test_mt_data
+[100%] Built target test_mt_data
+Internal ctest changing into directory: /tmp/mesh70.9jMM/build-UBSAN
+Test project /tmp/mesh70.9jMM/build-UBSAN
+      Start  1: messaging_contract
+ 1/38 Test  #1: messaging_contract ..............................   Passed    0.01 sec
+      Start  2: inbox_contract
+ 2/38 Test  #2: inbox_contract ..................................   Passed    0.01 sec
+      Start  3: bringup_host_contract
+ 3/38 Test  #3: bringup_host_contract ...........................   Passed    0.01 sec
+      Start  4: charger_probe_host_contract
+ 4/38 Test  #4: charger_probe_host_contract .....................   Passed    0.01 sec
+      Start  5: fuel_gauge_host_contract
+ 5/38 Test  #5: fuel_gauge_host_contract ........................   Passed    0.01 sec
+      Start  6: power_monitor_host_contract
+ 6/38 Test  #6: power_monitor_host_contract .....................   Passed    0.01 sec
+      Start  7: wire_power_host_contract
+ 7/38 Test  #7: wire_power_host_contract ........................   Passed    0.01 sec
+      Start  8: pager_shell_host_contract
+ 8/38 Test  #8: pager_shell_host_contract .......................   Passed    0.03 sec
+      Start  9: energy_runtime_host_contract
+ 9/38 Test  #9: energy_runtime_host_contract ....................   Passed    0.00 sec
+      Start 10: button_debounce_host_contract
+10/38 Test #10: button_debounce_host_contract ...................   Passed    0.02 sec
+      Start 11: quadrature_host_contract
+11/38 Test #11: quadrature_host_contract ........................   Passed    0.02 sec
+      Start 12: pager_io_host_contract
+12/38 Test #12: pager_io_host_contract ..........................   Passed    0.06 sec
+      Start 13: sd_settings_host_contract
+13/38 Test #13: sd_settings_host_contract .......................   Passed    0.01 sec
+      Start 14: workspace_host_contract
+14/38 Test #14: workspace_host_contract .........................   Passed    0.55 sec
+      Start 15: sd_initialize_host_contract
+15/38 Test #15: sd_initialize_host_contract .....................   Passed    0.00 sec
+      Start 16: native_idf_portable_contract
+16/38 Test #16: native_idf_portable_contract ....................   Passed    0.01 sec
+      Start 17: native_bus_media_host_contract
+17/38 Test #17: native_bus_media_host_contract ..................   Passed    0.01 sec
+      Start 18: idf_clock_stub_contract
+18/38 Test #18: idf_clock_stub_contract .........................   Passed    0.00 sec
+      Start 19: idf_power_stub_contract
+19/38 Test #19: idf_power_stub_contract .........................   Passed    0.02 sec
+      Start 20: idf_spi_stub_contract
+20/38 Test #20: idf_spi_stub_contract ...........................   Passed    0.01 sec
+      Start 21: idf_raw_sd_stub_contract
+21/38 Test #21: idf_raw_sd_stub_contract ........................   Passed    0.00 sec
+      Start 22: idf_sd_session_stub_contract
+22/38 Test #22: idf_sd_session_stub_contract ....................   Passed    0.00 sec
+      Start 23: idf_offline_sd_board_stub_contract
+23/38 Test #23: idf_offline_sd_board_stub_contract ..............   Passed    0.00 sec
+      Start 24: idf_sd_detect_stub_contract
+24/38 Test #24: idf_sd_detect_stub_contract .....................   Passed    0.00 sec
+      Start 25: native_idf_prepared_sd_platform_stub_contract
+25/38 Test #25: native_idf_prepared_sd_platform_stub_contract ...   Passed    0.00 sec
+      Start 26: mounted_vfs_fault_injection
+26/38 Test #26: mounted_vfs_fault_injection .....................   Passed    0.10 sec
+      Start 27: idf_keyboard_stub_contract
+27/38 Test #27: idf_keyboard_stub_contract ......................   Passed    0.00 sec
+      Start 28: regional_admission_synthetic_contract
+28/38 Test #28: regional_admission_synthetic_contract ...........   Passed    0.01 sec
+      Start 29: model_inbox_properties
+29/38 Test #29: model_inbox_properties ..........................   Passed    0.10 sec
+      Start 30: model_countdown_properties
+30/38 Test #30: model_countdown_properties ......................   Passed    0.01 sec
+      Start 31: model_airtime_properties
+31/38 Test #31: model_airtime_properties ........................   Passed    0.01 sec
+      Start 32: storage_record_mutation_contract
+32/38 Test #32: storage_record_mutation_contract ................   Passed    0.99 sec
+      Start 33: workspace_lifecycle_integration
+33/38 Test #33: workspace_lifecycle_integration .................   Passed    0.00 sec
+      Start 34: model_workspace_properties
+34/38 Test #34: model_workspace_properties ......................   Passed    0.10 sec
+      Start 35: network_controls_integration
+35/38 Test #35: network_controls_integration ....................   Passed    0.00 sec
+      Start 36: mounted_directory_integration
+36/38 Test #36: mounted_directory_integration ...................   Passed    0.01 sec
+      Start 37: wire_frame_contract
+37/38 Test #37: wire_frame_contract .............................   Passed    0.02 sec
+      Start 38: mt_plaintext_data_contract
+38/38 Test #38: mt_plaintext_data_contract ......................   Passed    0.18 sec
+
+100% tests passed, 0 tests failed out of 38
+
+Label Time Summary:
+host        =   1.20 sec*proc (5 tests)
+model       =   0.21 sec*proc (4 tests)
+mutation    =   0.99 sec*proc (1 test)
+
+Total Test time (real) =   2.39 sec
+Verified CTest inventory: 38 cases
++ /tmp/mesh70.9jMM/build-UBSAN/dualmesh_simulator
+Meshtastic [simulated] demo-channel: Hello Meshtastic
+MeshCore [simulated] demo-channel: Hello MeshCore
+[simulated incoming] demo-peer: Simulated reply
+No radio transmissions performed.
++ /tmp/mesh70.9jMM/build-UBSAN/meshable_pager_simulator
+Pager simulator end-to-end scenario passed (synthetic data only).
++ /tmp/mesh70.9jMM/build-UBSAN/meshable_pager_simulator
+Screen-off/Energy Saver end-to-end scenario passed (synthetic data only).
++ /tmp/mesh70.9jMM/build-UBSAN/meshable_pager_simulator
+Countdown, screen-off RX, separate tone and acknowledgment passed (synthetic only).
++ /tmp/mesh70.9jMM/build-UBSAN/meshable_pager_simulator
+TX deferral, uncertainty, release lock, continued RX and explicit recovery passed (synthetic only).
++ /tmp/mesh70.9jMM/build-UBSAN/meshable_pager_simulator
+Queued outbox browse, review/cancel and no-transmit scenario passed (synthetic only).
++ /tmp/mesh70.9jMM/build-UBSAN/meshable_pager_simulator
+Cross-network inbox browsing, filter and reply-to-draft scenario passed (synthetic data only).
++ /tmp/mesh70.9jMM/build-UBSAN/meshable_pager_simulator
++ /tmp/mesh70.9jMM/build-UBSAN/meshable_pager_simulator
+Sender scope and read-only loaded archive filtering scenarios passed.
+Mounted state ownership: second process and backup denied while live; stopped-owner backup passed.
+Mounted state pathname replacement: live RX, unsaved RAM, unavailable UI and no redirected writes passed.
++ /tmp/mesh70.9jMM/build-UBSAN/meshable_pager_simulator --state-dir /tmp/meshable-state-vhcwvkrc
++ /tmp/mesh70.9jMM/build-UBSAN/meshable_pager_simulator --state-dir /tmp/meshable-state-vhcwvkrc
++ /tmp/mesh70.9jMM/build-UBSAN/meshable_pager_simulator --state-dir /tmp/meshable-state-vhcwvkrc
++ /tmp/mesh70.9jMM/build-UBSAN/meshable_pager_simulator --state-dir /tmp/meshable-state-vhcwvkrc
+SD-surrogate separate-process save/restore and recovery passed.
++ /tmp/mesh70.9jMM/build-UBSAN/meshable_pager_simulator --state-dir /tmp/meshable-workspace-2o740_aj
++ /tmp/mesh70.9jMM/build-UBSAN/meshable_pager_simulator --state-dir /tmp/meshable-workspace-2o740_aj
++ /tmp/mesh70.9jMM/build-UBSAN/meshable_pager_simulator --state-dir /tmp/meshable-workspace-2o740_aj
++ /tmp/mesh70.9jMM/build-UBSAN/meshable_pager_simulator --state-dir /tmp/meshable-workspace-2o740_aj
+Workspace separate-process persistence, no replay, and recovery passed.
++ /tmp/mesh70.9jMM/build-UBSAN/meshable_pager_simulator --state-dir /tmp/meshable-restored-ys1ksgrq
+Offline backup and restore followed by application recovery passed.
++ /tmp/mesh70.9jMM/build-UBSAN/meshable_pager_simulator
+SD initialization offer and explicit confirmation scenario passed (no media changes).
++ /tmp/mesh70.9jMM/build-UBSAN/meshable_pager_simulator
++ /tmp/mesh70.9jMM/build-UBSAN/meshable_pager_simulator
+Native workspace navigation and native initialization review scenarios passed.
++ /tmp/mesh70.9jMM/build-UBSAN/meshable_pager_simulator --state-dir /tmp/meshable-contact-pug0qley
++ /tmp/mesh70.9jMM/build-UBSAN/meshable_pager_simulator --state-dir /tmp/meshable-contact-pug0qley
++ /tmp/mesh70.9jMM/build-UBSAN/meshable_pager_simulator --state-dir /tmp/meshable-contact-pug0qley
++ /tmp/mesh70.9jMM/build-UBSAN/meshable_pager_simulator --state-dir /tmp/meshable-contact-pug0qley
++ /tmp/mesh70.9jMM/build-UBSAN/meshable_pager_simulator --state-dir /tmp/meshable-contact-pug0qley
+Standalone contact create/rename, explicit persistence and no-transmit scenarios passed.
++ /tmp/mesh70.9jMM/build-UBSAN/meshable_pager_simulator --state-dir /tmp/meshable-workspace-lifecycle-h4ye910t
++ /tmp/mesh70.9jMM/build-UBSAN/meshable_pager_simulator --state-dir /tmp/meshable-workspace-lifecycle-h4ye910t
++ /tmp/mesh70.9jMM/build-UBSAN/meshable_pager_simulator --state-dir /tmp/meshable-workspace-lifecycle-h4ye910t
+Workspace lifecycle removal, draft replacement and restart/no-replay scenarios passed.
++ /tmp/mesh70.9jMM/build-UBSAN/meshable_pager_simulator
+Network transition review, control center, mute and editor preservation scenario passed.
++ /tmp/mesh70.9jMM/build-UBSAN/meshable_frame_inspector mc 0945aabbccddeeff0011223344
++ /tmp/mesh70.9jMM/build-UBSAN/meshable_frame_inspector mt 78563412efcdab9004030201bb123456aa
++ /tmp/mesh70.9jMM/build-UBSAN/meshable_frame_inspector mt-data 0801120548656c6c6f3d04030201488001
++ /tmp/mesh70.9jMM/build-UBSAN/meshable_frame_inspector mt-routing 0805120218003504030201
+Offline wire, text and routing fixture inspector passed; no RF or message publication.

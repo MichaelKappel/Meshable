@@ -1,0 +1,77 @@
+-- Configuring done (0.0s)
+-- Generating done (0.3s)
+-- Build files have been written to: /tmp/mesh066-target
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_workspace_lifecycle.dir/firmware/tests/test_workspace_lifecycle.cpp.o
+[100%] Linking CXX executable test_workspace_lifecycle
+[100%] Built target test_workspace_lifecycle
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_workspace.dir/firmware/tests/test_workspace.cpp.o
+[100%] Linking CXX executable test_workspace
+[100%] Built target test_workspace
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_workspace_model.dir/firmware/tests/test_workspace_model.cpp.o
+[100%] Linking CXX executable test_workspace_model
+[100%] Built target test_workspace_model
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/meshable_pager_simulator.dir/simulator/pager.cpp.o
+[100%] Linking CXX executable meshable_pager_simulator
+[100%] Built target meshable_pager_simulator
+Internal ctest changing into directory: /tmp/mesh066-target
+Test project /tmp/mesh066-target
+    Start 14: workspace_host_contract
+1/3 Test #14: workspace_host_contract ...........   Passed    0.15 sec
+    Start 33: workspace_lifecycle_integration
+2/3 Test #33: workspace_lifecycle_integration ...   Passed    0.00 sec
+    Start 34: model_workspace_properties
+3/3 Test #34: model_workspace_properties ........   Passed    0.07 sec
+
+100% tests passed, 0 tests failed out of 3
+
+Label Time Summary:
+host     =   0.07 sec*proc (1 test)
+model    =   0.07 sec*proc (1 test)
+
+Total Test time (real) =   0.23 sec
++ /tmp/mesh066-target/meshable_pager_simulator
+Pager simulator end-to-end scenario passed (synthetic data only).
++ /tmp/mesh066-target/meshable_pager_simulator
+Screen-off/Energy Saver end-to-end scenario passed (synthetic data only).
++ /tmp/mesh066-target/meshable_pager_simulator
+Countdown, screen-off RX, separate tone and acknowledgment passed (synthetic only).
++ /tmp/mesh066-target/meshable_pager_simulator
+TX deferral, uncertainty, release lock, continued RX and explicit recovery passed (synthetic only).
++ /tmp/mesh066-target/meshable_pager_simulator
+Queued outbox browse, review/cancel and no-transmit scenario passed (synthetic only).
++ /tmp/mesh066-target/meshable_pager_simulator
+Cross-network inbox browsing, filter and reply-to-draft scenario passed (synthetic data only).
++ /tmp/mesh066-target/meshable_pager_simulator
++ /tmp/mesh066-target/meshable_pager_simulator
+Sender scope and read-only loaded archive filtering scenarios passed.
++ /tmp/mesh066-target/meshable_pager_simulator --state-dir /tmp/meshable-state-v66cmka3
++ /tmp/mesh066-target/meshable_pager_simulator --state-dir /tmp/meshable-state-v66cmka3
++ /tmp/mesh066-target/meshable_pager_simulator --state-dir /tmp/meshable-state-v66cmka3
++ /tmp/mesh066-target/meshable_pager_simulator --state-dir /tmp/meshable-state-v66cmka3
+SD-surrogate separate-process save/restore and recovery passed.
++ /tmp/mesh066-target/meshable_pager_simulator --state-dir /tmp/meshable-workspace-k2rylfha
++ /tmp/mesh066-target/meshable_pager_simulator --state-dir /tmp/meshable-workspace-k2rylfha
++ /tmp/mesh066-target/meshable_pager_simulator --state-dir /tmp/meshable-workspace-k2rylfha
++ /tmp/mesh066-target/meshable_pager_simulator --state-dir /tmp/meshable-workspace-k2rylfha
+Workspace separate-process persistence, no replay, and recovery passed.
++ /tmp/mesh066-target/meshable_pager_simulator --state-dir /tmp/meshable-restored-eu0bishu
+Offline backup and restore followed by application recovery passed.
++ /tmp/mesh066-target/meshable_pager_simulator
+SD initialization offer and explicit confirmation scenario passed (no media changes).
++ /tmp/mesh066-target/meshable_pager_simulator
++ /tmp/mesh066-target/meshable_pager_simulator
+Native workspace navigation and native initialization review scenarios passed.
++ /tmp/mesh066-target/meshable_pager_simulator --state-dir /tmp/meshable-contact-wdr1ztbi
++ /tmp/mesh066-target/meshable_pager_simulator --state-dir /tmp/meshable-contact-wdr1ztbi
++ /tmp/mesh066-target/meshable_pager_simulator --state-dir /tmp/meshable-contact-wdr1ztbi
++ /tmp/mesh066-target/meshable_pager_simulator --state-dir /tmp/meshable-contact-wdr1ztbi
++ /tmp/mesh066-target/meshable_pager_simulator --state-dir /tmp/meshable-contact-wdr1ztbi
+Standalone contact create/rename, explicit persistence and no-transmit scenarios passed.
++ /tmp/mesh066-target/meshable_pager_simulator --state-dir /tmp/meshable-workspace-lifecycle-tdgujcb6
++ /tmp/mesh066-target/meshable_pager_simulator --state-dir /tmp/meshable-workspace-lifecycle-tdgujcb6
++ /tmp/mesh066-target/meshable_pager_simulator --state-dir /tmp/meshable-workspace-lifecycle-tdgujcb6
+Workspace lifecycle removal, draft replacement and restart/no-replay scenarios passed.

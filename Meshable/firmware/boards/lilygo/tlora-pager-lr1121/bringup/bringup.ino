@@ -153,8 +153,7 @@ bool core_self_test() {
     const bool audio_ok=pcm.samples==meshable::pager_audio::PcmAlert::sample_count && !alert.active();
     static meshable::pager_storage::WorkspaceRecord record;
     static Workspace decoded;
-    meshable::pager_storage::encode_workspace(workspace,1,record);
-    const bool workspace_ok=meshable::pager_storage::decode_workspace(record,decoded)&&decoded.history_size()==2&&
+    const bool workspace_ok=meshable::pager_storage::encode_workspace(workspace,1,record)&&meshable::pager_storage::decode_workspace(record,decoded)&&decoded.history_size()==2&&
         decoded.history(0)->kind==HistoryKind::queued&&decoded.history(1)->kind==HistoryKind::received;
     controls.key(3,true,Action::select);controls.key(3,false,Action::select); // wake only
     const bool history_ok=shell.open(Screen::history)&&std::string_view(make_frame(shell,controls,1030).lines[7].data())=="reviewed";
@@ -172,8 +171,8 @@ void loop() {
     if (now - last_heartbeat >= heartbeat_ms) {
         last_heartbeat = now;
         Serial.println(core_ok ?
-            "MESHABLE BRINGUP 0.1.58 | INTEGRATION SELF-TEST PASS | RF DISABLED" :
-            "MESHABLE BRINGUP 0.1.58 | INTEGRATION SELF-TEST FAIL | RF DISABLED");
+            "MESHABLE BRINGUP 0.1.75 | INTEGRATION SELF-TEST PASS | RF DISABLED" :
+            "MESHABLE BRINGUP 0.1.75 | INTEGRATION SELF-TEST FAIL | RF DISABLED");
     }
     delay(1); // Yield to the embedded runtime; no serial input is consumed.
 }

@@ -2,7 +2,7 @@
 record: dualmesh.test-plan
 review_state: inspected; human review pending
 
-Current regression evidence: [Countdown validation](../docs/long-term-memory/reports/countdown-runtime-proof.md#validation). Native target graph and VFS/session host test covers synthetic Saver RX/TX/alerts, stale CID, failed release, missing proof, A/B sync/readback and detached media. Existing tests still cover charger, gauge, power, input, display, PCM, lifecycle, storage and explicit initialization. Native IDF build runner format tests are synthetic, not a compile receipt. G0 actual Arduino and native builds blocked; G1 and physical ENG-01–06/SD-01–06 remain open. No release approval.
+Current regression evidence: [Current validation](../docs/long-term-memory/reports/mounted-directory-workflow-proof.md#validation). Native target graph and VFS/session host test covers synthetic Saver RX/TX/alerts, stale CID, failed release, missing proof, A/B sync/readback and detached media. Existing tests still cover charger, gauge, power, input, display, PCM, lifecycle, storage and explicit initialization. Native IDF build runner format tests are synthetic, not a compile receipt. G0 actual Arduino and native builds blocked; G1 and physical ENG-01–06/SD-01–06 remain open. No release approval.
 
 New native bus/media and SPI SDK-stub tests exercise radio priority, stale grants, timeout/late completion, copied buffers, malformed boot regions, checksum/extent mismatch and media removal. Native receipt consistency fixtures are not real builds. Required research coverage verifies missing/misplaced/duplicate topics, report/anchor and disposition mismatch. Added single-partition and direct-volume discovery, malformed layouts, removal and raw-reader offline authority, bounds, late completion and unchanged output tests. Section verifier tests missing/duplicate rows, owner, source/disposition and component references. SDSPI SDK-stub tests exercise attach/init, fresh identity, invalid capacity, media loss, uncertain release and abandonment; physical tests remain pending.
 
@@ -18,10 +18,16 @@ COM-05/06/10/11 and PWR-02/05 logical slice: inbox and archive saturation, indep
 
 Host tests cover active and pending mute, zero volume, unmute before cancel service, busy drain, failed abort latch, suppression diagnostics and native synthetic RX/archive independence. HT-03/04 and COM-10/11 physical acceptance remains pending. [Mute cancellation proof](../docs/long-term-memory/reports/mute-cancellation-proof.md#implemented-contracts)
 
-TX tests: repeated busy FIFO retention, exact cancellation, unknown/uncertain removal without replay, confirmed/failed stop, explicit recovery, screen-off RX/audio and last-attempt labels; stale cancellation and sleep/input guards, native synthetic graph and simulator. COM-06/FI-02/05/07 logical trace only. [TX validation](../docs/long-term-memory/reports/flash-admin-proof.md#validation).
+TX tests: repeated busy FIFO retention, exact cancellation, unknown/uncertain removal without replay, confirmed/failed stop, explicit recovery, screen-off RX/audio and last-attempt labels; stale cancellation and sleep/input guards, native synthetic graph and simulator. COM-06/FI-02/05/07 logical trace only. [TX validation](../docs/long-term-memory/reports/tx-backpressure-outbox-proof.md#validation).
 
 
-Mandatory owner testing requirement: run the full consolidated suite, all supported sanitizer/compiler profiles and report GCC instrumented coverage; preserve 31 required Linux CTest names and deterministic model seeds (120,000 iterations per run); no disabled/skipped baseline cases. Separate browser, native compile and physical gates. [Automated verification proof](../docs/long-term-memory/reports/automated-verification-proof.md#implemented-contract).
+Outbox footer regression: both network selections, none, deferred, cancellation with stale historical attempt, different selected ID, submitted, definitive rejection, uncertain and empty queue; blank frame suppresses display. Check full exact label, no focus, no queue mutation by rendering. [Outbox attempt proof](../docs/long-term-memory/reports/outbox-attempt-proof.md#implemented-contract).
+
+Composer budget regression: both network selections, empty/each body byte length/full address, capacity+1 rejection without mutation, erase, review/edit and no queueing. Distinguish RAM bounds from actual wire limits. [Proof](../docs/long-term-memory/reports/composer-byte-budget-proof.md#implemented-contract).
+
+Bounded frame wrapping regression: prefer a feasible ASCII space boundary, preserve byte sequence after display sanitization, hard-split long words, retain row/focus limits, test 11,765 length/spacing combinations. [Current UI proof](../docs/long-term-memory/reports/message-wrap-proof.md#validation).
+
+Mandatory owner testing requirement: run the full consolidated suite, all supported sanitizer/compiler profiles and report GCC instrumented coverage; preserve 40 required Linux CTest names and deterministic model seeds (140,000 total steps per run: 120,000 prior plus 20,000 workspace); no disabled/skipped baseline cases. Separate browser, native compile and physical gates. [Automated verification proof](../docs/long-term-memory/reports/automated-verification-proof.md#implemented-contract).
 
 ## Research-backed domain guidance
 Status labels describe local disposition, not independent source verification or physical evidence.
@@ -91,7 +97,7 @@ Targeted tests: expiry mid-frame, future/old/reused evidence, clock rollback, fu
 
 Current tests exercise a valid equal-generation/CRC collision, older-slot change with unchanged newest, final-scan peer disappearance or mutation and sibling inhibition; 12 Linux VFS fault scenarios. Keep target/physical T-PWR/T-REM tests open. [Current proof](../docs/long-term-memory/reports/two-slot-continuity-proof.md#validation).
 
-Countdown checks: start on next tick, exact deadline and rounded remainder, wrap/overflow/backward clock, cancellation, explicit acknowledgement, Saver/screen-off RX and TX at expiry, message sound before timer sound, mute/no replay, full audio queue, distinct generated PCM, simulator scenario. [Countdown validation](../docs/long-term-memory/reports/countdown-runtime-proof.md#validation).
+Countdown checks: start on next tick, exact deadline and rounded remainder, wrap/overflow/backward clock, cancellation, explicit acknowledgement, Saver/screen-off RX and TX at expiry, message sound before timer sound, mute/no replay, full audio queue, distinct generated PCM, simulator scenario. [Current UI validation](../docs/long-term-memory/reports/message-wrap-proof.md#validation).
 
 Add storage_record_mutation_contract (4,000 fixed-seed inputs, 768 exhaustive settings field values, one mutation at each non-CRC workspace byte). Separate Linux Clang libFuzzer ASan/UBSan synthetic smoke, 20,000 executions, fixed seed. Rejection must not change settings output; accepted records must round-trip exactly. Existing tests cover failed acquisition followed by stale save/no-op and explicit reload. No physical claim. [Storage mutation proof](../docs/long-term-memory/reports/storage-mutation-proof.md#implemented-contract)
 
@@ -110,3 +116,45 @@ Required quadrature_host_contract expands Linux CTest inventory to 31. Exhaustiv
 Add mandatory button_debounce_host_contract (32 Linux cases); exhaustive 196608 comparisons plus clock/revision and wake integration. [Rotary pushbutton debounce proof](../docs/long-term-memory/reports/button-debounce-proof.md#implemented-contract)
 
 Retain 32 mandatory Linux CTest cases; pager_io injects missing time, rollback and excess gap at each of four rotary positions, tests legacy bypass and UINT64_MAX boundary. [Rotary continuity proof](../docs/long-term-memory/reports/rotary-continuity-proof.md#implemented-contract)
+
+## Returned research strategies
+
+- **N05-Q04** (N05-S021, lines 208–214; reviewed direction / candidate, not target proof): Preserve checked audio release/quarantine, independent mute and local countdown fault rules; proposed haptic fallback and RTC alarms not implemented. No automatic recovery or replay. Acceptance: Fault injection for failed abort, stale/backward clock and RX during mute/audio; physical codec/amp/sleep tests separately. [Original section](../docs/research-reports/Meshable%20OS%20Low-Power%20Runtime.md#audio-notification-and-local-countdown-timer-acceptance-criteria).
+- **N07-Q01** (N07-S008, lines 72–85; reviewed direction / candidate, not target proof): Preserve 32 CTest/27 portal/56 historical tooling minimum; host line coverage is not branch, target or fault detection. Add changed-line, MC/DC, mutation and deterministic virtual-time/fuzz gates incrementally with pinned tools. Acceptance: Reject deselection/skip, seed regressions, compare critical branch inventory; no fake thresholds or whole-codebase claims. [Original section](../docs/research-reports/Embedded%20QA%20and%20Memory%20Integrity.md#source-aware-coverage-interpretation-policy).
+- **N08-Q04** (N08-S033, lines 289–305; reviewed direction / candidate, not target proof): Add zero-upload network interception, private admin CSRF/session/security checks, exact variant and provenance tests; no production deployment. Acceptance: Playwright request interception for local files and locked installer, no CDN/secret leakage; accessibility and release gate tests. [Original section](../docs/research-reports/Meshable%20Website%20and%20Installer%20Design.md#automated-ci-test-matrix-browser-api-crypto-accessibility-security).
+
+
+Version-transition acceptance: reject unchanged/backward source versions, missing predecessor and unsafe reference; accept a genuine advance. Verify predecessor bytes against incoming ZIP, and rerun all current-version consistency checks. [Version proof](../docs/long-term-memory/reports/version-alignment-proof.md#validation).
+
+
+Fixed-text regression: all 160 valid body lengths, shorter aliased subview, rejected empty/overflow/NUL assignments preserve prior bytes and length, synthetic adapter raw tails removed before publication. [Fixed-text tail proof](../docs/long-term-memory/reports/fixed-text-tail-proof.md#implemented-contract)
+
+Test every embedded NUL position in full sender/body (80+160), and zero, cap+1, SIZE_MAX raw lengths for each, preserving caller output and checking uncertainty and release; 246 synthetic cases. [Fixed-text view proof](../docs/long-term-memory/reports/fixed-text-view-proof.md#implemented-contract)
+
+Exercise field cursor/width extremes, CRC boundary, overlap, invalid NUL/tail/length, exact-fit and optional empty fields; fault-inject draft and contact metadata and require no replacement and a fresh observation. Preserve round-trip and mutation checks. [Workspace field boundary proof](../docs/long-term-memory/reports/workspace-field-boundary-proof.md#implemented-contract)
+
+Test eight live field mutations, unchanged slot bytes, no commit uncertainty and valid history newline round-trip. [Workspace encode parity proof](../docs/long-term-memory/reports/workspace-encode-parity-proof.md#implemented-contract)
+
+For settings and workspace test four unrecognized enum values at both slots, unavailable read with unchanged output, inhibited save/no-op until fresh observation, and post-replacement unknown peer uncertainty. Preserve known corrupt recovery regression. [Slot-state uncertainty proof](../docs/long-term-memory/reports/slot-state-uncertainty-proof.md#implemented-contract)
+
+Retained workspace_lifecycle_integration and model_workspace_properties cases. Exercise Cancel-first removal/overwrite, stale revision, input/wake/media/load invalidation, scoped blank reply, no queueing/replay, RX/alert during review, exact save token/dirty tracking, capacity and canonical roundtrip. Independent 20,000-step value model across four fixed seeds, 628 canonical roundtrip checks. Simulator separate-process lifecycle/restart. Preserve all inherited tests. [Workspace lifecycle milestone](../docs/long-term-memory/reports/workspace-lifecycle-proof.md#implemented-contract)
+
+Required network_controls_integration tests Cancel-first, lifecycle ABA, fault staleness, wake/input cancellation, independent mute/Saver, RX, queue scoping, failed-release recovery and preservation of live editor. Simulator scenario exercises overlay and no queueing. [Network controls milestone](../docs/long-term-memory/reports/network-controls-proof.md#implemented-contract).
+
+Retain mounted_directory_integration (lifetime claim, restart, directory replacement, links, sibling inhibition), live cross-process simulator and backup contention and media-loss UI/RX scenarios; new backup tests check hard links and busy source/destination. Preserve prior 35 tests and 63 tooling cases. [Mounted host persistence workflow](../docs/long-term-memory/reports/mounted-directory-workflow-proof.md#implemented-contract)
+
+
+Required wire_frame_contract plus offline inspector integration and two-protocol four-intent admission checks. Independent metadata oracle, length boundaries, failed output preservation and fuzz binary/hex parse plus exact-byte serialization. Preserve 39 CTest cases; add seeded wire fuzz 20,000 runs in private CI only. [Wire envelope and admission foundation](../docs/long-term-memory/reports/wire-envelope-proof.md#implemented-contract).
+
+New mandatory mt_plaintext_data_contract covers 120,790 text length/metadata combinations, 256 routing reason values, Unicode and malformed inputs. Preserve all 40 tests; both wire and storage fuzzers with synthetic text/routing seeds, optional independent 140-fixture oracle. [Meshtastic plaintext Data milestone](../docs/long-term-memory/reports/mt-plaintext-data-proof.md#implemented-contract).
+
+New mandatory mt_pki_fixture_contract covers 74 generated fixture vectors, 256 single-bit mutations, header/length/ASCII/ledger bounds and replay. Integration tests screen-off runtime inbox/archive/audio, stop discard and no TX. Historical milestone required 40 CTest names. [Legacy PKI fixture ingress milestone](../docs/long-term-memory/reports/mt-pki-fixture-ingress-proof.md#implemented-contract).
+
+New mandatory pki_replay_file_integration plus separate-process initialization, restart, backup, pre-publication commit, torn state and independent digest oracle. Historical milestone required 40 Linux CTest names and separate simulator coverage metric. [Persistent public fixture replay milestone](../docs/long-term-memory/reports/persistent-pki-fixture-replay-proof.md#implemented-contract).
+
+Historical vault milestone required 42 Linux CTest names, including fixture vault codec and lifecycle, plus cross-process lock/restart/backup and real short-write rejection. Retain prior wire and storage fuzzers and independent local API oracles. [Public fixture vault milestone](../docs/long-term-memory/reports/public-fixture-vault-workflow-proof.md#implemented-contract).
+
+Preserve all 44 required Linux CTest names, including mc_group_fixture_contract and fixture_scheduler_integration; preserve new process scenario and local oracle plus all earlier floors. [MeshCore group and local scheduler milestone](../docs/long-term-memory/reports/mc-group-scheduler-proof.md#implemented-contract).
+
+## Invention and recursive engineering
+Use automated tests as experimental instruments: compare predictions to observed behavior, explore alternate starting conditions and fault combinations, distinguish failed hypothesis from broken product, preserve unexpected failures and independent oracles. Maintain full regression floor; green tests alone are not evidence of novelty or critical-path progress. [Invention and recursive engineering](../docs/long-term-memory/research/invention-and-recursive-engineering.md#operating-practice).

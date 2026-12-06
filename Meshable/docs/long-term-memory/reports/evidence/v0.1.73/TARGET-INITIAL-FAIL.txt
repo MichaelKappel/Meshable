@@ -1,0 +1,61 @@
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found OpenSSL: /usr/lib/x86_64-linux-gnu/libcrypto.so (found suitable version "3.5.7", minimum required is "3.0") found components: Crypto
+-- Configuring done (0.7s)
+-- Generating done (0.2s)
+-- Build files have been written to: /tmp/mesh73.k9Ih/target
+[ 11%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[ 22%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/wire_frame.cpp.o
+[ 33%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[ 44%] Linking CXX static library libdualmesh_core.a
+[ 44%] Built target dualmesh_core
+[ 55%] Building CXX object CMakeFiles/meshable_host_pki_fixture.dir/simulator/fixture_vault.cpp.o
+[ 66%] Building CXX object CMakeFiles/meshable_host_pki_fixture.dir/simulator/mt_pki_fixture.cpp.o
+[ 77%] Linking CXX static library libmeshable_host_pki_fixture.a
+[ 77%] Built target meshable_host_pki_fixture
+[ 88%] Building CXX object CMakeFiles/test_fixture_vault.dir/firmware/tests/test_fixture_vault.cpp.o
+/tmp/mesh73.k9Ih/Meshable/firmware/tests/test_fixture_vault.cpp: In function 'int main()':
+/tmp/mesh73.k9Ih/Meshable/firmware/tests/test_fixture_vault.cpp:22:59: error: 'pager_storage' has not been declared
+   22 |         MountedDirectory owner(root);CHECK(owner.ready());pager_storage::SessionAccess session(owner,owner.identity());File f(owner,session);
+      |                                                           ^~~~~~~~~~~~~
+/tmp/mesh73.k9Ih/Meshable/firmware/tests/test_fixture_vault.cpp:22:133: error: 'session' was not declared in this scope
+   22 |         MountedDirectory owner(root);CHECK(owner.ready());pager_storage::SessionAccess session(owner,owner.identity());File f(owner,session);
+      |                                                                                                                                     ^~~~~~~
+/tmp/mesh73.k9Ih/Meshable/firmware/tests/test_fixture_vault.cpp:33:38: error: 'pager_storage' has not been declared
+   33 |         MountedDirectory owner(root);pager_storage::SessionAccess session(owner,owner.identity());File f(owner,session);
+      |                                      ^~~~~~~~~~~~~
+/tmp/mesh73.k9Ih/Meshable/firmware/tests/test_fixture_vault.cpp:33:112: error: 'session' was not declared in this scope
+   33 |         MountedDirectory owner(root);pager_storage::SessionAccess session(owner,owner.identity());File f(owner,session);
+      |                                                                                                                ^~~~~~~
+/tmp/mesh73.k9Ih/Meshable/firmware/tests/test_fixture_vault.cpp:42:78: error: 'pager_storage' has not been declared
+   42 |         auto bad=old_b;bad[108]^=1;write(b,bad);MountedDirectory owner(root);pager_storage::SessionAccess session(owner,owner.identity());File f(owner,session);
+      |                                                                              ^~~~~~~~~~~~~
+/tmp/mesh73.k9Ih/Meshable/firmware/tests/test_fixture_vault.cpp:42:152: error: 'session' was not declared in this scope
+   42 |         auto bad=old_b;bad[108]^=1;write(b,bad);MountedDirectory owner(root);pager_storage::SessionAccess session(owner,owner.identity());File f(owner,session);
+      |                                                                                                                                                        ^~~~~~~
+/tmp/mesh73.k9Ih/Meshable/firmware/tests/test_fixture_vault.cpp:47:38: error: 'pager_storage' has not been declared
+   47 |         MountedDirectory owner(root);pager_storage::SessionAccess session(owner,owner.identity());File f(owner,session);
+      |                                      ^~~~~~~~~~~~~
+/tmp/mesh73.k9Ih/Meshable/firmware/tests/test_fixture_vault.cpp:47:112: error: 'session' was not declared in this scope
+   47 |         MountedDirectory owner(root);pager_storage::SessionAccess session(owner,owner.identity());File f(owner,session);
+      |                                                                                                                ^~~~~~~
+/tmp/mesh73.k9Ih/Meshable/firmware/tests/test_fixture_vault.cpp:53:35: error: 'pager_storage' has not been declared
+   53 |     {MountedDirectory owner(root);pager_storage::SessionAccess session(owner,owner.identity());File f(owner,session);CHECK(!f.unlock(fixture_phrase)&&f.blocked());}
+      |                                   ^~~~~~~~~~~~~
+/tmp/mesh73.k9Ih/Meshable/firmware/tests/test_fixture_vault.cpp:53:109: error: 'session' was not declared in this scope
+   53 |     {MountedDirectory owner(root);pager_storage::SessionAccess session(owner,owner.identity());File f(owner,session);CHECK(!f.unlock(fixture_phrase)&&f.blocked());}
+      |                                                                                                             ^~~~~~~
+/tmp/mesh73.k9Ih/Meshable/firmware/tests/test_fixture_vault.cpp:56:35: error: 'pager_storage' has not been declared
+   56 |     {MountedDirectory owner(root);pager_storage::SessionAccess session(owner,owner.identity());File f(owner,session);CHECK(!f.initialize()&&!f.unlock(fixture_phrase)&&f.blocked()&&fs::file_size(b)==4);}
+      |                                   ^~~~~~~~~~~~~
+/tmp/mesh73.k9Ih/Meshable/firmware/tests/test_fixture_vault.cpp:56:109: error: 'session' was not declared in this scope
+   56 |     {MountedDirectory owner(root);pager_storage::SessionAccess session(owner,owner.identity());File f(owner,session);CHECK(!f.initialize()&&!f.unlock(fixture_phrase)&&f.blocked()&&fs::file_size(b)==4);}
+      |                                                                                                             ^~~~~~~
+gmake[3]: *** [CMakeFiles/test_fixture_vault.dir/build.make:79: CMakeFiles/test_fixture_vault.dir/firmware/tests/test_fixture_vault.cpp.o] Error 1
+gmake[2]: *** [CMakeFiles/Makefile2:2520: CMakeFiles/test_fixture_vault.dir/all] Error 2
+gmake[1]: *** [CMakeFiles/Makefile2:2527: CMakeFiles/test_fixture_vault.dir/rule] Error 2
+gmake: *** [Makefile:1057: test_fixture_vault] Error 2

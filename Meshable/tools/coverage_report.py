@@ -1,14 +1,14 @@
 """Report unique executable production lines exercised by GCC host instrumentation.
 Not target coverage, branch coverage, or a measurement of physical behavior.
 """
+import argparse
 import json
 from pathlib import Path
 import subprocess
-import sys
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def collect(build):
+def collect(build, prefixes=('firmware/core/', 'firmware/boards/', 'firmware/native-idf/')):
     lines = {}
     notes = sorted(build.rglob('*.gcno'))
     if not notes:
@@ -23,7 +23,7 @@ def collect(build):
             if not path.is_relative_to(ROOT):
                 continue
             name = path.relative_to(ROOT).as_posix()
-            if not name.startswith(('firmware/core/', 'firmware/boards/', 'firmware/native-idf/')):
+            if not name.startswith(prefixes):
                 continue
             counts = lines.setdefault(name, {})
             for line in file['lines']:
@@ -35,7 +35,11 @@ def collect(build):
 
 
 def main():
-    lines = collect(Path(sys.argv[1]).resolve())
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('build',type=Path)
+    parser.add_argument('--simulator',action='store_true',help='Separate Linux host-only simulator production metric')
+    args=parser.parse_args()
+    lines = collect(args.build.resolve(), ('simulator/',)) if args.simulator else collect(args.build.resolve())
     total = covered = 0
     for name, counts in sorted(lines.items()):
         if not counts:
@@ -44,7 +48,8 @@ def main():
         total += n
         covered += c
         print(f'{c:5}/{n:<5} {c/n:7.2%} {name}')
-    print(f'HOST PRODUCTION LINE COVERAGE: {covered}/{total} ({covered/total:.2%}); compiled lines only, not branch or target coverage')
+    label='HOST SIMULATOR LINE COVERAGE' if args.simulator else 'HOST PRODUCTION LINE COVERAGE'
+    print(f'{label}: {covered}/{total} ({covered/total:.2%}); compiled lines only, not branch or target coverage')
 
 
 if __name__ == '__main__':

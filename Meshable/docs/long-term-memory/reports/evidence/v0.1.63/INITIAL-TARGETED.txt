@@ -1,0 +1,32 @@
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.3s)
+-- Generating done (0.1s)
+-- Build files have been written to: /tmp/mesh063.7Wqtn2/build-gcc
+[ 20%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[ 40%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[ 60%] Linking CXX static library libdualmesh_core.a
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_workspace.dir/firmware/tests/test_workspace.cpp.o
+[100%] Linking CXX executable test_workspace
+[100%] Built target test_workspace
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_record_mutations.dir/firmware/tests/test_record_mutations.cpp.o
+/tmp/mesh063.7Wqtn2/Meshable/firmware/tests/test_record_mutations.cpp: In function 'void {anonymous}::exercise(const uint8_t*, std::size_t)':
+/tmp/mesh063.7Wqtn2/Meshable/firmware/tests/test_record_mutations.cpp:36:37: error: 'CHECK' was not declared in this scope
+   36 |     WorkspaceRecord r{},canonical{};CHECK(encode_workspace(seed,1,r));
+      |                                     ^~~~~
+gmake[3]: *** [CMakeFiles/test_record_mutations.dir/build.make:79: CMakeFiles/test_record_mutations.dir/firmware/tests/test_record_mutations.cpp.o] Error 1
+gmake[2]: *** [CMakeFiles/Makefile2:2131: CMakeFiles/test_record_mutations.dir/all] Error 2
+gmake[1]: *** [CMakeFiles/Makefile2:2138: CMakeFiles/test_record_mutations.dir/rule] Error 2
+gmake: *** [Makefile:914: test_record_mutations] Error 2
+[ 60%] Built target dualmesh_core
+[100%] Built target test_workspace
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_record_mutations.dir/firmware/tests/test_record_mutations.cpp.o
+[100%] Linking CXX executable test_record_mutations
+[100%] Built target test_record_mutations

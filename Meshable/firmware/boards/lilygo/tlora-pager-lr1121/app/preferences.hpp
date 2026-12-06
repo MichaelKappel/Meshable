@@ -41,9 +41,10 @@ class DeviceSettings final {
 public:
     const PreferencesState& value()const noexcept{return value_;}
     SettingsStatus status()const noexcept{return status_;}
+    bool changes_pending()const noexcept{return dirty_;}
     bool replace(const PreferencesState& state)noexcept{
         if(!state.valid())return false;
-        if(!(state==value_)){value_=state;status_=SettingsStatus::dirty;}
+        if(!(state==value_)){value_=state;dirty_=true;status_=SettingsStatus::dirty;}
         return true;
     }
     // Load only on explicit owner request. Invalid/unavailable storage never
@@ -52,8 +53,10 @@ public:
         SettingsBlob blob{};const auto result=port.read(blob);
         if(result!=StorageRead::ok&&result!=StorageRead::recovered){status_=result==StorageRead::invalid?SettingsStatus::invalid:result==StorageRead::missing?SettingsStatus::missing:SettingsStatus::unavailable;return false;}
         PreferencesState state{};if(!decode_settings(blob,state)){status_=SettingsStatus::invalid;return false;}
-        value_=state;status_=result==StorageRead::recovered?SettingsStatus::recovered:SettingsStatus::loaded;return true;
+        value_=state;dirty_=false;status_=result==StorageRead::recovered?SettingsStatus::recovered:SettingsStatus::loaded;return true;
     }
+    // Storage owner loss never changes live user intent.
+    void storage_unavailable()noexcept{status_=SettingsStatus::unavailable;}
     void request_load()noexcept{status_=SettingsStatus::load_requested;}
     bool service_load(SettingsPort& port)noexcept{return status_==SettingsStatus::load_requested&&load(port);}
     void request_save()noexcept{status_=SettingsStatus::save_requested;}
@@ -63,9 +66,9 @@ public:
         if(status_!=SettingsStatus::save_requested)return false;
         const auto blob=encode_settings(value_);SettingsBlob check{};
         if(!port.write(blob)||port.read(check)!=StorageRead::ok||check!=blob){status_=SettingsStatus::failed;return false;}
-        status_=SettingsStatus::saved;return true;
+        dirty_=false;status_=SettingsStatus::saved;return true;
     }
 private:
-    PreferencesState value_{};SettingsStatus status_{SettingsStatus::unsaved};
+    PreferencesState value_{};SettingsStatus status_{SettingsStatus::unsaved};bool dirty_{};
 };
 }

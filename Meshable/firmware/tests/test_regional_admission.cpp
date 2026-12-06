@@ -127,4 +127,30 @@ void integration(){
     CHECK(service.activate(Network::meshcore)==Error::none);mc.fault=true;
     CHECK(service.service_active(n,decoded)==ServiceState::fault&&!after.arm(0)&&!service.online());
 }
-int main(){airtime();constraints();budget();integration();}
+void envelope_admission(){
+    for(auto n:{Network::meshcore,Network::meshtastic}){
+        auto r=rule();auto p=profile();r.network=n;p.network=n;r.dwell_us=100000;r.budget_us=400000;r.window_us=500000;
+        SyntheticRegionalAdmission gate(r);CHECK(gate.configure(p));
+        wire::Frame frame{};
+        const auto fixture=n==Network::meshcore?"0100aa":"78563412efcdab9004030201bb123456aa";
+        CHECK(wire::decode_hex(n,fixture,frame)==wire::Status::ok);
+        CHECK(gate.admit_frame(0,EmissionIntent::user,frame,0)==Error::invalid);
+        CHECK(gate.arm(0));const auto epoch=gate.epoch();
+        const auto cost=model_lora_airtime_us({static_cast<std::uint16_t>(frame.length),8,125000,7,1,false,true,false});CHECK(cost);
+        auto malformed=frame;malformed.length=SIZE_MAX;
+        CHECK(gate.admit_frame(epoch,EmissionIntent::user,malformed,0,{epoch,1,0})==Error::invalid);
+        CHECK(gate.admit_frame(epoch,static_cast<EmissionIntent>(255),frame,0,{epoch,1,0})==Error::invalid);
+        CHECK(gate.remaining()==r.budget_us);
+        std::uint64_t now=0,seq=0;
+        for(auto intent:{EmissionIntent::user,EmissionIntent::ack,EmissionIntent::relay,EmissionIntent::timer}){
+            ++seq;CHECK(gate.admit_frame(epoch,intent,frame,now,{epoch,seq,now})==Error::none);
+            CHECK(gate.remaining()==r.budget_us-seq*(*cost));
+            CHECK(gate.admit_frame(epoch,intent,frame,now,{epoch,seq+1,now})==Error::invalid);
+            now+=*cost;
+        }
+        CHECK(gate.admit_frame(epoch,EmissionIntent::timer,frame,now,{epoch,seq,now})==Error::invalid);
+        CHECK(gate.admit_frame(epoch,EmissionIntent::user,malformed,0)==Error::invalid);
+        CHECK(gate.epoch()==0&&!gate.arm(now));
+    }
+}
+int main(){airtime();constraints();budget();integration();envelope_admission();}

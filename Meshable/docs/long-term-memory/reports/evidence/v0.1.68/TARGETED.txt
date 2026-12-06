@@ -1,0 +1,41 @@
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.3s)
+-- Generating done (0.1s)
+-- Build files have been written to: /tmp/mesh168.GxGhnu/build-GCC
+[ 20%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[ 40%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[ 60%] Linking CXX static library libdualmesh_core.a
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/meshable_pager_simulator.dir/simulator/pager.cpp.o
+[100%] Linking CXX executable meshable_pager_simulator
+[100%] Built target meshable_pager_simulator
+-- Configuring done (0.0s)
+-- Generating done (0.1s)
+-- Build files have been written to: /tmp/mesh168.GxGhnu/build-GCC
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_mounted_directory.dir/firmware/tests/test_mounted_directory.cpp.o
+[100%] Linking CXX executable test_mounted_directory
+[100%] Built target test_mounted_directory
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_vfs_faults.dir/firmware/tests/test_vfs_faults.cpp.o
+[100%] Linking CXX executable test_vfs_faults
+[100%] Built target test_vfs_faults
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/meshable_pager_simulator.dir/simulator/pager.cpp.o
+[100%] Linking CXX executable meshable_pager_simulator
+[100%] Built target meshable_pager_simulator
+Internal ctest changing into directory: /tmp/mesh168.GxGhnu/build-GCC
+Test project /tmp/mesh168.GxGhnu/build-GCC
+    Start 26: mounted_vfs_fault_injection
+1/2 Test #26: mounted_vfs_fault_injection ......   Passed    0.05 sec
+    Start 36: mounted_directory_integration
+2/2 Test #36: mounted_directory_integration ....   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.06 sec

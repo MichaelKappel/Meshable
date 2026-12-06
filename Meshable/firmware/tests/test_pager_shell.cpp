@@ -76,7 +76,8 @@ int main() {
     CHECK(controls.rotate(false)==ActionResult::accepted && controls.focus_index()==home_items-1);
     CHECK(controls.rotate(true)==ActionResult::accepted && controls.focus_index()==0);
     CHECK(tap(1,Action::select)==ActionResult::accepted && app.status().screen==Screen::networks);
-    CHECK(controls.rotate(true)==ActionResult::accepted && tap(1,Action::select)==ActionResult::accepted && app.status().active==Network::meshcore);
+    CHECK(controls.rotate(true)==ActionResult::accepted && tap(1,Action::select)==ActionResult::accepted && controls.overlay()==Overlay::network_review);
+    CHECK(controls.rotate(true)==ActionResult::accepted && tap(1,Action::confirm)==ActionResult::accepted && app.status().active==Network::meshcore);
     CHECK(tap(2,Action::back)==ActionResult::accepted && controls.rotate(true)==ActionResult::accepted);
     CHECK(tap(1,Action::select)==ActionResult::accepted && app.draft_network()==Network::meshtastic);
     CHECK(tap(3,Action::character,'p')==ActionResult::accepted && tap(1,Action::select)==ActionResult::accepted);
@@ -174,7 +175,7 @@ int main() {
     CHECK(tap(7,Action::select)==ActionResult::accepted&&tap(7,Action::confirm)==ActionResult::accepted&&fresh.pending()==0);
     CHECK(!app.read_outbox(pending)&&!app.outbox_cancel_armed()&&fresh.active_network()==Network::meshtastic);
     CHECK(tap(7,Action::back)==ActionResult::accepted&&app.status().screen==Screen::networks);
-    CHECK(controls.rotate(false)==ActionResult::accepted&&tap(7,Action::select)==ActionResult::accepted&&app.status().screen==Screen::outbox);
+    CHECK(controls.rotate(false)==ActionResult::accepted&&controls.rotate(false)==ActionResult::accepted&&tap(7,Action::select)==ActionResult::accepted&&app.status().screen==Screen::outbox);
     CHECK(fresh.shutdown()==Error::none);
     return EXIT_SUCCESS;
 }

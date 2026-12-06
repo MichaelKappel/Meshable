@@ -1,0 +1,35 @@
+Incoming CRC passed; 1015 SHA256 entries matched, 1016 exact paths.
+3 protected anchors, 28 original report paths, 31 website files unchanged.
+Incoming handoff copies identical; predecessor preserved exactly.
+Both intake buckets placeholder only.
+Missing historical path: docs/github-import/v050-outer-handoff/AGENTS.md
+Missing historical path: docs/github-import/v050-outer-handoff/AUTOMATED-VERIFICATION-PROOF.md
+Missing historical path: docs/github-import/v050-outer-handoff/DISTRIBUTED-RESEARCH-MAP.MD
+Missing historical path: docs/github-import/v050-outer-handoff/HANDOFF-PROMPT.md
+Missing historical path: docs/github-import/v050-outer-handoff/HARDWARE-ORIGINALS-MANIFEST.MD
+Missing historical path: docs/github-import/v050-outer-handoff/HARDWARE-SECTION-LEDGER.MD
+Missing historical path: docs/github-import/v050-outer-handoff/MEMORY-INDEX.uai
+Missing historical path: docs/github-import/v050-outer-handoff/ORIGINALS-MANIFEST.MD
+Missing historical path: docs/github-import/v050-outer-handoff/SECTION-COVERAGE-LEDGER.MD
+Missing historical path: docs/github-import/v050-outer-handoff/START-HERE.md
+Missing historical path: docs/github-import/v050-outer-handoff/STARTUP-PACKET.uai
+Missing historical path: docs/github-import/v050-outer-handoff/STORAGE-MUTATION-PROOF.md
+Missing historical path: docs/github-import/v050-outer-handoff/VERIFICATION.md
+Missing historical path: docs/github-import/v050-outer-handoff/meshable-os-v0.1.50-uaix.zip
+Missing historical path: docs/github-import/v050-outer-handoff/meshable-web-v0.1.11-preview.zip
+docs/github-import/v050-outer-handoff/SHA256SUMS.txt: 23 present matched; 15 missing; 0 mismatched
+Missing historical path: docs/github-import/handoff-evidence/AGENTS.md
+Missing historical path: docs/github-import/handoff-evidence/DISTRIBUTED-RESEARCH-MAP.MD
+Missing historical path: docs/github-import/handoff-evidence/HANDOFF-PROMPT.md
+Missing historical path: docs/github-import/handoff-evidence/HARDWARE-ORIGINALS-MANIFEST.MD
+Missing historical path: docs/github-import/handoff-evidence/HARDWARE-SECTION-LEDGER.MD
+Missing historical path: docs/github-import/handoff-evidence/MEMORY-INDEX.uai
+Missing historical path: docs/github-import/handoff-evidence/ORIGINALS-MANIFEST.MD
+Missing historical path: docs/github-import/handoff-evidence/REGIONAL-ADMISSION-PROOF.md
+Missing historical path: docs/github-import/handoff-evidence/SECTION-COVERAGE-LEDGER.MD
+Missing historical path: docs/github-import/handoff-evidence/START-HERE.md
+Missing historical path: docs/github-import/handoff-evidence/STARTUP-PACKET.uai
+Missing historical path: docs/github-import/handoff-evidence/VERIFICATION.md
+Missing historical path: docs/github-import/handoff-evidence/meshable-os-v0.1.45-uaix.zip
+Missing historical path: docs/github-import/handoff-evidence/meshable-web-v0.1.11-preview.zip
+docs/github-import/handoff-evidence/SHA256SUMS.txt: 17 present matched; 14 missing; 0 mismatched

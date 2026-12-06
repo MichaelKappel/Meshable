@@ -3,20 +3,23 @@ record: dualmesh.agent-pickup
 review_state: inspected; human review pending
 
 Setup and future update URL: https://uaix.org/en-us/tools/ai-memory-package-wizard/?memory=docs-folder&file-handoff=1&loops=1
-Package meshable-os 0.1.58; diagnostic 0.1.58; portal 0.1.11. Follow AGENTS.md, protected [Totem](totem.uai), [startup packet](startup-packet.uai). Run `python tools/check_project.py`; prioritize G0/G1 and actual physical bindings. [Journal transaction contract](../docs/long-term-memory/architecture/journal-transaction.md#implemented-contract); [Storage mutation proof](../docs/long-term-memory/reports/storage-mutation-proof.md#implemented-contract). Use [recursive prompt](next-recursive-prompt.uai) for current work. No physical actions or publication authority.
+Package meshable-os 0.1.75; diagnostic 0.1.75; portal 0.1.11. Follow AGENTS.md, [startup](startup-packet.uai), protected anchors and [memory hygiene](memory-maintenance.uai). [Recursive prompt](next-recursive-prompt.uai), [progress](progress.uai) and [next actions](next-actions.uai) govern current work. Run `python tools/check_project.py` and all required profiles from [test plan](test-plan.uai). Prioritize genuine native compilation and verified functional integration; no physical testing required from owner yet, no release or device authority.
 
-Both original corpora are preserved; retrieve relevant sections through [research routing](../docs/long-term-memory/research/distributed-research-map.md#coverage-registry) and owning typed records. Semantic review remains incomplete.
+Use [research routing](../docs/long-term-memory/research/distributed-research-map.md#coverage-registry) and [owner continuity](../docs/long-term-memory/research/owner-continuity-protocol.md#1-mandatory-startup-and-authority); semantic audit incomplete. [Durable ledger](long-term-memory.uai) routes current and historical proof by subsystem. Preserve complete flat GitHub package, standalone identical prompt and evidence. Eight independent reports received; [Returned research integration](../docs/long-term-memory/research/returned-reports-integration.md#focused-owner-routes).
 
-Use [distributed report coverage](../docs/long-term-memory/research/distributed-research-map.md#coverage-registry) and [native bus/media contracts](../docs/long-term-memory/reports/prepared-sd-focus-proof.md#implemented-contracts).
+Current milestone and owner larger-chunk policy: deliver multiple connected functional workflows, verified together, rather than serial isolated micro-fixes. [Workspace lifecycle milestone](../docs/long-term-memory/reports/workspace-lifecycle-proof.md#implemented-contract)
 
-[Section ledger](../docs/long-term-memory/research/section-coverage-ledger.md#section-registry): incomplete semantic audit; preserve pending spans, original hashes and focused dispositions. [Owner continuity protocol](../docs/long-term-memory/research/owner-continuity-protocol.md#1-mandatory-startup-and-authority) requires full prompt in final response.
+Current milestone routes shared VFS through host simulator and backup workflow; next work remains larger connected native codec/ownership milestone. [Mounted host persistence workflow](../docs/long-term-memory/reports/mounted-directory-workflow-proof.md#implemented-contract)
 
-Current H10 regional admission evidence: [regional admission proof](../docs/long-term-memory/reports/regional-admission-proof.md#implemented-contracts). Synthetic host contract only; unresolved national rules, exact RF hardware, pinned protocol behavior and physical acceptance remain TX blockers.
 
-Native local clock candidate now integrated with compile-only probe. Actual SDK and CLI blocked; no hardware testing required from owner yet. [Native clock proof](../docs/long-term-memory/reports/native-clock-proof.md#implemented-contract)
+Read current structural protocol proof before touching protocol adapters or wire budgets. [Wire envelope and admission foundation](../docs/long-term-memory/reports/wire-envelope-proof.md#implemented-contract).
 
-Read staged power monitor evidence before power/clock work. Retain 31 required CTest cases and actual embedded build gates. [Bounded power sampling proof](../docs/long-term-memory/reports/bounded-power-poll-proof.md#implemented-contract)
+Read current plaintext Data proof; continue with connected authenticated protocol/identity milestone or real storage owner if prerequisites available. [Meshtastic plaintext Data milestone](../docs/long-term-memory/reports/mt-plaintext-data-proof.md#implemented-contract).
 
-Current rotary decoder is host-tested only; retain 31 mandatory CTest cases and physical safety gates. [Rotary quadrature proof](../docs/long-term-memory/reports/rotary-quadrature-proof.md#implemented-contract)
+Read host PKI fixture ingress proof, provider mismatch and native gates before production identity or crypto work. [Legacy PKI fixture ingress milestone](../docs/long-term-memory/reports/mt-pki-fixture-ingress-proof.md#implemented-contract).
 
-Current input contract includes checked button debounce, wake-only and explicit recovery; 32 required tests. [Rotary pushbutton debounce proof](../docs/long-term-memory/reports/button-debounce-proof.md#implemented-contract)
+Read persistent fixture replay proof and exact provider diagnostic before identity, storage or native protocol changes. [Persistent public fixture replay milestone](../docs/long-term-memory/reports/persistent-pki-fixture-replay-proof.md#implemented-contract).
+
+Read public fixture vault proof before storage or identity work; do not treat host public phrase as private key custody. [Public fixture vault milestone](../docs/long-term-memory/reports/public-fixture-vault-workflow-proof.md#implemented-contract).
+
+Read group and scheduler proof for new host-only RX/loopback commands, exact owned frame and public provenance limits before protocol work. [MeshCore group and local scheduler milestone](../docs/long-term-memory/reports/mc-group-scheduler-proof.md#implemented-contract).

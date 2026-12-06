@@ -6,7 +6,7 @@ Use AGENTS.md and startup order as authority routing. Inspect code/tests before 
 
 Treat the owner-directed [Totem](totem.uai) as the product compass. Do not trade away Pager functionality for hypothetical hardware portability. [flagship capability strategy](../docs/long-term-memory/decisions/flagship-capabilities.md#product-principle).
 
-Owner requests substantial integrated increments: combine related implementation, integration and verification in a single handoff. Keep reversible slices internally; do not stop at cosmetic documentation or one isolated prototype when useful related work is possible. Provide next recursive prompt with each package, full evidence under docs and typed compact memory. No simulated success for blocked gates.
+Owner requests substantial integrated increments: combine related implementation, integration and verification in a single handoff. Keep reversible slices internally; do not stop at cosmetic documentation or one isolated prototype when useful related work is possible. Owner reiterates: always deliver a new version-identified complete flat ZIP and identical complete next recursive prompt with every continuation, both as standalone files and full prompt in final response; include full evidence under docs and typed compact memory. No simulated success for blocked gates.
 
 Treat display blanking and energy profile as separate from messaging and notification sounds; preserve active network and easy reversal, verify physical ENG acceptance before claims. [Physical energy acceptance ENG-01–06](../docs/long-term-memory/architecture/energy-saver.md#physical-integration-and-acceptance)
 
@@ -21,3 +21,25 @@ Mandatory [Owner continuity protocol](../docs/long-term-memory/research/owner-co
 For hardware work follow the focused hardware routes to the owning typed guidance and read the original span. [Hardware routes](../docs/long-term-memory/research/distributed-research-map.md#focused-hardware-memory-routes).
 
 Automated testing is mandatory: new work includes tests and full regression, distinct evidence for skipped/failed host, embedded and hardware stages. [Automated verification proof](../docs/long-term-memory/reports/automated-verification-proof.md#implemented-contract).
+
+Owner-reviewed research preparation: use the eight independent [research assignments](../docs/research-assignments/README.md) and apply [memory hygiene](memory-maintenance.uai) before each export. No report is implementation proof or authorization.
+
+Current returned independent research: [Returned research integration](../docs/long-term-memory/research/returned-reports-integration.md#focused-owner-routes). Treat new corpus separately from R/H and preserve exact bytes, ordered span ledger and focused owner routes. `tools/returned_research.py` is a blocking structural check, not a semantic or physical proof.
+
+
+Owner version policy: Every delivered continuation increments the actual Meshable OS source/diagnostic semantic version (normally the patch component by one), synchronizes CMake, current memory, README, diagnostic banners, compile/package metadata and tests, and emits a ZIP named with that new version. Never reuse a source version with only a new filename suffix. Preserve the website preview version unless website changes require its own bump. Preserve historical evidence and protected anchors unchanged. Always deliver the complete next recursive prompt as an identical embedded and standalone file and full copyable response, even when blocked. A private version bump is not release authorization.
+
+Owner milestone policy: Use substantially larger recursive work chunks. Plan a connected engineering milestone with multiple functional deliverables across the relevant model, controller/runtime, storage/transport, UI and verification layers; continue beyond the first isolated passing fix. Where feasible complete additional dependent slices and their end-to-end workflows before packaging. Prioritize major product blockers and measurable user outcomes over repeated micro-hardening/version-only rounds or new detached wrappers. Use targeted checks during development, then full final regression; no arbitrary change count, weakening of acceptance/safety gates, speculative hardware actions or false completeness. If blocked, advance the next useful connected milestone and document actual blockers and unfinished work.
+
+Keep structural and explicit plaintext fixture paths outside actual messaging, RF and persistence. Next prioritize integrated authenticated protocol and storage work with exact evidence rather than more detached wrappers. [Meshtastic plaintext Data milestone](../docs/long-term-memory/reports/mt-plaintext-data-proof.md#implemented-contract).
+
+Keep public fixture identity and external Linux crypto dependency separate from real credentials and target; no use as trust proof. Preserve persistent/volatile fixture replay and discard on switch; no TX. [Legacy PKI fixture ingress milestone](../docs/long-term-memory/reports/mt-pki-fixture-ingress-proof.md#implemented-contract).
+
+Preserve explicit persistent fixture setup, no fallback or automatic replay; never equate unkeyed fixture ledger with production anti-rollback, auth or encrypted identities. [Persistent public fixture replay milestone](../docs/long-term-memory/reports/persistent-pki-fixture-replay-proof.md#implemented-contract).
+
+Owner reiterated larger rounds. Plan multiple dependent deliverables across relevant layers, complete end-to-end workflows and another feasible connected slice before packaging. Reserve final regression and evidence capacity. No token/line-count quota, no weakened gates or speculative hardware work. [Public fixture vault milestone](../docs/long-term-memory/reports/public-fixture-vault-workflow-proof.md#implemented-contract).
+
+Owner again asks for larger rounds. Complete a coherent critical-path milestone and additional dependent functional slice before packaging where feasible; report real integrated outcomes and unresolved dependencies, reserve final verification capacity. [MeshCore group and local scheduler milestone](../docs/long-term-memory/reports/mc-group-scheduler-proof.md#implemented-contract).
+
+## Invention and recursive engineering
+Owner-approved methodological guidance: [Invention and recursive engineering](../docs/long-term-memory/research/invention-and-recursive-engineering.md#operating-practice). Work backward from an end-to-end product outcome, compare genuinely different approaches, question inherited implementation assumptions, and seek a reusable mechanism when repeated work can be collapsed. Complete dependent functional slices, not just the first acceptable fix. Preserve safety and final verification.

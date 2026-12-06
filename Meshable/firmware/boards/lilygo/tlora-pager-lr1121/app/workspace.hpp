@@ -8,10 +8,23 @@ enum class HistoryKind : std::uint8_t { received=1, queued=2 };
 struct HistoryEntry { HistoryKind kind{}; dualmesh::Network network{}; dualmesh::FixedText<dualmesh::max_address> peer; dualmesh::FixedText<dualmesh::max_text> body; };
 struct Contact {dualmesh::Network network{};dualmesh::FixedText<dualmesh::max_address> peer;dualmesh::FixedText<label_capacity> label;};
 struct SavedDraft {dualmesh::Network network{};dualmesh::FixedText<dualmesh::max_address> peer;dualmesh::FixedText<dualmesh::max_text> body;};
+inline bool workspace_printable(std::string_view v)noexcept{for(unsigned char c:v)if(c<32||c>126)return false;return true;}
+inline bool valid_history_kind(HistoryKind kind)noexcept{return kind==HistoryKind::received||kind==HistoryKind::queued;}
 class Workspace final {
 public:
+    Workspace()=default;
+    Workspace(const Workspace&)=default;
+    // Publication into an existing live object must invalidate reviews even
+    // when a reload happens to contain equal values. Revisions are RAM-only.
+    Workspace& operator=(const Workspace& other) noexcept {
+        if(this!=&other){history_=other.history_;contacts_=other.contacts_;history_count_=other.history_count_;
+            contact_count_=other.contact_count_;draft_=other.draft_;recording_=other.recording_;dropped_=other.dropped_;changed();}
+        return *this;
+    }
+    std::uint64_t revision()const noexcept{return revision_;}
+    bool matches_revision(std::uint64_t revision)const noexcept{return revision_!=UINT64_MAX&&revision_==revision;}
     bool recording()const noexcept{return recording_;}
-    void set_recording(bool enabled)noexcept{recording_=enabled;}
+    void set_recording(bool enabled)noexcept{if(recording_!=enabled){recording_=enabled;changed();}}
     std::size_t history_size()const noexcept{return history_count_;}
     std::size_t contact_size()const noexcept{return contact_count_;}
     std::uint32_t dropped()const noexcept{return dropped_;}
@@ -27,27 +40,36 @@ public:
     // Separate decode path; no recorder enable or loss-counter side effect.
     bool append_history(HistoryKind kind,dualmesh::Network n,std::string_view peer,std::string_view body)noexcept{
         HistoryEntry entry{};entry.kind=kind;entry.network=n;
-        if(history_count_==history_capacity||(kind!=HistoryKind::received&&kind!=HistoryKind::queued)||!dualmesh::valid_network(n)||!entry.peer.assign(peer)||!entry.body.assign(body))return false;
-        history_[history_count_++]=entry;return true;
+        if(history_count_==history_capacity||!valid_history_kind(kind)||!dualmesh::valid_network(n)||!entry.peer.assign(peer)||!entry.body.assign(body))return false;
+        history_[history_count_++]=entry;changed();return true;
     }
     bool put_contact(dualmesh::Network n,std::string_view peer,std::string_view label)noexcept{
         Contact entry{};entry.network=n;
-        if(!dualmesh::valid_network(n)||!entry.peer.assign(peer)||!entry.label.assign(label)||!printable(peer)||!printable(label))return false;
-        for(std::size_t i=0;i<contact_count_;++i)if(contacts_[i].network==n&&contacts_[i].peer.view()==peer){contacts_[i]=entry;return true;}
+        if(!dualmesh::valid_network(n)||!entry.peer.assign(peer)||!entry.label.assign(label)||!workspace_printable(peer)||!workspace_printable(label))return false;
+        for(std::size_t i=0;i<contact_count_;++i)if(contacts_[i].network==n&&contacts_[i].peer.view()==peer){if(contacts_[i].label.view()!=label){contacts_[i]=entry;changed();}return true;}
         if(contact_count_==contact_capacity)return false;
-        contacts_[contact_count_++]=entry;return true;
+        contacts_[contact_count_++]=entry;changed();return true;
     }
     bool save_draft(dualmesh::Network n,std::string_view peer,std::string_view body)noexcept{
         SavedDraft d{};d.network=n;
-        if(!dualmesh::valid_network(n)||!printable(peer)||!printable(body)||(!peer.empty()&&!d.peer.assign(peer))||(!body.empty()&&!d.body.assign(body)))return false;
-        draft_=d;return true;
+        if(!dualmesh::valid_network(n)||!workspace_printable(peer)||!workspace_printable(body)||(!peer.empty()&&!d.peer.assign(peer))||(!body.empty()&&!d.body.assign(body)))return false;
+        if(!draft_||draft_->network!=n||draft_->peer.view()!=peer||draft_->body.view()!=body){draft_=d;changed();}return true;
     }
-    void clear_draft()noexcept{draft_.reset();}
+    bool remove_contact(dualmesh::Network n,std::string_view peer)noexcept{
+        if(!dualmesh::valid_network(n)||peer.empty())return false;
+        for(std::size_t i=0;i<contact_count_;++i)if(contacts_[i].network==n&&contacts_[i].peer.view()==peer){
+            for(std::size_t j=i+1;j<contact_count_;++j)contacts_[j-1]=contacts_[j];
+            contacts_[--contact_count_]={};changed();return true;
+        }
+        return false;
+    }
+    void clear_draft()noexcept{if(draft_){draft_.reset();changed();}}
     // Explicit local clear only; disk remains unchanged until a later save.
-    void clear_history()noexcept{for(auto& e:history_)e=HistoryEntry{};history_count_=0;dropped_=0;}
-    void reset()noexcept{clear_history();for(auto& e:contacts_)e=Contact{};contact_count_=0;draft_.reset();recording_=false;}
+    void clear_history()noexcept{for(auto& e:history_)e=HistoryEntry{};if(history_count_){history_count_=0;changed();}dropped_=0;}
+    void reset()noexcept{clear_history();for(auto& e:contacts_)e=Contact{};contact_count_=0;draft_.reset();recording_=false;changed();}
 private:
-    static bool printable(std::string_view v)noexcept{for(unsigned char c:v)if(c<32||c>126)return false;return true;}
+    void changed()noexcept{if(revision_!=UINT64_MAX)++revision_;}
+    std::uint64_t revision_{};
     std::array<HistoryEntry,history_capacity> history_{};
     std::array<Contact,contact_capacity> contacts_{};
     std::size_t history_count_{},contact_count_{};

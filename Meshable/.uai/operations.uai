@@ -14,9 +14,9 @@ Native simulator `--state-dir EXISTING_PRIVATE_DIRECTORY` loads preferences on s
 
 Native `--state-dir` workspace commands in README; `python tools/backup_state.py` backup/verify/restore stopped private state files only; no overwrites. Synthetic SD initialization commands do not format media. [Backup and recovery](../docs/long-term-memory/architecture/sd-workspace.md#backup-and-recovery); [Initialization policy](../docs/long-term-memory/architecture/sd-workspace.md#owner-directed-sd-initialization)
 
-Native simulator: workspace, history-view, contacts-view, draft-save-key; choose Initialize SD from workspace after sd-demo unsupported; enter ERASE SD and confirm; synthetic only. [Initialization screen](../docs/long-term-memory/architecture/workspace-ui-media-lease.md#initialization-screen-and-safety).
+Native simulator: workspace, history-view, contacts-view, draft-save-key; dismiss reviews local removal, next chooses alternate focus, confirm/select commits only a current review, back cancels; choose Initialize SD from workspace after sd-demo unsupported; enter ERASE SD and confirm; synthetic only. [Initialization screen](../docs/long-term-memory/architecture/workspace-ui-media-lease.md#initialization-screen-and-safety).
 
-Native target setup and compile-only evidence: [SDK instructions](../firmware/native-idf/README.md#authorized-sdk-host-procedure); `python tools/build_native_idf.py --evidence-dir /absolute/private/native-evidence`. Both SDKs absent here; no upload. [Current validation](../docs/long-term-memory/reports/vfs-commit-verification-proof.md#validation).
+Native target setup and compile-only evidence: [SDK instructions](../firmware/native-idf/README.md#authorized-sdk-host-procedure); `python tools/build_native_idf.py --evidence-dir /absolute/private/native-evidence`. Both SDKs absent here; no upload. [Current validation](../docs/long-term-memory/reports/workspace-field-boundary-proof.md#validation).
 
 Native receipt consistency: `python tools/verify_native_receipt.py /absolute/private/native-evidence`; requires original private receipt, sdkconfig, ELF, BIN and build.log. Do not publish or package binaries; no authenticity or physical proof from consistency alone.
 
@@ -95,3 +95,46 @@ Physical rotary sampling and ownership remain detached; require verified phase/o
 Do not bind raw button to pins or enable physical wake until actual polarity, timing, ownership and all-released recovery verified. [Rotary pushbutton debounce proof](../docs/long-term-memory/reports/button-debounce-proof.md#implemented-contract)
 
 Use verified all-released recovery and fresh raw attachments after continuity failure; no physical GPIO or recovery operation authorized. [Rotary continuity proof](../docs/long-term-memory/reports/rotary-continuity-proof.md#implemented-contract)
+
+Official ESP-IDF v5.5.6 release page and exact pinned commit rechecked 2026-12-06; upstream full archive includes submodules and Git metadata, but requires tools. Local SDK and Arduino CLI unavailable. No archive digest, local toolchain, repeat build or physical proof. [SDK acquisition evidence](../docs/long-term-memory/reports/composer-byte-budget-proof.md#native-sdk-evidence).
+
+## Returned research strategies
+
+- **N04-Q01** (N04-S007, lines 75–158; reviewed direction / candidate, not target proof): Existing sdkconfig.defaults already QUAD/16MB/QIO/reproducible; main.cpp enforces ESP32-S3 IDF 5.5.6. Preserve compile-only pin; official tag/linked commit and full-submodule archive documentation rechecked, still acquire exact archive/toolchain digests offline. Acceptance: Two isolated builds with compiler, sdkconfig, map, size, hash receipts; no boot/flash; current SDK availability check. [Original section](../docs/research-reports/Meshable%20OS%20Build%20and%20Portability.md#offline-and-private-build-host-compile-only-process).
+- **N06-Q04** (N06-S023, lines 207–212; reviewed direction / candidate, not target proof): Authenticated backup/recovery and key rotation are candidates; no claim that fsync/readback proves SD FTL durability or overwriting guarantees erasure. Secure Boot/eFuse remain research only. Acceptance: Fault-injected A/B migrations, restore no replay, rollback detection limits, independent power-cut and reflash gates. [Original section](../docs/research-reports/SD-First%20Storage%20Security%20Architecture.md#migration-versioning-key-rotation-and-offline-backups).
+- **N07-Q03** (N07-S017, lines 170–248; reviewed direction / candidate, not target proof): Digest-pinned toolchain/container, repeat-build, size/map, private evidence retention and source-aware SBOM/SARIF candidates. Never upload private artifacts without authority. Acceptance: Receipt schema and repeat-build comparison; record failures/skips and tool versions; privacy check before hosted CI. [Original section](../docs/research-reports/Embedded%20QA%20and%20Memory%20Integrity.md#reproducibility-and-evidence-schema).
+- **N08-Q01** (N08-S018, lines 165–177; reviewed direction / candidate, not target proof): Keep preview v0.1.11 locked; file preflight, compile-only, review, approval, signed manifest, flash and recovery distinct. Candidate TUF/DSSE/SLSA and offline key ceremony not implemented. Acceptance: Negative manifest expiry/rollback/mix-and-match/hash/signature tests and independent recovery gate; no keys or release artifacts now. [Original section](../docs/research-reports/Meshable%20Website%20and%20Installer%20Design.md#seven-stage-isolated-release-and-installation-boundary).
+
+
+Owner version policy: Every delivered continuation increments the actual Meshable OS source/diagnostic semantic version (normally the patch component by one), synchronizes CMake, current memory, README, diagnostic banners, compile/package metadata and tests, and emits a ZIP named with that new version. Never reuse a source version with only a new filename suffix. Preserve the website preview version unless website changes require its own bump. Preserve historical evidence and protected anchors unchanged. Always deliver the complete next recursive prompt as an identical embedded and standalone file and full copyable response, even when blocked. A private version bump is not release authorization.
+
+
+Version transition guard: rotate `version_predecessor` to the byte-exact incoming recursive prompt saved in research; the current numeric source version must strictly advance. [Version proof](../docs/long-term-memory/reports/version-alignment-proof.md#implemented-contract).
+
+Workspace save requires successful checked encoding before no-op or replacement. Failure invalidates exact observation and requires verified reload; reconcile live edits before retry. No physical durability inference. [Workspace field boundary proof](../docs/long-term-memory/reports/workspace-field-boundary-proof.md#implemented-contract)
+
+Pre-dispatch semantic rejection leaves journal slots unchanged; require verified reload before another save. [Workspace encode parity proof](../docs/long-term-memory/reports/workspace-encode-parity-proof.md#implemented-contract)
+
+Before dispatch, an unknown slot state invalidates observation without commit-uncertainty notification; after dispatch, an unverifiable scan invokes commit-uncertainty. Reobserve before retry. [Slot-state uncertainty proof](../docs/long-term-memory/reports/slot-state-uncertainty-proof.md#implemented-contract)
+
+Simulator `history-view` then Confirm scopes, Select opens blank RX reply, Back exits scope. `dismiss` reviews contact/history removal or saved draft row; `history-clear` and `draft-clear` now open reviews, not direct mutation. `draft-save` and `draft-save-key` use the reviewed replacement path. `workspace-save` services the same tokenized save request. Older slots may retain data. Only synthetic private state directories. [Workspace lifecycle milestone](../docs/long-term-memory/reports/workspace-lifecycle-proof.md#implemented-contract)
+
+Simulator control-center command and Networks menu exercise the actual logical overlay; direct diagnostic mutations are blocked while overlay visible. Review permits explicit target transition only; no physical action. [Network controls milestone](../docs/long-term-memory/reports/network-controls-proof.md#implemented-contract).
+
+Use a trusted existing private Linux --state-dir of bounded path length. One cooperating simulator holds a lifetime directory lock; backup/verify/restore claim directories and refuse live owners. On loss preserve live RAM, inspect offline and explicitly restart; no automatic retry, reattach or repair. Non-Linux requires externally stopped writers. [Mounted host persistence workflow](../docs/long-term-memory/reports/mounted-directory-workflow-proof.md#implemented-contract)
+
+
+Host-only meshable_frame_inspector mt|mc HEX inspects synthetic fixtures without contacting runtime/storage/RF; use synthetic bytes only, no private packet arguments. New wire fuzzer requires Clang ASan/UBSan and bounded seeds. Native compile list and Arduino staging include portable source. [Wire envelope and admission foundation](../docs/long-term-memory/reports/wire-envelope-proof.md#implemented-contract).
+
+Offline synthetic fixture modes mt-data and mt-routing print metadata only; never pass private bytes or credentials on the command line. Optional check_plaintext_oracle.py requires an already installed Python protobuf; no runtime dependency. [Meshtastic plaintext Data milestone](../docs/long-term-memory/reports/mt-plaintext-data-proof.md#implemented-contract).
+
+Use Linux simulator pki-fixture HEX only with public synthetic fixtures; active MT and empty stage required. A later normal tick publishes test text; stop discards pending fixture. Routing output is diagnostic only. No actual packets or real credentials. [Legacy PKI fixture ingress milestone](../docs/long-term-memory/reports/mt-pki-fixture-ingress-proof.md#implemented-contract).
+
+With existing private --state-dir, use pki-ledger-status and offline pki-ledger-init INITIALIZE PUBLIC FIXTURE only for a new absent public fixture file; no reset. pki-provider shows header/library mismatch. Exact backup includes replay leaf; old snapshot may allow replay. Keep state directories out of packages. [Persistent public fixture replay milestone](../docs/long-term-memory/reports/persistent-pki-fixture-replay-proof.md#implemented-contract).
+
+Offline public vault commands and locked/no-state semantics, exact backup/restore and optional read-only local API oracle. No passphrase or profile selector ever becomes live protocol identity. See full contract for commands and forced lock behavior. [Public fixture vault milestone](../docs/long-term-memory/reports/public-fixture-vault-workflow-proof.md#implemented-contract).
+
+Linux diagnostic commands mc-group-fixture HEX, mc-group-schedule DELAY_MS TIMESTAMP NAME: TEXT, mc-group-status, mc-group-cancel. Public loopback only, active MC and awake for scheduling, screen-off tick service; status says volatile and sender unverified. No real network key. [MeshCore group and local scheduler milestone](../docs/long-term-memory/reports/mc-group-scheduler-proof.md#implemented-contract).
+
+## Invention and recursive engineering
+At milestone planning, look for the most constraining dependency and a legitimate alternate path if repeatedly blocked. Build a compact traveling workshop at handoff: artifact, vocabulary, invariants, actual evidence, next action and open alternative. [Invention and recursive engineering](../docs/long-term-memory/research/invention-and-recursive-engineering.md#operating-practice).

@@ -19,11 +19,11 @@ public:
     Network n_;
 public:
     explicit Adapter(Network n):n_(n){}
-    bool active{},stop_fails{}; unsigned calls{},tx{}; ServiceState next{ServiceState::idle}; bool malformed{};
+    bool active{},stop_fails{}; Error submit_result{Error::none}; unsigned calls{},tx{}; ServiceState next{ServiceState::idle}; bool malformed{};
     Network network()const noexcept override{return n_;}
     bool start()noexcept override{active=true;return true;}
     bool stop()noexcept override{if(stop_fails)return false;active=false;return true;}
-    Error submit(const Message&)noexcept override{++tx;return active?Error::none:Error::offline;}
+    Error submit(const Message&)noexcept override{++tx;return active?submit_result:Error::offline;}
     ServiceState service(DecodedMessage& d)noexcept override{++calls;const auto result=next;next=ServiceState::idle; if(result==ServiceState::received){d.sender.assign("peer");d.text.assign("Test message");if(malformed)d.text.length=max_text+1;}return result;}
 };
 class Power final:public pager_power::RegisterIo,public pager_gauge::WordReader{
@@ -57,7 +57,54 @@ int main(int argc,char** argv){
      pager_display::raster(f.lines[3],3,tile,f.focused[3]);CHECK(tile[0]==pager_display::background&&std::count(tile.begin(),tile.end(),pager_display::accent)==0);
      f.put(3,"> spoof",true);pager_display::raster(f.lines[3],3,tile,f.focused[3]);CHECK(tile[0]==pager_display::accent&&tile[480+3]==pager_display::accent&&tile[15*480+479]==pager_display::accent);
      f.wrap(3,1,"> spoof");CHECK(!f.focused[3]);}
+    // Full bounded bodies and addresses remain visible in the fixed row budgets.
+    {Frame f{}; const std::string text=std::string(50,'a')+" "+std::string(20,'b');
+     CHECK(f.wrap(7,3,text));CHECK(std::string_view(f.lines[7].data())==text.substr(0,51));
+     CHECK(std::string_view(f.lines[8].data())==text.substr(51));CHECK(!f.focused[7]);}
+    for(std::size_t length=0;length<=180;++length)for(std::size_t stride=1;stride<=65;++stride){
+        std::string text(length,'x');for(std::size_t j=stride-1;j<length;j+=stride)text[j]=' ';
+        Frame f{};CHECK(f.wrap(7,3,text));std::string restored;
+        for(std::size_t r=7;r<10;++r){restored+=f.lines[r].data();CHECK(!f.focused[r]);}
+        CHECK(restored==text&&f.lines[10][0]==0);
+    }
+    {Frame f{};const std::string long_token(160,'Z');CHECK(f.wrap(7,3,long_token));
+     CHECK(std::string_view(f.lines[7].data()).size()==60&&std::string_view(f.lines[9].data()).size()==40);
+     CHECK(!f.wrap(12,100,std::string(61,'x')));CHECK(!f.wrap(13,1,"x"));
+     CHECK(f.wrap(13,1,""));CHECK(!f.wrap(0,0,"x"));}
+    {Frame f{};const char bytes[]={'a','\0','\n',static_cast<char>(0xff),'b'};
+     CHECK(f.wrap(7,3,std::string_view(bytes,sizeof(bytes))));CHECK(std::string_view(f.lines[7].data())=="a???b");}
     {auto count=panel.writes;frame.put(3,"> Networks",false);CHECK(presenter.service(frame)&&panel.writes==count+1&&panel.pixels[3*16*480]==pager_display::background);frame.put(3,"> Networks",true);CHECK(presenter.service(frame)&&panel.writes==count+2&&panel.pixels[3*16*480]==pager_display::accent);}
+    // Last attempt is global volatile history, never the selected pending item.
+    for(auto n:{Network::meshtastic,Network::meshcore}){
+        Adapter a(Network::meshtastic),b(Network::meshcore);MessagingService m(a,b);Inbox in;
+        Power p;pager_monitor::Monitor mon(p,p);Shell sh(m,in,mon);Controller ctl(sh);
+        auto& active=n==Network::meshtastic?a:b;
+        auto other=n==Network::meshtastic?Network::meshcore:Network::meshtastic;
+        CHECK(sh.open(Screen::outbox));
+        auto render=[&](){return make_frame(sh,ctl,0);};
+        auto f=render();CHECK(std::string_view(f.lines[12].data())=="Last attempt: none this session");
+        auto unrelated=m.enqueue(other,"other","untouched");CHECK(unrelated.error==Error::none);
+        auto first=m.enqueue(n,"peer","defer");CHECK(first.error==Error::none);
+        CHECK(m.activate(n)==Error::none);CHECK(sh.browse_outbox(true));
+        Outcome outcome{};active.submit_result=Error::busy;
+        CHECK(m.pump_step(outcome)==PumpState::deferred&&outcome.id==first.id);
+        f=render();CHECK(std::string_view(f.lines[12].data())=="Last attempt #2: deferred; not accepted"&&!f.focused[12]);
+        CHECK(m.cancel(first.id));f=render();CHECK(std::string_view(f.lines[12].data())=="Last attempt #2: deferred; not accepted");
+        CHECK(m.pending()==1);CHECK(sh.browse_outbox(true));
+        f=render();CHECK(std::string_view(f.lines[3].data()).find("#1 ")==0);
+        for(auto e:{Error::none,Error::invalid,Error::uncertain}){
+            auto queued=m.enqueue(n,"peer","next");CHECK(queued.error==Error::none);
+            active.submit_result=e;CHECK(m.pump_step(outcome)==PumpState::completed&&outcome.id==queued.id);
+            const std::string expected="Last attempt #"+std::to_string(queued.id)+": "+
+                (e==Error::none?"submitted; not delivered":e==Error::invalid?"rejected":"uncertain; not retried");
+            f=render();CHECK(std::string_view(f.lines[12].data())==expected&&!f.focused[12]);
+            CHECK(std::string_view(f.lines[3].data()).find("#1 ")==0&&m.pending()==1);
+        }
+        CHECK(!m.online()&&m.cancel(unrelated.id));f=render();
+        CHECK(std::string_view(f.lines[4].data())=="No queued messages");
+        CHECK(std::string_view(f.lines[12].data())=="Last attempt #5: uncertain; not retried");
+        ctl.sleep();f=render();CHECK(f.blank&&f.lines[12][0]==0);
+    }
     Adapter mt(Network::meshtastic),mc(Network::meshcore);MessagingService messages(mt,mc);Inbox inbox;Power power;pager_monitor::Monitor monitor(power,power);Shell shell(messages,inbox,monitor);Controller controls(shell);Audio audio;pager_audio::PcmAlert tone(audio);AlertQueue alert(tone);Runtime runtime(shell,controls,messages,inbox,alert);PresentationLoop loop(runtime,shell,controls,presenter,tone);
     for(auto n:{Network::meshtastic,Network::meshcore}){
         auto& adapter=n==Network::meshtastic?mt:mc;auto& other=n==Network::meshtastic?mc:mt;
@@ -156,6 +203,25 @@ int main(int argc,char** argv){
      CHECK(t.poll()==ToneState::finished&&a.samples==3200&&a.drains==1);const auto timer_pcm=a.data;
      CHECK(t.start(Network::meshcore));for(unsigned i=0;i<25;++i)CHECK(t.poll()==ToneState::playing);
      CHECK(t.poll()==ToneState::finished&&a.data!=timer_pcm);}
+    // Live RAM byte budgets, not an encoded packet size or RF admission claim.
+    {Adapter a(Network::meshtastic),b(Network::meshcore);MessagingService m(a,b);Inbox i;Power p;pager_monitor::Monitor mon(p,p);Shell sh(m,i,mon);Controller c(sh);
+     for(auto network:{Network::meshcore,Network::meshtastic}){
+       CHECK(sh.compose(network));auto f=make_frame(sh,c,0);
+       CHECK(std::string_view(f.lines[2].data()).find("Wire limit unknown")!=std::string_view::npos);
+       CHECK(std::string_view(f.lines[3].data())=="> Destination (0/80 bytes RAM)"&&f.focused[3]);
+       CHECK(std::string_view(f.lines[6].data())=="Message (0/160 bytes RAM)"&&!f.focused[6]);
+       CHECK(sh.set_destination(std::string(max_address,'a'))&&!sh.type('x'));
+       CHECK(sh.focus(Field::body));
+       for(std::size_t n=0;n<max_text;++n){CHECK(sh.type('b'));f=make_frame(sh,c,0);
+          CHECK(std::string_view(f.lines[6].data())=="> Message ("+std::to_string(n+1)+"/160 bytes RAM)"&&f.focused[6]&&!f.focused[3]);}
+       CHECK(!sh.type('x')&&!sh.set_text(std::string(max_text+1,'z'))&&sh.text()==std::string(max_text,'b'));
+       CHECK(sh.backspace());f=make_frame(sh,c,0);CHECK(std::string_view(f.lines[6].data())=="> Message (159/160 bytes RAM)");
+       CHECK(sh.type('b')&&sh.review());f=make_frame(sh,c,0);
+       CHECK(std::string_view(f.lines[2].data()).find("Wire limit unknown")!=std::string_view::npos);
+       CHECK(std::string_view(f.lines[3].data())=="Destination (80/80 bytes RAM)"&&!f.focused[3]);
+       CHECK(std::string_view(f.lines[6].data())=="Message (160/160 bytes RAM)"&&!f.focused[6]);
+       CHECK(m.pending()==0&&sh.edit());CHECK(sh.backspace());sh.discard();
+     }}
     // Synthetic binding only; actual Pager matrix remains unverified.
     pager_input::KeyMap map{};map[0]={true,Action::confirm,0};map[1]={true,Action::toggle_saver,0};pager_input::Events keys(controls,map);
     CHECK(shell.compose(Network::meshcore)&&shell.set_destination("peer")&&shell.set_text("review")&&shell.review());

@@ -1,0 +1,8 @@
+Meshable/backend/ 39 byte-identical
+Meshable-Web/ 31 byte-identical
+Meshable/docs/research-reports/ 8 byte-identical
+Meshable/docs/long-term-memory/research/raw/ 8 byte-identical
+Protected anchors byte-identical; exact incoming prompt archived.
+docs/github-import/v050-outer-handoff/SHA256SUMS.txt 23 15 0
+docs/github-import/handoff-evidence/SHA256SUMS.txt 17 14 0
+878 incoming durable history paths byte-identical (excluding active evidence index)

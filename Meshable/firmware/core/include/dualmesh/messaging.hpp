@@ -21,9 +21,18 @@ template<std::size_t N> struct FixedText {
     bool assign(std::string_view value) noexcept {
         if (value.empty() || value.size() > N || value.find('\0') != std::string_view::npos) return false;
         for (std::size_t i=0;i<value.size();++i) bytes[i]=value[i];
+        // Copy before clearing: a view into this buffer may alias the source.
+        for (std::size_t i=value.size();i<N;++i) bytes[i]=0;
         length=value.size(); return true;
     }
-    std::string_view view() const noexcept { return {bytes.data(),length}; }
+    // Raw fields remain public for adapter decoding. Never construct a view
+    // extending beyond the actual array, even when a decoder supplies bad metadata.
+    std::string_view view() const noexcept {
+        return length<=N ? std::string_view{bytes.data(),length} : std::string_view{};
+    }
+    bool valid_nonempty() const noexcept {
+        return length>0 && length<=N && view().find('\0')==std::string_view::npos;
+    }
 };
 struct Message {
     std::uint32_t id{};
@@ -94,11 +103,18 @@ public:
     }
     bool online() const noexcept { return active_ != nullptr && !release_pending_; }
     bool release_pending() const noexcept { return release_pending_; }
+    // Session-only lifecycle revision, including failed physical transitions.
+    std::uint64_t lifecycle_revision() const noexcept { return lifecycle_revision_; }
+    bool matches_lifecycle(std::uint64_t revision) const noexcept {
+        return lifecycle_revision_ != UINT64_MAX && revision == lifecycle_revision_;
+    }
 private:
     IProtocol* find(Network n) const noexcept;
     void erase(std::size_t index) noexcept;
     IProtocol& a_; IProtocol& b_; IProtocol* active_{};
     bool release_pending_{};
+    std::uint64_t lifecycle_revision_{};
+    void revise_lifecycle() noexcept { if (lifecycle_revision_ != UINT64_MAX) ++lifecycle_revision_; }
     std::optional<Outcome> last_attempt_{};
     std::array<Message,queue_capacity> queue_{};
     std::size_t count_{}; std::uint32_t next_id_{1};

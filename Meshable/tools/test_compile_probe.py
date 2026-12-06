@@ -22,12 +22,13 @@ class CompileProbeTests(unittest.TestCase):
                 lib = Path(args[7]); sketch = Path(args[8])
                 self.assertEqual(args[6], '--library')
                 self.assertEqual((sketch/'bringup.ino').read_bytes(), (SKETCH/'bringup.ino').read_bytes())
-                for name in ('messaging.cpp', 'inbox.cpp'):
+                for name in ('messaging.cpp', 'inbox.cpp', 'wire_frame.cpp'):
                     self.assertEqual((lib/'src'/name).read_bytes(), (CORE_ROOT/'src'/name).read_bytes())
                 self.assertIn('includes=DualMeshCore.h', (lib/'library.properties').read_text())
                 self.assertIn('url=https://meshable.org', (lib/'library.properties').read_text())
-                self.assertIn('version=0.1.58', (lib/'library.properties').read_text())
+                self.assertIn('version=0.1.75', (lib/'library.properties').read_text())
                 self.assertEqual((lib/'src/dualmesh/inbox.hpp').read_bytes(), (CORE_ROOT/'include/dualmesh/inbox.hpp').read_bytes())
+                self.assertEqual((lib/'src/dualmesh/wire_frame.hpp').read_bytes(), (CORE_ROOT/'include/dualmesh/wire_frame.hpp').read_bytes())
                 for path in board_sources():
                     self.assertEqual((lib/'src'/path.relative_to(BOARD_ROOT)).read_bytes(), path.read_bytes())
                 (build/'bringup.ino.bin').write_bytes(b'mock binary')

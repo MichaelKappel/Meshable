@@ -8,31 +8,60 @@
 namespace meshable::pager_app {
 // Board key-map and display renderer remain external. This controller consumes
 // debounced logical actions with stable key IDs; no guessed keyboard matrix.
-enum class Action { previous, next, select, back, confirm, discard, dismiss, character, erase, toggle_saver, screen_off, save_draft };
+enum class Action { previous, next, select, back, confirm, discard, dismiss, character, erase, toggle_saver, screen_off, save_draft, control_center };
 enum class ActionResult { consumed, accepted, rejected };
-inline constexpr std::size_t home_items = 10, network_items = 4, settings_items = 6, workspace_items = 6;
+inline constexpr std::size_t home_items = 10, network_items = 5, settings_items = 6, workspace_items = 6;
+enum class Overlay { none, controls, network_review };
+enum class NetworkActionResult { none, applied, cancelled, stale, blocked };
+struct NetworkReview { std::optional<dualmesh::Network> target; std::uint64_t revision; bool from_controls; };
 enum class WorkspaceStatus { unavailable, missing, loaded, recovered, invalid, requested, saved, failed };
+struct WorkspaceSaveRequest {std::uint64_t id{},revision{};};
 class Controller final {
 public:
-    explicit Controller(Shell& shell) noexcept : shell_(shell) {}
+    explicit Controller(Shell& shell) noexcept : shell_(shell) {if(const auto* w=shell_.workspace();w&&!w->history_size()&&!w->contact_size()&&!w->draft()&&!w->recording())saved_revision_=w->revision();}
     Controller(const Controller&) = delete;
     Controller& operator=(const Controller&) = delete;
-    void sleep() noexcept { if(awake())++input_revision_;cancel_initialization();shell_.abort_outbox_cancel();gate_.sleep(); }
+    void sleep() noexcept { if(awake())++input_revision_;cancel_overlay();cancel_initialization();cancel_removal();cancel_draft_replacement();shell_.abort_outbox_cancel();gate_.sleep(); }
+    Overlay overlay() const noexcept { return overlay_; }
+    std::size_t overlay_focus() const noexcept { return overlay_focus_; }
+    const std::optional<NetworkReview>& network_review() const noexcept { return network_review_; }
+    NetworkActionResult network_action_result() const noexcept { return network_result_; }
+    bool network_review_current() const noexcept { return network_review_ && shell_.network_current(network_review_->revision); }
     bool awake() const noexcept { return gate_.awake(); }
     EnergyIntent energy() const noexcept { auto intent=energy_.intent(awake(),mode());intent.keyboard_light=intent.keyboard_light&&settings_.value().keyboard_light;intent.message_sound=!settings_.value().mute&&settings_.value().volume>0;return intent; }
     DeviceSettings& settings() noexcept {return settings_;}
     const DeviceSettings& settings() const noexcept {return settings_;}
     WorkspaceStatus workspace_status()const noexcept{return workspace_status_;}
+    bool workspace_changes_pending()const noexcept{return shell_.workspace()&&(!saved_revision_||!shell_.workspace()->matches_revision(*saved_revision_));}
     bool contact_changes_pending()const noexcept{return contact_dirty_;}
     void workspace_loaded(StorageRead state)noexcept{
-        if(state==StorageRead::ok||state==StorageRead::recovered)contact_dirty_=false;
+        cancel_removal();cancel_draft_replacement();save_request_.reset();
+        if((state==StorageRead::ok||state==StorageRead::recovered)&&shell_.workspace()){
+            saved_revision_=shell_.workspace()->revision();contact_dirty_=false;
+        }
         workspace_status_=state==StorageRead::ok?WorkspaceStatus::loaded:state==StorageRead::missing?WorkspaceStatus::missing:state==StorageRead::recovered?WorkspaceStatus::recovered:state==StorageRead::invalid?WorkspaceStatus::invalid:WorkspaceStatus::unavailable;
     }
-    void request_workspace_save()noexcept{workspace_status_=WorkspaceStatus::requested;}
-    bool workspace_save_requested()const noexcept{return workspace_status_==WorkspaceStatus::requested;}
-    void workspace_saved(bool ok)noexcept{workspace_status_=ok?WorkspaceStatus::saved:WorkspaceStatus::failed;if(ok)contact_dirty_=false;}
+    bool request_workspace_save()noexcept{
+        const auto* w=shell_.workspace();
+        if(!w||save_request_||save_sequence_==UINT64_MAX||!w->matches_revision(w->revision()))return false;
+        save_request_=WorkspaceSaveRequest{++save_sequence_,w->revision()};workspace_status_=WorkspaceStatus::requested;return true;
+    }
+    std::optional<WorkspaceSaveRequest> workspace_save_request()const noexcept{return save_request_;}
+    bool workspace_save_requested()const noexcept{return save_request_.has_value();}
+    bool workspace_save_current(WorkspaceSaveRequest request)const noexcept{
+        return same_save_request(request)&&shell_.workspace()&&shell_.workspace()->matches_revision(request.revision);
+    }
+    // The single storage owner must check current() before dispatch, then report
+    // the checked journal result for this exact request. No asynchronous owner
+    // or cross-thread synchronization is implemented by the token itself.
+    bool workspace_saved(WorkspaceSaveRequest request,bool ok)noexcept{
+        if(!same_save_request(request))return false;
+        workspace_status_=ok?WorkspaceStatus::saved:WorkspaceStatus::failed;
+        if(ok&&workspace_save_current(request)){saved_revision_=request.revision;contact_dirty_=false;}
+        save_request_.reset();return true;
+    }
     void observe_media(pager_storage::MediaObservation media)noexcept{
-        if(media.lease!=media_.lease||media.kind!=media_.kind){cancel_initialization();if(media.lease!=media_.lease)workspace_status_=WorkspaceStatus::unavailable;}
+        if(media.lease!=media_.lease||media.kind!=media_.kind){cancel_initialization();cancel_removal();cancel_draft_replacement();workspace_status_=WorkspaceStatus::unavailable;saved_revision_.reset();save_request_.reset();}
         media_=media;initialize_.observe(media);
     }
     bool initialization_offered()const noexcept{return initialize_.offered();}
@@ -59,7 +88,7 @@ public:
         activity_ = false;
     }
     std::uint64_t input_revision() const noexcept {return input_revision_;}
-    void input_fault() noexcept {++input_revision_;cancel_initialization();shell_.abort_outbox_cancel();gate_.invalidate();}
+    void input_fault() noexcept {++input_revision_;cancel_overlay();cancel_initialization();cancel_removal();cancel_draft_replacement();shell_.abort_outbox_cancel();gate_.invalidate();}
     bool recover_input(bool verified_all_released) noexcept {++input_revision_;return gate_.recover(verified_all_released);}
     std::size_t focus_index() const noexcept { return focus_; }
     // Encoder rotation is a discrete navigation event, not a press. When
@@ -77,6 +106,7 @@ public:
         if (!was_awake && awake()) activity_ = true;
         if (!allowed) return ActionResult::consumed;
         activity_ = true;
+        if (overlay_ != Overlay::none) return overlay_key(action) ? ActionResult::accepted : ActionResult::rejected;
         bool ok=false;
         switch (action) {
             case Action::previous: ok=move(false); break;
@@ -90,13 +120,22 @@ public:
                     init_requested_=ok;if(!ok)cancel_initialization();
                 }else if(shell_.status().screen==Screen::countdown){ok=countdown_.cancel_or_acknowledge();}
                 else if(shell_.status().screen==Screen::inbox){ok=shell_.enter_sender_scope();}
+                else if(shell_.status().screen==Screen::history){ok=shell_.enter_history_scope();}
+                else if(shell_.status().screen==Screen::workspace_remove){ok=confirm_removal();}
+                else if(shell_.status().screen==Screen::draft_replace){ok=confirm_draft_replacement();}
                 else if(shell_.status().screen==Screen::outbox){ok=shell_.confirm_outbox_cancel();}
                 else if(shell_.status().screen==Screen::contacts){ok=shell_.begin_contact_edit(focus_);}
                 else if(shell_.status().screen==Screen::contact_edit){ok=shell_.commit_contact_edit();if(ok){focus_=0;contact_dirty_=true;}}
                 else{ok=shell_.confirm().error==dualmesh::Error::none;if(ok)focus_=0;}break;
             case Action::discard:
-                if(shell_.draft_network()) {shell_.discard();focus_=0;ok=true;} break;
-            case Action::dismiss: {dualmesh::IncomingMessage msg{};ok=shell_.dismiss(msg);break;}
+                if(shell_.status().screen==Screen::draft_replace){cancel_draft_replacement();ok=true;}else if(shell_.draft_network()) {shell_.discard();focus_=0;ok=true;} break;
+            case Action::dismiss: {
+                const auto screen=shell_.status().screen;
+                if(screen==Screen::contacts)ok=begin_removal(RemoveKind::contact,focus_);
+                else if(screen==Screen::history)ok=begin_removal(RemoveKind::history);
+                else if(screen==Screen::workspace&&focus_==2)ok=begin_removal(RemoveKind::draft);
+                else {dualmesh::IncomingMessage msg{};ok=shell_.dismiss(msg);}break;
+            }
             case Action::character:
                 if(shell_.status().screen==Screen::sd_initialize){if(initialize_.armed()&&!init_requested_&&phrase_length_<phrase_.size()&&character>=32&&character<=126){phrase_[phrase_length_++]=character;ok=true;}else if(phrase_length_==phrase_.size()&&!init_requested_)cancel_initialization();}
                 else {ok=shell_.type(character);}
@@ -105,18 +144,86 @@ public:
                 if(shell_.status().screen==Screen::sd_initialize){if(initialize_.armed()&&!init_requested_&&phrase_length_){--phrase_length_;ok=true;}}
                 else {ok=shell_.backspace();}
                 break;
+            case Action::control_center: ok=open_controls(); break;
             case Action::toggle_saver: toggle_energy(); ok=true; break;
             case Action::screen_off: sleep(); ok=true; break;
-            case Action::save_draft: ok=shell_.save_current_draft();if(ok)request_workspace_save();break;
+            case Action::save_draft:{
+                const auto state=shell_.prepare_draft_save();ok=state!=DraftSave::rejected;
+                if(state==DraftSave::captured)request_workspace_save();
+                else if(state==DraftSave::review)focus_=0;
+                break;}
+
         }
         return ok ? ActionResult::accepted : ActionResult::rejected;
     }
 private:
+    void cancel_overlay() noexcept {
+        if (network_review_) network_result_=NetworkActionResult::cancelled;
+        network_review_.reset();overlay_=Overlay::none;overlay_focus_=0;
+    }
+    bool open_controls() noexcept {
+        // Do not interrupt a destructive/maintenance review or arm one implicitly.
+        const auto screen=shell_.status().screen;
+        if(screen==Screen::sd_initialize||screen==Screen::workspace_remove||screen==Screen::draft_replace||shell_.outbox_cancel_armed())return false;
+        overlay_=Overlay::controls;overlay_focus_=0;return true;
+    }
+    bool begin_network(std::optional<dualmesh::Network> target,bool from_controls) noexcept {
+        if(target&&shell_.status().release_pending){network_result_=NetworkActionResult::blocked;return false;}
+        const auto revision=shell_.network_revision();
+        if(!shell_.network_current(revision)){network_result_=NetworkActionResult::stale;return false;}
+        network_review_=NetworkReview{target,revision,from_controls};overlay_=Overlay::network_review;overlay_focus_=0;network_result_=NetworkActionResult::none;return true;
+    }
+    void leave_network(NetworkActionResult result) noexcept {
+        const bool controls=network_review_&&network_review_->from_controls;
+        network_review_.reset();overlay_=controls?Overlay::controls:Overlay::none;overlay_focus_=0;network_result_=result;
+    }
+    bool overlay_key(Action action) noexcept {
+        if(action==Action::screen_off){sleep();return true;}
+        if(action==Action::control_center||action==Action::back){
+            if(network_review_)leave_network(NetworkActionResult::cancelled);else cancel_overlay();return true;
+        }
+        if(action==Action::previous||action==Action::next)return move(action==Action::next);
+        if(overlay_==Overlay::network_review){
+            if(action!=Action::select&&action!=Action::confirm)return false;
+            if(overlay_focus_==0){if(action==Action::select){leave_network(NetworkActionResult::cancelled);return true;}return false;}
+            if(!network_review_current()){leave_network(NetworkActionResult::stale);return false;}
+            const auto r=*network_review_;const auto result=shell_.reviewed_network(r.revision,r.target);
+            leave_network(result==dualmesh::Error::none?NetworkActionResult::applied:NetworkActionResult::blocked);
+            return result==dualmesh::Error::none;
+        }
+        if(action==Action::toggle_saver){toggle_energy();return true;}
+        if(action!=Action::select)return false;
+        switch(overlay_focus_){
+            case 0:toggle_energy();return true;
+            case 1:{auto value=settings_.value();value.mute=!value.mute;return settings_.replace(value);}
+            case 2:return begin_network(dualmesh::Network::meshtastic,true);
+            case 3:return begin_network(dualmesh::Network::meshcore,true);
+            case 4:return begin_network(std::nullopt,true);
+            case 5:sleep();return true;
+            case 6:cancel_overlay();return true;
+        }return false;
+    }
+    bool same_save_request(WorkspaceSaveRequest r)const noexcept{return save_request_&&save_request_->id==r.id&&save_request_->revision==r.revision;}
+    void cancel_draft_replacement()noexcept{if(shell_.cancel_draft_replace())focus_=0;}
+    bool confirm_draft_replacement()noexcept{
+        if(focus_!=1||!shell_.confirm_draft_replace())return false;
+        focus_=0;request_workspace_save();return true;
+    }
+    bool begin_removal(RemoveKind kind,std::size_t index=0)noexcept{if(!shell_.begin_remove(kind,index))return false;focus_=0;return true;}
+    void cancel_removal()noexcept{if(shell_.cancel_remove())focus_=0;}
+    bool confirm_removal()noexcept{
+        if(focus_!=1||!shell_.remove_current())return false;
+        const auto kind=shell_.remove_kind();if(!shell_.confirm_remove())return false;
+        if(kind==RemoveKind::contact)contact_dirty_=true;
+        focus_=0;return true;
+    }
     void cancel_initialization()noexcept{initialize_.cancel();phrase_.fill(0);phrase_length_=0;init_requested_=false;}
     EnergyMode mode() const noexcept{return settings_.value().saver?EnergyMode::saver:EnergyMode::normal;}
     void toggle_energy()noexcept{auto value=settings_.value();value.saver=!value.saver;settings_.replace(value);}
     bool move(bool forward) noexcept {
+        if(overlay_!=Overlay::none){const std::size_t count=overlay_==Overlay::network_review?2:7;overlay_focus_=(overlay_focus_+(forward?1:count-1))%count;return true;}
         const auto screen=shell_.status().screen;
+        if(screen==Screen::workspace_remove||screen==Screen::draft_replace){focus_=focus_==0?1:0;return true;}
         if(screen==Screen::countdown) return countdown_.choose(forward);
         if(screen==Screen::inbox) return shell_.browse_inbox(forward);
         if(screen==Screen::outbox) return shell_.browse_outbox(forward);
@@ -150,8 +257,9 @@ private:
             }
             case Screen::networks:
                 if(focus_%network_items==3){focus_=0;return shell_.open(Screen::outbox);}
-                if(focus_%network_items==2)return shell_.offline()==dualmesh::Error::none;
-                return shell_.select(focus_%network_items==0?Network::meshtastic:Network::meshcore)==dualmesh::Error::none;
+                if(focus_%network_items==4)return open_controls();
+                if(focus_%network_items==2)return begin_network(std::nullopt,false);
+                return begin_network(focus_%network_items==0?Network::meshtastic:Network::meshcore,false);
             case Screen::settings: {
                 auto state=settings_.value();
                 switch(focus_%settings_items){
@@ -171,7 +279,7 @@ private:
                     case 1:return shell_.open(Screen::contacts);
                     case 2:return shell_.reopen_saved_draft();
                     case 3:focus_=3;return shell_.archive_toggle();
-                    case 4:focus_=4;request_workspace_save();return true;
+                    case 4:focus_=4;return request_workspace_save();
                     case 5:cancel_initialization();return initialize_.offered()&&shell_.open(Screen::sd_initialize)&&initialize_.review();
                 }return false;
             }
@@ -182,6 +290,9 @@ private:
             case Screen::countdown:return countdown_.request_start();
             case Screen::contact_edit:return shell_.toggle_contact_network();
             case Screen::inbox: return shell_.reply_inbox();
+            case Screen::history:if(shell_.reply_history()){focus_=0;return true;}return false;
+            case Screen::workspace_remove:if(focus_==0){cancel_removal();return true;}return confirm_removal();
+            case Screen::draft_replace:if(focus_==0){cancel_draft_replacement();return true;}return confirm_draft_replacement();
             case Screen::outbox: return shell_.review_outbox_cancel();
             case Screen::compose:
                 return shell_.field()==Field::destination ? shell_.focus(Field::body) : shell_.review();
@@ -190,6 +301,8 @@ private:
         }
     }
     bool back() noexcept {
+        if(shell_.status().screen==Screen::workspace_remove){cancel_removal();return true;}
+        if(shell_.status().screen==Screen::draft_replace){cancel_draft_replacement();return true;}
         if(shell_.status().screen==Screen::sd_initialize){cancel_initialization();focus_=0;return shell_.open(Screen::workspace);}
         if(shell_.status().screen==Screen::outbox){if(shell_.outbox_cancel_armed()){shell_.abort_outbox_cancel();return true;}focus_=0;return shell_.open(Screen::networks);}
         if(shell_.status().screen==Screen::review)return shell_.edit();
@@ -197,8 +310,13 @@ private:
         if(shell_.status().screen==Screen::compose)return false; // explicit discard only
         if(shell_.status().screen==Screen::home)return false;
         if(shell_.status().screen==Screen::inbox&&shell_.sender_scope())return shell_.leave_sender_scope();
+        if(shell_.status().screen==Screen::history&&shell_.history_scope())return shell_.leave_history_scope();
         const auto screen=shell_.status().screen;focus_=0;return shell_.open(screen==Screen::history||screen==Screen::contacts?Screen::workspace:Screen::home);
     }
+    Overlay overlay_{Overlay::none};
+    std::size_t overlay_focus_{};
+    std::optional<NetworkReview> network_review_;
+    NetworkActionResult network_result_{NetworkActionResult::none};
     Shell& shell_;
     InputGate gate_;
     EnergyPolicy energy_;
@@ -211,6 +329,9 @@ private:
     pager_storage::MediaObservation media_{};
     std::array<char,8> phrase_{};std::size_t phrase_length_{};bool init_requested_{};
     bool contact_dirty_{};
+    std::optional<std::uint64_t> saved_revision_;
+    std::optional<WorkspaceSaveRequest> save_request_;
+    std::uint64_t save_sequence_{};
     WorkspaceStatus workspace_status_{WorkspaceStatus::unavailable};
 };
 } // namespace meshable::pager_app

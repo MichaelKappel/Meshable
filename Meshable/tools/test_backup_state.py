@@ -28,6 +28,22 @@ class BackupTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             backup(self.source, self.backup)
 
+    def test_public_fixture_replay_record_copied_exactly(self):
+        data=b'MPKIRP01'+bytes(range(36))
+        (self.source / FILES[4]).write_bytes(data)
+        self.assertEqual(backup(self.source,self.backup),3)
+        self.assertEqual(verify(self.backup)[FILES[4]],data)
+        self.assertEqual(restore(self.backup,self.target),3)
+        self.assertEqual((self.target/FILES[4]).read_bytes(),data)
+
+    def test_public_vault_slots_copied_exactly_even_if_torn(self):
+        for name,body in zip(FILES[-2:],(b'public encrypted fixture',b'torn fixture')):
+            (self.source/name).write_bytes(body)
+        self.assertEqual(backup(self.source,self.backup),4)
+        self.assertEqual(restore(self.backup,self.target),4)
+        for name in FILES[-2:]:
+            self.assertEqual((self.source/name).read_bytes(),(self.target/name).read_bytes())
+
     def test_tampered_backup_rejected_before_restore(self):
         backup(self.source, self.backup)
         (self.backup / FILES[0]).write_bytes(b'tampered')
@@ -66,3 +82,32 @@ class BackupTests(unittest.TestCase):
         (self.backup / 'extra').write_bytes(b'extra')
         with self.assertRaises(ValueError):
             verify(self.backup)
+
+    def test_hard_link_rejected(self):
+        import os
+        os.link(self.source / FILES[0], self.source / FILES[1])
+        with self.assertRaises(ValueError):
+            backup(self.source, self.backup)
+        self.assertEqual(list(self.backup.iterdir()), [])
+
+    def test_busy_source_and_destination_rejected(self):
+        import sys
+        if not sys.platform.startswith('linux'):
+            self.skipTest('Linux advisory directory ownership only')
+        from backup_state import directory_claim
+        for locked in (self.source, self.backup):
+            with directory_claim(locked):
+                with self.assertRaises(ValueError):
+                    backup(self.source, self.backup)
+                self.assertEqual(list(self.backup.iterdir()), [])
+        self.assertEqual(backup(self.source, self.backup), 2)
+        with directory_claim(self.backup):
+            with self.assertRaises(ValueError):
+                verify(self.backup)
+            with self.assertRaises(ValueError):
+                restore(self.backup, self.target)
+            self.assertEqual(list(self.target.iterdir()), [])
+        with directory_claim(self.target):
+            with self.assertRaises(ValueError):
+                restore(self.backup, self.target)
+            self.assertEqual(list(self.target.iterdir()), [])

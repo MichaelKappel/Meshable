@@ -1,0 +1,22 @@
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.3s)
+-- Generating done (0.2s)
+-- Build files have been written to: /tmp/mesh69.jaZYN0/targeted
+[ 33%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/wire_frame.cpp.o
+[ 33%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[ 50%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[ 66%] Linking CXX static library libdualmesh_core.a
+[ 66%] Built target dualmesh_core
+[ 83%] Building CXX object CMakeFiles/test_wire_frame.dir/firmware/tests/test_wire_frame.cpp.o
+[100%] Linking CXX executable test_wire_frame
+[100%] Built target test_wire_frame
+[ 66%] Built target dualmesh_core
+[ 83%] Building CXX object CMakeFiles/meshable_frame_inspector.dir/simulator/frame_inspector.cpp.o
+[100%] Linking CXX executable meshable_frame_inspector
+[100%] Built target meshable_frame_inspector
+Wire envelope oracle: 65536 MeshCore metadata combinations, 256 Meshtastic flags, all 0..256 lengths; no authentication or TX

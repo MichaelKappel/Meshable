@@ -3,6 +3,7 @@ No dependency installation, device access, publication, or web deployment.
 """
 import argparse
 import json
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -33,6 +34,9 @@ quadrature_host_contract
 button_debounce_host_contract
 sd_settings_host_contract
 workspace_host_contract
+workspace_lifecycle_integration
+network_controls_integration
+model_workspace_properties
 sd_initialize_host_contract
 native_idf_portable_contract
 native_bus_media_host_contract
@@ -43,6 +47,15 @@ idf_offline_sd_board_stub_contract
 idf_sd_detect_stub_contract
 native_idf_prepared_sd_platform_stub_contract
 mounted_vfs_fault_injection
+mounted_directory_integration
+wire_frame_contract
+mt_plaintext_data_contract
+mt_pki_fixture_contract
+pki_replay_file_integration
+fixture_vault_integration
+fixture_vault_codec_contract
+mc_group_fixture_contract
+fixture_scheduler_integration
 idf_keyboard_stub_contract
 idf_clock_stub_contract
 idf_power_stub_contract
@@ -72,6 +85,35 @@ def binary(build, name):
         if candidate.is_file():
             return candidate
     raise ValueError('Missing native executable: ' + name)
+
+
+def check_wire_inspector(executable):
+    for network, fixture, expected in (
+        ('mc', '0945aabbccddeeff0011223344', 'Path bytes 10'),
+        ('mt', '78563412efcdab9004030201bb123456aa', 'Packet ID 16909060'),
+    ):
+        result = run([executable, network, fixture], capture_output=True, text=True)
+        if expected not in result.stdout or 'payload unverified; no TX authority' not in result.stdout:
+            raise ValueError('Wire fixture inspector mismatch')
+    for network, fixture in (('mc', 'ff'), ('mt', '00'), ('unknown', '0100aa'), ('mc', '0g')):
+        result = subprocess.run([executable, network, fixture], capture_output=True, text=True, timeout=5)
+        if result.returncode != 1 or 'Rejected:' not in result.stderr or result.stdout:
+            raise ValueError('Wire fixture rejection mismatch')
+    result = run([executable, 'mt-data', '0801120548656c6c6f3d04030201488001'], capture_output=True, text=True)
+    if 'Text bytes 5 | Canonical Data bytes 17 | Reply ID 16909060 | Plaintext text budget 226' not in result.stdout or 'unauthenticated; no TX authority' not in result.stdout or 'Hello' in result.stdout:
+        raise ValueError('Plaintext fixture inspector mismatch')
+    for fixture in ('08011200', '08011201ff', '08011201411801', '08011201410801', '0801120141488000'):
+        result = subprocess.run([executable, 'mt-data', fixture], capture_output=True, text=True, timeout=5)
+        if result.returncode != 1 or result.stdout or 'Rejected:' not in result.stderr:
+            raise ValueError('Plaintext fixture rejection mismatch')
+    result = run([executable, 'mt-routing', '0805120218003504030201'], capture_output=True, text=True)
+    if 'Request ID 16909060 | Reported reason 0' not in result.stdout or 'not a delivery receipt' not in result.stdout:
+        raise ValueError('Routing fixture inspector mismatch')
+    for fixture in ('080512003504030201', '08051202180a3504030201', '0805120218003500000000', '080512021800', '0801120141'):
+        result = subprocess.run([executable, 'mt-routing', fixture], capture_output=True, text=True, timeout=5)
+        if result.returncode != 1 or result.stdout or 'Rejected:' not in result.stderr:
+            raise ValueError('Routing fixture rejection mismatch')
+    print('Offline wire, text and routing fixture inspector passed; no RF or message publication.')
 
 
 def check_simulator(executable):
@@ -146,6 +188,65 @@ def check_simulator(executable):
     if any(x not in out for x in ('Find: CORE','1/1 | MeshCore | RX','ridge','Rejected or not due')) or 'Queued #' in out or 'SIMULATED adapter accepted' in out:
         raise ValueError('Read-only loaded archive filter scenario failed')
     print('Sender scope and read-only loaded archive filtering scenarios passed.')
+    if sys.platform.startswith('linux'):
+        from backup_state import backup, directory_claim
+        with tempfile.TemporaryDirectory(prefix='meshable-owned-state-') as state, tempfile.TemporaryDirectory(prefix='meshable-owned-backup-') as dest:
+            args = [executable, '--state-dir', state]
+            # Hold the exact same directory flock used by the simulator and backup tools.
+            with directory_claim(Path(state)):
+                blocked = subprocess.run([str(x) for x in args], input='quit\n', capture_output=True, text=True, timeout=10)
+                if blocked.returncode != 2 or 'ownership unavailable' not in blocked.stderr:
+                    raise ValueError('Concurrent simulator did not fail closed')
+            with subprocess.Popen([str(x) for x in args], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True) as proc:
+                try:
+                    # A verified slot file is the readiness handshake; stdin stays open.
+                    proc.stdin.write('settings\nsave\nframe\n'); proc.stdin.flush()
+                    import time
+                    deadline = time.monotonic()+10
+                    while not (Path(state)/'meshable-prefs-a.bin').exists() and proc.poll() is None and time.monotonic()<deadline:
+                        time.sleep(.01)
+                    if not (Path(state)/'meshable-prefs-a.bin').is_file():
+                        raise ValueError('Live simulator did not reach save path')
+                    blocked = subprocess.run([str(x) for x in args], input='quit\n', capture_output=True, text=True, timeout=10)
+                    if blocked.returncode != 2:
+                        raise ValueError('Second live simulator acquired state')
+                    try:
+                        backup(Path(state), Path(dest))
+                    except ValueError as exc:
+                        if 'busy' not in str(exc): raise
+                    else:
+                        raise ValueError('Backup ran against live simulator')
+                    if any(Path(dest).iterdir()): raise ValueError('Busy backup wrote files')
+                finally:
+                    proc.stdin.write('quit\n'); proc.stdin.close()
+                    try: proc.wait(timeout=10)
+                    except subprocess.TimeoutExpired: proc.kill(); proc.wait(); raise
+                if proc.returncode != 0: raise ValueError('Owner simulator failed')
+            if backup(Path(state), Path(dest)) != 1: raise ValueError('Stopped-owner backup failed')
+        print('Mounted state ownership: second process and backup denied while live; stopped-owner backup passed.')
+        # A live pathname swap cannot revive the old session or redirect writes.
+        # Keep RX active and preserve both live preference and workspace changes.
+        with tempfile.TemporaryDirectory(prefix='meshable-media-change-') as tmp:
+            root = Path(tmp)/'state'; root.mkdir(); old = Path(tmp)/'old'
+            args = [executable, '--state-dir', root]
+            with (Path(tmp)/'stdout.log').open('w') as output, subprocess.Popen([str(x) for x in args], stdin=subprocess.PIPE, stdout=output, stderr=subprocess.PIPE, text=True) as proc:
+                try:
+                    proc.stdin.write('settings\nsave\nframe\n'); proc.stdin.flush()
+                    import time
+                    deadline = time.monotonic()+10
+                    while proc.poll() is None and time.monotonic()<deadline:
+                        if 'Saved and read back' in (Path(tmp)/'stdout.log').read_text(): break
+                        time.sleep(.01)
+                    else: raise ValueError('Media-change initial save not verified')
+                    root.rename(old); root.mkdir()
+                    _, err = proc.communicate('archive-on\nmc\nreceive mc peer after-media-loss\nsettings\nselect\nsave\nframe\nworkspace-save\nworkspace-status\nquit\n',timeout=10)
+                    out=(Path(tmp)/'stdout.log').read_text()
+                    expected = ['State directory inhibited','Storage unavailable','RAM changes; explicit SD save required','Workspace not saved; RAM data retained','Workspace disk: unavailable','SIMULATED alert request MeshCore accepted']
+                    if proc.returncode or any(x not in out for x in expected) or any(root.iterdir()): raise ValueError('Media-loss UI, RAM/RX or no-write invariant failed: '+repr([x for x in expected if x not in out]))
+                finally:
+                    if proc.poll() is None: proc.kill(); proc.communicate()
+        print('Mounted state pathname replacement: live RX, unsaved RAM, unavailable UI and no redirected writes passed.')
+
     # Real host filesystem persistence across separate process lifetimes; no device.
     with tempfile.TemporaryDirectory(prefix='meshable-state-') as state:
         args = [executable, '--state-dir', state]
@@ -233,6 +334,143 @@ def check_simulator(executable):
         out=run(args,input='contacts\nquit\n',capture_output=True,text=True).stdout
         if 'Contact MeshCore p LX' not in out: raise ValueError('Contact rename not persisted')
     print('Standalone contact create/rename, explicit persistence and no-transmit scenarios passed.')
+    with tempfile.TemporaryDirectory(prefix='meshable-workspace-lifecycle-') as state:
+        args=[executable,'--state-dir',state]
+        seed=('archive-on\nreceive mc peer old-history\ncontact mc peer Core\ncontact mt peer Tastic\n'
+              'compose mc\nto peer\ntext old-draft\ndraft-save\ndiscard\nworkspace-save\nquit\n')
+        out=run(args,input=seed,capture_output=True,text=True).stdout
+        if 'Workspace saved and read back' not in out: raise ValueError('Workspace lifecycle seed failed')
+        actions=('contacts-view\ndismiss\nframe\nconfirm\nselect\ndismiss\nnext\nconfirm\n'
+                 'history-view\nconfirm\nselect\ntext fresh-draft\ndraft-save\nframe\nselect\n'
+                 'draft-save\nnext\nconfirm\ndiscard\n'
+                 'history-clear\nframe\nnext\nconfirm\ndraft-clear\nnext\nconfirm\nworkspace-save\nquit\n')
+        out=run(args,input=actions,capture_output=True,text=True).stdout
+        expected=['Remove local RAM data | Not secure erase','Cancel (safe)','Replace existing saved draft?',
+                  'Cancel (keep both drafts)','Clear ALL 1 archived entries','Workspace saved and read back']
+        if any(v not in out for v in expected) or 'Queued #' in out or 'SIMULATED adapter accepted' in out:
+            raise ValueError('Workspace lifecycle review/no-replay scenario failed')
+        out=run(args,input='contacts\nhistory\ndraft-open\nquit\n',capture_output=True,text=True).stdout
+        if ('Contact Meshtastic peer Tastic' not in out or 'Contact MeshCore peer Core' in out or 'Archived RX' in out
+                or 'Draft MeshCore to' in out or 'Draft Meshtastic to' in out or 'Queued #' in out or 'Inbox pending:0' not in out):
+            raise ValueError('Workspace lifecycle explicit-save restart failed')
+    print('Workspace lifecycle removal, draft replacement and restart/no-replay scenarios passed.')
+    controls = ('networks\nselect\nframe\nselect\nselect\nnext\nconfirm\n'
+                'compose mc\nto peer\ntext live-editor\ncontrol-center\nframe\nselect\nnext\nselect\n'
+                'receive mt peer during-mute\ntick\nnext\nnext\nselect\nframe\nnext\nconfirm\n'
+                'frame\nback\nframe\nquit\n')
+    out=run([executable],input=controls,capture_output=True,text=True).stdout
+    expected=['Network transition review','Cancel (safe)','Control Center | Logical controls only',
+              'SIMULATED alert request Meshtastic suppressed','Draft MeshCore to peer','live-editor',
+              'Network action applied (not RF proof)','ENERGY SAVER ON']
+    if any(x not in out for x in expected) or 'Queued #' in out or 'SIMULATED adapter accepted' in out:
+        raise ValueError('Network control overlay and editor preservation scenario failed')
+    print('Network transition review, control center, mute and editor preservation scenario passed.')
+    if sys.platform.startswith('linux'):
+        # Checked-in public fixtures, never real keys or private captured packets.
+        fixtures = dict(re.findall(r'inline constexpr char (\w+)\[\]="([0-9a-f]+)";',
+                                   (ROOT/'firmware/tests/mt_pki_vectors.hpp').read_text()))
+        def inject(name):
+            return 'pki-fixture '+fixtures[name]+'\n'
+        damaged = fixtures['message'][:-1]+('0' if fixtures['message'][-1]!='0' else '1')
+        commands = ('pki-fixture '+fixtures['message']+'\nnetworks\nmt\narchive-on\nsaver\nscreen-off\n'
+                    'pki-fixture '+damaged+'\n'+inject('message')+inject('routing')+'tick\n'
+                    +inject('message')+'tick\n'+inject('routing')+'tick\nwake\ninbox\nhistory\n'
+                    +inject('max_ui')+'networks\nmc\nnetworks\nmt\n'+inject('max_ui')+'tick\n'
+                    'receive mt PKI-test:55667788 spoof\nquit\n')
+        out=run([executable],input=commands,capture_output=True,text=True).stdout
+        expected=['PKI fixture: authentication failed','PKI fixture: verified test text',
+                  'PKI fixture: fixture replay','PKI fixture: verified test routing (not delivery)',
+                  'Request 16909060 | reason 0 | no delivery update',
+                  'Meshtastic from PKI-test:55667788: fixture verified',
+                  'Archived RX Meshtastic PKI-test:55667788: fixture verified',
+                  'ENERGY SAVER ON | Screen off']
+        if (any(v not in out for v in expected) or out.count('PKI fixture: verified test text')!=2
+                or out.count('PKI fixture: fixture replay')!=2
+                or out.count('PKI fixture blocked:')!=2 or out.count('SIMULATED tone start Meshtastic accepted')!=1
+                or 'SIMULATED adapter accepted' in out or 'Queued #' in out or 'spoof' in out
+                or 'Inbox pending:2' in out or 'Archived RX Meshtastic PKI-test:55667788: B' in out):
+            raise ValueError('Public PKI fixture ingress, replay and lifecycle scenario failed')
+        print('Public PKI fixture ingress, screen-off runtime, archive, alert, replay, and switch discard passed; no TX.')
+        with tempfile.TemporaryDirectory(prefix='meshable-replay-') as td:
+            root=Path(td); state=root/'state'; state.mkdir(); copy=root/'backup'; copy.mkdir(); restored=root/'restored'; restored.mkdir()
+            leaf=state/'meshable-pki-replay.bin'
+            args=[executable,'--state-dir',state]
+            def session(commands, path=args):
+                return run(path,input=commands+'quit\n',capture_output=True,text=True).stdout
+            out=session('networks\nmt\n'+inject('message')+'tick\n')
+            if 'fixture replay storage blocked' not in out or leaf.exists():
+                raise ValueError('Missing public fixture ledger must not auto-create')
+            out=session('pki-provider\npki-ledger-status\npki-ledger-init INITIALIZE PUBLIC FIXTURE\nnetworks\nmt\n'+inject('message')+'tick\n'+inject('routing')+'tick\n')
+            if 'persistent fixture ledger ready' not in out or 'PKI fixture: verified test text' not in out or 'PKI fixture: verified test routing (not delivery)' not in out or leaf.stat().st_size!=80 or 'production disabled' not in out:
+                raise ValueError('Explicit persistent fixture initialization/commit failed')
+            before=leaf.read_bytes()
+            # Independent SHA-256 and little-endian packet ID oracle.
+            import hashlib
+            if before[:8]!=b'MPKIRP01': raise ValueError('Replay format marker mismatch')
+            for pos,name in ((8,'message'),(44,'routing')):
+                if before[pos:pos+4]!=bytes.fromhex(fixtures[name])[8:12] or hashlib.sha256(before[:pos+4]).digest()!=before[pos+4:pos+36]:
+                    raise ValueError('Replay record independent digest/ID mismatch')
+            out=session('pki-ledger-init INITIALIZE PUBLIC FIXTURE\nnetworks\nmt\n'+inject('message')+inject('routing')+'tick\n')
+            if out.count('PKI fixture: fixture replay')!=2 or leaf.read_bytes()!=before or 'SIMULATED tone start' in out:
+                raise ValueError('Persistent replay after process restart failed')
+            from backup_state import backup,restore
+            backup(state,copy);restore(copy,restored)
+            out=session('networks\nmt\n'+inject('message')+'tick\n',[executable,'--state-dir',restored])
+            if 'PKI fixture: fixture replay' not in out: raise ValueError('Backup lost public fixture replay state')
+            # Commit precedes staging: process exits without tick, ID remains spent.
+            out=session('networks\nmt\n'+inject('max_ui'))
+            if 'PKI fixture: verified test text' not in out or 'SIMULATED tone start' in out or leaf.stat().st_size!=116:
+                raise ValueError('Pre-publication commit ordering failed')
+            before=leaf.read_bytes()
+            out=session('networks\nmt\n'+inject('max_ui')+'tick\n')
+            if 'PKI fixture: fixture replay' not in out or 'SIMULATED tone start' in out:
+                raise ValueError('Consumed but unpublished fixture replayed')
+            leaf.write_bytes(before+b'x')
+            out=session('pki-ledger-init INITIALIZE PUBLIC FIXTURE\nnetworks\nmt\n'+inject('max_ui')+'tick\n')
+            if 'fixture replay storage blocked' not in out or leaf.read_bytes()!=before+b'x': raise ValueError('Torn ledger must not reset or publish')
+        print('Persistent public fixture ledger: explicit setup, restart, backup/restore, and torn-state rejection passed.')
+        with tempfile.TemporaryDirectory(prefix='meshable-vault-') as td:
+            root=Path(td); state=root/'state';state.mkdir();snapshot=root/'backup';snapshot.mkdir();restored=root/'restored';restored.mkdir()
+            a=state/'meshable-vault-a.bin';b=state/'meshable-vault-b.bin'
+            def vault_session(commands,where=state):
+                return run([executable,'--state-dir',where],input=commands+'quit\n',capture_output=True,text=True).stdout
+            out=vault_session('vault-open PUBLIC FIXTURE\nvault-edit mt 10\nvault-save\nvault-status\n')
+            if a.exists() or b.exists() or 'Public vault: locked' not in out:raise ValueError('Missing vault implicitly created')
+            out=vault_session('vault-init INITIALIZE PUBLIC VAULT\nvault-open WRONG\nvault-open PUBLIC FIXTURE\nvault-edit mt 11\nvault-edit mc 22\nvault-lock\nvault-status\nvault-save\nvault-lock\nvault-status\n')
+            if 'generation 1 | MT fixture 11 | MC fixture 22 | unsaved' not in out or 'Public vault: locked' not in out or not a.exists() or not b.exists() or a.stat().st_size!=140 or b.stat().st_size!=140:raise ValueError('Explicit public vault lifecycle failed')
+            before=(a.read_bytes(),b.read_bytes())
+            out=vault_session('vault-open PUBLIC FIXTURE\nvault-status\nvault-edit mt 99\nvault-lock DISCARD PUBLIC EDITS\nvault-open PUBLIC FIXTURE\nvault-status\nvault-edit mc 99\nscreen-off\nwake\nvault-status\nvault-open PUBLIC FIXTURE\nnetworks\nmt\nvault-edit mt 33\nvault-save\nvault-status\n')
+            if out.count('generation 2 | MT fixture 11 | MC fixture 22 | saved')!=2 or 'Public vault edits discarded on automatic lock' not in out or 'Public vault maintenance requires awake offline' not in out or out.count('Public vault automatically locked')!=2 or (a.read_bytes(),b.read_bytes())!=before or 'Queued #' in out or 'SIMULATED adapter accepted' in out:raise ValueError('Vault restart, discard, sleep or network isolation failed')
+            backup(state,snapshot);restore(snapshot,restored)
+            out=vault_session('vault-open PUBLIC FIXTURE\nvault-status\nvault-edit mt 44\nvault-save\nvault-status\n',restored)
+            if 'generation 2 | MT fixture 11 | MC fixture 22 | saved' not in out or 'generation 3 | MT fixture 44 | MC fixture 22 | saved' not in out:raise ValueError('Vault backup/restore/save failed')
+            b.write_bytes(before[1][:-1]);out=vault_session('vault-init INITIALIZE PUBLIC VAULT\nvault-open PUBLIC FIXTURE\nvault-status\nvault-edit mt 77\nvault-save\n')
+            if 'Public vault: blocked' not in out or a.read_bytes()!=before[0] or b.read_bytes()!=before[1][:-1]:raise ValueError('Corrupt vault auto-repair or write')
+        print('Public encrypted vault: explicit setup, staged edits, restart, lock, network/sleep gating, backup/restore and torn record rejection passed.')
+        group = re.search(r'mc_group_vector\[\]="([0-9a-f]+)"', (ROOT/'firmware/tests/mc_group_vector.hpp').read_text()).group(1)
+        invalid = group[:4]+('00' if group[4:6]!='00' else '01')+group[6:]
+        commands = ('mc-group-fixture '+group+'\nnetworks\nmc\narchive-on\nsaver\nscreen-off\n'
+                    'mc-group-fixture '+invalid+'\nmc-group-fixture '+group+'\ntick\nmc-group-fixture '+group+'\ntick\nwake\ninbox\nhistory\n'
+                    'mc-group-schedule 100 3 Local: hello\nscreen-off\ntick\nadvance 100\ntick\nwake\n'
+                    'mc-group-schedule 100 4 Stale: forbidden\nnetworks\nmt\nnetworks\nmc\nadvance 100\ntick\n'
+                    'mc-group-schedule 0 5 Expired: forbidden\nadvance 5000\ntick\n'
+                    'mc-group-schedule 100 6 Cancel: forbidden\nmc-group-cancel\nadvance 100\ntick\n'
+                    'receive mc public-mc-fixture spoof\nhistory\nmc-group-status\nquit\n')
+        out=run([executable],input=commands,capture_output=True,text=True).stdout
+        expected=['MC group fixture blocked:', 'MC group fixture: wrong public channel',
+                  'MC group fixture: group fixture replay', 'Archived RX MeshCore public-mc-fixture (unverified): Fixture: hello',
+                  'Archived RX MeshCore public-mc-fixture (unverified): Local: hello', 'Public MC local loopback admitted #1 | 37 bytes; no RF',
+                  'Public MC local loopback canceled on network transition', 'Public MC local loopback canceled or rejected',
+                  'volatile | accepted 2/64 | local schedule empty']
+        if (any(x not in out for x in expected) or out.count('accepted public group (sender unverified)')!=2 or
+            out.count('SIMULATED tone start MeshCore accepted')!=2 or 'SIMULATED adapter accepted' in out or
+            'Queued #' in out or 'forbidden' in out or 'spoof' in out):
+            raise ValueError('MeshCore public group receive/scheduled loopback lifecycle failed')
+        print('Public MeshCore group: active-network receive, replay, screen-off timed local loopback, archive, expiry and transition cancellation passed; no RF.')
+
+
+
+
 
 
 
@@ -268,8 +506,10 @@ def main():
             run(['ctest', '--test-dir', build, '-C', 'Release', '--no-tests=error', '--output-on-failure'])
             run([binary(build, 'dualmesh_simulator')])
             check_simulator(binary(build, 'meshable_pager_simulator'))
+            check_wire_inspector(binary(build, 'meshable_frame_inspector'))
             if args.profile == 'coverage':
                 run([sys.executable, ROOT/'tools/coverage_report.py', build])
+                run([sys.executable, ROOT/'tools/coverage_report.py', build, '--simulator'])
         run([sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-v'], ROOT/'backend')
         run([sys.executable, '-m', 'unittest', 'discover', '-s', 'tools', '-p', 'test_*.py', '-v'])
         for script in ('check_installer.js', 'check_file.js', 'check_flash_plan.js'):

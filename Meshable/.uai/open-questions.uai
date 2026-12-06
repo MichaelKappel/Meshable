@@ -28,7 +28,7 @@ Prior H10 regional admission evidence: [regional admission proof](../docs/long-t
 
 Native exact-frame reservation/submit transaction, clock provenance, completion/abort and reboot-continuity evidence remain open. Confirm GitHub privacy and full remote tree before authorized upload. [Current airtime-window proof](../docs/long-term-memory/reports/airtime-window-proof.md#implemented-contract).
 
-Validate target memory/latency for full snapshots and both final scans; actual mounted owner, exclusive serialized worker, physical durability and encrypted vault remain open. [Current proof](../docs/long-term-memory/reports/two-slot-continuity-proof.md#implemented-contract).
+Validate target memory/latency for full snapshots and both final scans; actual mounted owner, exclusive serialized worker, physical durability and production encrypted vault remain open. [Current proof](../docs/long-term-memory/reports/two-slot-continuity-proof.md#implemented-contract).
 
 Bind native monotonic time across sleep and bounded deadline scheduling; verify wake latency and audio path. Decide whether authenticated durable user alarms, multiple timers and RTC support are required and design explicit restore semantics before persisting. [Countdown runtime proof](../docs/long-term-memory/reports/countdown-runtime-proof.md#implemented-contract).
 
@@ -45,3 +45,24 @@ Actual native compile, true completion timing and shared physical owner still un
 Verify actual mechanical phase at detent, orientation, sampling/ISR timing, button debounce and lost-edge handling before physical input integration. [Rotary quadrature proof](../docs/long-term-memory/reports/rotary-quadrature-proof.md#implemented-contract)
 
 Measure actual rotary button bounce, polarity, capture gap and safe wake ownership; verify on target only after authorization. [Rotary pushbutton debounce proof](../docs/long-term-memory/reports/button-debounce-proof.md#implemented-contract)
+
+## Returned research strategies
+
+- **N03-Q04** (N03-S019, lines 152–156; reviewed direction / candidate, not target proof): LR1121 switch DIO, TCXO voltage/startup, module SKU, internal firmware, PA rating and upstream ACK issue unresolved. No physical adapter or RF action approved. Acceptance: Revision-matched schematic/vendor table and separate authorized RX/bench plan; no guessed DIO or power. [Original section](../docs/research-reports/MeshCore%2C%20Meshtastic%2C%20Radio%20Policy.md#flagship-hardware-analysis-lilygo-t-lora-pager-lr1121-unresolved-conditions).
+
+Physical BOOT/Control Center gesture and keymap, actual RF transition timing/ownership, audio fault telemetry and native codec interoperability remain open. [Network controls milestone](../docs/long-term-memory/reports/network-controls-proof.md#implemented-contract).
+
+Actual target mounted FAT ownership and SD CID/rail continuity, async serialized worker, encrypted vault and power-loss measurements remain open; Linux workflow provides test evidence only. [Mounted host persistence workflow](../docs/long-term-memory/reports/mounted-directory-workflow-proof.md#implemented-contract)
+
+
+Obtain immutable upstream source IDs/rights and independently generated goldens; resolve payload codecs/crypto, exact text wire budget, replay and timer behavior, verified physical ownership and non-bypassable dispatch. [Wire envelope and admission foundation](../docs/long-term-memory/reports/wire-envelope-proof.md#implemented-contract).
+
+Resolve immutable protocol commits, cryptographic providers and actual upstream-generated vectors for both protocols; authenticated receipt correlation, native timers, replay handling, exact encrypted wire budget and single owner dispatch remain pending. [Meshtastic plaintext Data milestone](../docs/long-term-memory/reports/mt-plaintext-data-proof.md#implemented-contract).
+
+Resolve exact production provider provenance, immutable upstream golden captures, independent crypto oracle, real key enrollment/vault and authenticated typed provenance, production persistent nonce/replay/receipt correlation, native timers and emission ownership. [Legacy PKI fixture ingress milestone](../docs/long-term-memory/reports/mt-pki-fixture-ingress-proof.md#implemented-contract).
+
+Production authenticated anti-rollback and nonce custody, audited provider provenance, actual upstream captures, encrypted key enrollment/vault, native protocol timers and correlated delivery remain open. [Persistent public fixture replay milestone](../docs/long-term-memory/reports/persistent-pki-fixture-replay-proof.md#implemented-contract).
+
+Resolve actual production vault format/entropy/VMK recovery and passphrase rotation, physical FAT owner and latency, provider provenance and upstream protocol fixtures; this host prototype does not settle any production gate. [Public fixture vault milestone](../docs/long-term-memory/reports/public-fixture-vault-workflow-proof.md#implemented-contract).
+
+Production MeshCore direct text/adverts/ACK/route semantics, typed provenance and reply addressing, persistent replay, real provider provenance, native timer/correlation and physical dispatcher remain open. [MeshCore group and local scheduler milestone](../docs/long-term-memory/reports/mc-group-scheduler-proof.md#implemented-contract).

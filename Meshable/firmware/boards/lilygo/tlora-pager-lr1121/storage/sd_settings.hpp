@@ -8,6 +8,11 @@ using pager_app::StorageRead;
 // No automatic mount, format, erase, SPI acquisition or fallback to internal flash.
 using Record=std::array<std::uint8_t,24>;
 enum class SlotState { missing, ok, invalid, unavailable };
+// An unrecognized port result is not positive evidence of corruption or absence.
+// Treat it as unavailable, so recovery cannot publish a potentially stale peer.
+inline bool slot_read_uncertain(SlotState state) noexcept {
+    return state!=SlotState::missing&&state!=SlotState::ok&&state!=SlotState::invalid;
+}
 // Default for single-caller in-memory/desktop ports; physical ports override both.
 class JournalAccess {
 public:
@@ -100,7 +105,7 @@ private:
     Scan inspect() noexcept {
         Scan s{};for(unsigned i=0;i<2;++i){
             const auto state=io_.read(i,s.records[i]);s.states[i]=state;SettingsBlob b{};
-            if(state==SlotState::unavailable){s.uncertain=true;continue;}
+            if(slot_read_uncertain(state)){s.uncertain=true;continue;}
             if(state==SlotState::missing)continue;
             if(state!=SlotState::ok||!decode(s.records[i],b)){s.invalid=true;continue;}
             if(s.latest<0||word(s.records[i],16)>word(s.records[s.latest],16))s.latest=static_cast<int>(i);

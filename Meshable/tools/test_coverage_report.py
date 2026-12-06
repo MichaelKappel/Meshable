@@ -17,6 +17,15 @@ class CoverageReportTests(unittest.TestCase):
                     {'file':'firmware/tests/fake.cpp','lines':[{'line_number':1,'count':9}]}]}),'')
             with patch.object(report,'ROOT',root),patch.object(report.subprocess,'run',side_effect=[output(0),output(1)]):
                 self.assertEqual(report.collect(build),{'firmware/core/a.hpp':{1:True,2:False}})
+    def test_simulator_metric_does_not_mix_firmware_or_test_lines(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td); (root/'a.gcno').touch()
+            result=CompletedProcess([],0,json.dumps({'current_working_directory':td,'files':[
+                {'file':'simulator/pki_replay_file.hpp','lines':[{'line_number':1,'count':1},{'line_number':2,'count':0}]},
+                {'file':'firmware/core/a.hpp','lines':[{'line_number':1,'count':1}]},
+                {'file':'firmware/tests/test_replay.cpp','lines':[{'line_number':1,'count':9}]}]}),'')
+            with patch.object(report,'ROOT',root),patch.object(report.subprocess,'run',return_value=result):
+                self.assertEqual(report.collect(root,('simulator/',)),{'simulator/pki_replay_file.hpp':{1:True,2:False}})
     def test_empty_notes_rejected(self):
         with tempfile.TemporaryDirectory() as td:
             with self.assertRaisesRegex(ValueError,'No GCC coverage notes'):

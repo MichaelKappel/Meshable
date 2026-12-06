@@ -1,0 +1,8 @@
+Native compile failed or blocked: Use a new, empty private evidence directory outside the source tree
+Native exit=1
+BLOCKED: arduino-cli not installed; see the board guide.
+Arduino exit=2
+Native compile failed or blocked: ESP-IDF is not installed/exported (IDF_PATH and idf.py required)
+Native exit=1
+BLOCKED: arduino-cli not installed; see the board guide.
+Arduino exit=2

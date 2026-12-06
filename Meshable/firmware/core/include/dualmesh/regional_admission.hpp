@@ -1,6 +1,7 @@
 #pragma once
 #include "messaging.hpp"
 #include "lora_airtime.hpp"
+#include "wire_frame.hpp"
 #include <array>
 #include <cstdint>
 #include <limits>
@@ -37,6 +38,8 @@ struct SyntheticAccessObservation {
 // Actual encoded-frame ownership, trusted time, emission completion and measured
 // RF bounds are future physical adapter requirements. Never reconstruct this
 // instance to recover authority or budget in an operational adapter.
+// The intent label is diagnostic only; the envelope cannot prove payload semantics.
+enum class EmissionIntent : std::uint8_t { user, ack, relay, timer };
 class SyntheticRegionalAdmission final {
 public:
     static constexpr std::size_t history_capacity=16;
@@ -93,6 +96,19 @@ public:
         ++count_; used_+=*airtime; next_start_us_=end;
         if(rule_.require_access_evidence) last_access_sequence_=observation.sequence;
         return Error::none;
+    }
+    // Structural fixture admission shares the existing ledger with legacy
+    // synthetic callers. It never authorizes physical emission. A future radio
+    // owner must also prove payload semantics, lease and final dispatch.
+    Error admit_frame(std::uint32_t epoch, EmissionIntent intent, const wire::Frame& frame,
+                      std::uint64_t now_us, SyntheticAccessObservation observation={}) noexcept {
+        if(!advance(now_us))return Error::invalid;
+        switch(intent){case EmissionIntent::user:case EmissionIntent::ack:
+            case EmissionIntent::relay:case EmissionIntent::timer:break;
+            default:return Error::invalid;}
+        wire::Envelope envelope{};
+        if(wire::inspect(frame,envelope)!=wire::Status::ok)return Error::invalid;
+        return admit(epoch,frame.network,std::string_view(reinterpret_cast<const char*>(frame.bytes.data()),frame.length),now_us,observation);
     }
 private:
     LoRaAirtimeInput model(std::uint16_t bytes) const noexcept {

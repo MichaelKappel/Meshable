@@ -1,0 +1,37 @@
+-- The CXX compiler identification is Clang 17.0.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/local/swift/usr/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found OpenSSL: /usr/lib/x86_64-linux-gnu/libcrypto.so (found suitable version "3.5.7", minimum required is "3.0") found components: Crypto
+-- Configuring done (1.6s)
+-- Generating done (0.3s)
+-- Build files have been written to: /tmp/mesh73.k9Ih/build-ASAN
+[  1%] Building CXX object CMakeFiles/test_charger_probe.dir/firmware/tests/test_charger_probe.cpp.o
+[  2%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[  3%] Linking CXX executable test_charger_probe
+[  4%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[  4%] Built target test_charger_probe
+[  5%] Building CXX object CMakeFiles/test_fuel_gauge.dir/firmware/tests/test_fuel_gauge.cpp.o
+[  6%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/wire_frame.cpp.o
+[  7%] Linking CXX executable test_fuel_gauge
+[  8%] Linking CXX static library libdualmesh_core.a
+[  8%] Built target dualmesh_core
+[  9%] Building CXX object CMakeFiles/test_power_monitor.dir/firmware/tests/test_power_monitor.cpp.o
+[  9%] Built target test_fuel_gauge
+[ 10%] Building CXX object CMakeFiles/test_wire_power.dir/firmware/tests/test_wire_power.cpp.o
+[ 11%] Linking CXX executable test_wire_power
+[ 11%] Built target test_wire_power
+[ 12%] Building CXX object CMakeFiles/test_pager_shell.dir/firmware/tests/test_pager_shell.cpp.o
+[ 13%] Linking CXX executable test_power_monitor
+[ 13%] Built target test_power_monitor
+[ 15%] Building CXX object CMakeFiles/test_energy_runtime.dir/firmware/tests/test_energy_runtime.cpp.o
+[ 16%] Linking CXX executable test_pager_shell
+[ 16%] Built target test_pager_shell
+[ 17%] Building CXX object CMakeFiles/test_button_debounce.dir/firmware/tests/test_button_debounce.cpp.o
+gmake[2]: *** [CMakeFiles/test_button_debounce.dir/build.make:100: test_button_debounce] Terminated
+gmake[1]: *** [CMakeFiles/Makefile2:1528: CMakeFiles/test_button_debounce.dir/all] Terminated
+gmake[2]: *** [CMakeFiles/test_energy_runtime.dir/build.make:79: CMakeFiles/test_energy_runtime.dir/firmware/tests/test_energy_runtime.cpp.o] Terminated
+gmake[1]: *** [CMakeFiles/Makefile2:1496: CMakeFiles/test_energy_runtime.dir/all] Terminated
+gmake: *** [Makefile:101: all] Terminated

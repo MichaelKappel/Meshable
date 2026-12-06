@@ -1,6 +1,6 @@
 # Import the complete repository into GitHub (private)
 
-Target: https://github.com/MichaelKappel/Meshable. Create or verify a **private** repository before uploading. The supplied GitHub import archive contains the repository folder `Meshable/` and a separate unchanged website preview ZIP. Import only the contents of `Meshable/`; do not import the sibling deployment ZIP or outer checksum file. The full website source is already in `backend/`.
+Target: https://github.com/MichaelKappel/Meshable. Create or verify a **private** repository before uploading. The supplied GitHub import archive contains the repository folder `Meshable/` and a separate `Meshable-Web/` website source tree. Import only the contents of `Meshable/` into the OS repository; do not import the sibling website tree or outer checksum file. Verify the outer SHA256SUMS.txt before importing. The full website source is already in `backend/`.
 
 ## New empty private repository
 
@@ -12,7 +12,7 @@ git add -A
 git status --short
 git ls-files .uai
 git diff --cached --stat
-git commit -m "Import Meshable OS v0.1.48 private development baseline"
+git commit -m "Import Meshable OS v0.1.62 private development baseline"
 git remote add origin https://github.com/MichaelKappel/Meshable.git
 git push -u origin main
 ```
@@ -23,7 +23,7 @@ If the repository already has commits, clone it first, use a new import branch a
 
 Run `python tools/verify_handoff.py` and `python tools/check_project.py` from the root. See [AGENTS.md](AGENTS.md) for the mandatory agent startup. The latest recursive prompt is included as `HANDOFF-PROMPT.md` and `.uai/next-recursive-prompt.uai`.
 
-The root `LICENSE` is the full GNU GPL v3 text for the intended project-owned software licensing direction; read [LICENSING.md](LICENSING.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Private engineering memory and third-party research remain subject to review before public publication. Do not change repository visibility or publish release binaries without separate owner authorization. The separate website ZIP is a preview, not authorization to deploy it. No physical hardware or RF operation is authorized.
+The root `LICENSE` is the full GNU GPL v3 text for the intended project-owned software licensing direction; read [LICENSING.md](LICENSING.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Private engineering memory and third-party research remain subject to review before public publication. Do not change repository visibility or publish release binaries without separate owner authorization. The separate website tree is a preview, not authorization to deploy it. No physical hardware or RF operation is authorized.
 
 Preserve the exact setup and update URL: https://uaix.org/en-us/tools/ai-memory-package-wizard/?memory=docs-folder&file-handoff=1&loops=1
 

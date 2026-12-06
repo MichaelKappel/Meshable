@@ -1,0 +1,286 @@
+Stable ID	Start line	End line	SHA256 of exact span	Heading
+N01-S001	1	4	c3286364b2641c20ae71ded748c9933c7d1d7ca086075398d24e177e262a6caa	# **Meshable-Research-01: Handheld UI, Accessibility, and Interaction Design**
+N01-S002	5	17	d09ba17ad5bb72c01f468f7c1e5e767bf651f12c75a042d2fa8e734e118eee25	## **1\. Executive Summary**
+N01-S003	18	23	fca1ef4494c642c7192a148a4f743c41c2dc6110d25150c983823aac0e531cdd	## **2\. Methods, Scope, Baseline, and Evidence Cutoff**
+N01-S004	24	53	569d0c6745300d8e9dc1e5e74ce54f6877b95650f49cf4cadb5a65b41abb76bc	## **3\. Consolidated Evidence Table**
+N01-S005	54	55	01670a7ebe2841b2c6bd8fac67d7b9bad8d954b7d987e65779252dc91b3a44d5	## **4\. Flagship Hardware Ergonomics, Optical Physics, and Multi-Board Constraints**
+N01-S006	56	63	8eea49f54d0999136f6a8cf2249572da8eae4220c35efa38c36bf44b3937b527	### **4.1 Display Geometry, Angular Legibility, and Sunlight Contrast Collapse**
+N01-S007	64	69	d31a54892007d56eabc1286ee5a345cec57ca0f7449b3c60eafdb4f5b808c417	### **4.2 Physical Input Affordances, Hardware Constraints, and One-Handed Ergonomics**
+N01-S008	70	81	c668d5f185c96c168762b6b8d7fc2fad42220a1c3e1aaedce07cdd0710888a5f	### **4.3 Multi-Board Hardware Class Abstraction**
+N01-S009	82	95	61cb64ca4080327b2024dafa65650e3d031ef75587038a2eacee23df82adf6d8	## **5\. Comparative Analysis of Standalone Handheld Mesh and Communicator Interfaces**
+N01-S010	96	97	0586620ad420468c039d43a92796d9889869adeb5abf0f9c98b8e557cfe219b2	## **6\. State-Driven UI Architecture, Information Architecture, and Design System**
+N01-S011	98	105	34e4670fb96538f5cc3d94352416657c3da0e112a1e0c1b2cd0f43d96928806f	### **6.1 State-Driven UI Architecture**
+N01-S012	106	124	e6692529fe2bbb9ed55a84dbbf7fe3cc4dbd3aab2317da34c14df098d72a8a42	### **6.2 Information Architecture (Flat, Shallow, Strip-Optimized)**
+N01-S013	125	140	2d5016aa885125f0dbd6b69290e0312591bde713eebba1a360a8b706ac17d9cf	### **6.3 State-Driven 7-State Delivery Honesty Model**
+N01-S014	141	146	2bdeba61e79d55b201664c2c8b1b278ba64bf54a64843f6793a57b09f2b6aa5a	### **6.4 Colorblind-Safe RGB565 Design System and WCAG 2.2 Verification**
+N01-S015	147	153	946738dd6da0cc48886e3879b95fdba46eabcfab0250043457002a3aca632a74	### **6.5 Low-Memory Rendering Budget, Shared SPI Arbitration, and License Validation**
+N01-S016	154	157	2a08196f5b19061cb5b82be53e65909b8456e95bde2a2717f3a57bc5cfcfbb4a	## **7\. Twelve Labeled Screen Wireframes (Verified 480 × 222 Viewport)**
+N01-S017	158	164	fc78a98ad523dcce24ecdc2bef8fa68ffbd1adbd41251fdf414806e49d76fa7f	### **WF-01: Wake-Only Glance / Pocket-Safe Lock Overlay (480 × 222\)**
+N01-S018	165	171	56c60b4048f72c1fb64896c95e706fa978412761614b4846e91562ee94d7578e	### **WF-02: Unified Communications Hub (Home) (480 × 222\)**
+N01-S019	172	178	95ae6f6d9a140e2986ca32eb0037bf32e66582c1f9fa7f1a01b62669bbeb4ea0	### **WF-03: Unified Inbox with Network and Type Filters (480 × 222\)**
+N01-S020	179	183	8f5e59143cb4bb99f314a5d10ae227882945a02a0e9581eb818c3f2dfd577987	### **WF-04: Conversation Thread with 7-State Delivery Honesty (480 × 222\)**
+N01-S021	184	188	8af5a5d9ec46d51ae536422b42d7588161b5414d764a55a9d538cd7258650c90	### **WF-05: Compose, Review, and Send (QWERTY \+ Payload Guard) (480 × 222\)**
+N01-S022	189	193	f1e4147496b1635bee3631dc0c955c3b918973ddf2a14299f5cd9f429c1af560	### **WF-06: One-Handed Quick Reply / Canned Messages (Rotary-Only) (480 × 222\)**
+N01-S023	194	198	18b9567828febe563ba9621d8d0544e37c16870abcec95149d9bd09b74811902	### **WF-07: Outbox and Explicit Delivery Recovery (480 × 222\)**
+N01-S024	199	203	8b77dac8a341e0594815003abb355a8240700e626aaa8fa8b5ad491da7e71376	### **WF-08: Contacts, Key Trust, and Advert Control (480 × 222\)**
+N01-S025	204	208	a8bc8f4733ecd0c2d2fb43efcc2ffadde4beaccc8e07539137682e357b8d6bf9	### **WF-09: Offline SD Maps and Position HUD (480 × 222\)**
+N01-S026	209	213	6d42a2abd86f8c81d8b55dad816ed720a361bc69addf2fabbbe4fb2680d5a36c	### **WF-10: Local Timers and Protocol Schedule (480 × 222\)**
+N01-S027	214	218	b4f113fa5ae96181201fe0d361ae66821e9c26ff8de72e94baff61bb2174fceb	### **WF-11: Global Control Center (Energy Saver, Mute/Fault, Network Switch) (480 × 222\)**
+N01-S028	219	223	409c7bac4798842772778c97926d4b2999828feaf4eca447487fde6394251c9c	### **WF-12: Destructive Confirmation and SD Fault Banner — T2 Sunlight Day Theme (480 × 222\)**
+N01-S029	224	238	4a95e549a5e576c83deead99fd1e46dd3350cd90de7174536cfb5b7963ec3ed0	## **8\. Detailed Interaction Flows for 8 High-Frequency Tasks**
+N01-S030	239	257	4217763adee0abaa45fa3b2bba0c5cd9facf764ba7cf4865843452ee26cff59c	## **9\. Multi-Modal Input Mapping Matrix**
+N01-S031	258	267	b92ff0dd5b9c3102fd422ed1cf44d489c30c7376239fd62fb94b768dc9941cb2	## **10\. Localization, BiDi, and Text Overflow Rules**
+N01-S032	268	282	e12d1d30d8cb1f82fb9b3f974b430328fd45f6aeb066cce1d338d74aca2afbf7	## **11\. Measurable Usability Criteria (Proposed Acceptance Gates)**
+N01-S033	283	300	c381506aaa41f0df2d5107f891d7be3740106834fc49bc6d23735b7b94b8a3b9	## **12\. Conflict / Obsolete-Claim Register and Stale UI Guidance to Retire**
+N01-S034	301	321	39fbdd3051b252a3db32bf7c042654cfc4738dd50800c34d0db2930bbdb9d14f	## **13\. Prioritized Actionable Requirements (MoSCoW)**
+N01-S035	322	332	4c0970983dbec54f745c2abc052532e9fc03d1c627f9860befc31bc95ad1f8e4	## **14\. Implementation Sequencing and Compact Phased Backlog**
+N01-S036	333	334	5711da3eeef78b73a361b38a3617f7d35b6d6bcbd26b79d71549ad180b0358a4	## **15\. Automated Test Matrix, Golden-Screenshot Plan, and Gated Physical / Usability Tests**
+N01-S037	335	356	b68142e51377ef2b8f3a7ffa8e118780a9a1aa0f9417872c6c465d2a0a4f4a01	### **15.1 Automated Host CI Test Matrix (CTest \+ Headless LVGL Framebuffer)**
+N01-S038	357	366	36e3481cd48b84e9f64995cbe1ca433f26db530ca4d143a74faecebd51b95a9e	### **15.2 Separately Gated Physical Hardware Acceptance Tests (Not Yet Executable)**
+N01-S039	367	370	80981aed8984225384e947bb7e89a7adce302ba7aae04599fb21e8bcd8cb546f	### **15.3 Moderated Usability Validation Protocol (Gated on Phase 3/4 Hardware)**
+N01-S040	371	384	877a6f555a4bf07194ebbec6aa2d1dc89004d7393590e5854f08e5088566e999	## **16\. Proposed Active Memory (.uai) Updates (Read-Only Proposals)**
+N01-S041	385	392	55721d0099af20cd1465bb427035756fe4d3b74c47c38e87013fd0371fe7110b	## **17\. Unresolved Questions and What Would Settle Them**
+N01-S042	393	415	7542147f0de60161e13b253f7fdb56aba7a4db484cd82d49ed30403d91eb1969	## **18\. Source Bibliography**
+N01-S043	416	496	eb1301941814048fc08ff06912c05bb2f957796b1c93b26f836f04c1ee080117	#### **Works cited**
+N02-S001	1	5	e1879a02bf57d3e534ab614ba467f876d95c9b3295a1342ee59ee5227fd07d55	# **Meshable-Research-02-product-features-field-workflows-Report**
+N02-S002	6	20	f0487482af00588d84dac63ee907e2cba8efd99ecf9819869e09eccbee0adb30	## **Methods, Evidence Cutoff, and Scope Baseline**
+N02-S003	21	49	ed685adc5b73973e199c4b0cf4aa536f288a9daaa65d7c5d7d2d9bd5da3e8c93	## **Evidence Table**
+N02-S004	50	64	5fe1c2bf75e43dd7b78b296a0b793f8a48d295d5691d1ec85590987589b1bb3a	## **Conflict and Obsolete-Claim Register**
+N02-S005	65	68	7a0379668cd0540f3d38695faa099f07afba1d2726964b8235db3ab63a8f4e4b	## **Real-World Field Use Cases, Jobs-to-be-Done, and Scenario Journeys**
+N02-S006	69	79	8de3a1ecbb22747b19ca88d1c4c13a9203f53bb66954b4a9e00f30f1695e54c0	### **Target Domains and Jobs-to-be-Done (JTBD)**
+N02-S007	80	86	aaf4022d9292e9823132002ec40206af1cc4354bfa965ed9465c640d282120da	### **End-to-End Field Scenario Journeys**
+N02-S008	87	88	ba1bbdfb4a9b215675d6d451566aac81b390088b12c223ac5b02462b408a8fb7	## **Ecosystem, Protocol, and Licensing Audit**
+N02-S009	89	99	2400321d6feab2bc36848f1a798fe9257ec1261e210fcd2933d193d650317159	### **Protocol & Ecosystem Comparison (as of December 6, 2026\)**
+N02-S010	100	105	2bcf5c7bc50d21042f42a19fa9f6ddcee5f0a58dff1d22dc8ca20a503b1cbdee	### **LoRa Airtime Physics and Regional Duty-Cycle Implications**
+N02-S011	106	120	b618bdb93916a61d47d78af3a336e3d2211238c5eb96acb0aba40305661c6bb6	### **Third-Party License Validation for GPLv3 Compliance**
+N02-S012	121	154	3c57a8c2a8be0b26d222c4676b5ff397242c9037d356b592b5ad2b040d2bd4a3	## **Comprehensive Feature Inventory and Scored Feature Matrix**
+N02-S013	155	158	f4c8266f6e4b24f8e7c01d51d84368fa00eb91c6de3781953076fb316c2ba42d	### **Cross-Cutting Implications: Storage/Security, Battery Cost, and UI Complexity**
+N02-S014	159	165	34e1407ecf8f4b77a93b04363147d1861da662bb949583731cb807bd50755c13	### **Operational Controls for Network & Field Edge Cases**
+N02-S015	166	169	97510173d5908195b513efa3cdf4b8a14e90deeb7ba8d5eb757f6373ae7d8d0b	## **Prioritized Actionable Requirements**
+N02-S016	170	171	ddbb457c8a426cf37667df95824a39d85b30c17a3c2606a2a3764146a80542ac	### **Must-Have Requirements (Mandatory for M1 / M2 Flagship Readiness)**
+N02-S017	172	180	db089d23f83e7d90414346e6345b0c594e1839d33317b839e6e4a92d34ffc039	#### **REQ-M01 — Early Hardware Safety & Regional TX Admission Gate**
+N02-S018	181	189	47535e95327b71a0f20ef9eb936533b644d5d5913dee4bcd5e16d3caf3fbd9c5	#### **REQ-M02 — SD-First Encrypted Identity Vault & Reflash Persistence**
+N02-S019	190	197	0637f882a71218f9f123a6c874e06382aaf9e9f81598958a9736009e1d3846e0	#### **REQ-M03 — Shared-SPI Bus Arbitration & Zero-Drop LoRa RX Ownership**
+N02-S020	198	206	a4f5ed9f5d6a97186f31a3ce81bb6d00a47c7deb04a2952c6b3979013c98804a	#### **REQ-M04 — Messaging-First Energy Saver & Screen-Off Active RX**
+N02-S021	207	214	20bdf1465c2e2c4cf2caca64f6ad16cdb3d4d2682ef4487e2438fc619a4138bb	#### **REQ-M05 — Independent Explicit Mute Control**
+N02-S022	215	222	ecaaecaa74a9415a217348a4dcef0a0464f54cb3a859d361256d9a158890dc14	#### **REQ-M06 — Single-Radio Exclusive Protocol Switching (MeshCore & Meshtastic)**
+N02-S023	223	230	4c8d73ecdd564becd3f4e3be80acba668ffb0868b2bfae93864d20b1a80a9e73	#### **REQ-M07 — Native MeshCore v1 Protocol Engine**
+N02-S024	231	238	f655e923509488d561c5787fcbc701e95d74caf191b2efc2ff3d976eac6895d8	#### **REQ-M08 — Native Meshtastic (v2.7.26 / v2.8+) Protocol Engine**
+N02-S025	239	247	382c90b1311ee1ca81cfe29c6b56727c3ac1c27e91da89e2bdc54de50956020c	#### **REQ-M09 — Bounded Composer, Explicit Delivery State Machine & No-Auto-Replay**
+N02-S026	248	255	00f91986c9a1a77eb655fe15e2f189919a959177a8820b057cdd3027aad1c7a7	#### **REQ-M10 — Deduplication, Spam Ignore, and Bounded Queue Stability**
+N02-S027	256	263	1e80b548a0ff381e2fcf25599cd05718e186da6ce78e4bb6242f60bd16350423	#### **REQ-M11 — Hardware RTC, Local Timers & Verified Time Sync**
+N02-S028	264	271	7bd6d28e7b9929465c9ba5a1d986b29651ac7192f58e6528771d599db5813cb4	#### **REQ-M12 — Crash-Safe Recovery & SD Brownout Resilience**
+N02-S029	272	288	9f2b473bcae5d165fc8de9406712a26bf96ec6312ba1fa151ab5314fbfa2615d	### **Should-Have and Could-Have Requirements**
+N02-S030	289	290	a98ff46224cda3dd94302a70a5eb1dcd4db338c57ee9b7368bf63e3fa1c3b1b9	## **System Architecture, Power Budget, and Cross-Platform Capability Tiers**
+N02-S031	291	296	b4cbbc76a4f95bcc3461d4a0c94d0f05d65aaa5b2016b015a91a920be539f0d0	### **T-LoRa Pager Power Budget: Why Energy Saver Is Product-Defining**
+N02-S032	297	301	c5877608c49e120f9d4dec0458f7c025f18b68a2bca34154d6beda7ad9b71aa1	### **Modular Five-Layer Architecture**
+N02-S033	302	306	567a5c22d60fdeb9c81abe99e4d27189e09d95f9b8e4d27f4b4985f4e1136b22	### **Multi-Platform Hardware Benchmark and Capability Tiers**
+N02-S034	307	319	abe385a8eef5e7443dc87059e40964fb2bbcbc6c668e71c506f918c85fdea512	### **Modular Feature / Board Capability Matrix (Four-Tier Design Contract)**
+N02-S035	320	323	99dfd4f56cecd946a2e7d14d7702ca05bec4b7c86eecad99e90302b2a695ad56	## **Dependency-Ordered Implementation Roadmap and Deferred Scope**
+N02-S036	324	333	5f4714b1aaee065b1e26def5f48cb110dd31473e2d607e9fcc12012aab7fdfa8	### **Milestone 1 (MVP): Target-Hardware Messaging Foundation on T-LoRa Pager LR1121**
+N02-S037	334	342	d2bfa9dfc893dccce6933d905d5ff1a1d6daaab5167e02be8113027eb28b637b	### **Milestone 2 (First Complete Flagship Release): Dual-Protocol T-LoRa Pager Full-Feature OS**
+N02-S038	343	350	281454541ea15c9550696cf4cdbe011b740166d7a5615df6e837165171bccdf9	### **Milestone 3 (Multi-Platform Expansion): Touch, E-Paper, Wearable & Headless Ecosystem**
+N02-S039	351	359	c1f04a9dfe0bd7b79b805199a06abf33be7362b746a28966b758cf8248e4e92b	### **Explicitly Deferred Features (Preserving Flagship Objectives)**
+N02-S040	360	363	d6eb1b0498ebe804d862c40e515e9372070ea0fa9fca936bc88b3b239d8d03c2	## **Automated Test Matrix and Separately Gated Physical Acceptance Tests**
+N02-S041	364	380	75c59a62b7731a238e22c50471a80a95689e41f4f6a3e9455d3f19987ecab636	### **Part A: Automated CI / Host / Emulated Test Matrix**
+N02-S042	381	396	69f7fe07053906a84462a649e1f6693c34a9d8de04630d20e3aeaf45f6b4945e	### **Part B: Separately Gated Physical Hardware Acceptance Tests (Bench & Shielded RF)**
+N02-S043	397	412	70be7d2e2379fab435f5821258cc53e633568b17d79d70992b87a86c62216510	## **Proposed Active Memory Updates (Provisional — Do Not Edit .uai Directly)**
+N02-S044	413	424	aca9a4c93a86d8d350e7fa601bdffdb46e54d74e25c33c41b094f07983e1877f	## **Unresolved Questions and Settling Evidence**
+N02-S045	425	426	db0516119a0b7e03bfe98ba1251bc8544034a8537406e0d58a1d491234fb1ccd	## **Source Bibliography**
+N02-S046	427	435	3c1b004a66f87160a20918ef055456c7d20245afb14e2da8794cc718cc0c9d93	### **LILYGO Official Hardware & Wiki Documentation**
+N02-S047	436	446	e8d54d787774b4c7a540378861b49fffbea14b4655067cf18c4504e3ea02f225	### **Component & Hardware Datasheets (Semtech, u-blox, Espressif, Heltec, Seeed)**
+N02-S048	447	453	4d42e1cc8e3c3c11e09365e63185a774760d1fc3c51018c2697cca3643c5afdb	### **MeshCore Official Specifications, Releases & Ecosystem**
+N02-S049	454	459	b0f93e02f5c89e0a4a67718ec1ce2fede2fe81a829ab5713567214b57b95ab4e	### **Meshtastic Official Documentation, Releases & Issue Trackers**
+N02-S050	460	468	bc384472f0a3774c32c957b2dd29711d719d74f0f4c267bea8c82d218476a43f	### **Comparative Offline-First Projects, Licenses & Field Reports**
+N02-S051	469	582	6a5a2011c94fb67a26f195e57f50a267bc229a547b28f8d8abe957a540c75af3	#### **Works cited**
+N03-S001	1	4	e4d11e46c83960d9eac229b2a0caed8d2e284944d80f3aecb350ccde3180ca0d	# **Native MeshCore and Meshtastic Interoperability and Regional Radio Policy**
+N03-S002	5	10	e7d089b2ac27cc2b6e96c9252a4191bf2629932fdefd04022176704b8d99273a	## **Executive Summary**
+N03-S003	11	15	9bed559d21a228c35d21b9dcbb5530e0d8f33b878f30cc599e0cea4268878a97	## **Methods and Evidence Cutoff**
+N03-S004	16	20	02977650fce95cad669233aecf773b6a30feb8fca53d2fe4ac5c41a57e8799a6	## **Scope and Baseline**
+N03-S005	21	39	e16c7c7eb7a890d88b56b07516fb9bdb216de6849f44d7c4cac6f6d160de6017	## **Evidence Table**
+N03-S006	40	53	1d7243a7cecaf9db2edda9e8b638df0c76039ff3172469054b846f830cf56c9d	## **Conflict and Obsolete-Claim Register**
+N03-S007	54	58	17a33f35238f78ddab9431acae87f4965562213b84a97b44a08cba590a68d40d	## **Native Protocol Technical Comparison: MeshCore vs. Meshtastic**
+N03-S008	59	64	e1742bdabfff14efaa76bc6b24d7b8f2696049788f38102a2dd543ded2d6693d	### **Wire Framing, Routing, and Timing Mechanics**
+N03-S009	65	74	7beaf28bacc2d75b7d9436cd66667de5814be3cba16b4c150eb71c419565d3d6	### **Cryptographic Semantics and Security Boundaries**
+N03-S010	75	79	ee6db0934a148a3632c684efc44f452ad1c36e1950b3a819020752fb4a170291	## **Porting Strategy on ESP-IDF C++17, Dependency Audit, and License Matrix**
+N03-S011	80	93	3b24cbc4a8b7112c0d08f3b86daf273adc54888f08b3ce921094c7f23ee5e9e2	### **Protocol, Board, and Third-Party Dependency License Matrix**
+N03-S012	94	104	f5a3308403a27950a320f42678ead4c587e92988ed94f4ec8faee62afa22809d	## **Common Messaging Abstraction vs. Protocol-Specific Boundaries**
+N03-S013	105	109	b459941cc474c0ba01149b3d09631eae20984fc5d995e81332c88a86bb95485c	## **Single-Radio Safe Profile Switching and Operational Architecture**
+N03-S014	110	120	caa11752850a52339b309e3a600376e4d82babe936e63532c4218caff475a7da	### **Profile Switching State Machine (Deterministic, Zero-Leak, Zero-Replay)**
+N03-S015	121	125	adb841f736cf4e953d05a2403dd2f4446f0bb6b46755d9a793aabc5486df3eab	### **Screen-Off Operation, Messaging-First Energy Saver, and Independent Mute**
+N03-S016	126	130	6e5f785202df67146a7b5979776653f326c901960e168711f749ae0d1900c93c	## **Regional Radio Policy, Equipment Authorization, and Preset Reality**
+N03-S017	131	139	c975c2bd3b8555cc2bdbcebc926c4157d75551497f78e7142ea17a2360a626ee	### **United States — FCC 47 CFR Part 15 Distinct Legal Paths (902–928 MHz & 2.4 GHz)**
+N03-S018	140	151	9a343bc32af14f2d78a7860aa0dafd3a92ff489c02c74d1b3f404ff9d0434c61	### **European Union, UK, and International Jurisdictions**
+N03-S019	152	156	26c34203d0fa71595c39b7133e810088e54bc2d4a7309d2773fe9522325f1d83	## **Flagship Hardware Analysis: LILYGO T-LoRa Pager (LR1121) Unresolved Conditions**
+N03-S020	157	166	442a6df99c7c24dc725e86e56232d5189eee6ea290f32895f61e22b4a18a0b18	## **Default-Deny Per-Emission Admission Integration**
+N03-S021	167	181	fa28817456f2a1a1f9ded3d5b5a2b5c583b6e86488ac8f7436e2b108e41e3c54	## **Prioritized Actionable Requirements**
+N03-S022	182	190	704ed9bd40240ddf70bdd2da4c416e920605a827749c4e2a4adc25503fea84c5	## **Implementation Sequencing and First Milestone**
+N03-S023	191	192	8ff932b667727fa7c9b6dad083f4e3dca95af7f8e9dcce91f9ccb3fef2395c70	## **Automated Test Matrix and Separately Gated Physical Tests**
+N03-S024	193	207	8e1ad588cbbc90af1144c4fe5aac5e76a393b2505f019ca9944adb4febb26436	### **Host and Emulated Automated Test Matrix (Milestone M1 — Zero RF Required)**
+N03-S025	208	213	96828de6f97137f1fed24c7076d7b631883a49704b2112605bcf7f5d2ef5e383	### **Separately Gated Physical Bench Tests (Milestones M2–M4 — Explicit Authorization Required)**
+N03-S026	214	226	ce2a2bfba33573de25d26bbfe75c2df47e72d5cdc3932914262012b95b649c44	## **Proposed Active Memory Deltas (Provisional — Read-Only Advisory)**
+N03-S027	227	236	d2049e2883c0aae5ab6720002b10345292746e5a84e1e26873c3a52b68e8792a	## **Unresolved Questions and What Would Settle Them**
+N03-S028	237	238	db0516119a0b7e03bfe98ba1251bc8544034a8537406e0d58a1d491234fb1ccd	## **Source Bibliography**
+N03-S029	239	246	19e1ca65bfc780bb2700f42fdaaf132d433d9325af3817b926afd09ee5f39450	### **Primary Protocol Specifications, Repositories, and Releases**
+N03-S030	247	251	37a8335244c4c146c9ad3a86962e0294c55ed24ecee3cd01fb91426c3d46b7b3	### **Hardware and Semiconductor Documentation**
+N03-S031	252	257	c3e8e710230196c3ea7cda0fc483fdbda9d3dc450e9054d73692a950d0c6bd57	### **Regulatory Instruments and Secondary Technical Analyses**
+N03-S032	258	363	3bd59ed61efd39cafb87dc22bf94885e078463595facb5471e30e47a308319f9	#### **Works cited**
+N04-S001	1	6	52bf3efc26f086732ad374d50fe8a53592229e177d2a8af34d9c381bd43f136a	# **Meshable-Research-04-native-build-hardware-portability-Report.md**
+N04-S002	7	11	3e42b44d88f27ffcb72978d71475915da9b54ecac7d983ef121283d9969fedd5	## **Methods, Source Authority, and Evidence Cutoff**
+N04-S003	12	16	91d1b1e5a8e980126ca9e650401e94848221fa7e92124f48f6fcbe437670f589	## **Project Scope, Baseline, and Governance Constraints**
+N04-S004	17	49	2d1fb4ca60f3baa04011fc21b2da92394226ee78542533e94f23252b4ebc32a5	## **Evidence Register**
+N04-S005	50	67	d28cc45784ab3d4fa896de8fe3a5b941f443a9106d36973823dbed2f767a50f3	## **Conflict and Obsolete-Claim Register**
+N04-S006	68	74	c13eb69535ded26bb7be06ce3a9e5b46c79dcf6eb279ef9301c2175cafa0cac4	## **Native Compilation Reproducibility: ESP-IDF 5.5.6 vs. Arduino-ESP32 3.3.0**
+N04-S007	75	158	48f28acec97921ef473835ac160e808f4c44c3844989e23cd1f286c94571f902	### **Offline and Private Build-Host Compile-Only Process**
+N04-S008	159	163	2986611083102ac455ca0040e7f2502be9d3656d2bf0bfec9d98bc50c3356ca9	## **Flagship Hardware Deep-Dive: LILYGO T-LoRa Pager LR1121**
+N04-S009	164	169	9d9507f8f2ead36c8de3e67454e289f0bc34c364aa83e015d355bf2645e8772b	### **Compute, Memory Bus, and Shared SPI/I2C Contention**
+N04-S010	170	174	7033272f2a3248aafedebedfc737673a2111f9a25e36c8177ed99601066ed94a	### **Critical XL9555 Expander Port 1 Conflict**
+N04-S011	175	180	6c3551309bd9af3397b312d1e048b8685972b896b91f8d9b7452d0d3bab1eee3	### **Power Management, BQ25896 Safety Hazards, and Power States**
+N04-S012	181	187	113d18f3a184dbd861ed143218a595513c7d758830c11b1749fd7be59ee450f4	### **Keyboard, Display, Audio, RF, and Sensor Subsystems**
+N04-S013	188	201	7891ae76f47edc5a4cc1eca5125f7b4f4ae780a56617a3c166b7d03dd8f03c75	## **Multi-Board Portability Assessment and Evidence-Bound Pin/Capability Matrix**
+N04-S014	202	220	68e6ab1bb300ded2f6494872bf23c2b89f3945b0bd9c4a2032ee7676d57e0bac	### **Evidence-Bound Multi-Board Pin and Capability Matrix**
+N04-S015	221	233	6868d1977297a5b7c3a2be4de46695739ecdca455481d9b08f26789f9c1ba3d1	## **Dependency, License, and Provenance Inventory**
+N04-S016	234	244	c81992d686073148253afccc1ed825c9b2ecf2fcfd0646b889b3a9f7437de28b	## **Board Bring-Up Gate Checklist and Fail-Closed Architecture**
+N04-S017	245	263	76737e2131431c5d674e0ccb7b6399a040e90081cce25dbb2409e1b5cc9b6cc7	## **Prioritized Actionable Requirements**
+N04-S018	264	274	b4fb3c237998ace415773ff3330aa2d6d93cdb7a2d7e578f88dc9c228b15b8eb	## **Implementation Sequencing and First Native Milestone**
+N04-S019	275	278	b7a85d7382676592da82ae776c3f7005fa052a7fa96a876e336ac945f523fb9d	## **Automated Test Matrix and Separately Gated Physical HIL Plan**
+N04-S020	279	295	fbfb545fe03fe7f1c401a3a61154ac9edd1c648010b918d79bcb81db880b037b	### **Automated Host-Stub and CI Compile-Only Test Matrix**
+N04-S021	296	305	bfef6e73621362f555d253c0f83b4aa86cab2df72be84f8c72ed926d2e6f8d37	### **Separately Gated Authorized Physical HIL Test Plan (Locked Until Authorized)**
+N04-S022	306	320	21955c955f1a2d7c1b2be7cc3af818cb24835f05f3c16a56676f0dbfd97694a7	## **Proposed Active Memory Updates (.uai Governance Recommendations)**
+N04-S023	321	336	4e121f99df4ac9c31f589f0496e916874e3b306f5ec4c238cfa04b57e45bd82e	## **Unresolved Questions and Settlement Criteria**
+N04-S024	337	365	bcb89092336d5adfe6721a77f4d651224e4f48065e733cfc7953b8828541b799	## **Source Bibliography**
+N04-S025	366	473	fbf793c671adc49f416a45a66dc8acfb8834396bfc9e13d15a9cd59ae657fb46	#### **Works cited**
+N05-S001	1	2	8e634754eb424664951d60d6bda08f6b95eaebefb2f3652bc4acf107a109118d	# **Meshable-Research-05-power-runtime-notifications-Report**
+N05-S002	3	8	c91fbd98edfeeaec7fcd8c24b3d8017270e20cd8a1b350ad0117ee5d4bdf645e	## **Executive Summary**
+N05-S003	9	13	4108bab3f8ea7cf85192d315f58fb85dbfe203688f78991f2ea2227daad0af95	## **Methods and Evidence Cutoff**
+N05-S004	14	18	c51a1855720730c73fd067c729c817d627f97fde75696224e5ee83b739a96bba	## **Scope and Baseline**
+N05-S005	19	45	b63f0fefa53433d3ef0de0b27b904e29860a90fd35d4140126823cba6c1167d4	## **Evidence Table**
+N05-S006	46	60	40b0a6b9b3f00997f9462fdb75b74dc8cb5f4dba4d54c74026de5970bf3d2f83	## **Conflict and Obsolete-Claim Register**
+N05-S007	61	64	2e40c18a10c017e088a9f3201c539d89d0aea8367a4c2974c6dc0fa6928b9835	## **Runtime Architecture, Bus Ownership, and Task Latency Budgets**
+N05-S008	65	75	1502dbfd0d28a7276501defd05fc34295e561332ef139b519b1b289f9a48be74	### **Flagship Shared-Bus, Rail-Gating, and Wake-Domain Topology**
+N05-S009	76	81	8a95da1ca96cf1aff83927348f941ec57b2f0667e46c6dfd6324feea25b4344a	### **Non-Blocking Peripheral Ownership and Bus Arbitration**
+N05-S010	82	98	2bc252824792db5a255ece81fb12239581d46fc273cc2b7b3d072e69c31362d3	### **FreeRTOS Task Topology, Priorities, Watchdogs, and Backpressure**
+N05-S011	99	103	d5eb2710aa4070fee31d8848d6683072ebc6606ca1b31b8a07436847aba10717	## **Logical Versus Electrical Power States and Energy Saver Policy**
+N05-S012	104	117	2bab55c833eb7fee9e9a218d1d9a9eb04ff9023e3f988393140d1b15cb8b0e62	### **State-to-Hardware Matrix and Safe Transition Guards**
+N05-S013	118	124	c1ce88a552ede25b7f65862df2e13b865a377bf9e12e012c18c3a3d282f1be2b	## **Wake and Clock Provenance Model**
+N05-S014	125	128	fecb218ec6e3029a1a855bd2d6c7b776c48c0f88b2e99647badf891e308f128b	## **Defensible Power Budget, Charging Safety, and Battery Freshness**
+N05-S015	129	134	a48b8ef05ba891ab3d3d41f04b6478c89bf9966859eee6683af537f32705de87	### **Power-Budget and Runtime Equations**
+N05-S016	135	156	9ca671811e86de99c51ac24fc59cdb6f2a365d0b1aee7f595e71a1f4f2676004	### **Component Current Assumptions Table (Spreadsheet Input Sheet)**
+N05-S017	157	175	f98b09bd04d4efa060f75541ff8ce7e3f00569f68d2285a8ffe3b1040354954b	### **Scenario Energy-Estimation Table (Spreadsheet Output Sheet)**
+N05-S018	176	190	ff05a084bf37392da183810c9db5752bac4bba60b27cf81311075068a29ba91e	### **Charging Scenarios, Rail Constraints, and Battery Freshness**
+N05-S019	191	195	ea861c4f4d0965a095a84c9dc2fbf1b5d9a28ae9bee094941d3790d9f6f41406	## **Audio Notifications, Local Countdown Timers, and Error UI States**
+N05-S020	196	207	f3fc942850bb5d2631bca614853d344204715312322ab6ae3c615ff2d42f9da0	### **Power, Peripheral, and Notification Error UI States**
+N05-S021	208	214	10448e2468d87e2848343f71e1e71fc342b874b17f29ef46a3b0d7b46e455598	### **Audio Notification and Local Countdown Timer Acceptance Criteria**
+N05-S022	215	238	5c8132bc8e2068eba6068b6ce0549ef4c6ff8ac935a9a01519dc3ef1806370fc	## **Prioritized Actionable Requirements**
+N05-S023	239	248	ac458185f1bb6311f40c6b3877dd1f35d304592acefd943020769bba29b0e35e	## **Implementation Sequencing and Meaningful First Milestone**
+N05-S024	249	250	198814a947987eb4e58a0b3320fb9c55a239395fa7d5fe0f34be8062d434b6d5	## **Automated Verification Matrix and Separately Gated Physical Tests**
+N05-S025	251	272	476ec95e63ed436f5e0980b6c5fb0fb5f70c9a8db6ec17919db3ca44284df618	### **Automated Host Virtual-Time, Queue, Fault, and Soak Test Matrix**
+N05-S026	273	285	11fe2d80030e3a908dc8b67fb919f16db62bbdcb1a01bba39d518dd0a4cda685	### **Separately Gated Physical Power, Latency, and Safety Acceptance Tests**
+N05-S027	286	299	5b2c3cc8f6b1a3d68f606aa94f0a62cf4cbb8c22eef3ba93156512f2a1ffa429	## **Proposed Active Memory Updates**
+N05-S028	300	310	23a49f7417590d2d4659b7030e93c89ff95b1f5dad77d4491e69dcd585db0c5d	## **Unresolved Questions and What Would Settle Them**
+N05-S029	311	326	3e24324a985678e3341dae17c86e621e76337bbab0f563dd1059797c586e88f4	## **Source Bibliography**
+N05-S030	327	402	c99a282785925f8aa0e59ca4d035e230b5531f89aaa93ae9485b63da85e8c50d	#### **Works cited**
+N06-S001	1	5	5fc3ff0a413eb6140db3ca7e8a7cfab5c0a0e13d67e83f636009d0002a7c4e64	# **Meshable-Research-06-storage-security-privacy-Report**
+N06-S002	6	10	7f93d5e727b45f4fe6b13e29928495d5927fe3e62f1e2cc24e9624d1a4574f56	## **Methods and Evidence Cutoff**
+N06-S003	11	15	c2cb8217525cc7565a9b371e035e06124ffd399d5dc51969ceed44c4abb4ace8	## **Scope and Baseline**
+N06-S004	16	42	566cb7585ee1e2b9493c9c84addaaf10e2e353bcf36df69fdd8f5ffb4ee23a27	## **Evidence Table**
+N06-S005	43	59	00f0c3505a609fb7d08cb2d123f7e21e936f959a09f0bd222cb305b46a6e3ee4	## **Conflict and Obsolete-Claim Register**
+N06-S006	60	63	784f7b59d36bfe63ff77773a563624852acb2dc8d94c68c3e26f9d07e98c7e28	## **Threat Model, Assets, and Trust Boundaries**
+N06-S007	64	75	291508b3197248650ef458549ece7faa82b6b619a048a286625e59c7c7768ae9	### **Protected Assets and Sensitivity Classification**
+N06-S008	76	88	879a59a831b7c1db49ce1929bf10e0b194329fc749e3cab713a59895bdd8822f	### **Adversary Model and Storage Failure Modes**
+N06-S009	89	93	9acf31907635fbb24ebf28a3bbbf399cd243582ad6a940f0d1a47bf1b74398cf	### **Secure Boot V2, Flash Encryption, and GPLv3 Section 6 (Research Only)**
+N06-S010	94	97	1fb7b50b948054df8f6f878c0314e597d229c079121eb0d49f42a433fa23f846	## **Authenticated Vault Architecture and Cryptographic Design**
+N06-S011	98	104	0a9eb073472208f943626671f3b0326a64ee43961437ceea9de884437352ac14	### **Primitive Selection, Nonce Safety, and Hardware-Tiered Argon2id**
+N06-S012	105	118	ffbdd2f576e2fb3c46f21326370f49882101cbbed845850b7b61b0800e9e562c	### **Three-Tier Key Hierarchy and ESP32-S3 CSPRNG Entropy Architecture**
+N06-S013	119	123	3925eb23c4c4b66a828f219b1f441457716bdc454bb66c9e15885a3657882f91	### **Metadata Privacy and NIST SP 800-88 Rev. 2 Cryptographic Erase**
+N06-S014	124	132	326ca03de9d69c77e0b13555552b4f292800b53c427b21ef82b27c00880569cc	### **Candidate Cryptographic Dependency and License Matrix**
+N06-S015	133	136	c7cfc05c3ed1b54229728126092a3423a9efe18210844330cc7f84ff921c0204	## **SD-First Storage Layout, Record Formats, and Resource Budgets**
+N06-S016	137	150	f525ee4dd7753f574a33d85bd70d76e5a13dab2e0ff4d1983f6f836c8bd8f4ed	### **Directory Layout and File Roles**
+N06-S017	151	156	54cf62791371c1d4f0ee04d22d9b16299edf6421336cd8d8f2cb46f84936e77f	### **Binary Record Formats**
+N06-S018	157	162	9f965f13eb285ee102bd8e87985dbfc80602dfabec5eb74eecfef168aaa16745	### **Storage Quota, Internal SRAM Footprint, and SD Wear Budget**
+N06-S019	163	166	5244b806d275a12fa45e29d70c92622692980651602256665e677b67ab0b2dbe	## **Crash-Consistency, Card Continuity, and Recovery State Machine**
+N06-S020	167	179	e9e36db1b1c0bdd435ef02ff9c34dde149ebda7aa9f731e0b32587e1d73a9ea6	### **Single-Actor Serialization and Explicit Save / Read-Back Protocol**
+N06-S021	180	195	756ddb8747ef8354157b65ef2c4e5a5afea007405223f1c2cd693f2584469da4	### **Crash-Consistency and Gated Maintenance State-Transition Matrix**
+N06-S022	196	206	9d9c477bbb18a323c65240cba546fb90abcbd1bd0dc9cebbcf5d5aced3b91b16	### **Operational UI Semantics and Active-Mesh Behavior**
+N06-S023	207	212	ad7751a93a70971ed0a9d59599bd90dbc2f5ee5fdf9b4770c8a760d2b5814fb3	## **Migration, Versioning, Key Rotation, and Offline Backups**
+N06-S024	213	233	99b931ab2ea76b7ac1c50e684afb6d3ca79cb823b79f7001d59d655198e49ae5	## **Prioritized Actionable Requirements**
+N06-S025	234	237	f1afe0b7da81ef47a59e901375b0152b41c0d824dfd8c510615e77b4b767a756	## **Implementation Sequencing and First Milestone**
+N06-S026	238	246	d8bcc67ece9ff7c6b1cc5590f73ce5572be121dea9ee61870c90ede126797b7a	### **Milestone 1 (Meaningful First Milestone — Host-Verified Authenticated Vault & Power-Fault Simulator)**
+N06-S027	247	250	b2667044a7533104736a8631e3bbad532c7ddbf6e55a20475fabced1933a05c4	### **Milestones 2–5 (Segmented History, Gated Target Bring-Up, and Multi-Board Hardening)**
+N06-S028	251	254	8defb6cfb9ddfbfe0e4dfeaff1d28ada0d87d2448e440b4bd94cee4d02b8b0c0	## **Automated Test Matrix, Attack Corpus, and Physical Verification Gates**
+N06-S029	255	271	06baadc51079d5711498825555ae7f4787f83600e0c68f20bd352383d0008a7c	### **Automated Host Test Matrix (CI / CTest \+ Fuzz / Property Suites)**
+N06-S030	272	275	784f807c0ccc755c69a0a253dbb51e8bd9eb149e369bfcafe4e307c6ece28324	### **Backup and Reflash Acceptance Criteria**
+N06-S031	276	285	81ff517650d8058d26d5cacf01febf8b337039030ba1dd342aaecf0bad976398	### **Separately Gated Physical Hardware Tests (ESP32-S3 / LILYGO T-LoRa Pager LR1121 Only)**
+N06-S032	286	299	1e63179c19db9e30672c2d86a81060245355af320338a4a573b970a1ababac74	## **Proposed Memory Owner Updates**
+N06-S033	300	310	83ebbbb63afbd07637c239b796aea9b40f8c042b978de4c0358fa9dc8980acd2	## **Unresolved Questions and Settlement Criteria**
+N06-S034	311	334	8cfdb5aea1971eb96ed76338fa0b35d4078b0e904a7e2049ac65ca0fa7d2a619	## **Source Bibliography**
+N06-S035	335	420	d93b8e84d24b702780c3bf49e411b6893534d9e070f0d98842bd84d56531376a	#### **Works cited**
+N07-S001	1	2	213dea1be949a6ff1e47309ce65fe16bf32a8c98a97f0c30accb7fb952828ee5	# **Meshable-Research-07-automated-quality-verification-Report.md**
+N07-S002	3	8	9a1f8307ac6e0e919982a889cd6f1fc95753827c98c0fde9f832c9403c28ef03	## **Executive Summary**
+N07-S003	9	13	9b8ac46d5992c0207f0ed520e7972662bc448b6742a4f6b3bdcbaf07da3bb006	## **Methods, Authority, and Evidence Cutoff**
+N07-S004	14	20	6155f184b5a0e0cf0873fa870b4a178fa1708444db19b478040576d573692eb4	## **Scope and Baseline Audit**
+N07-S005	21	53	b66495a7d248c0c4cf0b0564a4c9168cbb67b2c09cb8e7305adf71381ebcc970	## **Evidence Table**
+N07-S006	54	69	dc2f67c70adc188b9abb2d90479e80500ab863b48e79d3b2c2000d6ad70aa68e	## **Conflict and Obsolete-Claim Register**
+N07-S007	70	71	643b3f7aae9d6aac5c986559805edf3c3662c36512e7fb76d91f071454350d81	## **Source-Aware Coverage Interpretation and Prioritized Test Gap Matrix**
+N07-S008	72	85	2291c4941df62efeb24ca00bd32b8fe8063b3c203d319203e1d00b8a64800a74	### **Source-Aware Coverage Interpretation Policy**
+N07-S009	86	100	9c67fba6b21a9478b125e584f11ecb8b2fcf57c38f06025adf07dfd8562c096c	### **Prioritized Test Gap Matrix**
+N07-S010	101	123	e71e882da851fe40c745d3294d7902ad16ac3fd6f874065222cce210f05bea3e	## **Prioritized Actionable Requirements**
+N07-S011	124	125	2b0096adb9e0a2bb58cbe64a1da975ac94808bc1a68754b8a4c172aa934af9c1	## **Verification Architecture and CI Workflow Design**
+N07-S012	126	130	0aa5af06a244facfaeb0a5c2abcdeaf37c707d478253e46d1d10ee734c6c9002	### **Empirical Basis for Tiered Verification Economics**
+N07-S013	131	135	e082cb6303f5485fc9c6d1049c8d7a7b65007c2805c3492962d132b744566ab2	### **Four-Tier Pipeline Architecture**
+N07-S014	136	155	f1dfd069d130aebfa5aff3186d08cdf91e274154cd91f0bf587270459752ef81	### **Detailed CI Workflow, Jobs, Timeouts, and Thresholds**
+N07-S015	156	165	faae8baf7983878f17772cffef996cc3401dd45d6c2ec740d7f2c42e447b5977	### **Flaky Test Quarantine Policy and Explicit Disposition**
+N07-S016	166	169	130aa790e7ae21fd7be294137720f13233e089e7c7494db74c8a60758a5a119d	### **Privacy-Preserving Artifact and Evidence Handling**
+N07-S017	170	248	0e6c9ed5026db048b685ed8f7631e4afa848c9afb125170c208acdfb37bbad0d	## **Reproducibility and Evidence Schema**
+N07-S018	249	252	1974c01922cd24832d8d6483027bc196e076aeb516ec010414190321769f9ddc	## **Automated Test Matrix (30 Host/Emulated Cases \+ 8 Gated Physical HIL Cases)**
+N07-S019	253	287	4356f49e310e22a38839cf00775c69b34ee6cc50fd69b28f3ada5787078e7c00	### **Part A: Host, DST, Static, Portal, Tooling, and .uai Memory Automated Test Matrix**
+N07-S020	288	304	6bd80e527f190c24ce229a59149f6a8b61533c75e295d999f1582f2c77d185ae	### **Part B: Separately Gated Physical HIL Test Matrix (LILYGO T-LoRa Pager LR1121)**
+N07-S021	305	309	bb1c8cb04efec68988aa229f5d27e9c3e9159badc60af31e03bf0051cc401388	## **Engineering Memory (.uai) Integrity Audit Framework**
+N07-S022	310	314	200cf565d12c519586a1cb393ea4806e53a0cd6a09c984bd11901b72558438c5	### **Deterministic Structural Invariants Versus Grounded Semantic Audits**
+N07-S023	315	331	73748d4ce8af98278582f325d9b44fb1297e9aa2768e434da0f998c489881aa6	### **.uai Memory-Hygiene Acceptance Checklist**
+N07-S024	332	335	a4cef9d66ac54019931185afe60bb14816732c99b5df8966d33e8cddf6f5d3e9	## **Implementation Sequencing and First Implementation Milestone**
+N07-S025	336	347	c8a69530edaea082db9e98d0da38becf3cf0001460156ee9defe24819a0c8df4	### **First Implementation Milestone Specification (M1)**
+N07-S026	348	362	9af86fc96b112752274105256d0cfbc1b558f4ad746dfc3727ec0fb68a2dd2ca	## **Proposed Active Memory (.uai) Updates**
+N07-S027	363	374	a304545375ae6c5c86cd6ff5bdc1bba77a8311d5bcc27ec2ea7bf0180b13f986	## **Unresolved Questions and What Would Settle Them**
+N07-S028	375	387	4397cd72ef5af85861006d3e9d4ad28a59ff7c520f2ad5d81f5fa57f4fdf2c21	## **Source Bibliography**
+N07-S029	388	549	ae4ac9df20f11b0f3ce6bcb64ad2e2a4b683b3c48b11ad0a1011ca79e048a387	#### **Works cited**
+N08-S001	1	2	9c85c84d60a8cb9bfc7ec15773b90021c404c22917f9d0cbb535ac259d38d9b7	# **Meshable-Research-08-web-installer-release-community-Report.md**
+N08-S002	3	8	48376c50be59160fd456fc3dc4fd890d99ff3a597406f42b3b6d5043ec73dc49	## **Executive Summary**
+N08-S003	9	13	b9f9d831c23015675634d80038a6a0e416c4ffb32faba8ec5be5ad20f54786d5	## **Methods and Evidence Cutoff**
+N08-S004	14	26	a4df2a410abcdec9050031ea9eabdfa09ea13ee114b2188f8ca7238134dfbeda	## **Scope and Project Baseline**
+N08-S005	27	53	86c606645fcf256774d67359f782a26231ddab79640cd6e1dc6015c2bdd15407	## **Evidence Table**
+N08-S006	54	70	34f3544e96689b29e76a68b3cda3785e3a5cc399f3b46d86244b4f85c0bcf1e4	## **Conflict and Obsolete-Claim Register**
+N08-S007	71	79	ea6ca5cd0661049e1d88ae9f7ba5bf0a431ca5656302636729bb9385e10d3893	## **Browser Capabilities and Competitive Ecosystem Analysis**
+N08-S008	80	81	f85a06615892e9b87c58d4cb342c59d4d2f88505ffd480e88f6c51fb0baed6f3	## **Site Architecture, Navigation, Content Model, and Copy Examples**
+N08-S009	82	104	b10f3198e458de019aaccaa6d705b8646e13343536155afe906c0dd3aa3e2b66	### **Information Architecture and Navigation Model**
+N08-S010	105	114	32611e4594b95cc901c4c356eb1ab1054f5b494b7058bf5f030a3f89055d86d2	### **Canonical Copy Examples (Anti-Overclaim and High-Trust Framing)**
+N08-S011	115	118	86414710b69344fe9dc524ebb912d71b9c62f680d4be583a3f0e5913bace69d6	## **Device Capability and Support-Status Taxonomy**
+N08-S012	119	129	2e256f518c531bf2524a7933809cad2a921e92054bc12079e4197910c1c38a08	### **Support Status Levels (L0–L5)**
+N08-S013	130	139	9fe53b2c19418528a5c5510f50bd227f08ad45e3096b92e5335e2c218f1ac928	### **Multi-Platform Device Matrix (Honest Baseline State — Dec 2026\)**
+N08-S014	140	143	1767b8d91db86790825b74bd2cc6bf100f7797e851ed9385c10b5c5c98ca1c77	## **Desktop and Mobile Wireframes (Six Core Pages)**
+N08-S015	144	149	bb4f62dd9b9c892f574c78170b633a385c004d900a99d2c8a5cfeba8b744ba9b	### **Visual Wireframe Overview (Inline SVG — Six Core Pages, Desktop \+ Mobile)**
+N08-S016	150	160	869d9f7df2334b6b6a2702cc1a0b01bd3621ba4c134c823022b54f101ab57246	### **Responsive Wireframe Specifications (Pages 1–6)**
+N08-S017	161	164	2da070c62565eebcbbd1b4fbef281e01f7275dbfc333187d0691c6075e701c3b	## **Installer State Machine, User Flows, and Seven-Stage Release Boundary**
+N08-S018	165	177	46558dbc0a62b66b2770a48ed7a3d56d8d93ceb57b2c80c21f7d4f21d223a4a2	### **Seven-Stage Isolated Release and Installation Boundary**
+N08-S019	178	185	913e61ab76970ccbeb9909f2c51437350629a7271d143f20db2d2696feb8b91d	### **Interactive Installer State Machine (Inline SVG)**
+N08-S020	186	189	c22b08874e76ef9c80e6e0b712a74b6a0a877e439af5c9b8721ce798db6964a2	### **Critical User-Flow Guardrails**
+N08-S021	190	191	cfa25d6979b8a3c69e62f17054f74799a7a0d8dcb14eaa6917c976bbbe6c34cd	## **Security, Signed Provenance, Admin Boundary, and Licensing Architecture**
+N08-S022	192	200	b8005f01eecc3fa574bb9d3eb9a88751c7e3379bbd4cb27d45214cff24567b59	### **Signed Release Manifest and Supply-Chain Provenance**
+N08-S023	201	212	911cb448b23a3ca7861602dedcda69b106f54b1cb278f36413e6e5b48093cfc4	### **Web Frontend and Private Admin Boundary (OWASP ASVS 5.0.0)**
+N08-S024	213	217	cf42e44110fa24b80e5cd758a53c6ff412b8db961ade5c16ef0614ab99082c66	### **GPLv3 Compliance and Brand/Trademark Separation**
+N08-S025	218	236	98cd630a17f0ca2d237db790ca13a89ce5df285be183dee44e24c8c12d28b1a8	## **Prioritized Actionable Requirements**
+N08-S026	237	240	17740d5f49a7930567e788f0dc24aa5bf90229b221bae94dc778e5db2c31c83c	## **Release Readiness Checklist (Hard Gate Before Public Installer Unlock)**
+N08-S027	241	249	81ca26a728a3903254ed4c2c116afa789ecc494977a43fc146b15ed988a3cad6	### **Gate A: Firmware, Hardware, and Physical Recovery Acceptance**
+N08-S028	250	256	338dfd16d7b7c9a0d48cc4d8840cd19118d721742078ad89ac984796759e322c	### **Gate B: Cryptographic Provenance and Supply Chain**
+N08-S029	257	262	5289561a1c5896d48fd39c076693eeaa875e76d70c6f91cbb017c1355a1fcb97	### **Gate C: Web Security, Admin Boundary, and Privacy**
+N08-S030	263	269	b16d4642cdcbf596563361383de75a30dc789610d34dc4d90483f5a534889621	### **Gate D: Accessibility, UX, and Legal Compliance**
+N08-S031	270	284	2260a5b0379cb371d5b0852b1ae4f1c20e8d664349b61f85c5f458373f32485e	## **Threat and Error Matrix**
+N08-S032	285	288	bba7bd6542ef816d8da7170ba13531efc733fde091d7511f07c28948b07aa75c	## **Automated Test Matrix and Separately Gated Physical Tests**
+N08-S033	289	305	1a11c8c6ad86133da2cc7849af5651b8efee28b2fc72ebe0576761a2569820b9	### **Automated CI Test Matrix (Browser, API, Crypto, Accessibility, Security)**
+N08-S034	306	317	1769ba1dbf0e626a83ce5c32eaf7d9081bf967b7cc0cae98c487af675c86218e	### **Separately Gated Physical Hardware-in-the-Loop (HIL) Tests (Lab Only — Currently Blocked)**
+N08-S035	318	322	b0a232e66e786ed1fd2c07919c52417d809d62528d9515e8c6245d110d72eec7	## **Phased Improvement Plan (Delivering Value Before the Installer Unlocks)**
+N08-S036	323	330	5f960a72bf2f201bb7a171576dcc94358aaab1db87a0e9334831d6f9bab5f33c	### **Detailed Milestone Sequencing**
+N08-S037	331	348	60de185d906cf6d0c4e1244e4a50002949c69d946281a3b6c5148f81dc38d0bc	## **Proposed Active-Memory Updates (Read-Only Advisory)**
+N08-S038	349	359	cce51aa5101c5061a7b8b7e26264ec7f4b3c2625e16a3401b6dd98e41babdfea	## **Unresolved Questions and What Would Settle Them**
+N08-S039	360	401	0da50de1862ce2e7681192d085e9bf7c6cf57d9d109ef45b395af4f01b213f76	## **Source Bibliography**
+N08-S040	402	525	1d7f9f2d61ae1efdd1a318522dd7f5e4b0f8f61d9708c9e29a9912d11a814c0b	#### **Works cited**

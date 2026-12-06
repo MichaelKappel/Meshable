@@ -2,4 +2,8 @@
 record: dualmesh.system-profile
 review_state: inspected; human review pending
 
-Local Linux staging with GCC/CMake, Python and Node. No exported IDF, idf.py, Arduino CLI, Xtensa compiler or Docker/Podman; both compile commands blocked before compiler invocation; GitHub DNS lookup failed. No authorized external build machine, Git repository metadata, live hosting or physical device access. Browser unchanged and not rerun after earlier policy blocker. Recheck environment on pickup. [Countdown validation](../docs/long-term-memory/reports/countdown-runtime-proof.md#validation).
+Local Linux staging with GCC/CMake, Python and Node. No exported IDF, idf.py, Arduino CLI, Xtensa compiler or Docker/Podman; both compile commands blocked before compiler invocation; No authorized external build machine, remote repository verification, live hosting or physical device access. Official SDK public release metadata checked in predecessor; not downloaded. Native and Arduino commands reattempted locally and blocked. Current browser attempt blocked by administrator policy. Recheck environment on pickup. [Current validation](../docs/long-term-memory/reports/fixed-text-tail-proof.md#validation).
+
+Host simulator only: experimental authenticated public profile fixture vault; no native crypto linkage, identity or hardware authorization. [Public fixture vault milestone](../docs/long-term-memory/reports/public-fixture-vault-workflow-proof.md#implemented-contract).
+
+Linux host public MeshCore group codec and local scheduler use installed OpenSSL, no target crypto linkage or RF. [MeshCore group and local scheduler milestone](../docs/long-term-memory/reports/mc-group-scheduler-proof.md#implemented-contract).

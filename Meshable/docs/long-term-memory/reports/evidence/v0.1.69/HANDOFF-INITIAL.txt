@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/tmp/mesh69.jaZYN0/Meshable/tools/verify_handoff.py", line 165, in <module>
+    verify()
+    ~~~~~~^^
+  File "/tmp/mesh69.jaZYN0/Meshable/tools/verify_handoff.py", line 92, in verify
+    verify_current_versions(ROOT)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/tmp/mesh69.jaZYN0/Meshable/tools/verify_handoff.py", line 65, in verify_current_versions
+    require(version in content and versions == ({version} - {portal_version, '3.3.0', '5.5.6'}), f'Stale active version in {name}: {versions}; expected {version}')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/mesh69.jaZYN0/Meshable/tools/verify_handoff.py", line 14, in require
+    raise ValueError(detail)
+ValueError: Stale active version in next-recursive-prompt: {'0.1.69', '1.19.0'}; expected 0.1.69

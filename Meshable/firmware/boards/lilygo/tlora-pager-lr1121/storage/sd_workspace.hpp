@@ -1,5 +1,6 @@
 #pragma once
 #include "sd_settings.hpp"
+#include <cstring>
 #include "../app/workspace.hpp"
 namespace meshable::pager_storage {
 // Fixed canonical wire format, independent of C++ padding/ABI. No auto restore to TX.
@@ -23,22 +24,42 @@ inline void workspace_put_word(WorkspaceRecord& r,std::size_t p,std::uint32_t v)
 inline std::uint32_t workspace_crc(const WorkspaceRecord& r)noexcept{
     std::uint32_t c=0xffffffffu;for(std::size_t i=0;i<r.size()-4;++i){c^=r[i];for(unsigned b=0;b<8;++b)c=(c>>1)^((c&1u)?0xedb88320u:0u);}return ~c;
 }
-inline void field_write(WorkspaceRecord& r,std::size_t& p,std::size_t max,std::string_view s)noexcept{
-    r[p++]=static_cast<std::uint8_t>(s.size());for(std::size_t i=0;i<s.size();++i)r[p+i]=static_cast<std::uint8_t>(s[i]);p+=max;
+// Field helpers operate only on the payload, never the trailing CRC. Use
+// subtraction after checking the cursor to avoid wraparound on invalid offsets.
+inline bool field_fits(std::size_t p,std::size_t max)noexcept{
+    constexpr auto end=workspace_size-4;
+    return p<end&&max<=UINT8_MAX&&max<=end-p-1;
+}
+inline bool field_write(WorkspaceRecord& r,std::size_t& p,std::size_t max,std::string_view s)noexcept{
+    if(!field_fits(p,max)||s.size()>max||s.find('\0')!=std::string_view::npos)return false;
+    // Copy first so a source view into this record may overlap the destination.
+    if(!s.empty())std::memmove(r.data()+p+1,s.data(),s.size());
+    r[p]=static_cast<std::uint8_t>(s.size());
+    for(std::size_t i=s.size();i<max;++i)r[p+1+i]=0;
+    p+=1+max;return true;
 }
 inline bool field_read(const WorkspaceRecord& r,std::size_t& p,std::size_t max,std::string_view& s)noexcept{
-    const auto n=r[p++];if(n>max)return false;
-    for(std::size_t i=0;i<max;++i)if((i<n&&r[p+i]==0)||(i>=n&&r[p+i]!=0))return false;
-    s={reinterpret_cast<const char*>(r.data()+p),n};p+=max;return true;
+    if(!field_fits(p,max))return false;
+    const auto n=r[p];if(n>max)return false;
+    for(std::size_t i=0;i<max;++i)if((i<n&&r[p+1+i]==0)||(i>=n&&r[p+1+i]!=0))return false;
+    s={reinterpret_cast<const char*>(r.data()+p+1),n};p+=1+max;return true;
 }
-inline bool zero_range(const WorkspaceRecord& r,std::size_t p,std::size_t n)noexcept{for(std::size_t i=0;i<n;++i)if(r[p+i])return false;return true;}
-inline void encode_workspace(const Workspace& w,std::uint32_t generation,WorkspaceRecord& r)noexcept{
+inline bool zero_range(const WorkspaceRecord& r,std::size_t p,std::size_t n)noexcept{
+    if(p>r.size()-4||n>r.size()-4-p)return false;
+    for(std::size_t i=0;i<n;++i)if(r[p+i])return false;
+    return true;
+}
+inline bool encode_workspace(const Workspace& w,std::uint32_t generation,WorkspaceRecord& r)noexcept{
+    if(!generation||w.history_size()>pager_app::history_capacity||w.contact_size()>pager_app::contact_capacity)return false;
     r.fill(0);r[0]='M';r[1]='S';r[2]='W';r[3]=1;r[4]=w.recording();r[5]=static_cast<std::uint8_t>(w.history_size());r[6]=static_cast<std::uint8_t>(w.contact_size());r[7]=w.draft().has_value();workspace_put_word(r,8,generation);
     std::size_t p=16;
-    for(std::size_t i=0;i<pager_app::history_capacity;++i){if(auto e=w.history(i)){r[p++]=static_cast<std::uint8_t>(e->kind);r[p++]=static_cast<std::uint8_t>(e->network);field_write(r,p,80,e->peer.view());field_write(r,p,160,e->body.view());}else p+=history_wire;}
-    for(std::size_t i=0;i<pager_app::contact_capacity;++i){if(auto e=w.contact(i)){r[p++]=static_cast<std::uint8_t>(e->network);field_write(r,p,80,e->peer.view());field_write(r,p,32,e->label.view());}else p+=contact_wire;}
-    if(w.draft()){auto& d=*w.draft();r[p++]=static_cast<std::uint8_t>(d.network);field_write(r,p,80,d.peer.view());field_write(r,p,160,d.body.view());}else p+=draft_wire;
-    workspace_put_word(r,p,workspace_crc(r));
+    for(std::size_t i=0;i<pager_app::history_capacity;++i){if(auto e=w.history(i)){r[p++]=static_cast<std::uint8_t>(e->kind);r[p++]=static_cast<std::uint8_t>(e->network);if(!pager_app::valid_history_kind(e->kind)||!dualmesh::valid_network(e->network)||!e->peer.valid_nonempty()||!e->body.valid_nonempty()||!field_write(r,p,80,e->peer.view())||!field_write(r,p,160,e->body.view()))return false;}else p+=history_wire;}
+    for(std::size_t i=0;i<pager_app::contact_capacity;++i){if(auto e=w.contact(i)){r[p++]=static_cast<std::uint8_t>(e->network);if(!dualmesh::valid_network(e->network)||!e->peer.valid_nonempty()||!e->label.valid_nonempty()||!pager_app::workspace_printable(e->peer.view())||!pager_app::workspace_printable(e->label.view()))return false;
+        // Decoder rejects duplicate network-qualified contact identities.
+        for(std::size_t j=0;j<i;++j){const auto previous=w.contact(j);if(previous->network==e->network&&previous->peer.view()==e->peer.view())return false;}
+        if(!field_write(r,p,80,e->peer.view())||!field_write(r,p,32,e->label.view()))return false;}else p+=contact_wire;}
+    if(w.draft()){auto& d=*w.draft();r[p++]=static_cast<std::uint8_t>(d.network);if(!dualmesh::valid_network(d.network)||d.peer.length>dualmesh::max_address||d.body.length>dualmesh::max_text||!pager_app::workspace_printable(d.peer.view())||!pager_app::workspace_printable(d.body.view())||!field_write(r,p,80,d.peer.view())||!field_write(r,p,160,d.body.view()))return false;}else p+=draft_wire;
+    workspace_put_word(r,p,workspace_crc(r));return true;
 }
 // Scratch is deliberately caller-owned, to avoid multi-kilobyte stack use on ESP32.
 inline bool decode_workspace(const WorkspaceRecord& r,Workspace& scratch)noexcept{
@@ -79,9 +100,10 @@ private:
     bool save_locked(const Workspace& live)noexcept{
         const auto s=scan();if(s.uncertain||s.invalid||s.conflict||!observed_||!matches(s))return false;
         const auto generation=s.latest<0?0u:workspace_word(records_[s.latest],8);
-        if(s.latest>=0){encode_workspace(live,generation,buffer_);if(buffer_==records_[s.latest])return true;}
+        if(s.latest>=0){if(!encode_workspace(live,generation,buffer_))return false;if(buffer_==records_[s.latest])return true;}
         if(generation==UINT32_MAX)return false;
-        encode_workspace(live,generation+1,buffer_);const unsigned slot=s.latest==0?1:0;
+        if(!encode_workspace(live,generation+1,buffer_))return false;
+        const unsigned slot=s.latest==0?1:0;
         if(!io_.replace(slot,buffer_)||io_.read(slot,records_[slot])!=SlotState::ok||records_[slot]!=buffer_){io_.commit_uncertain();observed_=false;return false;}
         // Verify the complete final scan, not merely a generation/CRC pair.
         const auto final_scan=scan();
@@ -105,7 +127,7 @@ private:
         for(unsigned i=0;i<2;++i){baseline_states_[i]=s.states[i];if(s.states[i]==SlotState::ok)baseline_[i]=records_[i];else baseline_[i].fill(0);}
     }
     Scan scan()noexcept{
-        Scan s{};for(unsigned i=0;i<2;++i){auto state=io_.read(i,records_[i]);s.states[i]=state;if(state==SlotState::missing)continue;if(state==SlotState::unavailable){s.uncertain=true;continue;}if(state!=SlotState::ok||!decode_workspace(records_[i],scratch_)){s.invalid=true;continue;}
+        Scan s{};for(unsigned i=0;i<2;++i){auto state=io_.read(i,records_[i]);s.states[i]=state;if(state==SlotState::missing)continue;if(slot_read_uncertain(state)){s.uncertain=true;continue;}if(state!=SlotState::ok||!decode_workspace(records_[i],scratch_)){s.invalid=true;continue;}
             if(s.latest<0||workspace_word(records_[i],8)>workspace_word(records_[s.latest],8))s.latest=static_cast<int>(i);
             else if(workspace_word(records_[i],8)==workspace_word(records_[s.latest],8)&&records_[i]!=records_[s.latest])s.conflict=true;
         }return s;

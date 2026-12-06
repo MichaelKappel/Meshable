@@ -7,7 +7,9 @@
 namespace meshable::pager_app {
 // Flagship application controller; renderer and key mapper are separate.
 // Single caller; no dynamic allocation, hardware access or background threads.
-enum class Screen { home, networks, compose, review, inbox, power, diagnostics, settings, workspace, history, contacts, contact_edit, sd_initialize, outbox, countdown };
+enum class Screen { home, networks, compose, review, inbox, power, diagnostics, settings, workspace, history, contacts, contact_edit, sd_initialize, outbox, countdown, workspace_remove, draft_replace };
+enum class DraftSave { rejected, captured, review };
+enum class RemoveKind { contact, draft, history };
 enum class Field { destination, body };
 enum class ContactField { network, peer, label };
 enum class ContactEditError { none, incomplete, duplicate, changed, full, invalid };
@@ -31,14 +33,14 @@ public:
             messages_.pending(dualmesh::Network::meshtastic), messages_.pending(dualmesh::Network::meshcore), inbox_.pending(), inbox_.rejected(), messages_.last_attempt()};
     }
     bool open(Screen screen) noexcept {
-        if (draft_network_ || screen_==Screen::contact_edit || (screen != Screen::home && screen != Screen::networks &&
+        if (draft_network_ || (screen_==Screen::contact_edit || screen_==Screen::workspace_remove) || (screen != Screen::home && screen != Screen::networks &&
             screen != Screen::inbox && screen != Screen::power && screen != Screen::diagnostics && screen != Screen::settings && screen != Screen::workspace && screen != Screen::history && screen != Screen::contacts && screen != Screen::sd_initialize && screen != Screen::outbox && screen != Screen::countdown)) return false;
         screen_ = screen;
         outbox_selection_=0;outbox_review_=false;
         if(screen==Screen::outbox){dualmesh::Message m{};if(messages_.queued_at(0,m))outbox_selection_=m.id;}
         reset_inbox_view();
         if (screen==Screen::inbox) select_first_match();
-        history_query_={}; history_selection_=0;
+        history_query_={}; history_selection_=0; history_scope_network_.reset();history_scope_peer_={};history_saved_query_={};
         if(screen==Screen::history) select_first_history();
         return true;
     }
@@ -48,8 +50,15 @@ public:
     dualmesh::Error offline() noexcept {
         return screen_ == Screen::networks ? messages_.shutdown() : dualmesh::Error::invalid;
     }
+    std::uint64_t network_revision() const noexcept { return messages_.lifecycle_revision(); }
+    bool network_current(std::uint64_t revision) const noexcept { return messages_.matches_lifecycle(revision); }
+    // A reviewed logical action is independent of the underlying screen/editor.
+    dualmesh::Error reviewed_network(std::uint64_t revision, std::optional<dualmesh::Network> target) noexcept {
+        if (!network_current(revision)) return dualmesh::Error::invalid;
+        return target ? messages_.activate(*target) : messages_.shutdown();
+    }
     bool compose(dualmesh::Network network) noexcept {
-        if (draft_network_ || screen_==Screen::contact_edit || !dualmesh::valid_network(network)) return false;
+        if (draft_network_ || (screen_==Screen::contact_edit || screen_==Screen::workspace_remove) || !dualmesh::valid_network(network)) return false;
         reset_inbox_view();
         draft_network_ = network; destination_ = {}; text_ = {}; field_ = Field::destination; screen_ = Screen::compose; return true;
     }
@@ -124,11 +133,28 @@ public:
     }
     const Workspace* workspace()const noexcept{return workspace_;}
     bool archive_toggle()noexcept{if(!workspace_)return false;workspace_->set_recording(!workspace_->recording());return true;}
-    bool save_current_draft()noexcept{return workspace_&&capture_draft(*workspace_);}
+    DraftSave prepare_draft_save()noexcept{
+        if(!workspace_||!draft_network_||(screen_!=Screen::compose&&screen_!=Screen::review))return DraftSave::rejected;
+        if(const auto& old=workspace_->draft();old&&(old->network!=*draft_network_||old->peer.view()!=destination()||old->body.view()!=text())){
+            if(!workspace_->matches_revision(workspace_->revision()))return DraftSave::rejected;
+            draft_replace_revision_=workspace_->revision();draft_replace_return_=screen_;screen_=Screen::draft_replace;
+            return DraftSave::review;
+        }
+        return capture_draft(*workspace_)?DraftSave::captured:DraftSave::rejected;
+    }
+    bool draft_replace_current()const noexcept{return screen_==Screen::draft_replace&&workspace_&&workspace_->matches_revision(draft_replace_revision_);}
+    bool cancel_draft_replace()noexcept{
+        if(screen_!=Screen::draft_replace)return false;
+        screen_=draft_replace_return_;draft_replace_revision_=0;return true;
+    }
+    bool confirm_draft_replace()noexcept{
+        if(!draft_replace_current()||!draft_network_||!workspace_->save_draft(*draft_network_,destination(),text()))return false;
+        return cancel_draft_replace();
+    }
     bool reopen_saved_draft()noexcept{return workspace_&&restore_draft(*workspace_);}
     bool compose_contact(std::size_t i)noexcept{
         if(screen_!=Screen::contacts||!workspace_)return false;
-        const auto* c=workspace_->contact(i);return c&&compose(c->network)&&set_destination(c->peer.view())&&focus(Field::body);
+        const auto* c=workspace_->contact(i);return c&&c->peer.valid_nonempty()&&printable(c->peer.view())&&compose(c->network)&&set_destination(c->peer.view())&&focus(Field::body);
     }
     // Creation never overwrites an exact network/address. Rename retains it.
     bool begin_contact_edit(std::size_t i)noexcept {
@@ -178,15 +204,49 @@ public:
         return cancel_contact_edit();
     }
     bool capture_draft(Workspace& store)const noexcept {
-        if(!draft_network_)return false;
+        if(!draft_network_||(screen_!=Screen::compose&&screen_!=Screen::review))return false;
         return store.save_draft(*draft_network_,destination(),text());
     }
     bool restore_draft(const Workspace& store)noexcept {
         if(draft_network_||!store.draft())return false;
         const auto& d=*store.draft();
         // Restore editor only, never review or queue.
+        if(d.peer.length>dualmesh::max_address||d.body.length>dualmesh::max_text||!printable(d.peer.view())||!printable(d.body.view()))return false;
         if(!compose(d.network))return false;
-        destination_=d.peer;text_=d.body;return true;
+        // Copy only validated logical bytes, not raw unused storage.
+        if(!d.peer.view().empty())(void)destination_.assign(d.peer.view());
+        if(!d.body.view().empty())(void)text_.assign(d.body.view());
+        return true;
+    }
+    // Local RAM deletion only, never a disk erase or RF retract. A review
+    // binds the live workspace revision; any intervening mutation/reload cancels.
+    bool begin_remove(RemoveKind kind,std::size_t index=0)noexcept{
+        if(!workspace_||draft_network_||!workspace_->matches_revision(workspace_->revision()))return false;
+        if(kind==RemoveKind::contact){
+            if(screen_!=Screen::contacts)return false;
+            const auto* c=workspace_->contact(index);if(!c)return false;remove_contact_=*c;
+        }else if(kind==RemoveKind::draft){if(screen_!=Screen::workspace||!workspace_->draft())return false;}
+        else if(kind==RemoveKind::history){if(screen_!=Screen::history||!workspace_->history_size())return false;}
+        else return false;
+        remove_kind_=kind;remove_revision_=workspace_->revision();remove_count_=workspace_->history_size();
+        remove_return_=screen_;screen_=Screen::workspace_remove;return true;
+    }
+    RemoveKind remove_kind()const noexcept{return remove_kind_;}
+    const Contact& remove_contact()const noexcept{return remove_contact_;}
+    std::size_t remove_count()const noexcept{return remove_count_;}
+    bool remove_current()const noexcept{return screen_==Screen::workspace_remove&&workspace_&&workspace_->matches_revision(remove_revision_);}
+    bool cancel_remove()noexcept{
+        if(screen_!=Screen::workspace_remove)return false;
+        screen_=remove_return_;remove_contact_={};remove_revision_=0;remove_count_=0;return true;
+    }
+    bool confirm_remove()noexcept{
+        if(!remove_current())return false;
+        bool ok=true;
+        if(remove_kind_==RemoveKind::contact)ok=workspace_->remove_contact(remove_contact_.network,remove_contact_.peer.view());
+        else if(remove_kind_==RemoveKind::draft)workspace_->clear_draft();
+        else if(remove_kind_==RemoveKind::history)workspace_->clear_history();
+        else return false;
+        (void)cancel_remove();if(screen_==Screen::history)select_first_history();return ok;
     }
     ArchiveResult archive_received(dualmesh::Network n,std::string_view sender,std::string_view body)noexcept {
         if(!workspace_)return ArchiveResult::unavailable;
@@ -276,7 +336,7 @@ public:
     }
     std::string_view history_query()const noexcept{return history_query_.view();}
     const HistoryEntry* read_history()const noexcept {
-        if(screen_!=Screen::history||!workspace_)return nullptr;
+        if(screen_!=Screen::history||!workspace_||!workspace_->matches_revision(history_selection_revision_))return nullptr;
         const auto* e=workspace_->history(history_selection_);
         return e&&history_matches(*e)?e:nullptr;
     }
@@ -296,11 +356,28 @@ public:
         std::array<std::size_t,history_capacity> indices{};
         std::size_t count=0,selected=history_capacity;
         for(std::size_t i=0;i<workspace_->history_size();++i)if(history_matches(*workspace_->history(i))){
-            if(i==history_selection_)selected=count;
+            if(i==history_selection_&&workspace_->matches_revision(history_selection_revision_))selected=count;
             indices[count++]=i;
         }
         if(!count){history_selection_=history_capacity;return false;}
-        history_selection_=indices[selected>=count?(forward?0:count-1):(forward?(selected+1)%count:(selected+count-1)%count)];return true;
+        history_selection_=indices[selected>=count?(forward?0:count-1):(forward?(selected+1)%count:(selected+count-1)%count)];history_selection_revision_=workspace_->revision();return true;
+    }
+    bool history_scope()const noexcept{return history_scope_network_.has_value();}
+    std::optional<dualmesh::Network> history_scope_network()const noexcept{return history_scope_network_;}
+    std::string_view history_scope_peer()const noexcept{return history_scope_peer_.view();}
+    bool enter_history_scope()noexcept{
+        const auto* e=read_history();if(!e||history_scope())return false;
+        history_scope_network_=e->network;history_scope_peer_=e->peer;history_saved_query_=history_query_;history_query_={};return true;
+    }
+    bool leave_history_scope()noexcept{
+        if(screen_!=Screen::history||!history_scope())return false;
+        history_scope_network_.reset();history_scope_peer_={};history_query_=history_saved_query_;history_saved_query_={};select_first_history();return true;
+    }
+    bool reply_history()noexcept{
+        const auto* e=read_history();
+        if(!e||e->kind!=HistoryKind::received||!e->peer.valid_nonempty()||!printable(e->peer.view()))return false;
+        // New empty draft to the recorded network/address, not a replay.
+        return compose(e->network)&&set_destination(e->peer.view())&&focus(Field::body);
     }
     bool reply_inbox() noexcept {
         dualmesh::IncomingMessage msg{};
@@ -327,11 +404,13 @@ private:
         inbox_query_={}; inbox_selection_=0; scope_network_.reset(); scope_sender_={}; saved_query_={}; saved_selection_=0;
     }
     bool history_matches(const HistoryEntry& e)const noexcept {
+        if(history_scope_network_&&(e.network!=*history_scope_network_||e.peer.view()!=history_scope_peer_.view()))return false;
         const auto q=history_query();
         return contains(e.peer.view(),q)||contains(e.body.view(),q)||contains(e.network==dualmesh::Network::meshcore?"MeshCore":"Meshtastic",q);
     }
     void select_first_history()noexcept {
         history_selection_=history_capacity;
+        if(workspace_)history_selection_revision_=workspace_->revision();
         if(workspace_)for(std::size_t i=0;i<workspace_->history_size();++i)if(history_matches(*workspace_->history(i))){history_selection_=i;break;}
     }
     bool matches(const dualmesh::IncomingMessage& msg) const noexcept {
@@ -345,11 +424,11 @@ private:
         for(std::size_t i=0;inbox_.at(i,msg);++i) if(matches(msg)){inbox_selection_=msg.local_id;break;}
     }
     template<std::size_t N> static bool append(dualmesh::FixedText<N>& field, char c) noexcept {
-        if (field.length == N) return false;
+        if (field.length >= N) return false;
         field.bytes[field.length++] = c; return true;
     }
     template<std::size_t N> static bool erase_last(dualmesh::FixedText<N>& field) noexcept {
-        if (!field.length) return false;
+        if (!field.length || field.length>N) return false;
         field.bytes[--field.length] = 0; return true;
     }
     static bool printable(std::string_view text) noexcept {
@@ -370,6 +449,17 @@ private:
     dualmesh::FixedText<32> saved_query_{}, history_query_{};
     std::uint32_t saved_selection_{};
     std::size_t history_selection_{history_capacity};
+    std::uint64_t history_selection_revision_{};
+    std::optional<dualmesh::Network> history_scope_network_{};
+    dualmesh::FixedText<dualmesh::max_address> history_scope_peer_{};
+    dualmesh::FixedText<32> history_saved_query_{};
+    std::uint64_t draft_replace_revision_{};
+    Screen draft_replace_return_{Screen::compose};
+    RemoveKind remove_kind_{RemoveKind::contact};
+    Contact remove_contact_{};
+    Screen remove_return_{Screen::workspace};
+    std::uint64_t remove_revision_{};
+    std::size_t remove_count_{};
     Contact contact_edit_{};
     std::optional<Contact> contact_original_;
     ContactField contact_field_{ContactField::network};

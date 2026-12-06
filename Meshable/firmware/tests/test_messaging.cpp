@@ -18,11 +18,71 @@ public:
     Network network() const noexcept override{return n;}
     bool start() noexcept override{CHECK(owners==0);++starts;if(fail_start && !partial_start)return false;running=true;++owners;return !fail_start;}
     bool stop() noexcept override{++stops;if(fail_stop)return false;if(running){running=false;--owners;}return true;}
-    ServiceState service(DecodedMessage&) noexcept override {return ServiceState::idle;} // synthetic adapter
+    ServiceState next_service{ServiceState::idle}; DecodedMessage next_decoded{};
+    ServiceState service(DecodedMessage& d) noexcept override {d=next_decoded;return next_service;} // synthetic adapter
     Error submit(const Message& m) noexcept override{CHECK(running && m.network==n);++sends;last_id=m.id;if(next_submit!=Error::none){auto e=next_submit;next_submit=Error::none;return e;}return fail_send?Error::transport:Error::none;}
 };
 int main(){
+    // All accepted lengths canonicalize the complete tail, including aliased views.
+    FixedText<max_text> field{};
+    for(std::size_t n=1;n<=max_text;++n){
+        CHECK(field.assign(std::string(max_text,'x')));
+        CHECK(field.assign(field.view().substr(max_text-n)));
+        CHECK(field.length==n && field.view()==std::string(n,'x'));
+        for(std::size_t i=n;i<max_text;++i) CHECK(field.bytes[i]==0);
+    }
+    CHECK(field.assign("longer label"));
+    CHECK(field.assign(field.view().substr(7)) && field.view()=="label");
+    const auto snapshot=field;
+    CHECK(!field.assign("") && !field.assign(std::string(max_text+1,'a')) && !field.assign(std::string("a\0b",3)));
+    CHECK(field.length==snapshot.length && field.bytes==snapshot.bytes);
+    // Malformed raw metadata must not create an out-of-bounds view.
+    for (auto bad : {max_text+1, static_cast<std::size_t>(-1)}) {
+        field.length=bad;
+        CHECK(field.view().empty() && !field.valid_nonempty());
+    }
+    field.length=0; CHECK(field.view().empty() && !field.valid_nonempty());
+    CHECK(field.assign(std::string(max_text,'x')) && field.valid_nonempty());
+    for (std::size_t i=0;i<max_text;++i) {
+        field.bytes[i]=0; CHECK(!field.valid_nonempty()); field.bytes[i]='x';
+    }
     int owners=0; Fake mt(Network::meshtastic,owners),mc(Network::meshcore,owners);
+    {
+        MessagingService s(mt,mc); CHECK(s.activate(Network::meshcore)==Error::none);
+        mc.next_decoded.sender.bytes.fill('s'); mc.next_decoded.sender.length=1;
+        mc.next_decoded.text.bytes.fill('t'); mc.next_decoded.text.length=2;
+        mc.next_service=ServiceState::received;
+        Network source=Network::meshtastic; DecodedMessage d{};
+        CHECK(s.service_active(source,d)==ServiceState::received && source==Network::meshcore);
+        CHECK(d.sender.view()=="s" && d.text.view()=="tt");
+        for(std::size_t i=1;i<max_address;++i) CHECK(d.sender.bytes[i]==0);
+        for(std::size_t i=2;i<max_text;++i) CHECK(d.text.bytes[i]==0);
+        mc.next_service=ServiceState::idle;
+        CHECK(s.shutdown()==Error::none);
+    }
+    // Every malformed sender/body position faults and leaves caller outputs intact.
+    for (bool sender : {false,true}) {
+        const auto cap=sender?max_address:max_text;
+        for (std::size_t which=0;which<cap+3;++which) {
+            MessagingService s(mt,mc);
+            CHECK(s.activate(Network::meshcore)==Error::none);
+            mc.next_decoded.sender.assign(std::string(max_address,'a'));
+            mc.next_decoded.text.assign(std::string(max_text,'b'));
+            auto corrupt=[&](auto& f){
+                if(which<cap) f.bytes[which]=0;
+                else f.length=which==cap?0:which==cap+1?cap+1:static_cast<std::size_t>(-1);
+            };
+            if(sender) corrupt(mc.next_decoded.sender); else corrupt(mc.next_decoded.text);
+            mc.next_service=ServiceState::received;
+            Network source=Network::meshtastic; DecodedMessage d{};
+            CHECK(d.sender.assign("unchanged") && d.text.assign("previous"));
+            const auto before=mc.uncertainties;
+            CHECK(s.service_active(source,d)==ServiceState::fault);
+            CHECK(source==Network::meshtastic && d.sender.view()=="unchanged" && d.text.view()=="previous");
+            CHECK(mc.uncertainties==before+1 && !s.online() && owners==0);
+        }
+    }
+    mc.next_service=ServiceState::idle;
     {
         MessagingService s(mt,mc); Outcome o{};
         CHECK(!s.pump(o)); CHECK(s.enqueue(Network::meshcore,"","hi").error==Error::invalid);

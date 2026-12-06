@@ -4,7 +4,7 @@ review_state: inspected; human review pending
 
 Accepted owner intent: Meshable/meshable.org, standalone Meshtastic + MeshCore, portable core with LR1121 first, minimal dependencies, Spaceship root WSGI and MySQL only when necessary, GitHub deferred, official-release-first installer (no required file upload). Source/website separation; preserve stable internal IDs. [Distribution](../docs/long-term-memory/decisions/distribution.md#package-boundaries).
 
-Implementation choices pending review: C++17/CMake, Python stdlib, static catalog, locked installer, compile-only Arduino 3.3.0 candidate, optional application/receipt outside source. Prior proof reports remain authoritative for their historical slices. Superseded: React/FastAPI/PostgreSQL/Docker and expansive frameworks. This update: full reports under docs; compact typed memory and safety-first stage gates. Full hardware coverage is owner-directed product scope; specific color UI, battery, backlight, BLE sleep, sensor and OTA implementation proposals remain subject to review. No upstream code/license or hardware claim. [Roadmap](../docs/long-term-memory/architecture/pager-roadmap.md#stage-gates); [conflict review](../docs/long-term-memory/research/pager-evidence-review.md#evidence-conflicts).
+Implementation choices pending review: C++17/CMake, Python stdlib, static catalog, locked installer, compile-only Arduino 3.3.0 candidate, optional application/receipt outside source. Prior proof reports remain authoritative for their historical slices. Superseded: React/FastAPI/PostgreSQL/Docker and expansive frameworks. Retain full reports under docs, compact typed memory and safety-first stage gates. Full hardware coverage is owner-directed product scope; specific color UI, battery, backlight, BLE sleep, sensor and OTA implementation proposals remain subject to review. No upstream code/license or hardware claim. [Roadmap](../docs/long-term-memory/architecture/pager-roadmap.md#stage-gates); [conflict review](../docs/long-term-memory/research/pager-evidence-review.md#evidence-conflicts).
 
 Charger candidate (review pending): 640 mA nominal charge-current configuration with charging inhibited, no physical transport, no watchdog changes. [Evidence and scope](../docs/long-term-memory/architecture/charger-bootstrap.md#evidence-and-scope).
 
@@ -84,3 +84,29 @@ Use net four valid quarter-steps returning to a caller-verified detent phase; re
 Use caller-supplied nonzero debounce and max-gap intervals, monotonic time and revision isolation; no guessed physical threshold or hold-to-power-off action. [Rotary pushbutton debounce proof](../docs/long-term-memory/reports/button-debounce-proof.md#implemented-contract)
 
 Reject legacy synthetic detents while raw encoder attached; retain pure quadrature model for exhaustive phase tests. [Rotary continuity proof](../docs/long-term-memory/reports/rotary-continuity-proof.md#implemented-contract)
+
+Preserve the existing record schema and separate history content from ASCII contact/draft input rules. [Workspace encode parity proof](../docs/long-term-memory/reports/workspace-encode-parity-proof.md#implemented-contract)
+
+Preserve journal schema and known corrupt-record salvage; classify unknown port status as uncertainty. [Slot-state uncertainty proof](../docs/long-term-memory/reports/slot-state-uncertainty-proof.md#implemented-contract)
+
+Preserve existing schema; expand only bounded host workspace lifecycle. Use exact network-qualified local contact removal, Cancel-first revision-bound reviews and blank RX replies. Save-request identity is a single-owner logical contract, not an async worker or disk lease. [Workspace lifecycle milestone](../docs/long-term-memory/reports/workspace-lifecycle-proof.md#implemented-contract)
+
+Accepted logical network/control-center milestone: preserve original editor, require explicit reviewed transitions, no automatic rollback after failed start or release. Direct Shell select/offline remain synthetic diagnostic interfaces, not physical authority. [Network controls milestone](../docs/long-term-memory/reports/network-controls-proof.md#implemented-contract).
+
+Accepted Linux simulator integration with shared mounted session, checked host VFS, cooperative backup exclusion and unavailable/dirty UI. Non-Linux retains existing stream surrogate, not silent runtime fallback. [Mounted host persistence workflow](../docs/long-term-memory/reports/mounted-directory-workflow-proof.md#implemented-contract)
+
+
+Advance actual protocol foundations via a conservative structural subset and offline fixtures before payload/crypto imports. Tagged source and documented layout verified, no upstream code copied or crypto dependency added. Keep native engines and interoperability pending. [Wire envelope and admission foundation](../docs/long-term-memory/reports/wire-envelope-proof.md#implemented-contract).
+
+Use project-owned explicit Meshtastic text and routing-result subset from tagged factual schema; retain strict no-publication boundary and optional local serializer oracle. No upstream dependency import or crypto decision. [Meshtastic plaintext Data milestone](../docs/long-term-memory/reports/mt-plaintext-data-proof.md#implemented-contract).
+
+Use external installed OpenSSL 3 Crypto only in Linux host fixture verification, no target linkage or upstream code import. No production dependency clearance; exact provider mismatch documented. [Legacy PKI fixture ingress milestone](../docs/long-term-memory/reports/mt-pki-fixture-ingress-proof.md#implemented-contract).
+
+Choose append-only fixture packet-ID log with no eviction, commit before staging; potential loss of publication after commit is intentional. Separate firmware and host simulator coverage metrics. [Persistent public fixture replay milestone](../docs/long-term-memory/reports/persistent-pki-fixture-replay-proof.md#implemented-contract).
+
+Experimental host-only AES-256-GCM/scrypt profile fixture uses existing provider; does not supersede selected production XChaCha20-Poly1305/Argon2id research design. Fail closed on corrupt peer; no automatic salvage or rollback claim. [Public fixture vault milestone](../docs/long-term-memory/reports/public-fixture-vault-workflow-proof.md#implemented-contract).
+
+Selected public group codec plus a connected exact-frame local scheduler to advance both network protocol foundations despite unavailable SDK/provider provenance; no real TX path. [MeshCore group and local scheduler milestone](../docs/long-term-memory/reports/mc-group-scheduler-proof.md#implemented-contract).
+
+## Invention and recursive engineering
+Owner-requested creative engineering method: [Invention and recursive engineering](../docs/long-term-memory/research/invention-and-recursive-engineering.md#operating-practice). Keep decision records with alternatives considered, assumptions, evidence, selected tradeoff and reversal conditions. Methodological direction is accepted; the suggested capability harness and other design seeds are proposals, not decisions to implement unconditionally.

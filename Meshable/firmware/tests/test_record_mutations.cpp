@@ -33,14 +33,14 @@ void exercise(const std::uint8_t* data,std::size_t size){
     for(unsigned i=0;i<count;++i)require(seed.add_history(HistoryKind::received,Network::meshcore,"peer","message"));
     require(seed.put_contact(Network::meshcore,"peer","label"));
     require(seed.save_draft(Network::meshtastic,"peer","draft"));
-    WorkspaceRecord r{},canonical{};encode_workspace(seed,1,r);
+    WorkspaceRecord r{},canonical{};require(encode_workspace(seed,1,r));
     for(std::size_t i=1;i+2<size;i+=3){
         const auto offset=(static_cast<unsigned>(data[i])*256+data[i+1])%r.size();r[offset]=data[i+2];
     }
     if(data[0]&2)repair(r);
     if(decode_workspace(r,scratch)){
         require(scratch.history_size()<=history_capacity&&scratch.contact_size()<=contact_capacity);
-        encode_workspace(scratch,workspace_word(r,8),canonical);
+        require(encode_workspace(scratch,workspace_word(r,8),canonical));
         require(r==canonical);
     }
 }

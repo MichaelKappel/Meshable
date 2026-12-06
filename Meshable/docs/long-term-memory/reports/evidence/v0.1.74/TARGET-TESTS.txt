@@ -1,0 +1,2 @@
+Public MeshCore group cross-API vector, 280 bit mutations, length bounds, path-independent replay and ledger exhaustion passed
+Exact owned frame, all four synthetic labels, one-shot charge, no retry, stale/cancel/expiry/rollback passed

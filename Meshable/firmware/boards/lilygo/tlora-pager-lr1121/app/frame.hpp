@@ -18,8 +18,27 @@ struct Frame {
             const auto c=static_cast<unsigned char>(text[i]);line[i]=c>=32&&c<=126?static_cast<char>(c):'?';
         }
     }
-    void wrap(std::size_t row, std::size_t limit, std::string_view text) noexcept {
-        while(limit-- && !text.empty() && row<rows){put(row++,text.substr(0,cols));text.remove_prefix(text.size()<cols?text.size():cols);}
+    // Prefer an ASCII space boundary only when all remaining bytes can still
+    // fit in the available rows. Preserve spaces and hard-split long tokens;
+    // sanitization remains in put(), and user text never controls focus.
+    // Return false for oversized input rather than silently claiming completeness.
+    bool wrap(std::size_t row, std::size_t limit, std::string_view text) noexcept {
+        if(row>=rows)return text.empty();
+        if(limit>rows-row)limit=rows-row;
+        const bool fits=text.size()<=limit*cols;
+        while(limit && !text.empty()){
+            auto take=text.size()<cols?text.size():cols;
+            if(fits && text.size()>cols && limit>1){
+                const auto capacity=(limit-1)*cols;
+                const auto minimum=text.size()>capacity?text.size()-capacity:1;
+                // Break after the space, keeping every byte in order.
+                for(auto i=take;i>=minimum;--i){
+                    if(text[i-1]==' '){take=i;break;}
+                }
+            }
+            put(row++,text.substr(0,take));text.remove_prefix(take);--limit;
+        }
+        return fits;
     }
 };
 inline const char* frame_network(dualmesh::Network n) noexcept {return n==dualmesh::Network::meshcore?"MeshCore":"Meshtastic";}
@@ -36,7 +55,30 @@ inline Frame make_frame(Shell& shell, const Controller& controls, pager_monitor:
     const auto status=shell.status();const auto power=shell.battery(now);char line[61]{};
     std::snprintf(line,sizeof(line),"meshable. | %s | %s",energy.mode==EnergyMode::saver?"ENERGY SAVER ON":"Energy Saver OFF",status.release_pending?"RADIO BLOCKED":status.active?frame_network(*status.active):"Offline");frame.put(0,line);
     char battery[12]="unknown";if(power.battery)std::snprintf(battery,sizeof(battery),"%u%%",unsigned(power.battery->percent));
-    std::snprintf(line,sizeof(line),"Battery %s | MT:%zu MC:%zu In:%zu%s",battery,status.meshtastic_pending,status.meshcore_pending,status.inbox_pending,energy.message_sound?"":" | MUTE");if(status.inbox_rejected){std::snprintf(line,sizeof(line),"Bat %s MT:%zu MC:%zu In:%zu Miss:%lu%s",battery,status.meshtastic_pending,status.meshcore_pending,status.inbox_pending,static_cast<unsigned long>(status.inbox_rejected),energy.message_sound?"":" MUTE");}frame.put(1,line);
+    std::snprintf(line,sizeof(line),"Battery %s | MT:%zu MC:%zu In:%zu%s",battery,status.meshtastic_pending,status.meshcore_pending,status.inbox_pending,controls.settings().value().mute?" | MUTE":energy.message_sound?"":" | VOL 0");if(status.inbox_rejected){std::snprintf(line,sizeof(line),"Bat %s MT:%zu MC:%zu In:%zu Miss:%lu%s",battery,status.meshtastic_pending,status.meshcore_pending,status.inbox_pending,static_cast<unsigned long>(status.inbox_rejected),controls.settings().value().mute?" MUTE":energy.message_sound?"":" VOL 0");}frame.put(1,line);
+    const auto network_result=controls.network_action_result();
+    const char* result=network_result==NetworkActionResult::applied?"Network action applied (not RF proof)":network_result==NetworkActionResult::cancelled?"Network review cancelled":network_result==NetworkActionResult::stale?"Network changed; review again":network_result==NetworkActionResult::blocked?"Network action blocked; inspect status":"";
+    if(controls.overlay()==Overlay::network_review){
+        const auto& review=*controls.network_review();
+        frame.put(2,"Network transition review | One active network");
+        std::snprintf(line,sizeof(line),"Target: %s",review.target?frame_network(*review.target):"Offline / recover release");frame.put(3,line);
+        frame.put(4,controls.network_review_current()?"Queued items stay on original networks":"Stale review; cannot apply");
+        frame.put(5,"Switch pauses previous network reception");
+        frame.put(6,"Target queue may submit on subsequent ticks");
+        frame.put(7,"No automatic bridging or delivery promise");
+        frame.put(8,"Cancel (safe)",controls.overlay_focus()==0);
+        frame.put(9,"Apply network action",controls.overlay_focus()==1);
+        frame.put(10,"Wheel: choice | Select: apply/cancel | Back: cancel");
+        return frame;
+    }
+    if(controls.overlay()==Overlay::controls){
+        frame.put(2,"Control Center | Logical controls only");
+        const char* items[]={energy.mode==EnergyMode::saver?"Energy Saver: ON (toggle)":"Energy Saver: OFF (toggle)",controls.settings().value().mute?"Explicit mute: ON (toggle)":"Explicit mute: OFF (toggle)","Review Meshtastic","Review MeshCore","Review Offline / Recover","Screen off (RX/timers continue)","Close (return to previous screen)"};
+        for(std::size_t i=0;i<7;++i){std::snprintf(line,sizeof(line),"%c %s",controls.overlay_focus()==i?'>':' ',items[i]);frame.put(3+i,line,controls.overlay_focus()==i);}
+        frame.put(10,result);frame.put(11,"Saver and mute independent | Back: close");
+        if(alert_failures||tone_failures)frame.put(12,"Audio failures recorded; see Diagnostics");
+        return frame;
+    }
     switch(status.screen){
         case Screen::home: {
             const char* const items[]={"Networks","Compose Meshtastic","Compose MeshCore","Inbox","Power","Diagnostics","Settings","SD workspace",controls.countdown().state()==CountdownState::expired?"Timer: EXPIRED":controls.countdown().state()==CountdownState::running||controls.countdown().state()==CountdownState::starting?"Timer: active":controls.countdown().state()==CountdownState::clock_fault?"Timer: clock fault":"Countdown timer",energy.mode==EnergyMode::saver?"Energy Saver: ON (select to disable)":"Energy Saver: OFF (select to enable)"};
@@ -63,13 +105,15 @@ inline Frame make_frame(Shell& shell, const Controller& controls, pager_monitor:
             frame.put(8,"Screen off / Saver do not stop the timer");
             frame.put(9,"Mute independent | No restart recovery");break;}
         case Screen::networks: {
-            constexpr const char* items[]={"Meshtastic","MeshCore","Offline / Recover","Queued outbox"};
-            for(std::size_t i=0;i<network_items;++i){std::snprintf(line,sizeof(line),"%c %s",controls.focus_index()==i?'>':' ',items[i]);frame.put(3+i,line,controls.focus_index()==i);}break;}
-        case Screen::compose:case Screen::review:
-            std::snprintf(line,sizeof(line),"%s | %s",status.screen==Screen::review?"Review before queueing":"Compose",shell.draft_network()?frame_network(*shell.draft_network()):"Unknown");frame.put(2,line);
-            frame.put(3,shell.field()==Field::destination&&status.screen==Screen::compose?"> Destination":"Destination",shell.field()==Field::destination&&status.screen==Screen::compose);frame.wrap(4,2,shell.destination());
-            frame.put(6,shell.field()==Field::body&&status.screen==Screen::compose?"> Message":"Message",shell.field()==Field::body&&status.screen==Screen::compose);frame.wrap(7,3,shell.text());
-            frame.put(10,status.screen==Screen::review?"Confirm queues only; Back edits":"Select changes field / reviews");break;
+            constexpr const char* items[]={"Meshtastic","MeshCore","Offline / Recover","Queued outbox","Control Center"};
+            for(std::size_t i=0;i<network_items;++i){std::snprintf(line,sizeof(line),"%c %s",controls.focus_index()==i?'>':' ',items[i]);frame.put(3+i,line,controls.focus_index()==i);}frame.put(8,"Select opens review; one active network only");frame.put(9,result);break;}
+        case Screen::compose:case Screen::review:{
+            std::snprintf(line,sizeof(line),"%s | %s | Wire limit unknown",status.screen==Screen::review?"Review before queueing":"Compose",shell.draft_network()?frame_network(*shell.draft_network()):"Unknown");frame.put(2,line);
+            const bool destination_focus=shell.field()==Field::destination&&status.screen==Screen::compose;
+            const bool body_focus=shell.field()==Field::body&&status.screen==Screen::compose;
+            std::snprintf(line,sizeof(line),"%sDestination (%zu/%zu bytes RAM)",destination_focus?"> ":"",shell.destination().size(),dualmesh::max_address);frame.put(3,line,destination_focus);frame.wrap(4,2,shell.destination());
+            std::snprintf(line,sizeof(line),"%sMessage (%zu/%zu bytes RAM)",body_focus?"> ":"",shell.text().size(),dualmesh::max_text);frame.put(6,line,body_focus);frame.wrap(7,3,shell.text());
+            frame.put(10,status.screen==Screen::review?"Confirm queues only; Back edits":"Select changes field / reviews");break;}
         case Screen::outbox:{
             dualmesh::Message msg{};const auto count=status.meshtastic_pending+status.meshcore_pending;
             std::snprintf(line,sizeof(line),"Queued outbox | %zu/%zu | RAM only",shell.outbox_position(),count);frame.put(2,line);
@@ -115,7 +159,7 @@ inline Frame make_frame(Shell& shell, const Controller& controls, pager_monitor:
                 case SettingsStatus::saved:state="Saved and read back";break;case SettingsStatus::unavailable:state="Storage unavailable";break;
                 case SettingsStatus::missing:state="No saved SD settings";break;case SettingsStatus::invalid:state="Invalid stored settings";break;case SettingsStatus::failed:state="Save failed; live values retained";break;
                 default:break;
-            }frame.put(9,state);frame.put(10,"Saver never changes mute or preferred volume");break;}
+            }frame.put(9,state);frame.put(10,controls.settings().changes_pending()?"RAM changes; explicit SD save required":"Saver never changes mute or preferred volume");break;}
         case Screen::workspace:{
             const auto* w=shell.workspace();frame.put(2,"SD workspace | plaintext; keep card private");
             if(!w){frame.put(3,"Workspace unavailable");break;}
@@ -126,7 +170,7 @@ inline Frame make_frame(Shell& shell, const Controller& controls, pager_monitor:
                 case WorkspaceStatus::recovered:state="Recovered; writes locked";break;case WorkspaceStatus::invalid:state="Invalid; writes locked";break;
                 case WorkspaceStatus::requested:state="Save requested";break;case WorkspaceStatus::saved:state="Last save read back";break;
                 case WorkspaceStatus::failed:state="Save failed; RAM retained";break;default:break;}
-            frame.put(9,state);std::snprintf(line,sizeof(line),"History %zu/%zu | Contacts %zu/%zu | Draft %s",w->history_size(),history_capacity,w->contact_size(),contact_capacity,w->draft()?"yes":"no");frame.put(10,controls.contact_changes_pending()?"Contact changes in RAM; explicit SD save required":line);break;}
+            frame.put(9,state);std::snprintf(line,sizeof(line),"History %zu/%zu | Contacts %zu/%zu | Draft %s",w->history_size(),history_capacity,w->contact_size(),contact_capacity,w->draft()?"yes":"no");frame.put(10,controls.workspace_changes_pending()?"RAM changes; explicit SD save required":line);break;}
         case Screen::sd_initialize:
             frame.put(2,"Initialize SD | ERASES ALL CARD DATA");frame.put(3,"Back up files first. Back cancels.");
             if(!controls.initialization_armed()){frame.put(5,"Review canceled; return to workspace");break;}
@@ -135,16 +179,33 @@ inline Frame make_frame(Shell& shell, const Controller& controls, pager_monitor:
             frame.put(8,controls.initialization_requested()?"Request pending; physical formatter not enabled":"Requires verified exclusive media access");break;
         case Screen::history:{
             const auto* w=shell.workspace();const auto* entry=shell.read_history();
-            frame.put(2,"History | archived, not live inbox/outbox");
+            frame.put(2,shell.history_scope()?"History | sender/network scope (unverified)":"History | archived, not live inbox/outbox");
             std::snprintf(line,sizeof(line),"Find: %.*s",int(shell.history_query().size()),shell.history_query().data());frame.put(3,line);
-            if(!entry){frame.put(4,"No archived match; type or turn wheel");break;}
+            if(!entry){frame.put(4,"No selected match; type or turn wheel");if(shell.history_scope()){frame.put(5,frame_network(*shell.history_scope_network()));frame.wrap(6,2,shell.history_scope_peer());}frame.put(11,"Back: exit scope/view | Dismiss: review clear all");break;}
             std::snprintf(line,sizeof(line),"%zu/%zu | %s | %s",shell.history_position(),shell.history_matches_count(),frame_network(entry->network),entry->kind==HistoryKind::received?"RX":"Queued (not delivered)");frame.put(4,line);
-            frame.wrap(5,2,entry->peer.view());frame.wrap(7,3,entry->body.view());std::snprintf(line,sizeof(line),"Wheel browse | Type to filter | Losses: %lu",static_cast<unsigned long>(w->dropped()));frame.put(10,line);break;}
+            frame.wrap(5,2,entry->peer.view());frame.wrap(7,3,entry->body.view());std::snprintf(line,sizeof(line),"Wheel / Type filter | Confirm scope | Losses: %lu",static_cast<unsigned long>(w->dropped()));frame.put(10,line);frame.put(11,"RX: Select reply | Dismiss: review clear all");break;}
         case Screen::contacts:{
             const auto* w=shell.workspace();const auto* c=w?w->contact(controls.focus_index()):nullptr;
-            frame.put(2,"Contacts | network-qualified");if(controls.contact_changes_pending())frame.put(9,"RAM changes; explicit SD save required");if(!c){frame.put(3,w&&controls.focus_index()==w->contact_size()&&w->contact_size()<contact_capacity?"Add contact | Select to edit":"No selected contact");break;}
+            frame.put(2,"Contacts | network-qualified");if(controls.workspace_changes_pending())frame.put(9,"RAM changes; explicit SD save required");if(!c){frame.put(3,w&&controls.focus_index()==w->contact_size()&&w->contact_size()<contact_capacity?"Add contact | Select to edit":"No selected contact");break;}
             std::snprintf(line,sizeof(line),"%zu/%zu | %s",controls.focus_index()+1,w->contact_size(),frame_network(c->network));frame.put(3,line);
-            frame.wrap(4,2,c->label.view());frame.wrap(7,2,c->peer.view());frame.put(10,"Select compose | Confirm rename | Wheel browse");break;}
+            frame.wrap(4,2,c->label.view());frame.wrap(7,2,c->peer.view());frame.put(10,"Select compose | Confirm rename | Dismiss remove");break;}
+        case Screen::draft_replace:{
+            frame.put(2,"Replace existing saved draft? | RAM then SD save");
+            if(const auto* w=shell.workspace();w&&w->draft()){
+                const auto& d=*w->draft();frame.put(3,frame_network(d.network));frame.wrap(4,2,d.peer.view());
+                frame.put(6,"Old body preview (not complete):");frame.put(7,d.body.view());
+            }
+            frame.put(8,"Cancel (keep both drafts)",controls.focus_index()==0);
+            frame.put(9,shell.draft_replace_current()?"Replace and request SD save":"Data changed; cancel and reopen",controls.focus_index()==1);
+            frame.put(10,"No queueing; old disk slots may retain content");break;}
+        case Screen::workspace_remove:{
+            frame.put(2,"Remove local RAM data | Not secure erase");
+            if(shell.remove_kind()==RemoveKind::contact){const auto& c=shell.remove_contact();frame.put(3,frame_network(c.network));frame.wrap(4,2,c.label.view());frame.wrap(6,2,c.peer.view());}
+            else if(shell.remove_kind()==RemoveKind::draft)frame.put(3,"Remove saved draft from RAM only");
+            else{std::snprintf(line,sizeof(line),"Clear ALL %zu archived entries (not just matches)",shell.remove_count());frame.put(3,line);}
+            frame.put(8,"Cancel (safe)",controls.focus_index()==0);
+            frame.put(9,shell.remove_current()?"Remove from RAM":"Data changed; cancel and reopen",controls.focus_index()==1);
+            frame.put(10,"Explicit SD save needed; old slots may retain data");break;}
         case Screen::contact_edit:{
             const auto& c=shell.editing_contact();const auto f=shell.contact_field();
             frame.put(2,shell.renaming_contact()?"Rename local label | identity unverified":"Add contact | identity unverified");
@@ -166,7 +227,14 @@ inline Frame make_frame(Shell& shell, const Controller& controls, pager_monitor:
             if(status.last_tx_attempt&&status.last_tx_attempt->delivery==dualmesh::Delivery::uncertain)frame.put(10,"Check destination before sending again");
             break;
     }
-    if(status.screen!=Screen::home)frame.put(11,status.screen==Screen::compose?"Save draft shortcut | Saver / Screen off shortcuts":"Saver shortcut: toggle | Screen off: shortcut");
-    frame.put(12,"Messaging + message alerts independent of display");return frame;
+    if(status.screen==Screen::workspace&&controls.focus_index()==2)frame.put(11,"Dismiss: review removal of saved draft");
+    else if(status.screen!=Screen::home&&status.screen!=Screen::history)frame.put(11,status.screen==Screen::compose?"Save draft shortcut | Saver / Screen off shortcuts":"Saver shortcut: toggle | Screen off: shortcut");
+    if(status.screen==Screen::outbox){
+        // Historical, global attempt: never imply it describes the selected queue item.
+        if(status.last_tx_attempt){const auto& tx=*status.last_tx_attempt;
+            std::snprintf(line,sizeof(line),"Last attempt #%lu: %s",static_cast<unsigned long>(tx.id),frame_delivery(tx.delivery));frame.put(12,line);
+        }else frame.put(12,"Last attempt: none this session");
+    }else frame.put(12,"Messaging + message alerts independent of display");
+    return frame;
 }
 }

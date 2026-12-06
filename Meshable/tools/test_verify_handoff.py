@@ -2,7 +2,7 @@ import hashlib
 import unittest
 import tempfile
 from pathlib import Path
-from verify_handoff import heading_slugs, verify_report_source, verify, verify_current_versions, verify_execution_logs
+from verify_handoff import heading_slugs, verify_report_source, verify, verify_current_versions, verify_execution_logs, verify_version_transition
 
 
 class HandoffTests(unittest.TestCase):
@@ -33,6 +33,26 @@ class HandoffTests(unittest.TestCase):
             (root/'.uai/identity.uai').write_text('Source 0.1.20; portal 0.1.8')
             with self.assertRaisesRegex(ValueError,'Stale active version in identity'):
                 verify_current_versions(root)
+
+    def test_version_transition(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root/'.uai').mkdir()
+            prior = root/'docs/long-term-memory/research/v059-recursive-prompt.txt'
+            prior.parent.mkdir(parents=True)
+            prior.write_text('Continue Meshable OS source/diagnostic 0.1.59 and website preview.\n')
+            prompt = root/'.uai/next-recursive-prompt.uai'
+            prompt.write_text(f'version_predecessor: {prior.relative_to(root)}\n')
+            verify_version_transition(root, '0.1.60')
+            for version in ('0.1.59', '0.1.58'):
+                with self.assertRaisesRegex(ValueError, 'must advance'):
+                    verify_version_transition(root, version)
+            prompt.write_text('version_predecessor: .uai/next-recursive-prompt.uai\n')
+            with self.assertRaisesRegex(ValueError, 'Unsafe or missing'):
+                verify_version_transition(root, '0.1.60')
+            prompt.write_text('No predecessor\n')
+            with self.assertRaisesRegex(ValueError, 'Missing or duplicate'):
+                verify_version_transition(root, '0.1.60')
 
     def test_execution_log_integrity(self):
         with tempfile.TemporaryDirectory() as temp:

@@ -14,6 +14,7 @@ Error MessagingService::activate(Network n) noexcept {
     if (release_pending_) return Error::transport;
     if (target==active_) return Error::none;
     if (shutdown()!=Error::none) return Error::transport;
+    revise_lifecycle();
     active_=target;
     if (!target->start()) {
         // Partial startup may hold the radio or have started autonomous activity.
@@ -25,6 +26,7 @@ Error MessagingService::activate(Network n) noexcept {
 }
 Error MessagingService::shutdown() noexcept {
     if (!active_) return Error::none;
+    revise_lifecycle();
     if (!active_->stop()) {
         // Failed release cannot exclude autonomous protocol emissions.
         if (!release_pending_) active_->tx_uncertain();
@@ -50,9 +52,11 @@ ServiceState MessagingService::service_active(Network& source, DecodedMessage& d
     DecodedMessage candidate{};
     const auto state=active_->service(candidate);
     if (state==ServiceState::idle) return state;
-    if (state==ServiceState::received && candidate.sender.length>0 && candidate.sender.length<=max_address &&
-        candidate.text.length>0 && candidate.text.length<=max_text &&
-        candidate.sender.view().find('\0')==std::string_view::npos && candidate.text.view().find('\0')==std::string_view::npos) {
+    if (state==ServiceState::received && candidate.sender.valid_nonempty() && candidate.text.valid_nonempty()) {
+        // Only validated logical content crosses the adapter boundary.
+        // Canonicalize the unused tail even if the adapter supplied raw bytes.
+        (void)candidate.sender.assign(candidate.sender.view());
+        (void)candidate.text.assign(candidate.text.view());
         source=active_->network(); decoded=candidate; return state;
     }
     // Malformed adapter data or a fault is an adapter failure, not a packet to forward.

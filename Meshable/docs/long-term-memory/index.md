@@ -153,3 +153,33 @@ Back: [pointer ledger](../../.uai/long-term-memory.uai).
 - [Rotary pushbutton debounce candidate](reports/button-debounce-proof.md#implemented-contract)
 
 - [Rotary continuity candidate](reports/rotary-continuity-proof.md#implemented-contract)
+- [Returned independent reports and owner strategies](research/returned-reports-integration.md#focused-owner-routes)
+
+- [Composer byte-budget and SDK acquisition proof](reports/composer-byte-budget-proof.md#implemented-contract)
+
+- [Outbox last-attempt visibility proof](reports/outbox-attempt-proof.md#implemented-contract)
+
+
+- [Version alignment and continuation guard](reports/version-alignment-proof.md#implemented-contract)
+
+- [Bounded-text normalization proof](reports/fixed-text-tail-proof.md#implemented-contract)
+
+- [Fixed-text view boundary proof](reports/fixed-text-view-proof.md#implemented-contract)
+
+- [Workspace field boundary proof](reports/workspace-field-boundary-proof.md#implemented-contract)
+
+- [Workspace encode parity proof](reports/workspace-encode-parity-proof.md#implemented-contract)
+
+- [Slot-state uncertainty proof](reports/slot-state-uncertainty-proof.md#implemented-contract)
+
+- [Workspace lifecycle milestone](reports/workspace-lifecycle-proof.md#implemented-contract)
+
+- [Network controls milestone](reports/network-controls-proof.md#implemented-contract)
+
+- [Mounted host persistence workflow](reports/mounted-directory-workflow-proof.md#implemented-contract)
+
+- [Offline wire-envelope and synthetic admission foundation](reports/wire-envelope-proof.md#implemented-contract)
+
+- [MeshCore group and local scheduler milestone](reports/mc-group-scheduler-proof.md#implemented-contract)
+
+- [Invention and recursive engineering — methodological source and practical routes](research/invention-and-recursive-engineering.md#source-and-disposition)

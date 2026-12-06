@@ -1,0 +1,37 @@
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/g++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found OpenSSL: /usr/lib/x86_64-linux-gnu/libcrypto.so (found suitable version "3.5.7", minimum required is "3.0") found components: Crypto
+-- Configuring done (1.4s)
+-- Generating done (0.2s)
+-- Build files have been written to: /tmp/mesh73.k9Ih/build-UBSAN
+[  1%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[  2%] Building CXX object CMakeFiles/test_charger_probe.dir/firmware/tests/test_charger_probe.cpp.o
+[  3%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[  4%] Linking CXX executable test_charger_probe
+[  4%] Built target test_charger_probe
+[  5%] Building CXX object CMakeFiles/test_fuel_gauge.dir/firmware/tests/test_fuel_gauge.cpp.o
+[  6%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/wire_frame.cpp.o
+[  7%] Linking CXX executable test_fuel_gauge
+[  7%] Built target test_fuel_gauge
+[  8%] Building CXX object CMakeFiles/test_power_monitor.dir/firmware/tests/test_power_monitor.cpp.o
+[  9%] Linking CXX static library libdualmesh_core.a
+[  9%] Built target dualmesh_core
+[ 10%] Building CXX object CMakeFiles/test_wire_power.dir/firmware/tests/test_wire_power.cpp.o
+[ 11%] Linking CXX executable test_wire_power
+[ 11%] Built target test_wire_power
+[ 12%] Building CXX object CMakeFiles/test_pager_shell.dir/firmware/tests/test_pager_shell.cpp.o
+[ 13%] Linking CXX executable test_power_monitor
+[ 13%] Built target test_power_monitor
+[ 15%] Building CXX object CMakeFiles/test_energy_runtime.dir/firmware/tests/test_energy_runtime.cpp.o
+[ 16%] Linking CXX executable test_pager_shell
+[ 16%] Built target test_pager_shell
+[ 17%] Building CXX object CMakeFiles/test_button_debounce.dir/firmware/tests/test_button_debounce.cpp.o
+[ 18%] Linking CXX executable test_button_debounce
+gmake[2]: *** [CMakeFiles/test_button_debounce.dir/build.make:101: test_button_debounce] Terminated
+gmake[2]: *** [CMakeFiles/test_energy_runtime.dir/build.make:79: CMakeFiles/test_energy_runtime.dir/firmware/tests/test_energy_runtime.cpp.o] Terminated
+gmake[1]: *** [CMakeFiles/Makefile2:1496: CMakeFiles/test_energy_runtime.dir/all] Terminated
+gmake: *** [Makefile:101: all] Terminated

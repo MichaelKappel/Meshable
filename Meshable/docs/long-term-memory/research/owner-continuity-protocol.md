@@ -448,3 +448,11 @@ Complete as much connected engineering work as possible in this round.
 Deliver the complete updated handoff ZIP AND the full copyable next recursive development prompt in your final response.
 
 Both are mandatory.
+
+Owner version policy: Every delivered continuation increments the actual Meshable OS source/diagnostic semantic version (normally the patch component by one), synchronizes CMake, current memory, README, diagnostic banners, compile/package metadata and tests, and emits a ZIP named with that new version. Never reuse a source version with only a new filename suffix. Preserve the website preview version unless website changes require its own bump. Preserve historical evidence and protected anchors unchanged. Always deliver the complete next recursive prompt as an identical embedded and standalone file and full copyable response, even when blocked. A private version bump is not release authorization.
+
+
+Owner milestone policy: Use substantially larger recursive work chunks. Plan a connected engineering milestone with multiple functional deliverables across the relevant model, controller/runtime, storage/transport, UI and verification layers; continue beyond the first isolated passing fix. Where feasible complete additional dependent slices and their end-to-end workflows before packaging. Prioritize major product blockers and measurable user outcomes over repeated micro-hardening/version-only rounds or new detached wrappers. Use targeted checks during development, then full final regression; no arbitrary change count, weakening of acceptance/safety gates, speculative hardware actions or false completeness. If blocked, advance the next useful connected milestone and document actual blockers and unfinished work.
+
+## Owner-supplied invention methodology
+Read [Invention and recursive engineering](invention-and-recursive-engineering.md#operating-practice). Apply creative reframing, alternate design comparison, reusable mechanisms, executable experiments and preservation of unexpected results to larger milestones. This supplements, never overrides, product, authority and verification requirements.

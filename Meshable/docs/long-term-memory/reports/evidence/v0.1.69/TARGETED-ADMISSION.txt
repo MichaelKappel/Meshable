@@ -1,0 +1,4 @@
+[ 66%] Built target dualmesh_core
+[ 83%] Building CXX object CMakeFiles/test_regional_admission.dir/firmware/tests/test_regional_admission.cpp.o
+[100%] Linking CXX executable test_regional_admission
+[100%] Built target test_regional_admission

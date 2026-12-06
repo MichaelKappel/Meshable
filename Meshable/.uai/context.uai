@@ -7,3 +7,8 @@ Standalone offline-first messaging for Meshtastic and MeshCore, with future boar
 Flagship-first product intent supersedes a messaging-only destination: all available Pager hardware capabilities across native mesh networks are in scope over the lifetime of the product. Future boards may expose fewer capabilities without reducing the Pager experience. [flagship capability strategy](../docs/long-term-memory/decisions/flagship-capabilities.md#product-principle).
 
 Screen-off and conspicuous reversible messaging-first Energy Saver are defining product features; preserve sounds and communications across modes. [Physical energy acceptance ENG-01–06](../docs/long-term-memory/architecture/energy-saver.md#physical-integration-and-acceptance)
+
+Public group and synthetic scheduler now connected to normal runtime; no real channel or identity. [MeshCore group and local scheduler milestone](../docs/long-term-memory/reports/mc-group-scheduler-proof.md#implemented-contract).
+
+## Invention and recursive engineering
+Owner also supplied Volume XV, Intelligence Beyond Inheritance, for creative methodology and larger recursive milestones. [Invention and recursive engineering](../docs/long-term-memory/research/invention-and-recursive-engineering.md#operating-practice). Keep the product contract and all authority boundaries unchanged.

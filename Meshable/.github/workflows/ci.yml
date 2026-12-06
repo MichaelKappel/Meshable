@@ -88,10 +88,16 @@ jobs:
           persist-credentials: false
       - name: Build instrumented synthetic storage fuzzer
         run: |
-          CXX=clang++ cmake -S . -B "$RUNNER_TEMP/storage-fuzz-build" -DCMAKE_BUILD_TYPE=Release -DMESHABLE_FUZZ_STORAGE=ON
-          cmake --build "$RUNNER_TEMP/storage-fuzz-build" --target fuzz_storage_records --parallel 2
+          CXX=clang++ cmake -S . -B "$RUNNER_TEMP/storage-fuzz-build" -DCMAKE_BUILD_TYPE=Release -DMESHABLE_FUZZ_STORAGE=ON -DMESHABLE_FUZZ_WIRE=ON
+          cmake --build "$RUNNER_TEMP/storage-fuzz-build" --target fuzz_storage_records fuzz_wire_frame --parallel 2
       - name: Run bounded synthetic fuzz smoke test
         run: |
           mkdir -m 700 "$RUNNER_TEMP/storage-fuzz-corpus"
           cd "$RUNNER_TEMP"
           ./storage-fuzz-build/fuzz_storage_records -seed=1701 -runs=20000 -max_len=96 -timeout=5 -rss_limit_mb=512 -artifact_prefix="$RUNNER_TEMP/" "$RUNNER_TEMP/storage-fuzz-corpus"
+          mkdir -m 700 "$RUNNER_TEMP/wire-fuzz-corpus"
+          printf '\x09\x45\xaa\xbb\xcc\xdd\xee\xff\x00\x11\x22\x33\x44' > "$RUNNER_TEMP/wire-fuzz-corpus/mc"
+          printf '\x78\x56\x34\x12\xef\xcd\xab\x90\x04\x03\x02\x01\xbb\x12\x34\x56\xaa' > "$RUNNER_TEMP/wire-fuzz-corpus/mt"
+          printf '\x08\x01\x12\x05Hello\x3d\x04\x03\x02\x01\x48\x80\x01' > "$RUNNER_TEMP/wire-fuzz-corpus/mt-data"
+          printf '\x08\x05\x12\x02\x18\x00\x35\x04\x03\x02\x01' > "$RUNNER_TEMP/wire-fuzz-corpus/mt-routing"
+          ./storage-fuzz-build/fuzz_wire_frame -seed=1701 -runs=20000 -max_len=256 -timeout=5 -rss_limit_mb=512 -artifact_prefix="$RUNNER_TEMP/" "$RUNNER_TEMP/wire-fuzz-corpus"

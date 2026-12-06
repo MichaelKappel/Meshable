@@ -40,7 +40,11 @@ public:
     SlotState read(unsigned slot,Blob& out) noexcept override {
         if(slot>1||!usable())return SlotState::unavailable;
         const char* path=paths_[slot].data();
+        #if defined(__linux__) && !defined(ESP_PLATFORM)
+        const int fd=::open(path,O_RDONLY|O_NOFOLLOW|O_NONBLOCK);
+#else
         const int fd=::open(path,O_RDONLY);
+#endif
         if(fd<0){
             const bool missing=errno==ENOENT&&owner_.missing_verified(path);
             if(usable()&&missing)return SlotState::missing;
@@ -60,9 +64,21 @@ public:
         if(slot>1||!usable())return false;
         // Only invoked after the journal's scan and baseline checks, under the same lease.
         // The FAT owner must prevent external writes and media swaps within the lease.
+#if defined(__linux__) && !defined(ESP_PLATFORM)
+        // Host surrogate: do not truncate a symlink, hard link or special file.
+        // The directory owner must still exclude uncooperative path mutations.
+        const int fd=::open(paths_[slot].data(),O_WRONLY|O_CREAT|O_NOFOLLOW|O_NONBLOCK,0600);
+#else
         const int fd=::open(paths_[slot].data(),O_WRONLY|O_CREAT|O_TRUNC,0600);
+#endif
         if(fd<0){uncertain();return false;}
-        const bool written=usable()&&::write(fd,in.data(),in.size())==static_cast<ssize_t>(in.size());
+#if defined(__linux__) && !defined(ESP_PLATFORM)
+        struct stat info{};
+        const bool writable=usable()&&::fstat(fd,&info)==0&&S_ISREG(info.st_mode)&&info.st_nlink==1&&::ftruncate(fd,0)==0;
+#else
+        const bool writable=true;
+#endif
+        const bool written=writable&&usable()&&::write(fd,in.data(),in.size())==static_cast<ssize_t>(in.size());
         const bool synced=written&&usable()&&::fsync(fd)==0;
         const bool closed=::close(fd)==0;
         if(!usable()||!synced||!closed){uncertain();return false;}

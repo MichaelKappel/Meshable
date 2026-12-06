@@ -10,6 +10,16 @@ class SourceInventoryTests(unittest.TestCase):
             with patch.object(package,'ROOT',root):
                 with self.assertRaisesRegex(ValueError,'Unclassified source file'):
                     list(package.source_files())
+    def test_only_reviewed_creative_pdf_allowed(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td); path=root/"docs/long-term-memory/research"; path.mkdir(parents=True)
+            (path/"creative-method-source.pdf").write_bytes(b"reviewed PDF")
+            with patch.object(package,"ROOT",root):
+                self.assertEqual(len(list(package.source_files())),1)
+                (path/"other.pdf").write_bytes(b"unreviewed PDF")
+                with self.assertRaisesRegex(ValueError,"Unclassified source file"):
+                    list(package.source_files())
+
     def test_symlink_rejected(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td); (root/'docs').mkdir(); (root/'docs'/'missing.md').symlink_to(root/'missing')

@@ -31,6 +31,23 @@ def heading_slugs(text):
     return {re.sub(r'[^\w -]', '', h.strip().lower()).replace(' ', '-') for h in headings}
 
 
+def verify_version_transition(root, version):
+    """Require a real version advance over the explicitly archived predecessor."""
+    prompt = (root/'.uai/next-recursive-prompt.uai').read_text()
+    paths = re.findall(r'^version_predecessor: (\S+)$', prompt, re.M)
+    require(len(paths) == 1, 'Missing or duplicate version predecessor')
+    rel = Path(paths[0])
+    base = root/'docs/long-term-memory/research'
+    previous = root/rel
+    require(not rel.is_absolute() and not previous.is_symlink()
+            and previous.is_file() and previous.resolve().is_relative_to(base.resolve())
+            and previous.name.endswith('-recursive-prompt.txt'), 'Unsafe or missing version predecessor')
+    match = re.search(r'^Continue Meshable OS source/diagnostic (\d+\.\d+\.\d+)\b', previous.read_text(), re.M)
+    require(match is not None, 'Missing predecessor source version')
+    require(tuple(map(int, version.split('.'))) > tuple(map(int, match.group(1).split('.'))),
+            'Source version must advance over predecessor')
+
+
 def verify_current_versions(root):
     """Guard current identity, not dated evidence or protected anchors."""
     cmake = (root/'CMakeLists.txt').read_text()
@@ -51,6 +68,7 @@ def verify_current_versions(root):
                          ('tools/compile_probe.py',f'version={version}'),
                          ('firmware/boards/lilygo/tlora-pager-lr1121/bringup/bringup.ino',f'MESHABLE BRINGUP {version}')]:
         require(marker in (root/path).read_text(), f'Stale version in {path}')
+    verify_version_transition(root, version)
 
 
 def verify_execution_logs(root):
@@ -73,6 +91,10 @@ def verify_execution_logs(root):
 def verify():
     verify_current_versions(ROOT)
     log_count=verify_execution_logs(ROOT)
+    creative_source = ROOT/"docs/long-term-memory/research/creative-method-source.pdf"
+    require(creative_source.is_file() and not creative_source.is_symlink() and
+            hashlib.sha256(creative_source.read_bytes()).hexdigest() == "9ca404a37e05fefd588e715d9bcf6371d00a4c9dba725c59d499bb10b4b417e5",
+            "Owner-supplied creative methodology source changed")
     memory = ROOT / '.uai'
     require((ROOT/'HANDOFF-PROMPT.md').read_bytes() == (memory/'next-recursive-prompt.uai').read_bytes(),
             'Standalone and embedded recursive prompts differ')
@@ -91,6 +113,9 @@ def verify():
     from hardware_research import verify_hardware
     hardware_originals, hardware_sections, hardware_focused, hardware_figures = verify_hardware(ROOT)
     raw_originals |= hardware_originals
+    from returned_research import verify_returned
+    returned, returned_spans, returned_figures, returned_routes = verify_returned(ROOT)
+    raw_originals |= returned
     files = [p for p in files if p not in raw_originals]
     from research_routes import verify_routes
     topic_count, owner_count = verify_routes(ROOT, heading_slugs)
@@ -137,7 +162,7 @@ def verify():
         require({p.name for p in bucket.iterdir()} <= {'.gitkeep'}, f'Unprocessed intake: {bucket}')
         for p in bucket.iterdir():
             require(p.is_file() and not p.is_symlink() and p.stat().st_size == 0, f'Non-inert placeholder: {p}')
-    print(f'Handoff checks passed: {len(actual)} active records, {links} local links, {len(pointers)} checksummed durable pointers; 8 original engineering reports and {len(hardware_originals)} hardware originals ({hardware_figures} inline PNGs, {hardware_sections} spans, {hardware_focused} focused); {topic_count} research topics in {owner_count} owning records; {section_count} inventoried research spans, {focused_count} non-triage dispositions; {log_count} exact execution logs; structural checks only; intake placeholder-only.')
+    print(f'Handoff checks passed: {len(actual)} active records, {links} local links, {len(pointers)} checksummed durable pointers; 8 original engineering reports and {len(hardware_originals)} hardware originals ({hardware_figures} inline PNGs, {hardware_sections} spans, {hardware_focused} focused); {topic_count} research topics in {owner_count} owning records; {section_count} inventoried research spans, {focused_count} non-triage dispositions; {log_count} exact execution logs; 8 returned originals ({returned_figures} inline figures, {returned_spans} spans, {returned_routes} routes); structural checks only; intake placeholder-only.')
 
 
 if __name__ == '__main__':

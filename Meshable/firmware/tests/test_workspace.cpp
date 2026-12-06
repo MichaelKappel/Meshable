@@ -10,11 +10,11 @@ using namespace meshable::pager_storage;
 using namespace dualmesh;
 class Slots final:public WorkspaceSlots{
 public:
-    WorkspaceRecord data[2]{};SlotState state[2]{SlotState::missing,SlotState::missing};unsigned writes{},uncertainties{};bool busy{},torn{},lose_peer{},change_peer{};
+    WorkspaceRecord data[2]{};SlotState state[2]{SlotState::missing,SlotState::missing};unsigned writes{},uncertainties{};bool busy{},torn{},lose_peer{},change_peer{},unknown_peer{};
     bool begin()noexcept override{return !busy;}
     void commit_uncertain()noexcept override{++uncertainties;}
     SlotState read(unsigned i,WorkspaceRecord& out)noexcept override{if(state[i]==SlotState::ok)out=data[i];return state[i];}
-    bool replace(unsigned i,const WorkspaceRecord& r)noexcept override{++writes;data[i]=r;state[i]=SlotState::ok;if(lose_peer)state[1-i]=SlotState::missing;if(change_peer){data[1-i][4]^=1;workspace_put_word(data[1-i],workspace_size-4,workspace_crc(data[1-i]));}if(torn){data[i][0]^=1;return false;}return true;}
+    bool replace(unsigned i,const WorkspaceRecord& r)noexcept override{++writes;data[i]=r;state[i]=SlotState::ok;if(lose_peer)state[1-i]=SlotState::missing;if(unknown_peer)state[1-i]=static_cast<SlotState>(99);if(change_peer){data[1-i][4]^=1;workspace_put_word(data[1-i],workspace_size-4,workspace_crc(data[1-i]));}if(torn){data[i][0]^=1;return false;}return true;}
 };
 class Adapter final:public IProtocol{
 public:
@@ -32,12 +32,123 @@ class Power final:public meshable::pager_power::RegisterIo,public meshable::page
 public:bool read(std::uint8_t,std::uint8_t&)noexcept override{return false;}bool write(std::uint8_t,std::uint8_t)noexcept override{return false;}bool read(std::uint8_t,std::uint8_t&,std::uint8_t&)noexcept override{return false;}
 };
 int main(){
+
+    // Unknown port states are uncertainty, not evidence of an invalid record.
+    {
+        Slots unknown; SdWorkspace journal(unknown); Workspace live, first, second;
+        CHECK(first.save_draft(Network::meshcore,"peer","first")&&second.save_draft(Network::meshcore,"peer","second"));
+        CHECK(journal.load(live)==StorageRead::missing&&journal.save(first)&&journal.save(second));
+        for(unsigned slot=0;slot<2;++slot){
+            for(int raw:{-1,4,99,2147483647}){
+                CHECK(live.save_draft(Network::meshcore,"peer","sentinel"));
+                unknown.state[slot]=static_cast<SlotState>(raw);
+                CHECK(journal.load(live)==StorageRead::unavailable&&live.draft()->body.view()=="sentinel");
+                CHECK(!journal.save(second)&&unknown.writes==2&&unknown.uncertainties==0);
+                unknown.state[slot]=SlotState::ok;
+                CHECK(!journal.save(second)&&unknown.writes==2);
+                CHECK(journal.load(live)==StorageRead::ok&&journal.save(second)&&unknown.writes==2);
+            }
+        }
+        // An unknown peer after dispatch makes the commit uncertain.
+        unknown.unknown_peer=true;
+        CHECK(!journal.save(first)&&unknown.writes==3&&unknown.uncertainties==1);
+        CHECK(!journal.save(first)&&unknown.writes==3);
+    }
+    // Direct helper boundaries: malformed cursors, width, length, embedded NUL,
+    // dirty tails and overlapping source. Failure must preserve field and cursor.
+    {
+        WorkspaceRecord bytes{};bytes.fill(0x5a);
+        const auto original=bytes;std::string_view out="sentinel";
+        constexpr auto end=workspace_size-4;
+        for(const auto offset:{end,end+1,workspace_size,SIZE_MAX}){
+            auto pos=offset;CHECK(!field_write(bytes,pos,0,""));CHECK(pos==offset&&bytes==original);
+            CHECK(!field_read(bytes,pos,0,out));CHECK(pos==offset&&out=="sentinel");
+            CHECK(!zero_range(bytes,pos,1));
+        }
+        for(const auto width:{std::size_t(256),SIZE_MAX}){
+            std::size_t pos=0;CHECK(!field_write(bytes,pos,width,"x")&&pos==0&&bytes==original);
+            CHECK(!field_read(bytes,pos,width,out)&&pos==0&&out=="sentinel");
+        }
+        std::size_t pos=end-3;CHECK(!field_write(bytes,pos,3,"abc")&&pos==end-3&&bytes==original);
+        CHECK(!field_read(bytes,pos,3,out)&&pos==end-3&&out=="sentinel");
+        CHECK(!field_write(bytes,pos,2,"abc")&&pos==end-3&&bytes==original);
+        CHECK(!field_write(bytes,pos,2,std::string_view("a\0",2))&&pos==end-3&&bytes==original);
+        CHECK(field_write(bytes,pos,2,"a")&&pos==end&&bytes[end-3]==1&&bytes[end-2]=='a'&&bytes[end-1]==0&&bytes[end]==0x5a);
+        pos=end-3;CHECK(field_read(bytes,pos,2,out)&&pos==end&&out=="a");
+        bytes[end-1]=1;pos=end-3;out="sentinel";CHECK(!field_read(bytes,pos,2,out)&&pos==end-3&&out=="sentinel");
+        bytes[end-3]=3;CHECK(!field_read(bytes,pos,2,out)&&pos==end-3&&out=="sentinel");
+        bytes[end-3]=1;bytes[end-2]=0;CHECK(!field_read(bytes,pos,2,out)&&pos==end-3&&out=="sentinel");
+        pos=0;CHECK(field_write(bytes,pos,4,std::string_view(reinterpret_cast<const char*>(bytes.data()),3))&&pos==5);
+        CHECK(bytes[0]==3&&bytes[1]==0x5a&&bytes[2]==0x5a&&bytes[3]==0x5a&&bytes[4]==0);
+        pos=end-1;CHECK(field_write(bytes,pos,0,"")&&pos==end);pos=end-1;CHECK(field_read(bytes,pos,0,out)&&out.empty()&&pos==end);
+        CHECK(zero_range(bytes,end,0)&&!zero_range(bytes,end,1)&&!zero_range(bytes,0,SIZE_MAX));
+        Workspace empty;const auto snapshot=bytes;CHECK(!encode_workspace(empty,0,bytes)&&bytes==snapshot);
+    }
+
+    // Fault-inject raw metadata into mutable synthetic live objects. Neither
+    // initial save nor the existing-record/no-op path may dispatch a write.
+    {
+        Slots guarded;SdWorkspace journal(guarded);Workspace live,loaded;
+        CHECK(journal.load(loaded)==StorageRead::missing);
+        CHECK(live.save_draft(Network::meshcore,"peer","body"));
+        auto& draft=const_cast<SavedDraft&>(*live.draft());
+        draft.peer.length=SIZE_MAX;
+        CHECK(!journal.save(live)&&guarded.writes==0&&guarded.uncertainties==0);
+        CHECK(live.save_draft(Network::meshcore,"peer","body"));
+        CHECK(journal.load(loaded)==StorageRead::missing&&journal.save(live)&&guarded.writes==1);
+        auto& bad=const_cast<SavedDraft&>(*live.draft());bad.body.length=SIZE_MAX;
+        CHECK(!journal.save(live)&&guarded.writes==1&&guarded.uncertainties==0);
+        CHECK(live.save_draft(Network::meshcore,"peer","body"));
+        CHECK(!journal.save(live)&&guarded.writes==1);
+        CHECK(journal.load(loaded)==StorageRead::ok&&journal.save(live)&&guarded.writes==1);
+        CHECK(live.put_contact(Network::meshcore,"peer","label"));
+        const_cast<Contact*>(live.contact(0))->label.length=0;
+        CHECK(!journal.save(live)&&guarded.writes==1&&guarded.uncertainties==0);
+    }
+    // Semantic parity: reject live values the decoder would reject before
+    // touching either slot, not merely after a replacement has been attempted.
+    {
+        Slots guarded;SdWorkspace journal(guarded);Workspace live,loaded;
+        WorkspaceRecord record{};
+        CHECK(live.append_history(HistoryKind::received,Network::meshcore,"peer","body"));
+        CHECK(live.put_contact(Network::meshcore,"peer","label"));
+        CHECK(live.put_contact(Network::meshtastic,"peer","other"));
+        CHECK(live.save_draft(Network::meshcore,"","partial"));
+        CHECK(journal.load(loaded)==StorageRead::missing&&journal.save(live));
+        auto original=live;
+        for(unsigned which=0;which<8;++which){
+            live=original;
+            auto& history=*const_cast<HistoryEntry*>(live.history(0));
+            auto& contact=*const_cast<Contact*>(live.contact(0));
+            auto& draft=const_cast<SavedDraft&>(*live.draft());
+            switch(which){
+            case 0: history.kind=static_cast<HistoryKind>(255);break;
+            case 1: history.network=static_cast<Network>(255);break;
+            case 2: contact.network=static_cast<Network>(255);break;
+            case 3: CHECK(contact.peer.assign("bad\npeer"));break;
+            case 4: CHECK(contact.label.assign("bad\nlabel"));break;
+            case 5: draft.network=static_cast<Network>(255);break;
+            case 6: CHECK(draft.body.assign("bad\nbody"));break;
+            case 7: const_cast<Contact*>(live.contact(1))->network=Network::meshcore;break;
+            }
+            CHECK(journal.load(loaded)==StorageRead::ok);
+            const auto before0=guarded.data[0],before1=guarded.data[1];
+            CHECK(!encode_workspace(live,2,record));
+            CHECK(!journal.save(live)&&guarded.writes==1&&guarded.uncertainties==0);
+            CHECK(guarded.data[0]==before0&&guarded.data[1]==before1);
+            CHECK(!journal.save(original));
+        }
+        live=original;CHECK(live.append_history(HistoryKind::received,Network::meshcore,"peer","line\nbody"));
+        CHECK(encode_workspace(live,2,record)&&decode_workspace(record,loaded));
+        CHECK(loaded.history(1)->body.view()=="line\nbody");
+        CHECK(journal.load(loaded)==StorageRead::ok&&journal.save(live)&&guarded.writes==2);
+    }
     Workspace w,restored,scratch;CHECK(w.add_history(HistoryKind::received,Network::meshcore,"p","not archived")&&w.history_size()==0);
     w.set_recording(true);CHECK(w.add_history(HistoryKind::received,Network::meshcore,"p","hello"));CHECK(w.add_history(HistoryKind::queued,Network::meshtastic,"p","not delivered"));
     CHECK(w.put_contact(Network::meshcore,"p","M Core")&&w.put_contact(Network::meshtastic,"p","M T")&&w.contact_size()==2);
     CHECK(w.put_contact(Network::meshcore,"p","Renamed")&&w.contact_size()==2);CHECK(!w.put_contact(Network::meshcore,"p","bad\nlabel"));
     CHECK(w.save_draft(Network::meshcore,"p","draft"));CHECK(!w.save_draft(Network::meshcore,"p","\x1b"));
-    WorkspaceRecord r{};encode_workspace(w,1,r);CHECK(decode_workspace(r,scratch)&&scratch.history_size()==2&&scratch.contact_size()==2&&scratch.draft()->body.view()=="draft");
+    WorkspaceRecord r{};CHECK(encode_workspace(w,1,r));CHECK(decode_workspace(r,scratch)&&scratch.history_size()==2&&scratch.contact_size()==2&&scratch.draft()->body.view()=="draft");
     // Mutate each byte once (CRC); separately create valid-CRC malformed records.
     for(std::size_t i=0;i<r.size();++i){auto bad=r;bad[i]^=1;CHECK(!decode_workspace(bad,scratch));}
     for(std::size_t i:{3u,4u,5u,6u,7u,12u,16u,17u,18u,20u}){auto bad=r;bad[i]=255;workspace_put_word(bad,bad.size()-4,workspace_crc(bad));CHECK(!decode_workspace(bad,scratch));}
@@ -48,14 +159,14 @@ int main(){
     CHECK(w.save_draft(Network::meshtastic,"","partial"));CHECK(disk.save(w)&&slots.writes==2);CHECK(disk.load(restored)==StorageRead::ok&&restored.draft()->peer.view().empty());
     slots.torn=true;w.clear_draft();CHECK(!disk.save(w));slots.torn=false;CHECK(disk.load(restored)==StorageRead::recovered&&restored.draft()->body.view()=="partial"&&!restored.recording());auto writes=slots.writes;CHECK(!disk.save(w)&&slots.writes==writes);
     slots.state[0]=SlotState::unavailable;CHECK(disk.load(restored)==StorageRead::unavailable&&restored.draft()->body.view()=="partial");
-    slots.state[0]=SlotState::ok;encode_workspace(w,2,slots.data[0]);CHECK(disk.load(restored)==StorageRead::invalid);CHECK(!disk.save(w));
-    encode_workspace(w,UINT32_MAX,slots.data[0]);CHECK(disk.load(restored)==StorageRead::ok);CHECK(!disk.save(scratch));
-    Slots swap;SdWorkspace swapped(swap);CHECK(swapped.load(restored)==StorageRead::missing);encode_workspace(w,5,swap.data[0]);swap.state[0]=SlotState::ok;CHECK(!swapped.save(w)&&swap.writes==0);CHECK(swapped.load(restored)==StorageRead::ok&&swapped.save(w)&&swap.writes==0);
+    slots.state[0]=SlotState::ok;CHECK(encode_workspace(w,2,slots.data[0]));CHECK(disk.load(restored)==StorageRead::invalid);CHECK(!disk.save(w));
+    CHECK(encode_workspace(w,UINT32_MAX,slots.data[0]));CHECK(disk.load(restored)==StorageRead::ok);CHECK(!disk.save(scratch));
+    Slots swap;SdWorkspace swapped(swap);CHECK(swapped.load(restored)==StorageRead::missing);CHECK(encode_workspace(w,5,swap.data[0]));swap.state[0]=SlotState::ok;CHECK(!swapped.save(w)&&swap.writes==0);CHECK(swapped.load(restored)==StorageRead::ok&&swapped.save(w)&&swap.writes==0);
     {
     Workspace test_restore;
     // Equal-generation CRC32 collision between distinct canonical workspace records.
     Workspace first,second;CHECK(first.save_draft(Network::meshcore,"peer","0DwN8b1hAdnK"));CHECK(second.save_draft(Network::meshcore,"peer","NoY91fwN4XuG"));
-    WorkspaceRecord one{},two{};encode_workspace(first,7,one);encode_workspace(second,7,two);
+    WorkspaceRecord one{},two{};CHECK(encode_workspace(first,7,one));CHECK(encode_workspace(second,7,two));
     CHECK(one!=two&&workspace_crc(one)==workspace_crc(two)&&decode_workspace(one,test_restore)&&decode_workspace(two,test_restore));
     Slots collision;collision.data[0]=one;collision.state[0]=SlotState::ok;SdWorkspace collision_disk(collision);
     CHECK(collision_disk.load(test_restore)==StorageRead::ok);collision.data[0]=two;
@@ -89,7 +200,7 @@ int main(){
     CHECK(std::string_view(make_frame(app,controls,0).lines[2].data()).find("plaintext")!=std::string_view::npos);
     CHECK(controls.rotate(true)==ActionResult::accepted&&tap(Action::select)==ActionResult::accepted&&app.status().screen==Screen::contacts);
     CHECK(controls.rotate(true)==ActionResult::accepted&&tap(Action::select)==ActionResult::accepted&&app.draft_network()==Network::meshtastic&&app.destination()=="same");
-    CHECK(app.set_text("draft from contact")&&tap(Action::save_draft)==ActionResult::accepted&&controls.workspace_save_requested());controls.workspace_saved(false);
+    CHECK(app.set_text("draft from contact")&&tap(Action::save_draft)==ActionResult::accepted&&controls.workspace_save_requested());(void)controls.workspace_saved(controls.workspace_save_request().value_or(WorkspaceSaveRequest{}),false);
     CHECK(app_state.draft()&&app_state.draft()->body.view()=="draft from contact"&&controls.workspace_status()==WorkspaceStatus::failed);
     const auto pending=messages.pending();app.discard();CHECK(app.open(Screen::workspace));CHECK(controls.rotate(true)==ActionResult::accepted&&controls.rotate(true)==ActionResult::accepted&&tap(Action::select)==ActionResult::accepted&&app.status().screen==Screen::compose&&messages.pending()==pending);
     CHECK(app.draft_network()==Network::meshtastic);app.discard();CHECK(app.open(Screen::workspace));
@@ -101,7 +212,8 @@ int main(){
     for(char c:std::string_view("TASTIC"))CHECK(app.type(c));
     CHECK(app.history_matches_count()==1&&app.history_position()==1&&app.read_history()->kind==HistoryKind::queued);
     CHECK(std::string_view(make_frame(app,controls,0).lines[4].data()).find("Queued (not delivered)")!=std::string_view::npos);
-    CHECK(tap(Action::select)==ActionResult::rejected&&tap(Action::confirm)==ActionResult::rejected&&tap(Action::dismiss)==ActionResult::rejected);
+    CHECK(tap(Action::select)==ActionResult::rejected&&tap(Action::confirm)==ActionResult::accepted&&app.history_scope());
+    CHECK(tap(Action::back)==ActionResult::accepted&&!app.history_scope()&&app.history_query()=="TASTIC");
     CHECK(messages.pending()==pending&&!app.draft_network());
     CHECK(app.type('z')&&!app.read_history()&&app.history_matches_count()==0);
     CHECK(app.backspace()&&app.read_history()&&controls.rotate(false)==ActionResult::accepted);
@@ -137,8 +249,8 @@ int main(){
     CHECK(contact_disk.load(contact_restore)==StorageRead::missing&&contact_disk.save(app_state)&&contact_disk.load(contact_restore)==StorageRead::ok);
     CHECK(contact_restore.contact_size()==3&&contact_restore.contact(2)->label.view()=="Concurrent edit!"&&messages.pending()==pending);
     controls.workspace_loaded(StorageRead::invalid);CHECK(controls.contact_changes_pending()&&controls.workspace_status()==WorkspaceStatus::invalid);
-    controls.workspace_saved(false);CHECK(controls.contact_changes_pending());
-    controls.workspace_saved(true);CHECK(!controls.contact_changes_pending());
+    (void)controls.workspace_saved(controls.workspace_save_request().value_or(WorkspaceSaveRequest{}),false);CHECK(controls.contact_changes_pending());
+    CHECK(controls.request_workspace_save());CHECK(controls.workspace_saved(*controls.workspace_save_request(),true));CHECK(!controls.contact_changes_pending());
     // Wake consumes Confirm, not a contact mutation.
     CHECK(app.begin_contact_edit(2)&&app.type('?'));controls.sleep();
     CHECK(tap(Action::confirm)==ActionResult::consumed&&app_state.contact(2)->label.view()=="Concurrent edit!");

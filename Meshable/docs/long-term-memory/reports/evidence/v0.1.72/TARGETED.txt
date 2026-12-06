@@ -1,0 +1,33 @@
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/g++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found OpenSSL: /usr/lib/x86_64-linux-gnu/libcrypto.so (found suitable version "3.5.7", minimum required is "3.0") found components: Crypto
+-- Configuring done (0.6s)
+-- Generating done (0.1s)
+-- Build files have been written to: /tmp/mesh072.60OH5m/target
+[ 12%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[ 25%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/wire_frame.cpp.o
+[ 37%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[ 50%] Linking CXX static library libdualmesh_core.a
+[ 50%] Built target dualmesh_core
+[ 62%] Building CXX object CMakeFiles/meshable_host_pki_fixture.dir/simulator/mt_pki_fixture.cpp.o
+[ 75%] Linking CXX static library libmeshable_host_pki_fixture.a
+[ 75%] Built target meshable_host_pki_fixture
+[ 87%] Building CXX object CMakeFiles/test_pki_replay_file.dir/firmware/tests/test_pki_replay_file.cpp.o
+[100%] Linking CXX executable test_pki_replay_file
+[100%] Built target test_pki_replay_file
+[ 50%] Built target dualmesh_core
+[ 75%] Built target meshable_host_pki_fixture
+[ 87%] Building CXX object CMakeFiles/test_mt_pki_fixture.dir/firmware/tests/test_mt_pki_fixture.cpp.o
+[100%] Linking CXX executable test_mt_pki_fixture
+[100%] Built target test_mt_pki_fixture
+[ 50%] Built target dualmesh_core
+[ 75%] Built target meshable_host_pki_fixture
+[ 87%] Building CXX object CMakeFiles/meshable_pager_simulator.dir/simulator/pager.cpp.o
+[100%] Linking CXX executable meshable_pager_simulator
+[100%] Built target meshable_pager_simulator
+Persistent public fixture replay: explicit init, commit failure, readback, restart, corruption, media replacement and exhaustion passed
+Public PKI fixture verification, every ciphertext/tag/nonce bit mutation, header policy, replay, ASCII limits and bounded ledger passed
