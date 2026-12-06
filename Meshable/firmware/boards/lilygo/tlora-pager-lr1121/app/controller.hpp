@@ -51,6 +51,7 @@ public:
     const Countdown& countdown()const noexcept{return countdown_;}
     bool finish_countdown_alert(CountdownAlert result)noexcept{return countdown_.finish_alert(result);}
     bool energy_clock_fault() const noexcept { return energy_.clock_fault(); }
+    void invalidate_clock() noexcept { countdown_.invalidate_clock(); energy_.invalidate_clock(); }
     // Call on every cooperative loop, independent of display and network state.
     void tick(std::uint64_t now) noexcept {
         countdown_.observe(now);

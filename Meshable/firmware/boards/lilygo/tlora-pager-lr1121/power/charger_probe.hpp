@@ -1,5 +1,6 @@
 #pragma once
 #include <cstdint>
+#include <optional>
 
 namespace meshable::pager_power {
 // BQ25896-specific prototype; not connected to the Arduino sketch or physical I2C.
@@ -22,7 +23,7 @@ public:
 };
 
 enum class Result { observed_inhibited, io_error, unexpected_identity,
-                    control_mismatch, current_mismatch };
+                    control_mismatch, current_mismatch, sample_timeout };
 
 // Match documented PN=000 and DEV_REV=10, reject reset in progress.
 // Not a board/SKU attestation. ICO status and TS profile are not identity bits.
@@ -32,15 +33,26 @@ constexpr bool expected_identity(std::uint8_t value) noexcept {
 
 // A successful result is only a register observation at that instant, never
 // permission to boot, enable charge, or enable any other peripheral.
+class Inspection final {
+public:
+    void reset()noexcept{stage_=0;result_.reset();}
+    bool step(RegisterIo& io)noexcept{
+        if(result_)return true;
+        std::uint8_t value{};
+        const auto reg=stage_==0?identity_register:stage_==1?control_register:current_register;
+        if(!io.read(reg,value))return finish(Result::io_error);
+        if(stage_==0&&!expected_identity(value))return finish(Result::unexpected_identity);
+        if(stage_==1&&(value&0xf0U)!=0)return finish(Result::control_mismatch);
+        if(stage_==2)return finish(value==candidate_code?Result::observed_inhibited:Result::current_mismatch);
+        ++stage_;return false;
+    }
+    const std::optional<Result>& result()const noexcept{return result_;}
+private:
+    bool finish(Result result)noexcept{result_=result;return true;}
+    unsigned stage_{};std::optional<Result> result_;
+};
 inline Result inspect(RegisterIo& io) noexcept {
-    std::uint8_t value{};
-    if (!io.read(identity_register, value)) return Result::io_error;
-    if (!expected_identity(value)) return Result::unexpected_identity;
-    if (!io.read(control_register, value)) return Result::io_error;
-    if ((value & 0xf0U) != 0) return Result::control_mismatch;
-    if (!io.read(current_register, value)) return Result::io_error;
-    if (value != candidate_code) return Result::current_mismatch;
-    return Result::observed_inhibited;
+    Inspection inspection;while(!inspection.step(io)){}return *inspection.result();
 }
 
 // Host-testable candidate sequence. Disable battery load, boost and charging;

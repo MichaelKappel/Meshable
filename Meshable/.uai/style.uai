@@ -66,3 +66,15 @@ Keep RAM edits after failed save; distinguish failed/uncertain from saved, and r
 Home keeps conspicuous Energy Saver and adds Countdown status. Wheel selects preset, Select requests start, Confirm cancels active timer or acknowledges expiry, Back leaves timer running; first wake edge consumed. Explicit RAM-only/not safety alarm, expiry/clock fault and sound admission status; already queued audio may still play after acknowledge. [Countdown runtime proof](../docs/long-term-memory/reports/countdown-runtime-proof.md#implemented-contract).
 
 Fault status must distinguish audio release uncertainty from ordinary mute and successful notification; actual UI recovery remains future work. [Audio release proof](../docs/long-term-memory/reports/audio-release-proof.md#implemented-contract).
+
+Show existing timer/energy clock fault and unavailable battery rather than infer countdown expiry or present stale readings; local fault is not explicit mute or evidence of RF silence. [Native clock proof](../docs/long-term-memory/reports/native-clock-proof.md#implemented-contract)
+
+Power screen distinguishes Sampling battery/charger from unavailable/expired. No guessed battery or charge state; old values hidden during new capture. [Bounded power sampling proof](../docs/long-term-memory/reports/bounded-power-poll-proof.md#implemented-contract)
+
+Power timeout and clock fault must never display partial or stale battery values. [Power completion proof](../docs/long-term-memory/reports/power-completion-proof.md#implemented-contract)
+
+Raw rotary detents pass existing navigation gate; screen-off rotation cannot wake, partial rocking cannot navigate, explicit confirmation remains required. [Rotary quadrature proof](../docs/long-term-memory/reports/rotary-quadrature-proof.md#implemented-contract)
+
+A stable button press while asleep wakes only. No repeat, stale press, unverified power-off or automatic confirmation. [Rotary pushbutton debounce proof](../docs/long-term-memory/reports/button-debounce-proof.md#implemented-contract)
+
+Raw rotary input must not navigate on incomplete or uncertain gestures or bypass the wake/confirmation gate. [Rotary continuity proof](../docs/long-term-memory/reports/rotary-continuity-proof.md#implemented-contract)

@@ -307,7 +307,11 @@ public:
         if(!read(msg) || !printable(msg.sender.view())) return false;
         return compose(msg.network)&&set_destination(msg.sender.view())&&focus(Field::body);
     }
+    void invalidate_clock() noexcept { power_.invalidate_clock(); }
+    bool observe_time(pager_monitor::Millis now) noexcept { return power_.observe_time(now); }
     pager_monitor::Poll poll(pager_monitor::Millis now) noexcept { return power_.poll(now); }
+    template<class Sample>
+    pager_monitor::Poll poll_checked(pager_monitor::Millis now,Sample&& sample) noexcept { return power_.poll_checked(now,sample); }
     pager_monitor::View battery(pager_monitor::Millis now) noexcept { return power_.view(now); }
 private:
     static unsigned char fold(unsigned char c) noexcept { return c>='A'&&c<='Z'?static_cast<unsigned char>(c+('a'-'A')):c; }

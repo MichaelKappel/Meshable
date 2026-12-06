@@ -35,3 +35,13 @@ Bind native monotonic time across sleep and bounded deadline scheduling; verify 
 Real owner must distinguish provably harmless contention from uncertain media continuity before considering any less conservative save policy. Target toolchain, authenticated storage, actual RF and physical acceptance remain open. [Storage mutation proof](../docs/long-term-memory/reports/storage-mutation-proof.md#implemented-contract)
 
 Native audio owner must distinguish partial start, verified no lease, completion, and authorized recovery. [Audio release proof](../docs/long-term-memory/reports/audio-release-proof.md#implemented-contract).
+
+Verify actual ESP-IDF clock build, physical time provenance, light sleep accuracy, reboot discontinuity, shared RF clock fault handling and measured wake scheduling. [Native clock proof](../docs/long-term-memory/reports/native-clock-proof.md#implemented-contract)
+
+Resolve physical I2C owner/handle and rail continuity across staged reads, measured completion clock and bus scheduling/latency before live use. [Bounded power sampling proof](../docs/long-term-memory/reports/bounded-power-poll-proof.md#implemented-contract)
+
+Actual native compile, true completion timing and shared physical owner still unresolved. [Power completion proof](../docs/long-term-memory/reports/power-completion-proof.md#implemented-contract)
+
+Verify actual mechanical phase at detent, orientation, sampling/ISR timing, button debounce and lost-edge handling before physical input integration. [Rotary quadrature proof](../docs/long-term-memory/reports/rotary-quadrature-proof.md#implemented-contract)
+
+Measure actual rotary button bounce, polarity, capture gap and safe wake ownership; verify on target only after authorization. [Rotary pushbutton debounce proof](../docs/long-term-memory/reports/button-debounce-proof.md#implemented-contract)

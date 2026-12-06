@@ -51,7 +51,8 @@ int main() {
     CHECK(ui.status().meshtastic_pending==1 && ui.status().meshcore_pending==0);
     CHECK(ui.open(Screen::networks)); mc.fail_stop=true;
     CHECK(ui.select(Network::meshtastic)==Error::transport && ui.status().release_pending && !ui.status().active);
-    CHECK(ui.open(Screen::power) && ui.poll(0)==pager_monitor::Poll::sampled && ui.battery(0).battery->percent==50);
+    CHECK(ui.open(Screen::power));for(unsigned i=0;i<14;++i)CHECK(ui.poll(0)==pager_monitor::Poll::sampling);
+    CHECK(ui.poll(0)==pager_monitor::Poll::sampled && ui.battery(0).battery->percent==50);
     CHECK(ui.battery(5000).gauge_state==pager_monitor::State::stale);
     CHECK(ui.open(Screen::networks));mc.fail_stop=false;CHECK(ui.offline()==Error::none && ui.select(Network::meshtastic)==Error::none);
     CHECK(messages.pump(outcome) && outcome.delivery==Delivery::submitted && mt.submissions==1);

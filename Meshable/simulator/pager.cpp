@@ -114,7 +114,9 @@ int main(int argc,char** argv){
     if(storage)controls.settings().load(*storage);
     controls.workspace_loaded(workspace_disk?workspace_status:StorageRead::unavailable);
     auto tap=[&](Action action){auto r=controls.key(1,true,action);controls.key(1,false,action);return r;};
-    std::cout << "Meshable Pager application simulator; no device access or RF.\n";help();ui.poll(now);render(ui,now);
+    std::cout << "Meshable Pager application simulator; no device access or RF.\n";help();
+    auto sample_power=[&]{auto result=ui.poll(now);for(unsigned i=1;i<15&&result==pager_monitor::Poll::sampling;++i)result=ui.poll(now);return result;};
+    sample_power();render(ui,now);
     pager_storage::InitializeOffer initialize; pager_storage::MediaObservation media{}; std::uint64_t lease=0;
     std::string line;
     while(std::getline(std::cin,line)){
@@ -194,7 +196,7 @@ int main(int argc,char** argv){
         }
         else if(cmd=="power")ok=ui.open(Screen::power);
         else if(cmd=="diagnostics")ok=ui.open(Screen::diagnostics);
-        else if(cmd=="poll")ok=ui.poll(now)==pager_monitor::Poll::sampled;
+        else if(cmd=="poll")ok=sample_power()==pager_monitor::Poll::sampled;
         else if(cmd=="advance"){std::uint64_t ms{}; if(input>>arg && arg.find_first_not_of("0123456789")==std::string::npos){std::istringstream number(arg);if(number>>ms && ms<=std::numeric_limits<std::uint64_t>::max()-now){now+=ms;ok=true;}}}
         else if(cmd=="pump"){Outcome o{};const auto state=messages.pump_step(o);ok=state!=PumpState::idle;if(ok)std::cout << "Outcome #" << o.id << ": " << frame_delivery(o.delivery) << '\n';}
         else if(cmd=="gauge-fail"){ports.gauge_fail=!ports.gauge_fail;ok=true;}

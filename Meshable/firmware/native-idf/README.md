@@ -83,3 +83,15 @@ Native VfsJournalSlots accepts one shared SessionAccess for settings and workspa
 ## Detached native keyboard candidate
 
 `main/idf_keyboard.hpp` uses an externally prepared synchronous I2C device handle and verified `Events` mapping. It polls one register per call, checks both overflow configuration bits and status before and after bounded capture, and passes only validated event batches to the existing controller. Startup requires an empty observed FIFO and independently verified all-released state. No hardware initialization, IRQ acknowledgement, reset or physical pin/rail binding. Input observations can restart before nonempty capture on a UI revision change; uncertain captured history quarantines input, not RX or notifications. Actual input worker, timing, mapping and recovery require G0/G1. See [keyboard evidence](../../docs/long-term-memory/reports/native-keyboard-fifo-proof.md#implemented-contracts).
+
+## Native local clock candidate
+
+The compile-only synthetic probe now uses checked `esp_timer_get_time()` boot-relative microseconds for local runtime ticks, not physical scheduling or RF authorization. Missing, negative or backward clock samples latch local time fault; no fabricated time, battery or expiry, no sleep or RTC changes. This does not prove actual time across sleep or permit device boot. See [clock evidence](../../docs/long-term-memory/reports/native-clock-proof.md#implemented-contract).
+
+## Bounded power observation candidate
+
+Existing detached native IdfPower read-only adapter is now covered by the SDK-stub test with all 15 possible transport failure positions. The portable runtime validates local time first, then services logical messaging/audio before a single power read; complete charger/gauge outcomes only, observed capture timeout and no further reads after clock fault. No real prepared I2C owner, measured latency, attach, configuration writes or physical proof. See [bounded power sampling proof](../../docs/long-term-memory/reports/bounded-power-poll-proof.md#implemented-contract).
+
+## Raw rotary input candidate
+
+The existing Events now includes a full-cycle phase decoder with an externally verified detent phase and orientation; the compile-only probe exercises synthetic input only. No GPIO/ISR or actual hardware configuration. See [rotary proof](../../docs/long-term-memory/reports/rotary-quadrature-proof.md#implemented-contract).

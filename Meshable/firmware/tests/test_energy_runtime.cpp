@@ -28,10 +28,11 @@ public:
 };
 class Port final : public pager_power::RegisterIo, public pager_gauge::WordReader {
 public:
-    bool read(std::uint8_t reg,std::uint8_t& value) noexcept override { value=reg==0x14?2:reg==4?10:0;return true; }
+    unsigned reads{};
+    bool read(std::uint8_t reg,std::uint8_t& value) noexcept override { ++reads;value=reg==0x14?2:reg==4?10:0;return true; }
     bool write(std::uint8_t,std::uint8_t) noexcept override { return false; }
     bool read(std::uint8_t reg,std::uint8_t& lo,std::uint8_t& hi) noexcept override {
-        unsigned value=0;
+        ++reads;unsigned value=0;
         switch(reg) { case 0x0a:value=8;break;case 0x3a:value=32;break;case 8:value=3900;break;case 6:value=2981;break;case 0x10:value=750;break;case 0x12:value=1500;break;case 0x2c:value=50;break; }
         lo=value&255;hi=value>>8;return true;
     }
@@ -56,7 +57,7 @@ int main(){
     pager_monitor::Monitor monitor(port,port);Workspace workspace;workspace.set_recording(true);Shell shell(messages,inbox,monitor,&workspace);Controller controls(shell);Alert alert;
     Runtime runtime(shell,controls,messages,inbox,alert);
     auto tap=[&](Action a){auto result=controls.key(1,true,a);controls.key(1,false,a);return result;};
-    CHECK(runtime.tick(0).power==pager_monitor::Poll::sampled);
+    CHECK(runtime.tick(0).power==pager_monitor::Poll::sampling&&port.reads==1);
     CHECK(controls.rotate(false)==ActionResult::accepted && controls.focus_index()==home_items-1);
     CHECK(tap(Action::select)==ActionResult::accepted && controls.energy().mode==EnergyMode::saver);
     CHECK(tap(Action::select)==ActionResult::accepted && controls.energy().mode==EnergyMode::normal);
@@ -172,5 +173,62 @@ int main(){
      r.tick(140001);for(std::size_t i=0;i<AlertQueue::capacity;++i)CHECK(q.request(Network::meshcore));
      CHECK(r.tick(200001).timer_alert==CountdownAlert::rejected&&t.timer_starts==1);
      CHECK(r.tick(200002).timer_alert==CountdownAlert::none);}
+    // Missing local time must never become a fake timestamp, expiry or battery
+    // sample. Independently owned synthetic protocol and audio keep servicing.
+    {Adapter a(Network::meshtastic),b(Network::meshcore);MessagingService m(a,b);Inbox in;Port p;
+     pager_monitor::Monitor mon(p,p);Shell sh(m,in,mon);Controller c(sh);Tone t;AlertQueue q(t);Runtime r(sh,c,m,in,q);
+     CHECK(m.activate(Network::meshcore)==Error::none&&sh.open(Screen::countdown));
+     CHECK(c.key(1,true,Action::select)==ActionResult::accepted);c.key(1,false,Action::select);
+     CHECK(r.tick(100).local_clock_valid&&c.countdown().state()==CountdownState::running);
+     for(unsigned i=1;i<15;++i)CHECK(r.tick(100).local_clock_valid);
+     const auto reads=p.reads;CHECK(reads==15&&sh.battery(100).battery.has_value());
+     c.sleep();b.incoming=true;auto queued=m.enqueue(Network::meshcore,"peer","synthetic clock fault");
+     const auto missing=r.tick(std::nullopt);
+     CHECK(!missing.local_clock_valid&&missing.power==pager_monitor::Poll::clock_error&&
+           missing.timer_alert==CountdownAlert::none&&missing.protocol==ServiceState::received&&
+           missing.processed&&missing.outcome.id==queued.id&&in.pending()==1&&t.starts==1&&t.timer_starts==0);
+     CHECK(p.reads==reads&&!c.awake()&&c.energy_clock_fault()&&c.countdown().state()==CountdownState::clock_fault);
+     CHECK(!sh.battery(60000).battery&&sh.battery(60000).gauge_state==pager_monitor::State::clock_error);
+     t.state=ToneState::finished;
+     CHECK(!r.tick(60100).local_clock_valid&&p.reads==reads&&t.polls==1&&t.timer_starts==0);
+     CHECK(c.countdown().alert()==CountdownAlert::none&&!c.awake());}
+    {Adapter a(Network::meshtastic),b(Network::meshcore);MessagingService m(a,b);Inbox in;Port p;
+     pager_monitor::Monitor mon(p,p);Shell sh(m,in,mon);Controller c(sh);Alert q;Runtime r(sh,c,m,in,q);
+     CHECK(!r.tick(std::nullopt).local_clock_valid&&p.reads==0&&c.countdown().state()==CountdownState::clock_fault);
+     CHECK(!r.tick(100).local_clock_valid&&p.reads==0&&q.services==2);}
+    // A later timestamp observed by presentation also invalidates the common
+    // local clock before ticking countdown on a backward runtime sample.
+    {Adapter a(Network::meshtastic),b(Network::meshcore);MessagingService m(a,b);Inbox in;Port p;
+     pager_monitor::Monitor mon(p,p);Shell sh(m,in,mon);Controller c(sh);Alert q;Runtime r(sh,c,m,in,q);
+     CHECK(r.tick(100).local_clock_valid);sh.battery(200);const auto reads=p.reads;
+     CHECK(!r.tick(199).local_clock_valid&&p.reads==reads&&c.energy_clock_fault()&&c.countdown().state()==CountdownState::clock_fault);}
+    // While a complete power capture is pending, each tick services RX and
+    // audio and performs at most one read, including with display off/Saver.
+    {Adapter a(Network::meshtastic),b(Network::meshcore);MessagingService m(a,b);Inbox in;Port p;
+     pager_monitor::Monitor mon(p,p);Shell sh(m,in,mon);Controller c(sh);Alert q;Runtime r(sh,c,m,in,q);
+     CHECK(m.activate(Network::meshcore)==Error::none);CHECK(c.key(1,true,Action::toggle_saver)==ActionResult::accepted);c.key(1,false,Action::toggle_saver);c.sleep();
+     for(unsigned i=0;i<15;++i){b.incoming=true;auto tick=r.tick(i);CHECK(tick.protocol==ServiceState::received&&tick.receive_error==Error::none&&tick.receive_alert_accepted&&q.services==i+1&&p.reads==i+1&&!c.awake());
+         CHECK(tick.power==(i==14?pager_monitor::Poll::sampled:pager_monitor::Poll::sampling));CHECK(sh.battery(i).battery.has_value()==(i==14));}
+     CHECK(in.pending()==15&&q.count==15&&b.service_calls==15);}
+    // Observe the clock immediately before and after optional I/O.
+    {Adapter a(Network::meshtastic),b(Network::meshcore);MessagingService m(a,b);Inbox in;Port p;
+     pager_monitor::Monitor mon(p,p);Shell sh(m,in,mon);Controller c(sh);Alert q;Runtime r(sh,c,m,in,q);
+     CHECK(m.activate(Network::meshcore)==Error::none);
+     b.incoming=true;unsigned observations=0;
+     auto late=r.tick_checked(10,[&]()->std::optional<pager_monitor::Millis>{
+         ++observations;if(q.services!=1)std::abort();return observations==1?10:1010;});
+     CHECK(late.local_clock_valid&&late.power==pager_monitor::Poll::timed_out&&observations==2&&p.reads==1&&in.pending()==1&&!sh.battery(1010).battery);
+     b.incoming=true;auto missing=r.tick_checked(1011,[]()->std::optional<pager_monitor::Millis>{return {};});
+     CHECK(!missing.local_clock_valid&&missing.power==pager_monitor::Poll::clock_error&&p.reads==1&&in.pending()==2&&q.services==2&&c.energy_clock_fault());
+     CHECK(!r.tick(1012).local_clock_valid&&p.reads==1);}
+    for(unsigned mode=0;mode<2;++mode){
+     Adapter a(Network::meshtastic),b(Network::meshcore);MessagingService m(a,b);Inbox in;Port p;
+     pager_monitor::Monitor mon(p,p);Shell sh(m,in,mon);Controller c(sh);Alert q;Runtime r(sh,c,m,in,q);
+     unsigned observations=0;
+     const auto fault=r.tick_checked(100,[&]()->std::optional<pager_monitor::Millis>{
+         ++observations;if(observations==1)return mode==0?100:99;return {};});
+     CHECK(!fault.local_clock_valid&&fault.power==pager_monitor::Poll::clock_error&&c.energy_clock_fault());
+     CHECK(p.reads==(mode==0?1U:0U)&&observations==(mode==0?2U:1U)&&q.services==1);
+     CHECK(!sh.battery(101).battery&&!r.tick(101).local_clock_valid&&p.reads==(mode==0?1U:0U));}
     std::cout<<"Energy/display/alert runtime and countdown contract passed\n";return EXIT_SUCCESS;
 }

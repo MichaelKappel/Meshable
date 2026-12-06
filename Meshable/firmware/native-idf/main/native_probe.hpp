@@ -38,20 +38,29 @@ public:
 };
 // The complete graph is static: large workspace/inbox buffers must not consume
 // the app_main stack. One-shot synthetic verification; no real peripherals.
-inline bool run_once() noexcept {
+template<class Sample>
+inline bool run_with_clock(Sample sample) noexcept {
     using namespace dualmesh;using namespace pager_app;
     static Adapter mt(Network::meshtastic),mc(Network::meshcore);
     static MessagingService messages(mt,mc);static Inbox inbox;static UnattachedPower power;
     static pager_monitor::Monitor monitor(power,power);static Workspace workspace;
     static Shell shell(messages,inbox,monitor,&workspace);static Controller controls(shell);
     static Alert alert;static Runtime runtime(shell,controls,messages,inbox,alert);
+    const auto initial=sample();
+    if(!initial)return false;
     workspace.set_recording(true);
     if(!shell.open(Screen::networks)||shell.select(Network::meshcore)!=Error::none)return false;
     if(controls.key(1,true,Action::toggle_saver)!=ActionResult::accepted)return false;
     controls.key(1,false,Action::toggle_saver);controls.sleep();mc.incoming=true;
     const auto queued=messages.enqueue(Network::meshcore,"peer","synthetic");
-    const auto tick=runtime.tick(0);
-    const auto frame=make_frame(shell,controls,0);
+    bool clock_ok=true;
+    auto timed_tick=[&](std::optional<pager_monitor::Millis> value){
+        auto result=runtime.tick_checked(value,sample);clock_ok=clock_ok&&result.local_clock_valid;return result;
+    };
+    const auto tick=timed_tick(initial);
+    const auto presentation_time=sample();
+    if(!presentation_time||!shell.observe_time(*presentation_time))return false;
+    const auto frame=make_frame(shell,controls,*presentation_time);
     const bool ok=queued.error==Error::none&&tick.protocol==ServiceState::received&&tick.receive_error==Error::none&&
         tick.processed&&tick.outcome.id==queued.id&&tick.outcome.delivery==Delivery::submitted&&frame.blank&&
         controls.energy().messaging&&controls.energy().message_sound&&alert.requests==1&&alert.services==1&&workspace.history_size()==1;
@@ -70,23 +79,36 @@ inline bool run_once() noexcept {
     for(std::size_t i=inbox.pending();i<inbox_capacity;++i)
         if(inbox.receive(Network::meshcore,"probe","fill")!=Error::none)return false;
     controls.sleep();mc.incoming=true;
-    const auto overflow=runtime.tick(1);
+    const auto overflow=timed_tick(sample());
     const bool independent=overflow.receive_error==Error::full&&overflow.receive_archive==ArchiveResult::retained&&
         overflow.receive_alert_accepted&&inbox.rejected()==1&&workspace.history_size()==2&&alert.requests==2&&!controls.awake();
     auto prefs=controls.settings().value();prefs.mute=true;
     if(!controls.settings().replace(prefs))return false;
-    mc.incoming=true;const auto muted=runtime.tick(2);
+    mc.incoming=true;const auto muted=timed_tick(sample());
     const bool suppressed=muted.receive_error==Error::full&&muted.receive_alert_suppressed&&!muted.receive_alert_accepted&&
         runtime.suppressed_alerts()==1&&alert.requests==2&&workspace.history_size()==3&&!controls.awake();
     const auto pending=messages.enqueue(Network::meshcore,"peer","deferred candidate");
-    mc.next_submit=Error::busy;const auto deferred=runtime.tick(3);
+    mc.next_submit=Error::busy;const auto deferred=timed_tick(sample());
     const bool retained=pending.error==Error::none&&deferred.transmit==PumpState::deferred&&!deferred.processed&&deferred.outcome.id==pending.id&&messages.pending()==1;
-    mc.next_submit=Error::uncertain;const auto uncertain=runtime.tick(4);
-    const bool no_replay=uncertain.processed&&uncertain.outcome.delivery==Delivery::uncertain&&uncertain.outcome.id==pending.id&&messages.pending()==0&&!messages.online()&&runtime.tick(5).transmit==PumpState::idle;
+    mc.next_submit=Error::uncertain;const auto uncertain=timed_tick(sample());
+    const bool no_replay=uncertain.processed&&uncertain.outcome.delivery==Delivery::uncertain&&uncertain.outcome.id==pending.id&&messages.pending()==0&&!messages.online()&&timed_tick(sample()).transmit==PumpState::idle;
     const auto cancel=messages.enqueue(Network::meshtastic,"peer","cancel only");
     Message selected{};
     const bool queue_view=cancel.error==Error::none&&shell.open(Screen::outbox)&&shell.read_outbox(selected)&&selected.id==cancel.id&&
         shell.review_outbox_cancel()&&shell.confirm_outbox_cancel()&&messages.pending()==0&&!messages.online();
-    return messages.shutdown()==Error::none&&ok&&browsed&&contact&&independent&&suppressed&&retained&&no_replay&&queue_view;
+    const auto focus=controls.focus_index();
+    pager_input::Events input(controls,pager_input::KeyMap{});
+    const bool rotary=input.attach_encoder(0,true,0,10,true)&&input.encoder_sample(1,0)==ActionResult::consumed&&
+        input.encoder_sample(3,0)==ActionResult::consumed&&input.encoder_sample(2,0)==ActionResult::consumed&&
+        input.encoder_sample(0,0)==ActionResult::consumed&&!controls.awake()&&controls.focus_index()==focus;
+    // Synthetic button samples exercise the portable path, not physical GPIO.
+    const bool button=input.attach_button(0,5,10,true)&&input.button_sample(true,1)==ActionResult::consumed&&
+        !controls.awake()&&input.button_sample(true,6)==ActionResult::consumed&&controls.awake()&&
+        input.button_sample(false,7)==ActionResult::consumed&&input.button_sample(false,12)==ActionResult::consumed;
+    return button&&messages.shutdown()==Error::none&&ok&&browsed&&contact&&independent&&suppressed&&retained&&no_replay&&queue_view&&clock_ok&&rotary;
+}
+inline bool run_once() noexcept {
+    std::uint64_t now=0;
+    return run_with_clock([&]()->std::optional<std::uint64_t>{return now++;});
 }
 }

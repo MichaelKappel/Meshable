@@ -1,4 +1,5 @@
 #include "../native-idf/main/native_probe.hpp"
+#include "../native-idf/main/idf_clock.hpp"
 #include "bus/pager_pins.hpp"
 #include "storage/session_access.hpp"
 #include <cstdlib>
@@ -15,6 +16,8 @@ public:
     bool relinquish()noexcept override{held=false;++releases;return release_ok;}
     void recovery_required()noexcept override{inhibited=true;++recoveries;}
 };
+static std::int64_t clock_raw=1000;
+extern "C" std::int64_t esp_timer_get_time(){return clock_raw++;}
 int main(){
     MountedPort port;SessionAccess session(port,port.current);
     CHECK(!session.acquire(2)&&session.acquire(1));
@@ -28,6 +31,10 @@ int main(){
     CHECK(!invalid.acquire(1)&&ff.claims==0);
 
     CHECK(meshable::native_probe::run_once());
+    meshable::native_time::IdfClock clock;
+    CHECK(meshable::native_probe::run_with_clock([&]{return clock.sample();}));
+    // An unavailable first sample is a failed diagnostic, not a fabricated 0.
+    CHECK(!meshable::native_probe::run_with_clock([]()->std::optional<std::uint64_t>{return {};}));
     CHECK((meshable::pager_board::ExpanderBit{1,4}.index()==12));
     CHECK((!meshable::pager_board::ExpanderBit{2,0}.valid()));
     char dir[]="/tmp/meshable-vfs-XXXXXX";CHECK(::mkdtemp(dir));

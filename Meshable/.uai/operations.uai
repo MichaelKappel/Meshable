@@ -2,9 +2,9 @@
 record: dualmesh.operations
 review_state: inspected; human review pending
 
-From source root run `python tools/check_project.py` for local baseline; `--embedded --evidence-dir /path/to/existing/private-directory` requires real Arduino CLI/core 3.3.0 and retains new private receipt/application, then verifies hashes; `--browser` requires real Chromium. [Board guide](../firmware/boards/lilygo/tlora-pager-lr1121/README.md); [verification](../docs/long-term-memory/architecture/verification-matrix.md#local-baseline). Compile-only, never flash; new input inventory 0.1.52 invalidates earlier receipts. Run `./build/meshable_pager_simulator` after CMake build for interactive synthetic Shell; commands in [README](../README.md).
+From source root run `python tools/check_project.py` for local baseline; `--embedded --evidence-dir /path/to/existing/private-directory` requires real Arduino CLI/core 3.3.0 and retains new private receipt/application, then verifies hashes; `--browser` requires real Chromium. [Board guide](../firmware/boards/lilygo/tlora-pager-lr1121/README.md); [verification](../docs/long-term-memory/architecture/verification-matrix.md#local-baseline). Compile-only, never flash; new input inventory 0.1.54 invalidates earlier receipts. Run `./build/meshable_pager_simulator` after CMake build for interactive synthetic Shell; commands in [README](../README.md).
 
-Package `python tools/package.py --output /tmp/meshable-packages`; verify fresh extraction, separate private source/web. Portal 0.1.11 exact private ZIP import and build-host preparation added; prior signed review retained; no redeploy. Spaceship [DEPLOY](../backend/DEPLOY.md), preserve private app root, HTTPS and installer lock. No live deployment/redirect/MySQL changes or hardware operations without separate permission. [Board transport and safety](../docs/long-term-memory/architecture/pager-integration.md#board-transport-and-safety).
+Package `python tools/package.py --output /absolute/private/output --github-update`; verify flat private source/web trees, zero nested archives and fresh extraction. Portal 0.1.11 exact private ZIP import and build-host preparation added; prior signed review retained; no redeploy. Spaceship [DEPLOY](../backend/DEPLOY.md), preserve private app root, HTTPS and installer lock. No live deployment/redirect/MySQL changes or hardware operations without separate permission. [Board transport and safety](../docs/long-term-memory/architecture/pager-integration.md#board-transport-and-safety).
 
 Native simulator commands: saver, screen-off, wake, tick, frame, alert-fail; advance sets virtual time and tick services queue/alerts. Screen-off script is part of local baseline. [Energy policy and runtime](../docs/long-term-memory/architecture/energy-saver.md#implemented-host-contract)
 
@@ -83,3 +83,15 @@ Distribute a single flat GitHub ZIP with Meshable/ and Meshable-Web/ at root and
 For owner delivery use `python tools/package.py --output /absolute/private/output --github-update`; legacy separate archives remain internal verification mode only. Verify exact manifest and both trees after extraction.
 
 On audio release uncertainty preserve fault, do not retry, reset or cut rails; native recovery needs separately verified owner. [Audio release proof](../docs/long-term-memory/reports/audio-release-proof.md#implemented-contract).
+
+Missing pinned SDK/CLI and DNS failure prevent genuine compilation here. Use isolated private authorized build host; owner physical test is not needed yet. Compile-only probe now reads SDK local clock; no boot or flash permission. [Native clock proof](../docs/long-term-memory/reports/native-clock-proof.md#implemented-contract)
+
+Explicit simulator poll completes at most 15 synthetic reads at a single virtual timestamp; runtime tick performs only one after logical mandatory work. Actual I2C worker and owner remain required. [Bounded power sampling proof](../docs/long-term-memory/reports/bounded-power-poll-proof.md#implemented-contract)
+
+Native probe uses SDK clock callback for checked runtime path; no physical attach, reset or boot authority. [Power completion proof](../docs/long-term-memory/reports/power-completion-proof.md#implemented-contract)
+
+Physical rotary sampling and ownership remain detached; require verified phase/orientation, continuity and recovery before binding. Never infer actual pin map or authorize wake or rail changes. [Rotary quadrature proof](../docs/long-term-memory/reports/rotary-quadrature-proof.md#implemented-contract)
+
+Do not bind raw button to pins or enable physical wake until actual polarity, timing, ownership and all-released recovery verified. [Rotary pushbutton debounce proof](../docs/long-term-memory/reports/button-debounce-proof.md#implemented-contract)
+
+Use verified all-released recovery and fresh raw attachments after continuity failure; no physical GPIO or recovery operation authorized. [Rotary continuity proof](../docs/long-term-memory/reports/rotary-continuity-proof.md#implemented-contract)

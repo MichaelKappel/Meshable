@@ -321,3 +321,114 @@ Preserved prior outer-package execution logs from versions 0.1.24 through 0.1.43
 | 0.1.52 | [UBSAN-LOG.txt](v0.1.52/UBSAN-LOG.txt) | 4cd853b1ea334791ee32e4e43224c16114bf086858af170c0b5db71d7ec6952d | Actual local execution; inspect exact result |
 | 0.1.52 | [VERIFY-INITIAL-LOG.txt](v0.1.52/VERIFY-INITIAL-LOG.txt) | b2c334e2ebe37b0cabad15ff6637e9072827a0a03026a8ac0c26686468e844ce | Actual local execution; inspect exact result |
 | 0.1.52 | [VERIFY-UPDATED-LOG.txt](v0.1.52/VERIFY-UPDATED-LOG.txt) | b2c334e2ebe37b0cabad15ff6637e9072827a0a03026a8ac0c26686468e844ce | Actual local execution; inspect exact result |
+| 0.1.52 | [DRAFT-PACKAGE-LOG.txt](v0.1.52/DRAFT-PACKAGE-LOG.txt) | 83eef0ad88712cbe210b0d90e6cd77601c8b0511871a7f022550fb0344b609a4 | Actual local or preserved prior outer execution; inspect exact result |
+| 0.1.52 | [FRESH-CHECKSUMS-LOG.txt](v0.1.52/FRESH-CHECKSUMS-LOG.txt) | 1847b663f0b1096cd370e6cea9d35b47d53d9838c1a1c2e047aa8cb6c0788a3b | Actual local or preserved prior outer execution; inspect exact result |
+| 0.1.52 | [FRESH-REGRESSION-LOG.txt](v0.1.52/FRESH-REGRESSION-LOG.txt) | d1e1447bd1838a3ff735ca891ab707230f815830c6ddf4803bbecaa9dc42bd21 | Actual local or preserved prior outer execution; inspect exact result |
+| 0.1.53 | [ARDUINO-BEFORE-LOG.txt](v0.1.53/ARDUINO-BEFORE-LOG.txt) | 13c6040423d8ae7e5737709a21e4f8e90f805514e8427684a8e90e867298e43e | Actual local or preserved prior outer execution; inspect exact result |
+| 0.1.53 | [INCOMING-LOG.txt](v0.1.53/INCOMING-LOG.txt) | 7d6414401eca79915695a698fdf8b3807747b1d3046d65fcadb8f34c0115328d | Actual local or preserved prior outer execution; inspect exact result |
+| 0.1.53 | [NATIVE-BEFORE-LOG.txt](v0.1.53/NATIVE-BEFORE-LOG.txt) | 38186d1633f95c25171f83e394b52b47cabd7e0bc76ef018c7f5882e1ed48c47 | Actual local or preserved prior outer execution; inspect exact result |
+| 0.1.53 | [SDK-NETWORK-LOG.txt](v0.1.53/SDK-NETWORK-LOG.txt) | 225672de161c98a962b8a4ddb84bf5b79e22fedf4a5fed3f3bfd837de94f3853 | Actual local or preserved prior outer execution; inspect exact result |
+| 0.1.53 | [TARGETED-LOG.txt](v0.1.53/TARGETED-LOG.txt) | d53c1a6fbc7c8ed9eecac51fc1939f67526b7b1921477c3aa2fcacf5fe841cdb | Actual local or preserved prior outer execution; inspect exact result |
+| 0.1.53 | [VERIFY-INITIAL-LOG.txt](v0.1.53/VERIFY-INITIAL-LOG.txt) | 83107ba5c78bdefdffa2b5ea512d60aeb95cf8b4e522e9d0fdc28127ede8bec5 | Actual local or preserved prior outer execution; inspect exact result |
+| 0.1.53 | [ARDUINO-FINAL-LOG.txt](v0.1.53/ARDUINO-FINAL-LOG.txt) | 13c6040423d8ae7e5737709a21e4f8e90f805514e8427684a8e90e867298e43e | Actual local execution; inspect exact result |
+| 0.1.53 | [ASAN-LOG.txt](v0.1.53/ASAN-LOG.txt) | 97033d2e14cb4e859a040049521956d86453121c7f2173016ab146de13421455 | Actual local execution; inspect exact result |
+| 0.1.53 | [CLANG-LOG.txt](v0.1.53/CLANG-LOG.txt) | 5b94e119e066ff05806c79ee458df296231f19446690177424176e2523afc303 | Actual local execution; inspect exact result |
+| 0.1.53 | [COVERAGE-LOG.txt](v0.1.53/COVERAGE-LOG.txt) | b85cb93b77675347804e7bbb49c947325f591e56e909ad96b4037e5faa97ee15 | Actual local execution; inspect exact result |
+| 0.1.53 | [FUZZ-LOG.txt](v0.1.53/FUZZ-LOG.txt) | 189ad7527c3f6e407b66dc404bbde73774c14ad86a7093c483be11da94f71765 | Actual local execution; inspect exact result |
+| 0.1.53 | [NATIVE-FINAL-LOG.txt](v0.1.53/NATIVE-FINAL-LOG.txt) | 38186d1633f95c25171f83e394b52b47cabd7e0bc76ef018c7f5882e1ed48c47 | Actual local execution; inspect exact result |
+| 0.1.53 | [RELEASE-LOG.txt](v0.1.53/RELEASE-LOG.txt) | bb915b643bce1bd6d2695c1ee39a0989c01c21e124a79ec84c7598b66ee76208 | Actual local execution; inspect exact result |
+| 0.1.53 | [UBSAN-LOG.txt](v0.1.53/UBSAN-LOG.txt) | 38f5c0b0d509d068db2e0a33d6220f0094552363c5eaa2300a5c80bccbc986e7 | Actual local execution; inspect exact result |
+| 0.1.53 | [VERIFY-UPDATED-LOG.txt](v0.1.53/VERIFY-UPDATED-LOG.txt) | 9c82f54693ce92a7689253e9fb3caf9c8d6d15db89c0cb20f4ec293664f552df | Actual local execution; inspect exact result |
+| 0.1.53 | [DRAFT-PACKAGE-LOG.txt](v0.1.53/DRAFT-PACKAGE-LOG.txt) | 9de84770eaa00fe38ce06ee52e9387626598f9aad1c6a7ab3160cbf64484c166 | Actual local or preserved prior outer execution; inspect exact result |
+| 0.1.53 | [FRESH-CHECKSUMS-LOG.txt](v0.1.53/FRESH-CHECKSUMS-LOG.txt) | ee4f449f2edc801c946f9ec54dfc498cabc28914e1612d09ac1600fd2fb93f6b | Actual local or preserved prior outer execution; inspect exact result |
+| 0.1.53 | [FRESH-REGRESSION-LOG.txt](v0.1.53/FRESH-REGRESSION-LOG.txt) | c197577af5ae1a584b2a767d72aae20c24c6ed54fc86c1b3b8d4017561cf9618 | Actual local or preserved prior outer execution; inspect exact result |
+| 0.1.54 | [ARDUINO-BEFORE-LOG.txt](v0.1.54/ARDUINO-BEFORE-LOG.txt) | 13c6040423d8ae7e5737709a21e4f8e90f805514e8427684a8e90e867298e43e | Actual local or preserved prior outer execution; inspect exact result |
+| 0.1.54 | [ASAN-LOG.txt](v0.1.54/ASAN-LOG.txt) | 3eb0529c778ebd71addd33d0bfbef0cd33eba36c2a8626b4e99d6522b3027748 | Actual local or preserved prior outer execution; inspect exact result |
+| 0.1.54 | [CLANG-LOG.txt](v0.1.54/CLANG-LOG.txt) | a586d415ef4facd8713eb0eb47a5f87b6b0d0dbbe38296046e767e715e88a433 | Actual local or preserved prior outer execution; inspect exact result |
+| 0.1.54 | [ENV-LOG.txt](v0.1.54/ENV-LOG.txt) | 866329bf752279e5543d5853cd09fd401eb0db6cf8b8f5bb21deaa20cd930133 | Actual local or preserved prior outer execution; inspect exact result |
+| 0.1.54 | [FUZZ-LOG.txt](v0.1.54/FUZZ-LOG.txt) | b14eb1f70a9a4076e634d5775a368b2792335fc4bf12d0d2f17fc7c16fd6d117 | Actual local or preserved prior outer execution; inspect exact result |
+| 0.1.54 | [GCC-FINAL-LOG.txt](v0.1.54/GCC-FINAL-LOG.txt) | f75ea34746b598f2b6f79e56a1e6b622be779a89f78e6e0f7b192fd1e7bb07bb | Actual local or preserved prior outer execution; inspect exact result |
+| 0.1.54 | [GCC-RELEASE-LOG.txt](v0.1.54/GCC-RELEASE-LOG.txt) | 0eabd448e5c39ad6c0c8e6de44f17396ab7648a3c8cb9cf4c8c733c77ebcd39d | Actual local or preserved prior outer execution; inspect exact result |
+| 0.1.54 | [NATIVE-BEFORE-LOG.txt](v0.1.54/NATIVE-BEFORE-LOG.txt) | 38186d1633f95c25171f83e394b52b47cabd7e0bc76ef018c7f5882e1ed48c47 | Actual local or preserved prior outer execution; inspect exact result |
+| 0.1.54 | [UBSAN-LOG.txt](v0.1.54/UBSAN-LOG.txt) | bc970a2a4a4ace3238599d59f277bfacc2090e8d1a8f9d31a56d3aa2da7cdd0f | Actual local or preserved prior outer execution; inspect exact result |
+| 0.1.54 | [ARDUINO-FINAL-LOG.txt](v0.1.54/ARDUINO-FINAL-LOG.txt) | 13c6040423d8ae7e5737709a21e4f8e90f805514e8427684a8e90e867298e43e | Actual local execution; inspect exact result |
+| 0.1.54 | [COVERAGE-CONSOLIDATED-LOG.txt](v0.1.54/COVERAGE-CONSOLIDATED-LOG.txt) | 442610a0a6450d577e3651cfefd91f4564ea13cf07c1c1bbe41fe33835d954d1 | Actual local execution; inspect exact result |
+| 0.1.54 | [INCOMING-LOG.txt](v0.1.54/INCOMING-LOG.txt) | 7ab781a47e1670c99746c0cef1ea1d3eb0352616280b42416c3c774735b4fb07 | Actual local execution; inspect exact result |
+| 0.1.54 | [NATIVE-FINAL-LOG.txt](v0.1.54/NATIVE-FINAL-LOG.txt) | 38186d1633f95c25171f83e394b52b47cabd7e0bc76ef018c7f5882e1ed48c47 | Actual local execution; inspect exact result |
+| 0.1.54 | [RELEASE-CONSOLIDATED-LOG.txt](v0.1.54/RELEASE-CONSOLIDATED-LOG.txt) | 74424e254a95165a2c5bd297fd4f33ed9bf1b01b325c95d4c6bf773eccb5c72c | Actual local execution; inspect exact result |
+| 0.1.54 | [DRAFT-PACKAGE-LOG.txt](v0.1.54/DRAFT-PACKAGE-LOG.txt) | 86b6a93c5d2e19d44c89c63bd59c836450758543eaeed826ca4dca72db552722 | Preserved prior outer execution |
+| 0.1.54 | [FRESH-CHECKSUMS-LOG.txt](v0.1.54/FRESH-CHECKSUMS-LOG.txt) | 870a9a132a7d646fa7e043b3d6401012cbc6e1905f2fc9132f017fa43932537c | Preserved prior outer execution |
+| 0.1.54 | [FRESH-REGRESSION-LOG.txt](v0.1.54/FRESH-REGRESSION-LOG.txt) | f08f718f5c5295399e53940606f73d32f8916f278b03eac0d4cb6d8844b77884 | Preserved prior outer execution |
+| 0.1.55 | [ARDUINO-BEFORE-LOG.txt](v0.1.55/ARDUINO-BEFORE-LOG.txt) | 955901bf7d80c44dbf22a1063d57c89a42f1e25c754de761eb6c054813ec2d54 | Actual local execution; inspect exact result |
+| 0.1.55 | [ARDUINO-FINAL-LOG.txt](v0.1.55/ARDUINO-FINAL-LOG.txt) | 13c6040423d8ae7e5737709a21e4f8e90f805514e8427684a8e90e867298e43e | Actual local execution; inspect exact result |
+| 0.1.55 | [ASAN-LOG.txt](v0.1.55/ASAN-LOG.txt) | 90a85862498c2e687a207dea8c2736e85ad2ee3b855005bcd745fe5c7fc7c93f | Actual local execution; inspect exact result |
+| 0.1.55 | [ASAN-RESUME-LOG.txt](v0.1.55/ASAN-RESUME-LOG.txt) | 0498f3cf74731d183a4ad407ab1fc72b59df0c41245fc8ddcc27df6a569462e7 | Actual local execution; inspect exact result |
+| 0.1.55 | [CLANG-LOG.txt](v0.1.55/CLANG-LOG.txt) | e07c4031e6075d32c6bb2d50ec81feb24c8e48df11c39f9db6b160199fec5159 | Actual local execution; inspect exact result |
+| 0.1.55 | [COVERAGE-CONSOLIDATED-LOG.txt](v0.1.55/COVERAGE-CONSOLIDATED-LOG.txt) | 7192650d2ac48461f2fafec24dc005d5650ef159440d979ae4b5d4049ad421a0 | Actual local execution; inspect exact result |
+| 0.1.55 | [FUZZ-LOG.txt](v0.1.55/FUZZ-LOG.txt) | 0f6d0bf300c391f944ded2e38ea03f00ac20159e2c075eb6e18e2fe311b3ce92 | Actual local execution; inspect exact result |
+| 0.1.55 | [INCOMING-LOG.txt](v0.1.55/INCOMING-LOG.txt) | 88323d0d6baae614b540c6f1bd3d7ad3f9df283b3a64d7c2cf5ff07509f53456 | Actual local execution; inspect exact result |
+| 0.1.55 | [NATIVE-BEFORE-LOG.txt](v0.1.55/NATIVE-BEFORE-LOG.txt) | 38186d1633f95c25171f83e394b52b47cabd7e0bc76ef018c7f5882e1ed48c47 | Actual local execution; inspect exact result |
+| 0.1.55 | [NATIVE-FINAL-LOG.txt](v0.1.55/NATIVE-FINAL-LOG.txt) | 38186d1633f95c25171f83e394b52b47cabd7e0bc76ef018c7f5882e1ed48c47 | Actual local execution; inspect exact result |
+| 0.1.55 | [RELEASE-CONSOLIDATED-LOG.txt](v0.1.55/RELEASE-CONSOLIDATED-LOG.txt) | 5ee828c88f7ff0c77533c0e56e3b76f285210bf309bd2f2d87a33bc93311037e | Actual local execution; inspect exact result |
+| 0.1.55 | [TARGETED-LOG.txt](v0.1.55/TARGETED-LOG.txt) | 68b38e9b8afa7df28f72d0f8d551159686aefa0f5329ff8040eb7c72f55b1919 | Actual local execution; inspect exact result |
+| 0.1.55 | [UBSAN-LOG.txt](v0.1.55/UBSAN-LOG.txt) | 9b8ab65ae11a0824d2fe8f7e2b7c08da07f76a4d481cf84ae40949363955f7be | Actual local execution; inspect exact result |
+| 0.1.55 | [ROUTE-CHECK-FAILURE-LOG.txt](v0.1.55/ROUTE-CHECK-FAILURE-LOG.txt) | afe990f3961bb22d71604c7cb6f8d8855354fcb8a38c42b8f08963e49fe92dfa | Actual intermediate route mismatch; corrected owner requirement text |
+
+| 0.1.55 | [DRAFT-PACKAGE-LOG.txt](v0.1.55/DRAFT-PACKAGE-LOG.txt) | e856fdb679befdcd38ff758aec0e4f3ec05576ade269602728e1608e182e0bb2 | Preserved prior outer execution |
+
+| 0.1.55 | [FRESH-CHECKSUMS-LOG.txt](v0.1.55/FRESH-CHECKSUMS-LOG.txt) | af1539d060f9502c51d2022b5f20e2f3e8effd9987b22820791e23e45246502c | Preserved prior outer execution |
+
+| 0.1.55 | [FRESH-REGRESSION-LOG.txt](v0.1.55/FRESH-REGRESSION-LOG.txt) | ac0e0728d61e7b502398ecd97a4d07307816ad6ec3a75942600070ac78d7ad74 | Preserved prior outer execution |
+
+| 0.1.55 | [FRESH-REMAINING-LOG.txt](v0.1.55/FRESH-REMAINING-LOG.txt) | 257b91295713ba31d2f540900fc2b9c9cfce528c1b12b540878b8a2aa9d2512a | Preserved prior outer execution |
+| 0.1.56 | [ARDUINO-BEFORE-LOG.txt](v0.1.56/ARDUINO-BEFORE-LOG.txt) | 13c6040423d8ae7e5737709a21e4f8e90f805514e8427684a8e90e867298e43e | Actual local execution; inspect exact result |
+| 0.1.56 | [ARDUINO-FINAL-LOG.txt](v0.1.56/ARDUINO-FINAL-LOG.txt) | 13c6040423d8ae7e5737709a21e4f8e90f805514e8427684a8e90e867298e43e | Actual local execution; inspect exact result |
+| 0.1.56 | [ASAN-LOG.txt](v0.1.56/ASAN-LOG.txt) | 25d9988eb247154f9732df5c0f06f113906822cd85d4c4a2569afd3c6165c295 | Actual local execution; inspect exact result |
+| 0.1.56 | [CLANG-LOG.txt](v0.1.56/CLANG-LOG.txt) | 0203d75014a1a9eaa8a7f0204cffef079be0673ad98cd5d5af4024d8b27c84c6 | Actual local execution; inspect exact result |
+| 0.1.56 | [COVERAGE-CONSOLIDATED-LOG.txt](v0.1.56/COVERAGE-CONSOLIDATED-LOG.txt) | b9ae928dbe472d02c87fc8f02f83cb74cf7a37987103576dfbbd2be017b1fc19 | Actual local execution; inspect exact result |
+| 0.1.56 | [FUZZ-LOG.txt](v0.1.56/FUZZ-LOG.txt) | 94c1ab089f71a813c29dfafb097c6348855fb3fc3c79f682463e0a786724e737 | Actual local execution; inspect exact result |
+| 0.1.56 | [INCOMING-LOG.txt](v0.1.56/INCOMING-LOG.txt) | e57038ccbb28bb6ea41e761faf4fbd35343ae45476aa9e89fb931b40ff09b227 | Actual local execution; inspect exact result |
+| 0.1.56 | [NATIVE-BEFORE-LOG.txt](v0.1.56/NATIVE-BEFORE-LOG.txt) | 38186d1633f95c25171f83e394b52b47cabd7e0bc76ef018c7f5882e1ed48c47 | Actual local execution; inspect exact result |
+| 0.1.56 | [NATIVE-FINAL-LOG.txt](v0.1.56/NATIVE-FINAL-LOG.txt) | 38186d1633f95c25171f83e394b52b47cabd7e0bc76ef018c7f5882e1ed48c47 | Actual local execution; inspect exact result |
+| 0.1.56 | [QUADRATURE-ORACLE-LOG.txt](v0.1.56/QUADRATURE-ORACLE-LOG.txt) | 07b0fc5a9a273c5b1f86cc8d2ce8c5590cf7c155c0753fe187050468e2607e0c | Actual local execution; inspect exact result |
+| 0.1.56 | [RELEASE-CONSOLIDATED-LOG.txt](v0.1.56/RELEASE-CONSOLIDATED-LOG.txt) | 011f271d56cf7997be68c7ca787bedd669adb7e2996ef0a84fa99eba629ea04f | Actual local execution; inspect exact result |
+| 0.1.56 | [TARGETED-LOG.txt](v0.1.56/TARGETED-LOG.txt) | 8d1c34336db18b9a9cfb610e7abd6d517cc63ac7221fb4dcf94aba178293c972 | Actual local execution; inspect exact result |
+| 0.1.56 | [UBSAN-LOG.txt](v0.1.56/UBSAN-LOG.txt) | 0e18abdec1c01913f8405435204421a9529e65f0c41f7974d54a2d7d1ea56932 | Actual local execution; inspect exact result |
+| 0.1.56 | [DRAFT-PACKAGE-LOG.txt](v0.1.56/DRAFT-PACKAGE-LOG.txt) | 703101c59a9d1bcc130d49ac000dfe746337e6e2d2bf977b14be781f33d4f25a | Prior flat outer evidence |
+| 0.1.56 | [FRESH-CHECKSUMS-LOG.txt](v0.1.56/FRESH-CHECKSUMS-LOG.txt) | 0b867d7f672edb2bb40c872b97d7e431a6a449608ea39d3e812c1e80a28183da | Prior flat outer evidence |
+| 0.1.56 | [FRESH-REGRESSION-LOG.txt](v0.1.56/FRESH-REGRESSION-LOG.txt) | bb44074a9c53a689c16a16bea9a87710241990c45bb860ca0ba5a046ab48ab23 | Prior flat outer evidence |
+| 0.1.57 | [ARDUINO-BEFORE-LOG.txt](v0.1.57/ARDUINO-BEFORE-LOG.txt) | 13c6040423d8ae7e5737709a21e4f8e90f805514e8427684a8e90e867298e43e | Actual local execution; inspect exact result |
+| 0.1.57 | [ARDUINO-FINAL-LOG.txt](v0.1.57/ARDUINO-FINAL-LOG.txt) | 13c6040423d8ae7e5737709a21e4f8e90f805514e8427684a8e90e867298e43e | Actual local execution; inspect exact result |
+| 0.1.57 | [ASAN-LOG.txt](v0.1.57/ASAN-LOG.txt) | 8ab764b38dd87365a501f3feb4ad7a3ab9725af7361821eb6bf337fa879d63a0 | Actual local execution; inspect exact result |
+| 0.1.57 | [BUTTON-ORACLE-LOG.txt](v0.1.57/BUTTON-ORACLE-LOG.txt) | 304ebbe89e75a710de52c69321a86bb04a36aa2a8bac572459bf47f18fbba1fa | Actual local execution; inspect exact result |
+| 0.1.57 | [CLANG-LOG.txt](v0.1.57/CLANG-LOG.txt) | a61a9194f7f480b11f7b7d8c18aebde5d6309a8867986acdb91daf25d12ab86c | Actual local execution; inspect exact result |
+| 0.1.57 | [COVERAGE-CONSOLIDATED-LOG.txt](v0.1.57/COVERAGE-CONSOLIDATED-LOG.txt) | 6a89f400b98ba29165bb9bc0825114de6a3ff69c25cad6477b6b7cfbc8ed8547 | Actual local execution; inspect exact result |
+| 0.1.57 | [COVERAGE-INTERRUPTED-LOG.txt](v0.1.57/COVERAGE-INTERRUPTED-LOG.txt) | 37eed592531df43ad26e9dd4f897e5dd47ac72c552d80a7b5db927ff504dc33e | Actual local execution; inspect exact result |
+| 0.1.57 | [FUZZ-LOG.txt](v0.1.57/FUZZ-LOG.txt) | 768acd1c7e702161f65ce5bf85b0da165e5e312d74ddb5929bb56e14d9855bf4 | Actual local execution; inspect exact result |
+| 0.1.57 | [INCOMING-LOG.txt](v0.1.57/INCOMING-LOG.txt) | 29b2638432adcac1666981e67e135e5c1bbeca6137445408bb43d2d110fcb887 | Actual local execution; inspect exact result |
+| 0.1.57 | [NATIVE-BEFORE-LOG.txt](v0.1.57/NATIVE-BEFORE-LOG.txt) | 38186d1633f95c25171f83e394b52b47cabd7e0bc76ef018c7f5882e1ed48c47 | Actual local execution; inspect exact result |
+| 0.1.57 | [NATIVE-FINAL-LOG.txt](v0.1.57/NATIVE-FINAL-LOG.txt) | 38186d1633f95c25171f83e394b52b47cabd7e0bc76ef018c7f5882e1ed48c47 | Actual local execution; inspect exact result |
+| 0.1.57 | [RELEASE-CONSOLIDATED-LOG.txt](v0.1.57/RELEASE-CONSOLIDATED-LOG.txt) | c4d59f31abed9be53ac05e5074a878a530a58ad52d5525eb6251545676ff9adc | Actual local execution; inspect exact result |
+| 0.1.57 | [RELEASE-INITIAL-LOG.txt](v0.1.57/RELEASE-INITIAL-LOG.txt) | f3ffac67ad4db4e9c946ccbe789ce1f3926de3acb2abd04014e2295c1636bf0a | Actual local execution; inspect exact result |
+| 0.1.57 | [RELEASE-LOG.txt](v0.1.57/RELEASE-LOG.txt) | c0d247165e25acb87c12384e508ecd97f776bd873596087d19454d19fdf2298f | Actual local execution; inspect exact result |
+| 0.1.57 | [STRUCTURAL-LOG.txt](v0.1.57/STRUCTURAL-LOG.txt) | 366e71909c4ef3eb1c87a564691874961e4f89c1bab035b2a7503adc34ce0e28 | Actual local execution; inspect exact result |
+| 0.1.57 | [UBSAN-LOG.txt](v0.1.57/UBSAN-LOG.txt) | 53aa30edc74a61909fe4b4c7af045d575a3e1ed03a4691a45d110db3ad441f84 | Actual local execution; inspect exact result |
+| 0.1.57 | [DRAFT-PACKAGE-LOG.txt](v0.1.57/DRAFT-PACKAGE-LOG.txt) | e613f05cac614a0e0ac6972e4e96c98b7c037f690eb3c7315566a9ffe4571d87 | Prior flat handoff exact execution log |
+| 0.1.57 | [FRESH-CHECKSUMS-LOG.txt](v0.1.57/FRESH-CHECKSUMS-LOG.txt) | cc2c295f9c8ceab0a5aaef2fbafce7900d60f5063dc64504219d0a86164bbeb7 | Prior flat handoff exact execution log |
+| 0.1.57 | [FRESH-REGRESSION-LOG.txt](v0.1.57/FRESH-REGRESSION-LOG.txt) | 88ac76d2acfe395a455fd8a4d70f0edffbd16e9e6ea3d1f2ac531368b759bc81 | Prior flat handoff exact execution log |
+| 0.1.58 | [ARDUINO-BEFORE.txt](v0.1.58/ARDUINO-BEFORE.txt) | 13c6040423d8ae7e5737709a21e4f8e90f805514e8427684a8e90e867298e43e | Exact current local execution; inspect result |
+| 0.1.58 | [ARDUINO-FINAL.txt](v0.1.58/ARDUINO-FINAL.txt) | 13c6040423d8ae7e5737709a21e4f8e90f805514e8427684a8e90e867298e43e | Exact current local execution; inspect result |
+| 0.1.58 | [ASAN-INTERRUPTED.txt](v0.1.58/ASAN-INTERRUPTED.txt) | fda3896fab9b9e806cc5baab2668356df5db7e89c33f5a0b49f9ebda634169a4 | Exact current local execution; inspect result |
+| 0.1.58 | [ASAN.txt](v0.1.58/ASAN.txt) | 00093597b71ff84585538d83000c3b57aeab653d4c60a88a18b63b19f97fa771 | Exact current local execution; inspect result |
+| 0.1.58 | [CLANG.txt](v0.1.58/CLANG.txt) | 6e910146b57354cd77a9edf13279033acc185440a9f04e7fac7d0e2d0c49d1d5 | Exact current local execution; inspect result |
+| 0.1.58 | [CONSOLIDATED.txt](v0.1.58/CONSOLIDATED.txt) | dab3316d79946aa16e69721d4fd32abc60e4aef32393eefff7ebef428fa6cb38 | Exact current local execution; inspect result |
+| 0.1.58 | [COVERAGE.txt](v0.1.58/COVERAGE.txt) | 624525e8a81de2f7464b05f37dde2ebb1a614a8567939102c4ed1491f7f3ddfa | Exact current local execution; inspect result |
+| 0.1.58 | [FUZZ.txt](v0.1.58/FUZZ.txt) | 607c9bf190e81fdf3926b62b3db55660ab06b08e5bcca17b3d49fc791a949266 | Exact current local execution; inspect result |
+| 0.1.58 | [INCOMING.txt](v0.1.58/INCOMING.txt) | d0abd7281013a7faf4a8524c82831fc2b19fd3e1046f15448b8dc447bc0a292b | Exact current local execution; inspect result |
+| 0.1.58 | [NATIVE-BEFORE.txt](v0.1.58/NATIVE-BEFORE.txt) | 38186d1633f95c25171f83e394b52b47cabd7e0bc76ef018c7f5882e1ed48c47 | Exact current local execution; inspect result |
+| 0.1.58 | [NATIVE-FINAL.txt](v0.1.58/NATIVE-FINAL.txt) | 38186d1633f95c25171f83e394b52b47cabd7e0bc76ef018c7f5882e1ed48c47 | Exact current local execution; inspect result |
+| 0.1.58 | [RELEASE.txt](v0.1.58/RELEASE.txt) | 3490e3a4e1772f2f543781a7a8363b1fb487e5625ba04f0358939c1d8d5fd560 | Exact current local execution; inspect result |
+| 0.1.58 | [STRUCTURAL-INITIAL.txt](v0.1.58/STRUCTURAL-INITIAL.txt) | 1adb6e89f069e60aed0ae6221f0af9c51e198f8fc90c0a13627401d2b4ce0faa | Exact current local execution; inspect result |
+| 0.1.58 | [TARGETED.txt](v0.1.58/TARGETED.txt) | 28e262501781117b3865dab7691c14c7d022e7cd41ace439378de52ec844f7ac | Exact current local execution; inspect result |
+| 0.1.58 | [UBSAN-INTERRUPTED.txt](v0.1.58/UBSAN-INTERRUPTED.txt) | f3c82bea907d7eae2b5bb303abc5d0b43d598e8655cdb9ddd089e1126c339230 | Exact current local execution; inspect result |
+| 0.1.58 | [UBSAN.txt](v0.1.58/UBSAN.txt) | 69b6f78c50f457dd03dcd3e1c6d6e2f92f92297a496bdc948c482676ff03d44f | Exact current local execution; inspect result |

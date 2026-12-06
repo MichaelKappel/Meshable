@@ -18,6 +18,7 @@ public:
         seen_ = true; last_ = now;
         return now - last_activity_ >= (mode == EnergyMode::saver ? saver_timeout : normal_timeout);
     }
+    void invalidate_clock() noexcept { fault_ = true; }
     bool clock_fault() const noexcept { return fault_; }
     EnergyIntent intent(bool awake, EnergyMode mode) const noexcept {
         return {mode, awake, awake && mode == EnergyMode::normal, mode == EnergyMode::normal, true, true};

@@ -103,3 +103,15 @@ Failed write acquisition formerly retained stale observation. Now reload require
 Host callback notification does not establish physical disarm, verified radio release or native emission coverage. [Messaging lifecycle proof](../docs/long-term-memory/reports/messaging-lifecycle-proof.md#implemented-contract).
 
 Uncertain audio ownership could leave a codec/amp active; host quarantine is not physical release proof. [Audio release proof](../docs/long-term-memory/reports/audio-release-proof.md#implemented-contract).
+
+Local clock loss, sub-ms rollback, unverified sleep compensation, presentation/runtime observation order and possible shared physical RF clock failure remain risk items. Current logical fault path does not establish actual clock independence or RF safety; no automatic physical recovery. [Native clock proof](../docs/long-term-memory/reports/native-clock-proof.md#implemented-contract)
+
+Staged capture spans ticks: equal status is not atomicity or device identity. Last read can overrun the observed deadline; entry time does not prove completion. Hide prior values during sampling (possible UI flicker); measure cadence and contention. [Bounded power sampling proof](../docs/long-term-memory/reports/bounded-power-poll-proof.md#implemented-contract)
+
+Completion sampling guards late observations but does not cancel blocking I2C or prove physical timing/ownership. [Power completion proof](../docs/long-term-memory/reports/power-completion-proof.md#implemented-contract)
+
+Two-bit phase samples cannot detect every lost/aliased transition; actual detent topology, sampling latency and debounce remain unverified. Rotation may be conservatively discarded after unrelated UI change. [Rotary quadrature proof](../docs/long-term-memory/reports/rotary-quadrature-proof.md#implemented-contract)
+
+Sample gaps and aliasing can hide physical transitions; qualified sample history is not uninterrupted edge capture. Sticky input fault requires verified recovery. [Rotary pushbutton debounce proof](../docs/long-term-memory/reports/button-debounce-proof.md#implemented-contract)
+
+Per-stream timestamps detect observable gaps only; aliased phase transitions, physical timing, shared clock/owner continuity and actual capture remain unresolved. [Rotary continuity proof](../docs/long-term-memory/reports/rotary-continuity-proof.md#implemented-contract)

@@ -10,9 +10,11 @@ namespace meshable::pager_monitor {
 using Millis = std::uint64_t;
 inline constexpr Millis poll_interval_ms = 1000;
 inline constexpr Millis freshness_ms = 5000;
-enum class State { unpolled, fresh, failed, stale, clock_error };
+// Maximum observed start-to-step interval; not a physical I/O deadline.
+inline constexpr Millis capture_window_ms = 1000;
+enum class State { unpolled, sampling, fresh, failed, stale, clock_error };
 enum class Flow { into_battery, out_of_battery, zero };
-enum class Poll { sampled, not_due, clock_error };
+enum class Poll { sampled, sampling, timed_out, not_due, clock_error };
 struct View {
     State gauge_state{State::unpolled}, charger_state{State::unpolled};
     std::optional<pager_gauge::Snapshot> battery;
@@ -31,16 +33,34 @@ public:
         : charger_(charger), gauge_(gauge) {}
     Monitor(const Monitor&) = delete;
     Monitor& operator=(const Monitor&) = delete;
-    // now is the monotonic timestamp at the START of a poll. Transport must
-    // bound its own blocking time; no scheduling or shared-bus locking here.
+    bool observe_time(Millis now) noexcept { return accept_time(now); }
+    // Synthetic callers may supply a single virtual instant; real callers must
+    // use poll_checked with a fresh completion observation after each read.
     Poll poll(Millis now) noexcept {
-        if (!accept_time(now)) return Poll::clock_error;
-        if (last_ && now - *last_ < poll_interval_ms) return Poll::not_due;
-        last_ = now;
-        charger_result_ = pager_power::inspect(charger_);
-        gauge_result_ = pager_gauge::read_snapshot(gauge_);
-        return Poll::sampled;
+        return poll_checked(now,[now]() noexcept -> std::optional<Millis>{return now;});
     }
+    template<class Sample>
+    Poll poll_checked(Millis now,Sample&& completion) noexcept {
+        if (!accept_time(now)) return Poll::clock_error;
+        if (!capturing_) {
+            if(last_&&now-*last_<poll_interval_ms)return Poll::not_due;
+            last_=now;capturing_=true;charger_capture_.reset();gauge_capture_.reset();
+        }
+        if(now-*last_>=capture_window_ms)return timeout();
+        bool complete=false;
+        if(!charger_capture_.result())(void)charger_capture_.step(charger_);
+        else complete=gauge_capture_.step(gauge_);
+        // Stage data until the actual caller-supplied completion observation.
+        // A blocking SDK call is not cancelled; a late result is discarded.
+        const auto finished=completion();
+        if(!finished||!accept_time(*finished)){invalidate_clock();return Poll::clock_error;}
+        if(*finished-*last_>=capture_window_ms)return timeout();
+        if(!complete)return Poll::sampling;
+        charger_result_=*charger_capture_.result();gauge_result_=*gauge_capture_.result();
+        capturing_=false;return Poll::sampled;
+    }
+    // No fabricated timestamp or stale battery value after a lost clock.
+    void invalidate_clock() noexcept { clock_fault_ = true;capturing_=false; }
     View view(Millis now) noexcept {
         View v;
         if (!accept_time(now)) {
@@ -52,6 +72,10 @@ public:
             v.gauge_state = v.charger_state = State::stale;
             return v;
         }
+        if(capturing_){
+            v.gauge_state=v.charger_state=now-*last_>=capture_window_ms?State::stale:State::sampling;
+            return v;
+        }
         v.gauge_state = gauge_result_.sample ? State::fresh : State::failed;
         v.battery = gauge_result_.sample;
         if (!v.battery) v.gauge_error = gauge_result_.error;
@@ -61,6 +85,12 @@ public:
         return v;
     }
 private:
+    Poll timeout() noexcept {
+        capturing_=false;
+        charger_result_=pager_power::Result::sample_timeout;
+        gauge_result_={pager_gauge::Error::sample_timeout,{}};
+        return Poll::timed_out;
+    }
     bool accept_time(Millis now) noexcept {
         if (last_call_ && now < *last_call_) clock_fault_ = true;
         if (clock_fault_) return false; // recreate after clock reset
@@ -72,6 +102,7 @@ private:
     std::optional<Millis> last_, last_call_;
     pager_power::Result charger_result_{pager_power::Result::io_error};
     pager_gauge::Reading gauge_result_{pager_gauge::Error::not_ready, {}};
-    bool clock_fault_{};
+    pager_power::Inspection charger_capture_;pager_gauge::Capture gauge_capture_;
+    bool capturing_{},clock_fault_{};
 };
 } // namespace meshable::pager_monitor

@@ -47,3 +47,13 @@ Owner selected GPL-3.0-only direction for project-owned software; this does not 
 No new dependency: exact fixed-size slot snapshots and existing native shared-session recovery hook; actual target memory/latency unmeasured. [Current proof](../docs/long-term-memory/reports/two-slot-continuity-proof.md#implemented-contract).
 
 Countdown uses fixed C++17 state, existing cooperative Runtime and PCM alert queue, no new dependency or physical SDK call. [Countdown runtime proof](../docs/long-term-memory/reports/countdown-runtime-proof.md#implemented-contract).
+
+Native compile-only candidate now requires the existing SDK esp_timer component; no external dependency added. Actual SDK API compilation remains unverified. [Native clock proof](../docs/long-term-memory/reports/native-clock-proof.md#implemented-contract)
+
+Existing SDK I2C power adapter now covered by fake-handle tests for both byte and word reads; no new dependencies, no actual SDK compile or physical attach. [Bounded power sampling proof](../docs/long-term-memory/reports/bounded-power-poll-proof.md#implemented-contract)
+
+Existing IdfClock callback used for pre/post-I/O observations in compile-only probe; no new dependencies. [Power completion proof](../docs/long-term-memory/reports/power-completion-proof.md#implemented-contract)
+
+No new dependency: C++17 bounded phase decoder in board input, no SDK GPIO or ISR yet. [Rotary quadrature proof](../docs/long-term-memory/reports/rotary-quadrature-proof.md#implemented-contract)
+
+Portable C++17 raw button debounce, no new dependency or SDK GPIO binding. [Rotary pushbutton debounce proof](../docs/long-term-memory/reports/button-debounce-proof.md#implemented-contract)

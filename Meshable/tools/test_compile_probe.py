@@ -26,7 +26,7 @@ class CompileProbeTests(unittest.TestCase):
                     self.assertEqual((lib/'src'/name).read_bytes(), (CORE_ROOT/'src'/name).read_bytes())
                 self.assertIn('includes=DualMeshCore.h', (lib/'library.properties').read_text())
                 self.assertIn('url=https://meshable.org', (lib/'library.properties').read_text())
-                self.assertIn('version=0.1.45', (lib/'library.properties').read_text())
+                self.assertIn('version=0.1.58', (lib/'library.properties').read_text())
                 self.assertEqual((lib/'src/dualmesh/inbox.hpp').read_bytes(), (CORE_ROOT/'include/dualmesh/inbox.hpp').read_bytes())
                 for path in board_sources():
                     self.assertEqual((lib/'src'/path.relative_to(BOARD_ROOT)).read_bytes(), path.read_bytes())

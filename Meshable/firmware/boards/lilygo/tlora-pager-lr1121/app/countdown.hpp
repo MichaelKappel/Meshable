@@ -25,6 +25,7 @@ public:
         if(state_==CountdownState::ready||state_==CountdownState::clock_fault)return false;
         state_=CountdownState::ready;alert_=CountdownAlert::none;deadline_=0;return true;
     }
+    void invalidate_clock()noexcept{fault();}
     void observe(std::uint64_t now)noexcept{
         if(state_==CountdownState::clock_fault)return;
         if(seen_&&now<last_){fault();return;}

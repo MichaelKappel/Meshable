@@ -141,3 +141,15 @@ Back: [pointer ledger](../../.uai/long-term-memory.uai).
 - [Messaging lifecycle proof](reports/messaging-lifecycle-proof.md#implemented-contract)
 
 - [Audio release uncertainty proof](reports/audio-release-proof.md#implemented-contract)
+
+- [Native local clock proof](reports/native-clock-proof.md#implemented-contract)
+
+- [Bounded power sampling and native I2C adapter proof](reports/bounded-power-poll-proof.md#implemented-contract)
+
+- [Power observation completion proof](reports/power-completion-proof.md#implemented-contract)
+
+- [Rotary quadrature candidate](reports/rotary-quadrature-proof.md#implemented-contract)
+
+- [Rotary pushbutton debounce candidate](reports/button-debounce-proof.md#implemented-contract)
+
+- [Rotary continuity candidate](reports/rotary-continuity-proof.md#implemented-contract)

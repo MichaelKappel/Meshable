@@ -54,8 +54,20 @@ Reuse exact two-slot snapshots/final scan in actual mounted owner and bounded st
 
 Preserve new user countdown, RX-first alert admission, no replay and independent mute. Do not add duplicate timer wrappers; implement actual monotonic clock/wake/audio owner and measure scheduling latency once G0/G1 close. [Countdown runtime proof](../docs/long-term-memory/reports/countdown-runtime-proof.md#implemented-contract).
 
-Retain all 28 required CTest cases, prior 120,000 model iterations and the new deterministic storage mutation case. Run separate Clang ASan/UBSan fuzz smoke; expand to raw frame/manifest codecs when implemented. Prioritize genuine native build and owners over test wrappers. [Storage mutation proof](../docs/long-term-memory/reports/storage-mutation-proof.md#implemented-contract)
+Retain all 31 required CTest cases, prior 120,000 model iterations and the new deterministic storage mutation case. Run separate Clang ASan/UBSan fuzz smoke; expand to raw frame/manifest codecs when implemented. Prioritize genuine native build and owners over test wrappers. [Storage mutation proof](../docs/long-term-memory/reports/storage-mutation-proof.md#implemented-contract)
 
 Advance native compiler and physical owner gates; review explicit queue freeze design before native protocols. Keep flat GitHub packaging. [Messaging lifecycle proof](../docs/long-term-memory/reports/messaging-lifecycle-proof.md#implemented-contract).
 
 Bind verified audio owner and expose fault recovery only after evidence; retain independent RX and countdown. [Audio release proof](../docs/long-term-memory/reports/audio-release-proof.md#implemented-contract).
+
+Reuse native clock in future real task owner, do not add duplicate timers. First obtain genuine SDK compile and board safety evidence; resolve time domain provenance and independent RF clock authorization, then actual native scheduler/owners. Physical test not requested yet. [Native clock proof](../docs/long-term-memory/reports/native-clock-proof.md#implemented-contract)
+
+Bind actual serialized peripheral owner and fresh completion-time evidence for staged power samples; measure latency and display behavior. Reuse existing validators, no physical action or duplicate abstraction. [Bounded power sampling proof](../docs/long-term-memory/reports/bounded-power-poll-proof.md#implemented-contract)
+
+Prioritize actual SDK compile and bounded worker; do not add duplicate timer/power wrappers. [Power completion proof](../docs/long-term-memory/reports/power-completion-proof.md#implemented-contract)
+
+Verify mechanical detent phase/orientation and actual GPIO/encoder button edge capture under serialized owner; measure timing and retain existing wake/confirmation gates. Prioritize genuine SDK compile. [Rotary quadrature proof](../docs/long-term-memory/reports/rotary-quadrature-proof.md#implemented-contract)
+
+Continue genuine compile and native input ownership; measure rotary button debounce and sample continuity. Do not ask owner to flash probe. [Rotary pushbutton debounce proof](../docs/long-term-memory/reports/button-debounce-proof.md#implemented-contract)
+
+Prioritize genuine target compile and actual serialized input owner after verified wiring, polarity, time provenance and uninterrupted capture. No owner flash yet. [Rotary continuity proof](../docs/long-term-memory/reports/rotary-continuity-proof.md#implemented-contract)

@@ -72,3 +72,15 @@ Accept one RAM-only countdown and five presets (1/5/15/30/60 minutes) as a bound
 Conservative decision: bool begin() cannot distinguish safe contention from media continuity loss; disarm observation after any failed save. No new schema, owner, format, authentication or physical operation. [Storage mutation proof](../docs/long-term-memory/reports/storage-mutation-proof.md#implemented-contract)
 
 Retain existing bounded audio queue and port, add explicit uncertain terminal state; confirmed abort permits the next independent alert. [Audio release proof](../docs/long-term-memory/reports/audio-release-proof.md#implemented-contract).
+
+Use ESP-IDF esp_timer boot-relative signed microseconds for the detached native local clock, checked before conversion to milliseconds. No RTC persistence, light/deep sleep policy, callback, physical owner or RF authority implied. [Native clock proof](../docs/long-term-memory/reports/native-clock-proof.md#implemented-contract)
+
+Provisional capture window 1000 ms from supplied start time, one read per tick, 5000 ms freshness from start; no physical latency claim and no charge authorization. [Bounded power sampling proof](../docs/long-term-memory/reports/bounded-power-poll-proof.md#implemented-contract)
+
+Preserve the provisional 1000 ms window from capture start and reject completion at the boundary. Legacy fixed-time poll is synthetic only. [Power completion proof](../docs/long-term-memory/reports/power-completion-proof.md#implemented-contract)
+
+Use net four valid quarter-steps returning to a caller-verified detent phase; repeated samples ignored, backtracking cancels. No GPIO/phase guess or physical debounce claim. [Rotary quadrature proof](../docs/long-term-memory/reports/rotary-quadrature-proof.md#implemented-contract)
+
+Use caller-supplied nonzero debounce and max-gap intervals, monotonic time and revision isolation; no guessed physical threshold or hold-to-power-off action. [Rotary pushbutton debounce proof](../docs/long-term-memory/reports/button-debounce-proof.md#implemented-contract)
+
+Reject legacy synthetic detents while raw encoder attached; retain pure quadrature model for exhaustive phase tests. [Rotary continuity proof](../docs/long-term-memory/reports/rotary-continuity-proof.md#implemented-contract)

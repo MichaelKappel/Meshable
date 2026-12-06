@@ -96,8 +96,8 @@ inline Frame make_frame(Shell& shell, const Controller& controls, pager_monitor:
             }
             break;}
         case Screen::power:
-            frame.put(2,"Power monitor");if(power.battery){const auto& b=*power.battery;std::snprintf(line,sizeof(line),"%u mV | %ld mA",unsigned(b.millivolts),static_cast<long>(b.milliamps));frame.put(3,line);std::snprintf(line,sizeof(line),"%u / %u mAh",unsigned(b.remaining_mah),unsigned(b.full_mah));frame.put(4,line);}else frame.put(3,"Gauge unavailable or expired");
-            frame.put(6,power.charger_state==pager_monitor::State::fresh?"Candidate inhibited configuration observed":"Charger observation unavailable / mismatch");break;
+            frame.put(2,"Power monitor");if(power.battery){const auto& b=*power.battery;std::snprintf(line,sizeof(line),"%u mV | %ld mA",unsigned(b.millivolts),static_cast<long>(b.milliamps));frame.put(3,line);std::snprintf(line,sizeof(line),"%u / %u mAh",unsigned(b.remaining_mah),unsigned(b.full_mah));frame.put(4,line);}else frame.put(3,power.gauge_state==pager_monitor::State::sampling?"Sampling battery...":"Gauge unavailable or expired");
+            frame.put(6,power.charger_state==pager_monitor::State::fresh?"Candidate inhibited configuration observed":power.charger_state==pager_monitor::State::sampling?"Sampling charger...":"Charger observation unavailable / mismatch");break;
         case Screen::settings: {
             const auto& prefs=controls.settings().value();frame.put(2,"Device settings | select to change");
             const auto mark=[&](unsigned i){return controls.focus_index()==i?'>':' ';};

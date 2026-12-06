@@ -21,7 +21,7 @@ Host tests cover active and pending mute, zero volume, unmute before cancel serv
 TX tests: repeated busy FIFO retention, exact cancellation, unknown/uncertain removal without replay, confirmed/failed stop, explicit recovery, screen-off RX/audio and last-attempt labels; stale cancellation and sleep/input guards, native synthetic graph and simulator. COM-06/FI-02/05/07 logical trace only. [TX validation](../docs/long-term-memory/reports/flash-admin-proof.md#validation).
 
 
-Mandatory owner testing requirement: run the full consolidated suite, all supported sanitizer/compiler profiles and report GCC instrumented coverage; preserve 28 required Linux CTest names and deterministic model seeds (120,000 iterations per run); no disabled/skipped baseline cases. Separate browser, native compile and physical gates. [Automated verification proof](../docs/long-term-memory/reports/automated-verification-proof.md#implemented-contract).
+Mandatory owner testing requirement: run the full consolidated suite, all supported sanitizer/compiler profiles and report GCC instrumented coverage; preserve 31 required Linux CTest names and deterministic model seeds (120,000 iterations per run); no disabled/skipped baseline cases. Separate browser, native compile and physical gates. [Automated verification proof](../docs/long-term-memory/reports/automated-verification-proof.md#implemented-contract).
 
 ## Research-backed domain guidance
 Status labels describe local disposition, not independent source verification or physical evidence.
@@ -98,3 +98,15 @@ Add storage_record_mutation_contract (4,000 fixed-seed inputs, 768 exhaustive se
 Messaging regression covers partial start, repeated failed stop, disarmed stale queue, other-network isolation and admission epoch changes. [Messaging lifecycle proof](../docs/long-term-memory/reports/messaging-lifecycle-proof.md#implemented-contract).
 
 Audio tests cover unknown offer/drain, failed abort, mute cancellation, queue purge and confirmed-release continuation. [Audio release proof](../docs/long-term-memory/reports/audio-release-proof.md#implemented-contract).
+
+Previous Linux test inventory was 29. Native SDK-stub clock conversion/rollback/negative/sticky/max, stub-bound probe and missing-time runtime isolation regressions added; actual native wake, time accuracy and RF behavior unverified. [Native clock proof](../docs/long-term-memory/reports/native-clock-proof.md#implemented-contract)
+
+Required new idf_power_stub_contract tests detached/read-only/invalid handles, all 15 transport failure positions and sticky quarantine. Runtime covers 15 screen-off/Saver RX/audio ticks with at most one read and full-only publication, timeout boundary and no I/O after clock fault. [Bounded power sampling proof](../docs/long-term-memory/reports/bounded-power-poll-proof.md#implemented-contract)
+
+Inject missing/rollback/late completion at all 15 read positions and verify boundary, pre/post faults, independent runtime services and no replay. [Power completion proof](../docs/long-term-memory/reports/power-completion-proof.md#implemented-contract)
+
+Required quadrature_host_contract expands Linux CTest inventory to 31. Exhaustive 917504 comparisons, all anchors/orientations and revision interruptions; pager I/O and native probe integration. [Rotary quadrature proof](../docs/long-term-memory/reports/rotary-quadrature-proof.md#implemented-contract)
+
+Add mandatory button_debounce_host_contract (32 Linux cases); exhaustive 196608 comparisons plus clock/revision and wake integration. [Rotary pushbutton debounce proof](../docs/long-term-memory/reports/button-debounce-proof.md#implemented-contract)
+
+Retain 32 mandatory Linux CTest cases; pager_io injects missing time, rollback and excess gap at each of four rotary positions, tests legacy bypass and UINT64_MAX boundary. [Rotary continuity proof](../docs/long-term-memory/reports/rotary-continuity-proof.md#implemented-contract)

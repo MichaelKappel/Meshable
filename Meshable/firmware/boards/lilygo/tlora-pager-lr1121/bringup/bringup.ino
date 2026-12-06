@@ -119,7 +119,7 @@ bool core_self_test() {
         shell.status().meshtastic_pending == 1 && shell.status().active == Network::meshcore &&
         !service.pump(out) && shell.open(Screen::networks) &&
         shell.select(Network::meshtastic) == Error::none && service.pump(out) &&
-        shell.open(Screen::power) && shell.poll(0) == Poll::sampled &&
+        shell.open(Screen::power) && shell.poll(0) == Poll::sampling && shell.poll(0) == Poll::sampled &&
         shell.battery(0).gauge_state == State::failed && !shell.battery(0).battery && !ports.attached();
     DiagnosticPcm pcm;
     meshable::pager_audio::PcmAlert tone(pcm);
@@ -172,8 +172,8 @@ void loop() {
     if (now - last_heartbeat >= heartbeat_ms) {
         last_heartbeat = now;
         Serial.println(core_ok ?
-            "MESHABLE BRINGUP 0.1.45 | INTEGRATION SELF-TEST PASS | RF DISABLED" :
-            "MESHABLE BRINGUP 0.1.45 | INTEGRATION SELF-TEST FAIL | RF DISABLED");
+            "MESHABLE BRINGUP 0.1.58 | INTEGRATION SELF-TEST PASS | RF DISABLED" :
+            "MESHABLE BRINGUP 0.1.58 | INTEGRATION SELF-TEST FAIL | RF DISABLED");
     }
     delay(1); // Yield to the embedded runtime; no serial input is consumed.
 }

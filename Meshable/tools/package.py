@@ -140,7 +140,7 @@ def main():
         name = f'Meshable-GitHub-v{version}-Complete-Update.zip'
         print(f'{write_github_update(output/name, version)}  {name}')
         return
-    artifacts = [('meshable-os-v0.1.52-uaix.zip', source_files()), ('meshable-web-v0.1.11-preview.zip', web_files())]
+    artifacts = [('meshable-os-v0.1.58-uaix.zip', source_files()), ('meshable-web-v0.1.11-preview.zip', web_files())]
     checksums = []
     for name, files in artifacts:
         digest = write_zip(output/name, files)

@@ -1,5 +1,6 @@
 #pragma once
 #include "controller.hpp"
+#include <optional>
 namespace meshable::pager_app {
 // Nonblocking alert sink contract: true = accepted request, not audible proof.
 class MessageAlert {
@@ -21,6 +22,7 @@ struct TickResult {
     bool receive_alert_suppressed{};
     dualmesh::PumpState transmit{dualmesh::PumpState::idle};
     CountdownAlert timer_alert{CountdownAlert::none};
+    bool local_clock_valid{true};
 };
 // error is inbox admission, not a combined delivery/persistence result.
 struct ReceiveResult { dualmesh::Error error; bool alert_accepted; ArchiveResult archive{ArchiveResult::not_attempted}; bool alert_suppressed{}; };
@@ -31,10 +33,23 @@ public:
         : shell_(shell), controls_(controls), messages_(messages), inbox_(inbox), alert_(alert) {}
     // No screen/mode gate for power monitoring or queue pumping. A future physical
     // adapter must continuously service RX and protocol timers in the same loop.
-    TickResult tick(pager_monitor::Millis now) noexcept {
-        controls_.tick(now);
+    // This clock is local presentation/power/countdown time, not RF authority.
+    // Protocol adapters must independently validate their own timing and stop
+    // physical emissions on uncertainty. Missing local time is not an invented 0.
+    // Synthetic virtual-time path. Native callers use fresh observations.
+    TickResult tick(std::optional<pager_monitor::Millis> now) noexcept {
+        return tick_checked(now,[now]() noexcept {return now;});
+    }
+    template<class Sample>
+    TickResult tick_checked(std::optional<pager_monitor::Millis> now,Sample&& sample) noexcept {
+        TickResult result{pager_monitor::Poll::clock_error,false,{}};
+        const bool observed=now&&!controls_.energy_clock_fault()&&shell_.observe_time(*now);
+        if(observed)controls_.tick(*now);
+        result.local_clock_valid=observed&&!controls_.energy_clock_fault();
+        // A backward observation by either local consumer invalidates the shared
+        // local clock domain; no subsequent sample implicitly recovers it.
+        if(!result.local_clock_valid){controls_.invalidate_clock();shell_.invalidate_clock();result.power=pager_monitor::Poll::clock_error;}
         alert_.set_muted(!controls_.energy().message_sound);
-        TickResult result{shell_.poll(now),false,{}};
         dualmesh::Network source{}; dualmesh::DecodedMessage decoded{};
         result.protocol=messages_.service_active(source,decoded);
         if(result.protocol==dualmesh::ServiceState::received){
@@ -51,6 +66,15 @@ public:
             (void)controls_.finish_countdown_alert(result.timer_alert);
         }
         alert_.service();
+        // Mandatory services precede a fresh pre-I/O clock observation.
+        // A completion observation gates publication, not cancellation.
+        if(result.local_clock_valid){
+            const auto before=sample();
+            if(before&&shell_.observe_time(*before))result.power=shell_.poll_checked(*before,sample);
+            if(result.power==pager_monitor::Poll::clock_error){
+                controls_.invalidate_clock();shell_.invalidate_clock();result.local_clock_valid=false;
+            }
+        }
         return result;
     }
     // Already-decoded input only; caller owns protocol authenticity and RX routing.

@@ -29,6 +29,8 @@ wire_power_host_contract
 pager_shell_host_contract
 energy_runtime_host_contract
 pager_io_host_contract
+quadrature_host_contract
+button_debounce_host_contract
 sd_settings_host_contract
 workspace_host_contract
 sd_initialize_host_contract
@@ -42,6 +44,8 @@ idf_sd_detect_stub_contract
 native_idf_prepared_sd_platform_stub_contract
 mounted_vfs_fault_injection
 idf_keyboard_stub_contract
+idf_clock_stub_contract
+idf_power_stub_contract
 regional_admission_synthetic_contract
 model_inbox_properties
 model_countdown_properties

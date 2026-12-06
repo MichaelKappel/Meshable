@@ -163,5 +163,67 @@ int main(int argc,char** argv){
     CHECK(keys.keyboard(0)==ActionResult::consumed&&!keys.fault());CHECK(keys.keyboard(0xff)==ActionResult::rejected&&keys.fault());CHECK(keys.keyboard(0x81)==ActionResult::consumed&&!keys.recover(false)&&messages.pending()==pending);CHECK(keys.recover(true));
     CHECK(keys.keyboard(0x81)==ActionResult::accepted&&messages.pending()==pending+1);CHECK(keys.keyboard(0x81)==ActionResult::consumed);keys.keyboard(1);
     const auto mode=controls.energy().mode;CHECK(keys.keyboard(0x82)==ActionResult::accepted&&controls.energy().mode!=mode);keys.keyboard(2);
+    // Raw phase input uses the same existing wake/navigation gates. No GPIO assumed.
+    CHECK(shell.open(Screen::home));const auto focus=controls.focus_index();
+    CHECK(!keys.attach_encoder(0,true,0,10,false)&&!keys.attach_encoder(0,true,0,0,true)&&keys.attach_encoder(0,true,0,10,true));
+    CHECK(keys.detent(true)==ActionResult::rejected&&controls.focus_index()==focus);
+    CHECK(keys.encoder_sample(1,0)==ActionResult::consumed&&keys.encoder_sample(0,0)==ActionResult::consumed&&controls.focus_index()==focus);
+    for(auto phase:{1,3,2})CHECK(keys.encoder_sample(static_cast<std::uint8_t>(phase),0)==ActionResult::consumed);
+    CHECK(keys.encoder_sample(0,0)==ActionResult::accepted&&controls.focus_index()!=focus);
+    const auto first=controls.focus_index();
+    for(auto phase:{1,3,2})CHECK(keys.encoder_sample(static_cast<std::uint8_t>(phase),0)==ActionResult::consumed);
+    CHECK(keys.encoder_sample(0,0)==ActionResult::accepted&&controls.focus_index()!=first);
+    const auto second=controls.focus_index();
+    CHECK(keys.encoder_sample(1,0)==ActionResult::consumed);controls.sleep();
+    for(auto phase:{3,2,0,1,3,2,0})CHECK(keys.encoder_sample(static_cast<std::uint8_t>(phase),0)==ActionResult::consumed);
+    CHECK(!controls.awake()&&controls.focus_index()==second);
+    CHECK(keys.encoder_button(true)==ActionResult::consumed&&controls.awake());keys.encoder_button(false);
+    CHECK(keys.encoder_sample(0,0)==ActionResult::consumed);
+    for(auto phase:{2,3,1})CHECK(keys.encoder_sample(static_cast<std::uint8_t>(phase),0)==ActionResult::consumed);
+    CHECK(keys.encoder_sample(0,0)==ActionResult::accepted&&controls.focus_index()==first);
+    CHECK(keys.encoder_sample(7,0)==ActionResult::rejected&&keys.fault()&&!keys.recover(false));
+    CHECK(keys.recover(true)&&keys.encoder_sample(1,0)==ActionResult::consumed&&keys.attach_encoder(0,true,0,10,true));
+    // Raw button only wakes after a qualified press; bounce and legacy bypass
+    // cannot select the focused item. Release remains mandatory.
+    controls.sleep();CHECK(!keys.attach_button(0,5,10,false)&&keys.attach_button(0,5,10,true));
+    CHECK(keys.encoder_button(true)==ActionResult::rejected&&!controls.awake());
+    CHECK(keys.button_sample(true,1)==ActionResult::consumed&&!controls.awake());
+    CHECK(keys.button_sample(false,2)==ActionResult::consumed&&!controls.awake());
+    CHECK(keys.button_sample(true,3)==ActionResult::consumed&&!controls.awake());
+    CHECK(keys.button_sample(true,8)==ActionResult::consumed&&controls.awake());
+    CHECK(keys.button_sample(false,9)==ActionResult::consumed);
+    CHECK(keys.button_sample(false,14)==ActionResult::consumed);
+    CHECK(keys.button_sample(true,15)==ActionResult::consumed);controls.sleep();
+    CHECK(keys.button_sample(true,20)==ActionResult::consumed&&!controls.awake());
+    CHECK(keys.button_sample(true,25)==ActionResult::consumed&&!controls.awake());
+    CHECK(keys.button_sample(false,26)==ActionResult::consumed);
+    CHECK(keys.button_sample(false,31)==ActionResult::consumed);
+    CHECK(keys.button_sample(true,32)==ActionResult::consumed);
+    CHECK(keys.button_sample(true,37)==ActionResult::consumed&&controls.awake());
+    CHECK(keys.button_sample(false,std::nullopt)==ActionResult::rejected&&keys.fault());
+    CHECK(keys.button_sample(false,38)==ActionResult::consumed&&!keys.recover(false));
+    CHECK(keys.recover(true)&&keys.attach_button(40,5,10,true));
+    // Fault injection at each of four phase positions, including final anchor.
+    // A fault in either raw stream quarantines both until verified recovery.
+    for(unsigned cut=0;cut<4;++cut)for(unsigned kind=0;kind<3;++kind){
+        CHECK(keys.recover(true));CHECK(keys.attach_encoder(0,true,100,10,true));
+        CHECK(keys.attach_button(100,5,10,true));
+        const auto before=controls.focus_index();
+        constexpr std::array<std::uint8_t,4> path{1,3,2,0};
+        for(unsigned i=0;i<cut;++i)CHECK(keys.encoder_sample(path[i],100+i)==ActionResult::consumed);
+        const auto last=cut?99+cut:100u;
+        std::optional<std::uint64_t> bad;
+        if(kind==1)bad=last-1;
+        if(kind==2)bad=last+11;
+        CHECK(keys.encoder_sample(path[cut],bad)==ActionResult::rejected&&keys.fault());
+        CHECK(keys.button_sample(true,110)==ActionResult::consumed);
+        CHECK(keys.detent(true)==ActionResult::consumed&&controls.focus_index()==before);
+        CHECK(!keys.recover(false));
+    }
+    CHECK(keys.recover(true)&&keys.attach_encoder(0,true,UINT64_MAX-40,10,true));
+    CHECK(keys.encoder_sample(1,UINT64_MAX-30)==ActionResult::consumed);
+    CHECK(keys.encoder_sample(3,UINT64_MAX-20)==ActionResult::consumed);
+    CHECK(keys.encoder_sample(2,UINT64_MAX-10)==ActionResult::consumed);
+    CHECK(keys.encoder_sample(0,UINT64_MAX)==ActionResult::accepted);
     std::cout<<"Raster/PCM/adapter service integration passed\n";return EXIT_SUCCESS;
 }

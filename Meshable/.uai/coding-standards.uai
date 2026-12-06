@@ -66,3 +66,15 @@ Use checksum-repaired malformed synthetic records to reach semantic parser check
 Recheck epoch on both successful and busy admission; preserve ambiguous results. Idempotent uncertainty callback may be called twice during cleanup. [Messaging lifecycle proof](../docs/long-term-memory/reports/messaging-lifecycle-proof.md#implemented-contract).
 
 Reject unknown Io and ToneState enum results; a positive consumed count cannot validate an unknown offer. [Audio release proof](../docs/long-term-memory/reports/audio-release-proof.md#implemented-contract).
+
+Validate signed native clock values and raw monotonicity before unit conversion; equal timestamps valid. Never coerce missing samples to zero, replay timer events, or recover a faulted clock object from later time. [Native clock proof](../docs/long-term-memory/reports/native-clock-proof.md#implemented-contract)
+
+Staged finite captures use checked elapsed subtraction after clock validation; one synchronous read per tick, no partial publication, no catch-up burst. Entry time is not completion time; preserve explicit timeout. [Bounded power sampling proof](../docs/long-term-memory/reports/bounded-power-poll-proof.md#implemented-contract)
+
+Validate fresh pre-I/O and post-read time before publishing; no actual-clock callers may substitute fixed time. [Power completion proof](../docs/long-term-memory/reports/power-completion-proof.md#implemented-contract)
+
+Use bounded signed quarter accounting and reset at anchor; do not dispatch uncertain paths; rebase at same phase after controller changes revision on dispatch. [Rotary quadrature proof](../docs/long-term-memory/reports/rotary-quadrature-proof.md#implemented-contract)
+
+Check optional time and rollback before subtraction; qualify stable edges using elapsed time, rebase only own dispatch, preserve release after external revision. [Rotary pushbutton debounce proof](../docs/long-term-memory/reports/button-debounce-proof.md#implemented-contract)
+
+Check optional time and ordering before unsigned subtraction; equal time and exact gap boundary allowed. Do not fabricate timestamps for physical input. [Rotary continuity proof](../docs/long-term-memory/reports/rotary-continuity-proof.md#implemented-contract)

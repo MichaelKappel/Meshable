@@ -18,7 +18,7 @@ supersedes: prior body in 0.1.5 archive
 
 stable_id: dualmesh.code-map
 path: docs/long-term-memory/architecture/code-map.md
-sha256: 28b58271445d663504088d902e510edd97760091d0dd83d38b00037441487748
+sha256: eba440ea0cd0a008118339e9004504d8eba0f566cf67d8d8baca3430c4226f58
 label: [Actual component map](../docs/long-term-memory/architecture/code-map.md#actual-components)
 routing_summary: Route and core implementation lookup
 authority: inspected source and local tests
@@ -335,7 +335,7 @@ supersedes: none
 
 stable_id: dualmesh.power-monitor
 path: docs/long-term-memory/architecture/power-monitor.md
-sha256: f99ef44b51521bba569929baa874167b22dafad8f0c9e25fa531c22d40ff7fb0
+sha256: 4b7de769a99570771a8ef6ad6bbf03c4b0816407483d22138cb1ad1095fe3b94
 label: [Power monitor host contract](../docs/long-term-memory/architecture/power-monitor.md#implemented-host-contract)
 routing_summary: Power monitor host contract
 authority: inspected source and native tests
@@ -384,7 +384,7 @@ supersedes: none
 
 stable_id: dualmesh.energy-saver
 path: docs/long-term-memory/architecture/energy-saver.md
-sha256: b93ab32e918d8b42ad3260a32f43eed4b17f68a91df11f743e2647a478afc09d
+sha256: 75a285ece2a5f16ee2870a282c5ae26917f032750ec2a1fbf246360797c550e9
 label: [energy-saver](../docs/long-term-memory/architecture/energy-saver.md#implemented-host-contract)
 routing_summary: Owner energy policy and host integration evidence
 authority: owner directive, inspected source and tests
@@ -640,7 +640,7 @@ supersedes: current status only; original evidence preserved
 
 stable_id: dualmesh.section-coverage-ledger
 path: docs/long-term-memory/research/section-coverage-ledger.md
-sha256: 0a8dca7027058f1815868f5f5f411745361657a66444f25ddfe37bd428043e1a
+sha256: 1d94fefe1eec36041ec4a7c45f98c88f169925d0c9fbc78451a1136cb5285475
 label: [section-coverage-ledger](../docs/long-term-memory/research/section-coverage-ledger.md#section-registry)
 routing_summary: Section inventory, focused dispositions and pending semantic review
 authority: owner instructions or inspected local evidence as identified in document
@@ -734,7 +734,7 @@ supersedes: current status only; prior evidence retained
 
 stable_id: dualmesh.execution-log-inventory
 path: docs/long-term-memory/reports/evidence/README.md
-sha256: 5c40113f2df1ca5583eb6dc89f0bfe1895c120aa2fc64a4494f72432b5a0b2b6
+sha256: 1fa47b6b079119dcc90234254779d4a4aac7437680fe9d5a6d0edc70241104bf
 label: [Exact historical execution logs](../docs/long-term-memory/reports/evidence/README.md#exact-log-inventory)
 routing_summary: Byte-preserved prior and current pre-package execution logs; fresh extraction log resides in outer handoff until next round
 authority: verified incoming manifests and actual current executions
@@ -991,4 +991,58 @@ label: [Audio release proof](../docs/long-term-memory/reports/audio-release-proo
 routing_summary: Confirmed versus uncertain audio port release and queue quarantine
 authority: local source and synthetic host test evidence
 truth_boundary: no physical audio or target compilation proof
+review_status: human review pending
+
+stable_id: dualmesh.native-clock-proof
+path: docs/long-term-memory/reports/native-clock-proof.md
+sha256: 367b5d0bf802196e81630ebf8f01edb2bc85b4771233fc467014185948efc50f
+label: [Native clock proof](../docs/long-term-memory/reports/native-clock-proof.md#implemented-contract)
+routing_summary: SDK-facing local boot clock and missing-time isolation in existing runtime
+authority: primary SDK documentation and host/stub source/test evidence
+truth_boundary: no native compile, actual clock/wake or RF safety proof
+review_status: human review pending
+
+stable_id: dualmesh.bounded-power-poll-proof
+path: docs/long-term-memory/reports/bounded-power-poll-proof.md
+sha256: 0e86dc9353f1d8851a555892f42f410b214dd1d4f465695b845b825ed25eeddd
+label: [Bounded power sampling proof](../docs/long-term-memory/reports/bounded-power-poll-proof.md#implemented-contract)
+routing_summary: One read per runtime tick after mandatory work, complete-only sample and native power SDK-stub verification
+authority: local source and host/stub tests
+truth_boundary: no native compile, physical timing, actual owner or charger safety proof
+review_status: human review pending
+
+stable_id: dualmesh.power-completion-proof
+path: docs/long-term-memory/reports/power-completion-proof.md
+sha256: 8a2c80a3ccafda435617433246e4b8d74ed4c148817a57bb765e2a6117e3900d
+label: [Power completion proof](../docs/long-term-memory/reports/power-completion-proof.md#implemented-contract)
+routing_summary: Checked pre/post power read clock and completion publication guard
+authority: local source and host tests
+truth_boundary: no SDK compile or physical timing proof
+review_status: human review pending
+
+stable_id: dualmesh.rotary-quadrature-proof
+path: docs/long-term-memory/reports/rotary-quadrature-proof.md
+sha256: 389555fe8e541ac0ca34e460f140a29007fd6b1693c3b080fac17beec795278e
+label: [Rotary quadrature proof](../docs/long-term-memory/reports/rotary-quadrature-proof.md#implemented-contract)
+routing_summary: Verified raw quadrature path and input revision isolation
+authority: current source and exhaustive synthetic host tests
+truth_boundary: no actual rotary GPIO, physical timing or native compile proof
+review_status: human review pending
+
+stable_id: dualmesh.button-debounce-proof
+path: docs/long-term-memory/reports/button-debounce-proof.md
+sha256: aa8ed601e1b71f904e8125ff5f8e2412c45877989413be8ea318211e800cb139
+label: [Rotary pushbutton debounce proof](../docs/long-term-memory/reports/button-debounce-proof.md#implemented-contract)
+routing_summary: Verified normalized button sample and timing/revision gate
+authority: current source and synthetic host tests
+truth_boundary: no physical timing, GPIO or native compilation proof
+review_status: human review pending
+
+stable_id: dualmesh.rotary-continuity-proof
+path: docs/long-term-memory/reports/rotary-continuity-proof.md
+sha256: 908f86abcbfe1f07ad932b261187bdc5510b99dbea476565b2d25b3daebd2ccd
+label: [Rotary continuity proof](../docs/long-term-memory/reports/rotary-continuity-proof.md#implemented-contract)
+routing_summary: Checked rotary phase timestamps and legacy bypass rejection
+authority: current source and host regression
+truth_boundary: no actual GPIO, physical clock or native compile proof
 review_status: human review pending

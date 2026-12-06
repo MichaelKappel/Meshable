@@ -1,4 +1,4 @@
-# Meshable GitHub update — 0.1.52
+# Meshable GitHub update — 0.1.58
 
 Private development, not a release. Extract once. `Meshable/` is the complete
 OS repository including hidden memory, integrated backend and evidence;
