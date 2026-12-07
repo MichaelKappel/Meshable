@@ -15,6 +15,7 @@ SOURCE_DIRS = {'firmware', 'simulator', 'backend', 'docs', '.uai', 'tools', 'age
 SOURCE_SUFFIXES = {'.md', '.uai', '.human', '.cpp', '.hpp', '.py', '.txt', '.css', '.html', '.js', '.ino', '.h'}
 WEB_FIXED = {'START-HERE.md', 'DEPLOY.md', 'passenger_wsgi.py', 'requirements.txt', 'run.py', 'setup_admin.py', 'review_candidate.py', 'verify_deployment.py', 'DEPLOYMENT-ID.txt'}
 WEB_SUFFIXES = {'.py', '.css', '.html', '.js'}
+BRAND_ASSETS = frozenset(('app/static/meshable-logo.png', 'app/static/favicon-16.png', 'app/static/favicon-32.png', 'app/static/meshable-hero.webp'))
 SECRET_PATTERN = re.compile(rb'-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:AKIA|ASIA)[A-Z0-9]{16}|gh[pousr]_[A-Za-z0-9]{30,}|(?:password|api[_-]?key|secret|token)\s*=\s*[\"\'][^\"\'\n]{8,}[\"\']', re.I)
 
 
@@ -37,7 +38,7 @@ def source_files():
         rel = p.relative_to(ROOT)
         if any(x in {'__pycache__', '.venv', '.git', '.pio', 'build', 'exports'} for x in rel.parts):
             continue
-        if rel.as_posix() in SOURCE_FIXED or (rel.parts[0] in SOURCE_DIRS and (p.suffix in SOURCE_SUFFIXES or p.name == '.gitkeep' or rel.as_posix() == 'firmware/native-idf/sdkconfig.defaults')):
+        if rel.as_posix() in SOURCE_FIXED or rel.as_posix() in {'backend/' + name for name in BRAND_ASSETS} or (rel.parts[0] in SOURCE_DIRS and (p.suffix in SOURCE_SUFFIXES or p.name == '.gitkeep' or rel.as_posix() == 'firmware/native-idf/sdkconfig.defaults')):
             # Only inert placeholders may be exported from active intake.
             if rel.parts[0] == 'agent-file-handoff' and (p.name != '.gitkeep' or p.stat().st_size):
                 raise ValueError('Unprocessed intake cannot be packaged')
@@ -51,7 +52,7 @@ def web_files():
     for name in sorted(WEB_FIXED):
         yield base/name, name
     for p in (base/'app').rglob('*'):
-        if p.is_file() and p.suffix in WEB_SUFFIXES and '__pycache__' not in p.parts:
+        if p.is_file() and (p.suffix in WEB_SUFFIXES or p.relative_to(base).as_posix() in BRAND_ASSETS) and '__pycache__' not in p.parts:
             yield p, p.relative_to(base).as_posix()
 
 

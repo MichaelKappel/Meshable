@@ -38,6 +38,8 @@ def selected(relative):
     if p.parts and p.parts[0] in {'firmware', 'simulator'}:
         return p.suffix in CODE or p.name in BUILD_FILES
     if p.parts and p.parts[0] == 'backend':
+        if relative.removeprefix('backend/') in package.BRAND_ASSETS:
+            return True
         return (len(p.parts) == 2 and p.name in package.WEB_FIXED) or (
             len(p.parts) > 2 and p.parts[1] in {'app', 'tests'} and p.suffix in CODE)
     return False

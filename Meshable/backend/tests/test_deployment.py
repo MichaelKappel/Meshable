@@ -96,7 +96,7 @@ class DeploymentTests(unittest.TestCase):
                 start(status, headers)
                 return [body]
             return wrapped
-        for path, mode, message in (('/api/v1/status', 'header', 'header mismatch'), ('/static/site.css', 'body', 'asset bytes differ'), ('/learn', 'body', 'page bytes differ'), ('/docs/offline', 'body', 'page bytes differ'), ('/api/v1/capabilities', 'json', 'API content differs')):
+        for path, mode, message in (('/api/v1/status', 'header', 'header mismatch'), ('/static/site.css', 'body', 'asset bytes differ'), ('/static/meshable-hero.webp', 'body', 'asset bytes differ'), ('/learn', 'body', 'page bytes differ'), ('/docs/offline', 'body', 'page bytes differ'), ('/api/v1/capabilities', 'json', 'API content differs')):
             with self.subTest(path=path), serving(middleware(path, mode)) as origin:
                 with self.assertRaisesRegex(ValueError, message): check_live(self.expected, origin)
 

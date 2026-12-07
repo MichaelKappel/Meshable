@@ -62,8 +62,8 @@ class PortalTests(unittest.TestCase):
     def test_portal_version(self):
         status, headers, body = self.request('/api/v1/status')
         self.assertEqual(status, '200 OK')
-        self.assertEqual(json.loads(body), {'portal_version': '0.1.110', 'kind': 'development-preview', 'documented_source_version': '0.1.110'})
-        self.assertIn(b'Meshable OS v0.1.110', self.request('/install')[2])
+        self.assertEqual(json.loads(body), {'portal_version': '0.1.112', 'kind': 'development-preview', 'documented_source_version': '0.1.112'})
+        self.assertIn(b'Meshable OS v0.1.112', self.request('/install')[2])
         self.assertEqual(headers['Cache-Control'], 'no-store')
         self.assertEqual(self.request('/api/v1/status', 'POST')[0], '405 Method Not Allowed')
 
@@ -101,6 +101,32 @@ class PortalTests(unittest.TestCase):
                 self.assertNotIn(b'mesh.builttoresist.com', body)
         self.assertIn(b'Stay connected.<br><em>Beyond the internet.</em>', self.request('/')[2])
 
+    def test_owner_brand_assets(self):
+        from pathlib import Path
+        from hashlib import sha256
+        from app.deployment import verify
+        root = Path(__file__).resolve().parents[1]
+        identity = verify(root)
+        for name, kind in (('meshable-hero.webp','image/webp'),('meshable-logo.png','image/png'),('favicon-16.png','image/png'),('favicon-32.png','image/png')):
+            status, headers, body = self.request('/static/' + name)
+            self.assertEqual(status,'200 OK')
+            self.assertEqual(headers['Content-Type'],kind)
+            self.assertEqual(sha256(body).hexdigest(),identity['files']['app/static/'+name])
+            self.assertLess(len(body),100_000)
+            if kind == 'image/png':
+                # PNG IHDR color type 6: actual RGBA, not a white matte.
+                self.assertEqual(body[:8], b'\x89PNG\r\n\x1a\n')
+                self.assertEqual(body[25], 6)
+        for path in ('/','/docs','/install'):
+            page=self.request(path)[2]
+            for name in ('meshable-logo.png','favicon-16.png','favicon-32.png'):
+                self.assertIn(('/static/'+name+'?v='+identity['build_id']).encode(),page)
+        home=self.request('/')[2]
+        self.assertIn(('/static/meshable-hero.webp?v='+identity['build_id']).encode(),home)
+        self.assertIn(b'no live bridging',home)
+        self.assertEqual(self.request('/favicon.ico')[2],self.request('/static/favicon-32.png')[2])
+        self.assertNotIn(b'/static/meshable-logo.png',self.request('/docs/offline')[2])
+
     def test_public_manual_and_legal_pages(self):
         for path, heading in {'/docs': b'Meshable OS user manual', '/status': b'What works today', '/contribute': b'Developers and hardware testers wanted', '/disclaimer': b'Safety and disclaimer', '/terms': b'Terms of use', '/privacy': b'Privacy notice'}.items():
             with self.subTest(path=path):
@@ -108,7 +134,7 @@ class PortalTests(unittest.TestCase):
                 self.assertEqual(status, '200 OK')
                 self.assertIn(heading, body)
                 self.assertNotIn(b'<!-- SOURCE_VERSION -->', body)
-                self.assertIn(b'Meshable OS v0.1.110', body)
+                self.assertIn(b'Meshable OS v0.1.112', body)
                 self.assertIn(b'/terms', body)
                 self.assertIn(b'/privacy', body)
                 self.assertIn('serial=()', headers['Permissions-Policy'])

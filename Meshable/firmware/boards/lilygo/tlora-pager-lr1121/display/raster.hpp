@@ -1,5 +1,6 @@
 #pragma once
 #include "../app/frame.hpp"
+#include "brand_mark.hpp"
 #include <array>
 #include <algorithm>
 namespace meshable::pager_display {
@@ -21,6 +22,17 @@ using Tile=std::array<Pixel,pager_app::Frame::width*16>;
 // A four-scanline strip bounds RAM and synchronous port work. Full tile
 // remains a host convenience; both paths use the same coordinate renderer.
 constexpr std::size_t strip_rows=4;
+// Place the 13x13 emblem in the existing 14-pixel unused footer, never in text rows.
+constexpr std::size_t brand_x=pager_app::Frame::width-brand::size-6;
+constexpr std::size_t brand_y=pager_app::Frame::rows*16;
+static_assert(brand_y+brand::size<pager_app::Frame::height);
+inline void raster_footer(std::size_t y,std::size_t count,Pixel* pixels) noexcept {
+    constexpr auto width=pager_app::Frame::width;
+    std::fill_n(pixels,width*count,background);
+    for(std::size_t sy=0;sy<count;++sy)if(y+sy>=brand_y&&y+sy<brand_y+brand::size)
+        for(std::size_t x=0;x<brand::size;++x)
+            pixels[sy*width+brand_x+x]=brand::pixel(x,y+sy-brand_y,pixels[sy*width+brand_x+x]);
+}
 using Strip=std::array<Pixel,pager_app::Frame::width*strip_rows>;
 template<std::size_t N>
 inline void raster_rows(const Line& line,std::size_t row,std::array<Pixel,N>& pixels,
@@ -84,8 +96,8 @@ public:
         constexpr auto bottom_start=pager_app::Frame::rows*16;
         constexpr auto bottom_height=pager_app::Frame::height-bottom_start;
         if(bottom_rows_<bottom_height){
-            strip_.fill(background);
             const auto count=std::min(strip_rows,bottom_height-bottom_rows_);
+            raster_footer(bottom_start+bottom_rows_,count,strip_.data());
             const auto result=port_.write(bottom_start+bottom_rows_,count,strip_.data());
             if(result==PixelWrite::deferred)return true;
             if(result!=PixelWrite::complete)return fail();

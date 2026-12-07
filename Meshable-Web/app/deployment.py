@@ -7,6 +7,7 @@ from pathlib import Path
 FIXED = ('DEPLOY.md', 'START-HERE.md', 'passenger_wsgi.py', 'requirements.txt',
          'review_candidate.py', 'run.py', 'setup_admin.py', 'verify_deployment.py')
 SUFFIXES = frozenset(('.py', '.html', '.css', '.js'))
+BRAND_ASSETS = frozenset(('app/static/meshable-logo.png', 'app/static/favicon-16.png', 'app/static/favicon-32.png', 'app/static/meshable-hero.webp'))
 MANIFEST = 'DEPLOYMENT-ID.txt'
 
 
@@ -18,7 +19,7 @@ def payload_files(root):
             continue
         if path.is_symlink():
             raise ValueError('Unexpected symbolic link in website')
-        if path.is_file() and path.suffix in SUFFIXES:
+        if path.is_file() and (path.suffix in SUFFIXES or path.relative_to(root).as_posix() in BRAND_ASSETS):
             files.append(path)
     for path in files:
         if path.is_symlink() or not path.is_file() or not path.resolve().is_relative_to(root.resolve()):

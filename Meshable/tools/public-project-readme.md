@@ -1,5 +1,9 @@
 # Meshable OS
 
+![Meshable network concept artwork](Meshable-Web/app/static/meshable-hero.webp)
+
+The site uses transparent, optimized PNG brand assets; the embedded mark is a 97-byte indexed asset rather than a full image.
+
 **Stay connected beyond the internet.** An offline-first communications operating system in development for mesh-capable devices, starting with the LILYGO T-LoRa Pager LR1121 (ESP32-S3). Our goal is native MeshCore and Meshtastic support on multiple platforms, with a messaging-first interface, accessible controls and SD-first storage.
 
 [Website](https://meshable.org) · [User manual](https://meshable.org/docs) · [Interface tour](https://meshable.org/tour) · [Guided practice](https://meshable.org/learn) · [Project status](https://meshable.org/status) · [Volunteer](https://github.com/MichaelKappel/Meshable/issues/1)

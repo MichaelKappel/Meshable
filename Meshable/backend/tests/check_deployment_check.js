@@ -18,6 +18,7 @@ const copy=x=>JSON.parse(JSON.stringify(x));
   await assert.rejects(run(expected,{...actual,extra:'bad'}),/public/);
   let bad=copy(expected);bad.files['app/static/site.css']='0'.repeat(64);await assert.rejects(run(bad),/fingerprint/);
   bad=copy(expected);delete bad.files['passenger_wsgi.py'];await assert.rejects(run(bad),/inventory/);
+  bad=copy(expected);bad.files['app/static/unknown.webp']='0'.repeat(64);await assert.rejects(run(bad),/path/);
   bad=copy(expected);bad.files['app/../private.py']='0'.repeat(64);await assert.rejects(run(bad),/path/);
   bad=copy(expected);bad.files['app/static/site.css']='not-a-digest';await assert.rejects(run(bad),/path/);
   await assert.rejects(inspect('not json',JSON.stringify(actual),digest),/Invalid JSON/);

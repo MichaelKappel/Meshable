@@ -50,7 +50,7 @@ static int check_panel(){
             auto y=(static_cast<unsigned>(range[0])*256+range[1])-49;auto end=(static_cast<unsigned>(range[2])*256+range[3])-49;
             CHECK(y<=end&&end<meshable::pager_app::Frame::height);
             const auto& data=transfers[i+5].bytes;CHECK(data.size()==(end-y+1)*meshable::pager_app::Frame::width*2);
-            Tile tile{};if(y<frame.rows*16)raster(frame.lines[y/16],y/16,tile,frame.focused[y/16]);else tile.fill(background);
+            Tile tile{};if(y<frame.rows*16)raster(frame.lines[y/16],y/16,tile,frame.focused[y/16]);else raster_footer(y,end-y+1,tile.data());
             const auto offset=y<frame.rows*16?(y%16)*frame.width:0;
             for(std::size_t j=0;j<data.size()/2;++j)CHECK((static_cast<unsigned>(data[2*j])*256+data[2*j+1])==tile[offset+j]);
         }

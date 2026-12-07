@@ -5,6 +5,7 @@ const DeploymentCheck = (() => {
   const hex = /^[a-f0-9]{64}$/;
   const version = /^(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})$/;
   const fixed = ['DEPLOY.md','START-HERE.md','passenger_wsgi.py','requirements.txt','review_candidate.py','run.py','setup_admin.py','verify_deployment.py'];
+  const brandAssets = ['app/static/meshable-logo.png','app/static/favicon-16.png','app/static/favicon-32.png','app/static/meshable-hero.webp'];
   const required = [...fixed,'app/interfaces/http.py'];
   function object(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
   function keys(v, names) { return object(v) && Object.keys(v).sort().join('|') === names.slice().sort().join('|'); }
@@ -20,7 +21,7 @@ const DeploymentCheck = (() => {
     const names = Object.keys(expected.files).sort();
     if (names.length > 512 || !required.every(name => Object.hasOwn(expected.files,name))) throw new Error('Expected manifest file inventory is incomplete or too large.');
     for (const name of names) {
-      const safe = name.length <= 240 && (fixed.includes(name) || /^app\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.(py|html|css|js)$/.test(name));
+      const safe = name.length <= 240 && (fixed.includes(name) || brandAssets.includes(name) || /^app\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.(py|html|css|js)$/.test(name));
       if (!safe || !validHash(expected.files[name])) throw new Error('Expected manifest contains an invalid path or hash.');
     }
     // ASCII path allowlist makes Python sort_keys compact serialization byte-identical.

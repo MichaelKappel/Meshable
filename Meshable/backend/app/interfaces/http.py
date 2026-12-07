@@ -12,7 +12,7 @@ from app.tour_captures import CAPTURES, LESSON_CAPTURES
 from app.handbook import render as render_handbook, POLICY as HANDBOOK_POLICY
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE_VERSION = "0.1.110"
+SOURCE_VERSION = "0.1.112"
 PREVIEW_VERSION = SOURCE_VERSION
 MANUAL_CHAPTERS = (
     ('getting-started', 'Getting started', 'Build and run the simulator, understand versions and choose a safe starting point.'),
@@ -63,7 +63,7 @@ class Portal:
         self.build_id = self.identity['build_id']
         self.template = (ROOT / 'templates/index.html').read_text(encoding='utf-8').replace('<!-- PREVIEW_VERSION -->', PREVIEW_VERSION).replace('<!-- SOURCE_VERSION -->', SOURCE_VERSION)
         self.static = {f'/static/{name}': (kind, (ROOT / 'static' / name).read_bytes())
-                       for name, kind in [('site.css', 'text/css'), ('installer.js', 'application/javascript'), ('file-check.js', 'application/javascript'), ('flash-plan.js', 'application/javascript'), ('admin.js', 'application/javascript'), ('manual.js', 'application/javascript'), ('support.js', 'application/javascript'), ('learn.js', 'application/javascript'), ('deployment-check.js', 'application/javascript')]}
+                       for name, kind in [('site.css', 'text/css'), ('installer.js', 'application/javascript'), ('file-check.js', 'application/javascript'), ('flash-plan.js', 'application/javascript'), ('admin.js', 'application/javascript'), ('manual.js', 'application/javascript'), ('support.js', 'application/javascript'), ('learn.js', 'application/javascript'), ('deployment-check.js', 'application/javascript'), ('meshable-logo.png', 'image/png'), ('favicon-16.png', 'image/png'), ('favicon-32.png', 'image/png'), ('meshable-hero.webp', 'image/webp')]}
         self.sections = {name: (ROOT / 'templates' / f'{name}.html').read_text(encoding='utf-8')
                          for name in ('install', 'recovery', 'releases', 'file-check', 'flash-plan', 'admin', 'docs', 'status', 'contribute', 'disclaimer', 'terms', 'privacy', 'devices', 'support', 'tour', 'deployment', 'learn', 'deployment-check', 'build-readiness', *('doc-' + slug for slug, _, _ in MANUAL_CHAPTERS))}
 
@@ -74,7 +74,7 @@ class Portal:
         html = html.replace('<!-- BUILD_CLASS -->', 'good' if self.identity['package_match'] else 'bad')
         html = html.replace('<!-- BUILD_STATE -->', 'Package files match the loaded version' if self.identity['package_match'] else 'Package mismatch or missing deployment identity')
         # Each URL changes when any deployable file changes; no browser storage required.
-        return re.sub(r'"(/static/[a-z-]+\.(?:css|js))"',
+        return re.sub(r'"(/static/[a-z0-9-]+\.(?:css|js|png|webp))"',
                       lambda m: '"' + m[1] + '?v=' + self.build_id + '"', html)
 
     @staticmethod
@@ -158,9 +158,9 @@ class Portal:
             if path == '/docs/offline':
                 headers = [(key, val) for key, val in headers if key != 'Content-Security-Policy']
                 headers.append(('Content-Security-Policy', HANDBOOK_POLICY + "; frame-ancestors 'none'"))
-        elif path in self.static:
-            kind, data = self.static[path]
-            content_type = kind + '; charset=utf-8'
+        elif path in self.static or path == '/favicon.ico':
+            kind, data = self.static['/static/favicon-32.png' if path == '/favicon.ico' else path]
+            content_type = kind if kind.startswith('image/') else kind + '; charset=utf-8'
         elif path == '/api/v1/devices':
             data = {'devices': [asdict(d) for d in self.catalog.devices()]}
         elif path == '/api/v1/releases':

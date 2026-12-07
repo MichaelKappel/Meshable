@@ -10,6 +10,16 @@ class SourceInventoryTests(unittest.TestCase):
             with patch.object(package,'ROOT',root):
                 with self.assertRaisesRegex(ValueError,'Unclassified source file'):
                     list(package.source_files())
+    def test_only_named_brand_assets(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td); static=root/'backend/app/static'; static.mkdir(parents=True)
+            (static/'meshable-hero.webp').write_bytes(b'example')
+            with patch.object(package,'ROOT',root):
+                self.assertEqual(len(list(package.source_files())),1)
+                (static/'unexpected.webp').write_bytes(b'example')
+                with self.assertRaisesRegex(ValueError,'Unclassified source file'):
+                    list(package.source_files())
+
     def test_only_reviewed_creative_pdf_allowed(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td); path=root/"docs/long-term-memory/research"; path.mkdir(parents=True)

@@ -55,6 +55,17 @@ int main(int argc,char** argv){
     static pager_display::GatedPanel panel_port(panel,panel_gate,panel_clock,10);static pager_display::Presenter presenter(panel_port);
     Frame frame{};frame.put(0,"meshable. | ENERGY SAVER ON | MeshCore");frame.put(1,"Battery 64% | MT:0 MC:0 Inbox:1");frame.put(3,"> Networks",true);frame.put(4,"  Compose Meshtastic");frame.put(5,"  Compose MeshCore");frame.put(6,"  Inbox");frame.put(7,"  Power");frame.put(8,"  Diagnostics");frame.put(9,"  Energy Saver: ON (select to disable)");frame.put(11,"Saver shortcut: toggle | Screen off: shortcut");frame.put(12,"Messaging + message alerts independent of display");
     CHECK(presenter.service(frame)&&!panel.shown);for(unsigned i=0;i<pager_display::Presenter::full_refresh_writes;++i)CHECK(presenter.service(frame));CHECK(panel.shown&&panel.writes==pager_display::Presenter::full_refresh_writes);CHECK(std::count(panel.pixels.begin(),panel.pixels.end(),pager_display::amber)>0);CHECK(panel.pixels.back()==pager_display::background);
+    // Independent packed-pixel fingerprint from the source conversion, plus all surrounding footer pixels.
+    {std::uint32_t checksum=2166136261u;for(std::size_t y=0;y<14;++y)for(std::size_t x=0;x<480;++x){
+        const auto value=panel.pixels[(208+y)*480+x];
+        if(y<13&&x>=pager_display::brand_x&&x<pager_display::brand_x+13){
+            const auto lx=x-pager_display::brand_x;
+            if(pager_display::brand::index(lx,y)==0) CHECK(value==pager_display::background);
+            checksum=(checksum^(value>>8))*16777619u;checksum=(checksum^(value&255))*16777619u;
+        }else CHECK(value==pager_display::background);
+    }CHECK(checksum==0x97d81af1u);CHECK(pager_display::brand::asset_bytes==97);
+     CHECK(pager_display::brand::pixel(0,0,0x1234)==0x1234);
+     CHECK(pager_display::brand::pixel(6,0,0x1234)!=0x1234);}
     if(argc==2){std::ofstream file(argv[1],std::ios::binary);file<<"P6\n480 222\n255\n";for(auto p:panel.pixels){char rgb[3]={static_cast<char>(((p>>11)&31)*255/31),static_cast<char>(((p>>5)&63)*255/63),static_cast<char>((p&31)*255/31)};file.write(rgb,3);}CHECK(file.good());}
     const auto writes=panel.writes;CHECK(presenter.service(frame)&&panel.writes==writes);frame.put(1,"Battery unknown");CHECK(presenter.service(frame)&&panel.writes==writes+1);frame.blank=true;CHECK(presenter.service(frame)&&!panel.shown);CHECK(presenter.service(frame)&&panel.writes==writes+1);frame.blank=false;for(unsigned i=0;i<=pager_display::Presenter::full_refresh_writes;++i)CHECK(presenter.service(frame));CHECK(panel.shown);
     for(unsigned c=33;c<=126;++c){pager_display::Tile tile{};Frame f{};char ch=static_cast<char>(c);f.put(2,std::string_view(&ch,1));pager_display::raster(f.lines[2],2,tile,f.focused[2]);CHECK(std::count(tile.begin(),tile.end(),pager_display::foreground)>0);}
