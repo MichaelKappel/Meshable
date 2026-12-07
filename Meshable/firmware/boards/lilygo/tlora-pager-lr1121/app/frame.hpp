@@ -70,6 +70,20 @@ inline Frame make_frame(Shell& shell, const Controller& controls, pager_monitor:
     std::snprintf(line,sizeof(line),"Battery %s | MT:%zu MC:%zu In:%zu%s",battery,status.meshtastic_pending,status.meshcore_pending,status.inbox_pending,controls.settings().value().mute?" | MUTE":energy.message_sound?"":" | VOL 0");if(status.inbox_rejected){std::snprintf(line,sizeof(line),"Bat %s MT:%zu MC:%zu In:%zu Miss:%lu%s",battery,status.meshtastic_pending,status.meshcore_pending,status.inbox_pending,static_cast<unsigned long>(status.inbox_rejected),controls.settings().value().mute?" MUTE":energy.message_sound?"":" VOL 0");}frame.put(1,line);
     const auto network_result=controls.network_action_result();
     const char* result=network_result==NetworkActionResult::applied?"Network action applied (not RF proof)":network_result==NetworkActionResult::cancelled?"Network review cancelled":network_result==NetworkActionResult::stale?"Network changed; review again":network_result==NetworkActionResult::blocked?"Network action blocked; inspect status":"";
+    if(controls.overlay()==Overlay::inbox_review){
+        frame.put(2,"Inbox actions | local RAM only");
+        dualmesh::IncomingMessage msg{};
+        const bool current=controls.inbox_review_current();
+        const bool selected=current&&shell.read(msg);
+        if(selected){
+            std::snprintf(line,sizeof(line),"%s | %s",frame_network(msg.network),dualmesh::ingress_label(msg.origin,msg.sender.view()));frame.put(3,line);
+            frame.wrap(4,2,msg.sender.view());frame.wrap(6,3,msg.text.view());
+        }else frame.put(3,current?"No selected unread message; show all to exit filter":"Selection changed; cancel and reopen");
+        frame.put(9,"Keep (safe)",controls.overlay_focus()==0);
+        frame.put(10,selected?(controls.inbox_review_unread()?"Mark read (local only)":"Mark unread (local only)"):"Mark unavailable",controls.overlay_focus()==1);
+        frame.put(11,selected?"Remove from inbox | Archive copies unaffected":"Remove unavailable",controls.overlay_focus()==2);
+        frame.put(12,current?(shell.inbox_unread_only()?"Show all messages":"Show unread only"):"Filter unavailable",controls.overlay_focus()==3);return frame;
+    }
     if(controls.overlay()==Overlay::archive_seal_review){
         frame.put(2,"Seal history | plaintext diagnostic export");
         std::snprintf(line,sizeof(line),"Copy %zu history entries; no contacts or drafts",controls.archive_review_count());frame.put(3,line);
@@ -103,7 +117,10 @@ inline Frame make_frame(Shell& shell, const Controller& controls, pager_monitor:
     switch(status.screen){
         case Screen::home: {
             const char* const items[]={"Networks","Compose Meshtastic","Compose MeshCore","Inbox","Power","Diagnostics","Settings","SD workspace",controls.countdown().state()==CountdownState::expired?"Timer: EXPIRED":controls.countdown().state()==CountdownState::running||controls.countdown().state()==CountdownState::starting?"Timer: active":controls.countdown().state()==CountdownState::clock_fault?"Timer: clock fault":"Countdown timer",energy.mode==EnergyMode::saver?"Energy Saver: ON (select to disable)":"Energy Saver: OFF (select to enable)"};
-            for(std::size_t i=0;i<home_items;++i){std::snprintf(line,sizeof(line),"%c %s",controls.focus_index()==i?'>':' ',items[i]);frame.put(2+i,line,controls.focus_index()==i);} break;}
+            for(std::size_t i=0;i<home_items;++i){
+                if(i==3)std::snprintf(line,sizeof(line),"%c Inbox | Unread MT:%zu MC:%zu",controls.focus_index()==i?'>':' ',status.mt_unread,status.mc_unread);
+                else std::snprintf(line,sizeof(line),"%c %s",controls.focus_index()==i?'>':' ',items[i]);
+                frame.put(2+i,line,controls.focus_index()==i);} break;}
         case Screen::countdown: {
             const auto& timer=controls.countdown();
             frame.put(2,"Countdown | RAM only | Not a safety alarm");
@@ -151,9 +168,11 @@ inline Frame make_frame(Shell& shell, const Controller& controls, pager_monitor:
             std::snprintf(line,sizeof(line),"Find: %.*s",int(shell.inbox_query().size()),shell.inbox_query().data());frame.put(3,line);
             if(shell.read(msg)){
                 std::snprintf(line,sizeof(line),"%s | %s",frame_network(msg.network),dualmesh::ingress_label(msg.origin,msg.sender.view()));frame.put(4,line);frame.wrap(5,2,msg.sender.view());frame.wrap(7,3,msg.text.view());
-                frame.put(10,!dualmesh::replyable_origin(msg.origin,msg.sender.view())?"Diagnostic only | No reply | Dismiss removes":shell.sender_scope()?"Back: inbox | Select reply | Dismiss removes":"Confirm: sender view | Select reply | Dismiss removes");
+                frame.put(10,!dualmesh::replyable_origin(msg.origin,msg.sender.view())?"Diagnostic only | No reply | Dismiss: actions":shell.sender_scope()?"Back: inbox | Select reply | Dismiss: actions":"Confirm: sender view | Select reply | Dismiss: actions");
+                std::snprintf(line,sizeof(line),"%s | Unread MT:%zu MC:%zu (RAM)%s",msg.unread?"Unread":"Read",status.mt_unread,status.mc_unread,shell.inbox_unread_only()?" | Filter ON":"");frame.put(11,line);
             }else{
                 frame.put(4,status.inbox_pending?"No selected match; turn wheel or edit filter":"Inbox empty");
+                if(shell.inbox_unread_only())frame.put(11,"Unread filter ON | Dismiss: show all option");
                 if(auto network=shell.sender_scope_network()){
                     std::snprintf(line,sizeof(line),"%s | %s",frame_network(*network),dualmesh::ingress_label(shell.sender_scope_origin(),shell.sender_scope_peer()));frame.put(5,line);
                     frame.wrap(6,2,shell.sender_scope_peer());frame.put(10,"Back: inbox | Type or erase to change filter");
@@ -277,7 +296,7 @@ inline Frame make_frame(Shell& shell, const Controller& controls, pager_monitor:
         return frame;
     }
     if(status.screen==Screen::workspace&&controls.focus_index()==2&&!controls.workspace_changes_pending())frame.put(11,"Dismiss: review removal of saved draft");
-    else if(status.screen!=Screen::home&&status.screen!=Screen::history&&status.screen!=Screen::settings&&status.screen!=Screen::workspace)frame.put(11,status.screen==Screen::compose?"Save draft shortcut | Saver / Screen off shortcuts":"Saver shortcut: toggle | Screen off: shortcut");
+    else if(status.screen!=Screen::home&&status.screen!=Screen::history&&status.screen!=Screen::settings&&status.screen!=Screen::workspace&&status.screen!=Screen::inbox)frame.put(11,status.screen==Screen::compose?"Save draft shortcut | Saver / Screen off shortcuts":"Saver shortcut: toggle | Screen off: shortcut");
     if(status.screen==Screen::outbox){
         // Historical, global attempt: never imply it describes the selected queue item.
         if(status.last_tx_attempt){const auto& tx=*status.last_tx_attempt;

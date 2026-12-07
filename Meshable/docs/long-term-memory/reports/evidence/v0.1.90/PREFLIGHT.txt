@@ -1,0 +1,4 @@
+Native compile failed or blocked: ESP-IDF is not installed/exported (IDF_PATH and idf.py required)
+preflight exit=1
+
+BLOCKED OR FAILED: ESP-IDF is not installed/exported (IDF_PATH and idf.py required)

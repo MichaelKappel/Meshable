@@ -59,7 +59,8 @@ int main() {
     CHECK(inbox.receive(Network::meshcore,"a","incoming")==Error::none);
     IncomingMessage incoming{}; CHECK(!ui.read(incoming)); CHECK(ui.open(Screen::inbox));
     CHECK(ui.read(incoming) && incoming.network==Network::meshcore && ui.status().inbox_pending==1);
-    CHECK(ui.read(incoming) && ui.dismiss(incoming) && !ui.read(incoming));
+    const auto initial_review=ui.review_inbox();CHECK(initial_review&&ui.dismiss(*initial_review)&&!ui.read(incoming));
+    CHECK(!ui.dismiss(*initial_review));
     for (std::size_t i=0;i<queue_capacity;++i) CHECK(messages.enqueue(Network::meshcore,"p","q").error==Error::none);
     CHECK(ui.compose(Network::meshcore) && ui.set_destination("p") && ui.set_text("keep me") && ui.review());
     CHECK(ui.confirm().error==Error::full && ui.text()=="keep me" && ui.status().screen==Screen::review);
@@ -120,7 +121,16 @@ int main() {
     CHECK(tap(7,Action::dismiss)==ActionResult::rejected&&other.pending()==2);
     CHECK(tap(7,Action::select)==ActionResult::rejected&&!app.draft_network());
     CHECK(controls.rotate(false)==ActionResult::accepted&&app.read(incoming)&&incoming.text.view()=="third");
-    CHECK(tap(7,Action::dismiss)==ActionResult::accepted&&other.pending()==1&&app.read(incoming)&&incoming.text.view()=="first");
+    CHECK(tap(7,Action::dismiss)==ActionResult::accepted&&other.pending()==2&&controls.overlay()==Overlay::inbox_review&&controls.overlay_focus()==0);
+    CHECK(tap(7,Action::confirm)==ActionResult::rejected&&other.pending()==2);
+    CHECK(tap(7,Action::select)==ActionResult::accepted&&controls.overlay()==Overlay::none&&other.pending()==2);
+    CHECK(app.read(incoming)&&incoming.unread&&app.status().mt_unread==2);
+    CHECK(tap(7,Action::dismiss)==ActionResult::accepted&&controls.rotate(true)==ActionResult::accepted);
+    CHECK(tap(7,Action::select)==ActionResult::accepted&&app.read(incoming)&&!incoming.unread&&other.pending()==2&&app.status().mt_unread==1);
+    CHECK(tap(7,Action::dismiss)==ActionResult::accepted&&controls.rotate(true)==ActionResult::accepted);
+    CHECK(tap(7,Action::confirm)==ActionResult::accepted&&app.read(incoming)&&incoming.unread&&app.status().mt_unread==2);
+    auto remove_selected=[&](){return tap(7,Action::dismiss)==ActionResult::accepted&&controls.rotate(true)==ActionResult::accepted&&controls.rotate(true)==ActionResult::accepted&&tap(7,Action::confirm)==ActionResult::accepted;};
+    CHECK(remove_selected()&&other.pending()==1&&app.read(incoming)&&incoming.text.view()=="first");
     CHECK(tap(7,Action::character,'z')==ActionResult::accepted&&app.inbox_matches()==0&&!app.read(incoming));
     CHECK(tap(7,Action::dismiss)==ActionResult::rejected&&other.pending()==1);
     CHECK(tap(7,Action::erase)==ActionResult::accepted&&app.inbox_matches()==1);
@@ -132,8 +142,8 @@ int main() {
     CHECK(other.receive(Network::meshcore,"bad\npeer","body")==Error::none);
     CHECK(controls.rotate(true)==ActionResult::accepted&&app.read(incoming)&&incoming.network==Network::meshcore);
     CHECK(tap(7,Action::select)==ActionResult::rejected&&!app.draft_network());
-    CHECK(tap(7,Action::dismiss)==ActionResult::accepted&&other.pending()==1);
-    CHECK(tap(7,Action::dismiss)==ActionResult::accepted&&other.pending()==0);
+    CHECK(remove_selected()&&other.pending()==1);
+    CHECK(remove_selected()&&other.pending()==0);
     CHECK(other.receive(Network::meshcore,"late","new")==Error::none);
     CHECK(!app.read(incoming)&&tap(7,Action::dismiss)==ActionResult::rejected&&other.pending()==1);
     CHECK(controls.rotate(true)==ActionResult::accepted&&app.read(incoming)&&incoming.sender.view()=="late");
@@ -155,6 +165,36 @@ int main() {
     CHECK(tap(7,Action::back)==ActionResult::accepted&&!app.read(incoming));
     CHECK(controls.rotate(true)==ActionResult::accepted&&app.read(incoming));
     CHECK(fresh.pending()==1&&!app.draft_network()&&!fresh.active_network());
+    CHECK(app.open(Screen::inbox)&&app.read(incoming));const auto original=incoming.local_id;
+    CHECK(tap(7,Action::dismiss)==ActionResult::accepted&&controls.inbox_review_current());
+    auto review_frame=make_frame(app,controls,0);
+    CHECK(review_frame.focused[9]&&!review_frame.focused[10]&&!review_frame.focused[11]);
+    CHECK(std::string_view(review_frame.lines[11].data()).find("Archive copies unaffected")!=std::string_view::npos);
+    CHECK(other.receive(Network::meshtastic,"other","new arrival")==Error::none&&controls.inbox_review_current());
+    CHECK(controls.rotate(true)==ActionResult::accepted&&tap(7,Action::select)==ActionResult::accepted);
+    CHECK(other.find(original,incoming)&&!incoming.unread&&fresh.pending()==1);
+    CHECK(tap(7,Action::dismiss)==ActionResult::accepted&&controls.rotate(true)==ActionResult::accepted);
+    CHECK(other.set_unread(original,true)&&!controls.inbox_review_current());
+    CHECK(tap(7,Action::confirm)==ActionResult::rejected&&other.find(original,incoming)&&incoming.unread);
+    CHECK(tap(7,Action::dismiss)==ActionResult::accepted&&controls.rotate(true)==ActionResult::accepted&&controls.rotate(true)==ActionResult::accepted);
+    CHECK(other.remove(original,incoming));const auto left=other.pending();
+    CHECK(!controls.inbox_review_current()&&tap(7,Action::confirm)==ActionResult::rejected&&other.pending()==left);
+    CHECK(controls.rotate(true)==ActionResult::accepted&&tap(7,Action::dismiss)==ActionResult::accepted);
+    CHECK(controls.rotate(true)==ActionResult::accepted&&controls.rotate(true)==ActionResult::accepted);
+    controls.sleep();CHECK(controls.overlay()==Overlay::none&&tap(7,Action::confirm)==ActionResult::consumed&&other.pending()==left);
+    CHECK(tap(7,Action::dismiss)==ActionResult::accepted&&controls.rotate(true)==ActionResult::accepted);
+    controls.input_fault();CHECK(controls.overlay()==Overlay::none&&tap(7,Action::confirm)==ActionResult::consumed&&controls.recover_input(true)&&other.pending()==left);
+    CHECK(tap(7,Action::dismiss)==ActionResult::accepted&&controls.rotate(true)==ActionResult::accepted);
+    CHECK(app.open(Screen::home)&&app.open(Screen::inbox)&&!controls.inbox_review_current());
+    CHECK(tap(7,Action::select)==ActionResult::rejected&&other.pending()==left);
+    // Unread filter is independent of query and scope; marking the final match
+    // leaves a reachable show-all action rather than a trapped empty screen.
+    CHECK(app.open(Screen::inbox)&&app.read(incoming));
+    while(app.read(incoming)){const auto r=app.review_inbox();CHECK(r);if(incoming.unread)CHECK(app.mark_inbox(*r));const auto pos=app.inbox_position();if(pos==app.inbox_matches())break;CHECK(app.browse_inbox(true));}
+    CHECK(app.status().mt_unread==0&&app.status().mc_unread==0);
+    CHECK(tap(7,Action::dismiss)==ActionResult::accepted&&controls.rotate(false)==ActionResult::accepted&&tap(7,Action::select)==ActionResult::accepted&&app.inbox_unread_only()&&app.inbox_matches()==0);
+    CHECK(tap(7,Action::dismiss)==ActionResult::accepted&&controls.rotate(false)==ActionResult::accepted&&tap(7,Action::select)==ActionResult::accepted&&!app.inbox_unread_only()&&app.inbox_matches()==left);
+    CHECK(app.open(Screen::home));auto home=make_frame(app,controls,0);CHECK(std::string_view(home.lines[5].data()).find("Unread MT:")!=std::string_view::npos);
     // Real queued outbox view: stable ID, separate review/confirm, no pause of TX.
     CHECK(app.open(Screen::networks));
     auto queued_b=fresh.enqueue(Network::meshcore,"other","second");

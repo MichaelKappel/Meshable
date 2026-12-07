@@ -141,24 +141,61 @@ def selected_tools(cache, idf, env, log):
     return tools
 
 
-def build_probe(out):
+def private_evidence(out):
     out = Path(out).resolve()
     if not out.is_dir() or out.is_relative_to(ROOT) or any(out.iterdir()):
         raise ValueError('Use a new, empty private evidence directory outside the source tree')
     if os.name=='posix' and out.stat().st_mode & 0o077:
         raise ValueError('Restrict evidence directory to mode 700')
+    return out
+
+
+def sdk_preflight(log):
+    sdk_path=os.environ.get('IDF_PATH')
+    if not sdk_path or not shutil.which('idf.py'):
+        raise ValueError('ESP-IDF is not installed/exported (IDF_PATH and idf.py required)')
+    sdk=Path(sdk_path).resolve(); idf=(sdk/'tools/idf.py').resolve()
+    if not idf.is_file() or Path(shutil.which('idf.py')).resolve()!=idf:
+        raise ValueError('Exported idf.py does not match selected SDK')
+    env=dict(os.environ, **POLICY, IDF_PATH=str(sdk))
+    observation=sdk_observation(sdk,env,log)
+    if run([sys.executable,idf,'--version'],env=env,log=log)!='ESP-IDF v'+SDK_VERSION:
+        raise ValueError('Unexpected SDK version')
+    return sdk,idf,env,observation
+
+
+def preflight_only(out):
+    """Inspect exported local tools; never emit a build receipt."""
+    out=private_evidence(out)
+    log=out/'preflight.log'
+    try:
+        sdk,idf,env,observation=sdk_preflight(log)
+        for name in ('cmake','ninja','xtensa-esp-elf-gcc','xtensa-esp-elf-g++'):
+            found=shutil.which(name)
+            if not found:
+                raise ValueError('Missing exported tool: '+name)
+            p=Path(found).resolve(strict=True)
+            before=digest(p)
+            version=run([p,'--version'],env=env,log=log)
+            if not version or before!=digest(p):
+                raise ValueError('Invalid or changed exported tool: '+name)
+            if name.startswith('xtensa-') and run([p,'-dumpmachine'],env=env,log=log) not in ('xtensa-esp-elf','xtensa-esp32s3-elf'):
+                raise ValueError('Not an Xtensa exported compiler: '+name)
+            with log.open('a') as f:f.write('TOOL '+name+' SHA256 '+before+'\n')
+        if observation!=sdk_observation(sdk,env,log):
+            raise ValueError('SDK observation changed during preflight')
+        with log.open('a') as f:f.write('PREFLIGHT OBSERVED; no compile or physical approval\n')
+    except Exception as exc:
+        with log.open('a') as f:f.write('\nBLOCKED OR FAILED: '+str(exc)+'\n')
+        raise
+    print('Exported SDK preflight observed; still requires genuine builds and receipts.')
+
+
+def build_probe(out):
+    out=private_evidence(out)
     log=out/'build.log'
     try:
-        sdk_path=os.environ.get('IDF_PATH')
-        if not sdk_path or not shutil.which('idf.py'):
-            raise ValueError('ESP-IDF is not installed/exported (IDF_PATH and idf.py required)')
-        sdk=Path(sdk_path).resolve(); idf=(sdk/'tools/idf.py').resolve()
-        if not idf.is_file() or Path(shutil.which('idf.py')).resolve()!=idf:
-            raise ValueError('Exported idf.py does not match selected SDK')
-        env=dict(os.environ, **POLICY, IDF_PATH=str(sdk))
-        observation=sdk_observation(sdk,env,log)
-        if run([sys.executable,idf,'--version'],env=env,log=log)!='ESP-IDF v'+SDK_VERSION:
-            raise ValueError('Unexpected SDK version')
+        sdk,idf,env,observation=sdk_preflight(log)
         before=inventory(); config=out/'sdkconfig'; build=out/'build'
         command=[sys.executable,idf,'-C',PROJECT,'-B',build,'-D','IDF_TARGET=esp32s3',
                  '-D',f'SDKCONFIG={config}','-D',f'SDKCONFIG_DEFAULTS={PROJECT / "sdkconfig.defaults"}']
@@ -186,8 +223,11 @@ def build_probe(out):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--evidence-dir',required=True,type=Path)
+    parser.add_argument('--preflight-only',action='store_true',help='Inspect local exported tools; no build or receipt')
     args=parser.parse_args()
-    try: build_probe(args.evidence_dir);return 0
+    try:
+        (preflight_only if args.preflight_only else build_probe)(args.evidence_dir)
+        return 0
     except (OSError,ValueError,TypeError,KeyError,AttributeError,subprocess.SubprocessError) as exc:
         print('Native compile failed or blocked:',exc,file=sys.stderr);return 1
 

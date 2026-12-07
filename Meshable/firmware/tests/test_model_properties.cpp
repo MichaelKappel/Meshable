@@ -16,12 +16,12 @@ static unsigned step{};
 #define CHECK(x) do { if(!(x)){std::cerr<<"seed="<<seed<<" step="<<step<<" line="<<__LINE__<<" failed: " #x <<'\n';std::exit(1);} }while(false)
 std::uint32_t next(){rng^=rng<<13;rng^=rng>>17;rng^=rng<<5;return rng;}
 void inbox_model(){
-    struct Entry{std::uint32_t id; Network net; std::string text;};
+    struct Entry{std::uint32_t id; Network net; std::string text;bool unread{true};};
     Inbox box; std::vector<Entry> model; std::uint32_t id=1, rejected=0;
     IncomingMessage got{};
-    auto equal=[&](const Entry& e){CHECK(got.local_id==e.id && got.network==e.net && got.text.view()==e.text && got.sender.view()=="p");};
+    auto equal=[&](const Entry& e){CHECK(got.local_id==e.id && got.network==e.net && got.text.view()==e.text && got.sender.view()=="p"&&got.unread==e.unread);};
     for(step=0;step<10000;++step){
-        auto op=next()%10; auto net=next()%2?Network::meshcore:Network::meshtastic;
+        auto op=next()%12; auto net=next()%2?Network::meshcore:Network::meshtastic;
         if(op<5){auto text=std::to_string(step);auto result=box.receive(net,"p",text);
             if(model.size()==inbox_capacity){CHECK(result==Error::full);++rejected;}
             else{CHECK(result==Error::none);model.push_back({id++,net,text});}}
@@ -31,7 +31,11 @@ void inbox_model(){
             CHECK(box.remove(target,got)==(it!=model.end()));if(it!=model.end()){equal(*it);model.erase(it);}
             CHECK(!box.find(target,got));}
         else if(op==8){CHECK(box.receive(net,"", "invalid")==Error::invalid);}
-        else {CHECK(box.receive(static_cast<Network>(99),"p","invalid")==Error::invalid);}
+        else if(op==9){CHECK(box.receive(static_cast<Network>(99),"p","invalid")==Error::invalid);}
+        else {auto target=(model.empty()||next()%3==0)?0:model[next()%model.size()].id;
+            auto it=std::find_if(model.begin(),model.end(),[&](auto& e){return e.id==target;});
+            CHECK(box.set_unread(target,op==10)==(it!=model.end()));if(it!=model.end())it->unread=op==10;}
+        for(auto n:{Network::meshtastic,Network::meshcore})CHECK(box.unread(n)==static_cast<std::size_t>(std::count_if(model.begin(),model.end(),[&](auto& e){return e.net==n&&e.unread;})));
         CHECK(box.pending()==model.size() && box.rejected()==rejected);
         CHECK(box.peek(got)==!model.empty());if(!model.empty())equal(model.front());
         for(std::size_t i=0;i<model.size();++i){CHECK(box.at(i,got));equal(model[i]);CHECK(box.find(model[i].id,got));equal(model[i]);}

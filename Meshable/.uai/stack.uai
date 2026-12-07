@@ -88,3 +88,5 @@ Host scheduler/receiver integration reuses existing public OpenSSL APIs and same
 Native candidate adds FatFs component, single-volume heap LFN length 64 config and exact native build/entry guards. Pinned source API inspected; no genuine SDK build. [Native mounted FAT owner candidate](../docs/long-term-memory/reports/native-mounted-fat-owner-proof.md#implemented-contract).
 
 Pinned VFS open modes and fstat behavior reviewed; actual SDK not compiled. [Native journal write-window and non-truncating replacement](../docs/long-term-memory/reports/native-journal-write-window-proof.md#implemented-contract).
+
+Optional preflight observes exported tool paths/hash/version and Xtensa target before a build; real selected CMake paths are checked only in actual build. No dependency attestation. [Native SDK preflight and candidate custody](../docs/long-term-memory/reports/native-preflight-and-candidate-custody-proof.md#implemented-contract)

@@ -9,6 +9,7 @@ struct IncomingMessage {
     FixedText<max_address> sender;
     FixedText<max_text> text;
     IngressOrigin origin{IngressOrigin::unverified};
+    bool unread{}; // local, volatile triage only; never a network read receipt
 };
 // Single-owner FIFO of already-decoded messages. No authentication or RF claims.
 // When full, reject new entries; never overwrite an unread message.
@@ -20,6 +21,8 @@ public:
     bool at(std::size_t index, IncomingMessage& message) const noexcept;
     bool find(std::uint32_t id, IncomingMessage& message) const noexcept;
     bool remove(std::uint32_t id, IncomingMessage& message) noexcept;
+    bool set_unread(std::uint32_t id, bool unread) noexcept;
+    std::size_t unread(Network network) const noexcept;
     std::size_t pending() const noexcept { return count_; }
     // Valid decoded input rejected by capacity or local ID exhaustion; volatile, saturating.
     std::uint32_t rejected() const noexcept { return rejected_; }

@@ -94,3 +94,5 @@ Actual SDK/provider, signed peer enrollment, real physical dispatcher and durabl
 Resolve actual target compile, FatFs registration and teardown behavior, board continuity interlock, latency, task ABI and physical power-cut tests under separate authority. [Native mounted FAT owner candidate](../docs/long-term-memory/reports/native-mounted-fat-owner-proof.md#implemented-contract).
 
 Actual native FatFs mutation timing and callback behavior, target ABI and continuous physical interlock remain unresolved. [Native journal write-window and non-truncating replacement](../docs/long-term-memory/reports/native-journal-write-window-proof.md#implemented-contract).
+
+G0 unchanged: actual SDK/provider access and real repeat builds remain required; optional preflight and repeat recovery only remove manual workflow steps. [Native SDK preflight and candidate custody](../docs/long-term-memory/reports/native-preflight-and-candidate-custody-proof.md#implemented-contract)

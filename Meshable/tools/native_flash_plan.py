@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import struct
@@ -89,6 +90,8 @@ def stage(evidence, output):
     evidence=Path(evidence).resolve(); output=Path(output).resolve()
     if not output.is_dir() or output.is_relative_to(ROOT) or output.is_relative_to(evidence) or any(output.iterdir()):
         raise ValueError('Use an existing empty private output directory outside source and evidence')
+    if os.name=='posix' and output.stat().st_mode & 0o077:
+        raise ValueError('Restrict staging directory to mode 700')
     receipt=verify_receipt(evidence)
     plan=inspect(evidence/'build',evidence/'sdkconfig')
     for rel,name in FILES.items():
@@ -98,8 +101,12 @@ def stage(evidence, output):
         if hashlib.sha256(data).hexdigest()!=part['sha256'] or artifact != {'sha256':part['sha256'],'bytes':part['bytes']}:
             raise ValueError('Build changed during staging')
         with (output/name).open('xb') as f: f.write(data)
-    (output/'flash-plan.json').write_text(json.dumps(plan, indent=2, sort_keys=True)+'\n')
+    if verify_receipt(evidence)!=receipt or inspect(evidence/'build',evidence/'sdkconfig')!=plan:
+        raise ValueError('Build receipt or layout changed during staging')
+    with (output/'flash-plan.json').open('x') as f:
+        f.write(json.dumps(plan, indent=2, sort_keys=True)+'\n')
     print('Private candidate files prepared. NOT authorized for flashing, boot or publication.')
+    return plan
 
 
 def main():

@@ -11,7 +11,7 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
-from build_native_idf import SDK_COMMIT, SDK_VERSION, POLICY, TOOL_NAMES, MAP, check_outputs, digest, inventory, run, build_probe, selected_tools
+from build_native_idf import SDK_COMMIT, SDK_VERSION, POLICY, TOOL_NAMES, MAP, check_outputs, digest, inventory, run, build_probe, selected_tools, preflight_only
 from verify_native_receipt import verify_receipt, compare_receipts
 from prepare_native_candidate import prepare
 from test_native_flash_plan import fixture
@@ -107,3 +107,71 @@ class NativeRepeatTests(unittest.TestCase):
             for line in ('CONFIG_SPIRAM_MODE_OCT=y','CONFIG_SPIRAM_MODE_QUAD=n','# CONFIG_SPIRAM is not set','CONFIG_IDF_TARGET="esp32"'):
                 c.write_text(original+line+'\n')
                 with self.assertRaises(ValueError):check_outputs(a/'build',c)
+
+    def test_preflight_missing_sdk_no_receipt_or_build(self):
+        with tempfile.TemporaryDirectory() as d, patch.dict(os.environ,{},clear=True):
+            p=Path(d)
+            with self.assertRaisesRegex(ValueError,'not installed'):preflight_only(p)
+            self.assertEqual([x.name for x in p.iterdir()],['preflight.log'])
+            self.assertIn('BLOCKED OR FAILED',(p/'preflight.log').read_text())
+
+    def test_preflight_checks_exported_tools_without_build(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d);out=p/'out';out.mkdir(mode=0o700)
+            executable=p/'synthetic';executable.write_bytes(b'synthetic tool')
+            observation={'sdk_submodules':'synthetic'}
+            with patch('build_native_idf.sdk_preflight',return_value=(p,executable,{},observation)), patch('build_native_idf.sdk_observation',return_value=observation), patch('build_native_idf.shutil.which',return_value=str(executable)), patch('build_native_idf.run',side_effect=lambda args,**kw: 'xtensa-esp-elf' if args[-1]=='-dumpmachine' else 'synthetic version') as run_mock:
+                preflight_only(out)
+            self.assertEqual(len(run_mock.call_args_list),6)
+            self.assertEqual([x.name for x in out.iterdir()],['preflight.log'])
+            self.assertIn('no compile',(out/'preflight.log').read_text())
+
+    def test_complete_repeat_reuses_only_verified_first(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d);a=p/'first';synthetic(a);work=p/'work';work.mkdir(mode=0o700)
+            before=(a/'native-receipt.json').read_bytes()
+            with patch('prepare_native_candidate.build_probe',side_effect=synthetic) as build:
+                prepare(work,a,complete_repeat=True)
+            build.assert_called_once_with(work/'repeat-evidence')
+            self.assertEqual(before,(a/'native-receipt.json').read_bytes())
+            self.assertTrue((work/'repeat-comparison.json').is_file())
+            self.assertTrue((work/'meshable-candidate.zip').is_file())
+
+    def test_complete_repeat_refuses_bad_first_and_failed_second(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d);a=p/'first';obj=synthetic(a);work=p/'work';work.mkdir(mode=0o700)
+            write(a,dict(obj,target='wrong'))
+            with patch('prepare_native_candidate.build_probe') as build:
+                with self.assertRaises(ValueError):prepare(work,a,complete_repeat=True)
+            build.assert_not_called();self.assertEqual(list(work.iterdir()),[])
+            write(a,obj)
+            with patch('prepare_native_candidate.build_probe',side_effect=ValueError('second blocked')):
+                with self.assertRaisesRegex(ValueError,'second blocked'):prepare(work,a,complete_repeat=True)
+            self.assertFalse((work/'meshable-candidate.zip').exists())
+
+    def test_coherent_staged_plan_change_rejected(self):
+        from native_flash_plan import stage
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d);a=p/'first';synthetic(a);work=p/'work';work.mkdir(mode=0o700)
+            def change(evidence,files):
+                plan=stage(evidence,files)
+                altered=json.loads((files/'flash-plan.json').read_text())
+                altered['settings']['flash_freq']='40m'
+                (files/'flash-plan.json').write_text(json.dumps(altered))
+                return plan
+            with patch('prepare_native_candidate.stage',side_effect=change):
+                with self.assertRaisesRegex(ValueError,'Candidate or source evidence changed'):prepare(work,a)
+            self.assertFalse((work/'meshable-candidate.zip').exists())
+
+    def test_single_source_change_after_stage_rejected(self):
+        from native_flash_plan import stage
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d);a=p/'first';obj=synthetic(a);work=p/'work';work.mkdir(mode=0o700)
+            def change(evidence,files):
+                plan=stage(evidence,files)
+                (a/'build'/MAP).write_text('new synthetic map')
+                obj['artifacts']=check_outputs(a/'build',a/'sdkconfig');write(a,obj)
+                return plan
+            with patch('prepare_native_candidate.stage',side_effect=change):
+                with self.assertRaisesRegex(ValueError,'Candidate or source evidence changed'):prepare(work,a)
+            self.assertFalse((work/'meshable-candidate.zip').exists())

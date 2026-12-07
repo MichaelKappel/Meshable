@@ -1,0 +1,1 @@
+Read-only connected GitHub repository metadata: MichaelKappel/Meshable; visibility public; default branch main; admin/write permissions available. No mutation, upload, push, hosted CI or visibility change. Private import gate blocked.

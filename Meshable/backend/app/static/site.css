@@ -12,3 +12,5 @@
 #review-details { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .82rem; }
 #admin-list li { overflow-wrap: anywhere; }
 #admin-list button { margin-left: .5rem; }
+
+pre{overflow-x:auto;white-space:pre;padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:6px}code{overflow-wrap:anywhere}footer a{display:inline-block;margin:3px 0}

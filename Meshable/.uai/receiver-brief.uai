@@ -2,7 +2,7 @@
 record: dualmesh.receiver-brief
 review_state: inspected; human review pending
 
-Source and diagnostic 0.1.89; portal 0.1.11. Follow [startup](startup-packet.uai), live intake and [memory hygiene](memory-maintenance.uai). Inspect current source and [progress](progress.uai), [architecture](architecture.uai), [constraints](constraints.uai) and task-relevant [durable evidence](long-term-memory.uai). G0 actual compilation and G1 board-specific safety/recovery open; earlier receipts cannot validate changed sources. No physical mount, formatting, flashing, publishing or deployment authority.
+Source and diagnostic 0.1.92; portal 0.1.12. Follow [startup](startup-packet.uai), live intake and [memory hygiene](memory-maintenance.uai). Inspect current source and [progress](progress.uai), [architecture](architecture.uai), [constraints](constraints.uai) and task-relevant [durable evidence](long-term-memory.uai). G0 actual compilation and G1 board-specific safety/recovery open; earlier receipts cannot validate changed sources. No physical mount, formatting, flashing, publishing or deployment authority.
 
 Both original corpora preserved; [research routing](../docs/long-term-memory/research/distributed-research-map.md#coverage-registry) and owning records guide task-specific review. Semantic review incomplete. All eight independent reports received; focused review routed, full adjudication pending. [Returned research integration](../docs/long-term-memory/research/returned-reports-integration.md#focused-owner-routes). [Next actions](next-actions.uai).
 
@@ -39,3 +39,5 @@ Current host checkpoint: exact local sink outcomes, retained cross-network model
 Next dependency is actual pinned SDK compile and verified continuous physical board/SD interlock. Candidate path has no boot or private-data authority. [Native mounted FAT owner candidate](../docs/long-term-memory/reports/native-mounted-fat-owner-proof.md#implemented-contract).
 
 Current native candidate narrows FAT writes to one explicit record replacement; no hardware or private-data authority. [Native journal write-window and non-truncating replacement](../docs/long-term-memory/reports/native-journal-write-window-proof.md#implemented-contract).
+
+Current round advances native build tooling and candidate consistency only. Genuine SDK/provider still absent; not a firmware release or product feature. [Native SDK preflight and candidate custody](../docs/long-term-memory/reports/native-preflight-and-candidate-custody-proof.md#implemented-contract)

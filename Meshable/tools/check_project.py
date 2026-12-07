@@ -135,12 +135,12 @@ def check_simulator(executable):
     # All synthetic. Test terminal renderer as well as app behavior and state.
     commands = ('networks\nmc\ncompose mt\nto peer\ntext hello\nconfirm\nreview\nconfirm\n'
                 'pump\nnetworks\nstop-fail mc\nmt\nstop-fail mc\noffline\nmt\npump\n'
-                'receive mc peer synthetic-reply\ninbox\ndismiss\npower\nadvance 5000\n'
+                'receive mc peer synthetic-reply\ninbox\ndismiss\nframe\nnext\nselect\nframe\ndismiss\nnext\nnext\nconfirm\npower\nadvance 5000\n'
                 'gauge-fail\npoll\ngauge-fail\nadvance 1000\npoll\nquit\n')
     out = run([executable], input=commands, capture_output=True, text=True).stdout
     expected = ['Queued #1 (not delivered)', 'RADIO RELEASE PENDING',
                 'SIMULATED adapter accepted Meshtastic #1', 'Outcome #1: submitted; not delivered',
-                'MeshCore from peer: synthetic-reply', 'Inbox empty', 'Battery unknown',
+                'MeshCore from peer: synthetic-reply', 'Inbox actions | local RAM only', 'Mark read (local only)', 'Unread MT:0 MC:0 (RAM)', 'Inbox empty', 'Battery unknown',
                 'Gauge unavailable or expired', 'Synthetic gauge: 3900 mV, -100 mA']
     if any(item not in out for item in expected) or out.count('Queued #1 (not delivered)') != 1 or \
             out.count('SIMULATED adapter accepted') != 1 or 'SIMULATED adapter accepted MeshCore' in out:

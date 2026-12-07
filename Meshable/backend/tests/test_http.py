@@ -50,8 +50,8 @@ class PortalTests(unittest.TestCase):
     def test_portal_version(self):
         status, headers, body = self.request('/api/v1/status')
         self.assertEqual(status, '200 OK')
-        self.assertEqual(json.loads(body), {'portal_version': '0.1.11', 'kind': 'development-preview'})
-        self.assertIn(b'v0.1.11 installer preview', self.request('/install')[2])
+        self.assertEqual(json.loads(body), {'portal_version': '0.1.12', 'kind': 'development-preview', 'documented_source_version': '0.1.92'})
+        self.assertIn(b'v0.1.12 installer preview', self.request('/install')[2])
         self.assertEqual(headers['Cache-Control'], 'no-store')
         self.assertEqual(self.request('/api/v1/status', 'POST')[0], '405 Method Not Allowed')
 
@@ -88,3 +88,19 @@ class PortalTests(unittest.TestCase):
                 self.assertNotIn(b'DualMesh', body)
                 self.assertNotIn(b'mesh.builttoresist.com', body)
         self.assertIn(b'Different networks.<br>One connection.', self.request('/')[2])
+
+    def test_public_manual_and_legal_pages(self):
+        for path, heading in {'/docs': b'Meshable OS user manual', '/status': b'What works today', '/contribute': b'Developers and hardware testers wanted', '/disclaimer': b'Safety and disclaimer', '/terms': b'Terms of use', '/privacy': b'Privacy notice'}.items():
+            with self.subTest(path=path):
+                status, headers, body = self.request(path)
+                self.assertEqual(status, '200 OK')
+                self.assertIn(heading, body)
+                self.assertNotIn(b'<!-- SOURCE_VERSION -->', body)
+                self.assertIn(b'source 0.1.92', body)
+                self.assertIn(b'/terms', body)
+                self.assertIn(b'/privacy', body)
+                self.assertIn('serial=()', headers['Permissions-Policy'])
+                self.assertEqual(self.request(path, 'POST')[0], '405 Method Not Allowed')
+        self.assertIn(b'https://github.com/MichaelKappel/Meshable/issues/1', self.request('/contribute')[2])
+        self.assertIn(b'DRAFT FOR OPERATOR REVIEW', self.request('/terms')[2])
+        self.assertIn(b'DRAFT FOR OPERATOR REVIEW', self.request('/privacy')[2])

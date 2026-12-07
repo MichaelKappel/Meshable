@@ -12,6 +12,7 @@ Error Inbox::receive(Network network, std::string_view sender, std::string_view 
         return count_ == inbox_capacity ? Error::full : Error::exhausted;
     }
     message.local_id = next_id_++;
+    message.unread = true;
     entries_[(head_ + count_) % inbox_capacity] = message;
     ++count_;
     return Error::none;
@@ -51,5 +52,21 @@ bool Inbox::remove(std::uint32_t id, IncomingMessage& message) noexcept {
         --count_; return true;
     }
     return false;
+}
+bool Inbox::set_unread(std::uint32_t id, bool unread) noexcept {
+    if (!id) return false;
+    for (std::size_t i=0; i<count_; ++i) {
+        auto& entry=entries_[(head_+i)%inbox_capacity];
+        if (entry.local_id==id) {entry.unread=unread;return true;}
+    }
+    return false;
+}
+std::size_t Inbox::unread(Network network) const noexcept {
+    std::size_t n=0;
+    for (std::size_t i=0; i<count_; ++i) {
+        const auto& entry=entries_[(head_+i)%inbox_capacity];
+        if (entry.network==network&&entry.unread) ++n;
+    }
+    return n;
 }
 } // namespace dualmesh

@@ -2,7 +2,7 @@
 record: dualmesh.long-term-memory
 review_state: inspected; human review pending
 
-Pointer ledger only. Durable target: [docs index](../docs/long-term-memory/index.md). Current ledger: Meshable OS 0.1.89 development handoff; stable legacy record IDs retained; remote commit message observed; local archive not tied to verified remote tree. Recompute hashes after reviewing changed bodies. Prior reports retained as historical evidence.
+Pointer ledger only. Durable target: [docs index](../docs/long-term-memory/index.md). Current ledger: Meshable OS 0.1.92 development handoff; stable legacy record IDs retained; remote commit message observed; local archive not tied to verified remote tree. Recompute hashes after reviewing changed bodies. Prior reports retained as historical evidence.
 
 stable_id: dualmesh.distribution
 path: docs/long-term-memory/decisions/distribution.md
@@ -640,7 +640,7 @@ supersedes: current status only; original evidence preserved
 
 stable_id: dualmesh.section-coverage-ledger
 path: docs/long-term-memory/research/section-coverage-ledger.md
-sha256: b332f1e4954d9d180259db0f739ffba50e9454a5ac4c3d1c684712cc4d51820e
+sha256: 7cb83cf89db36e4ba67c6a4d828bf6eabeb3ec56a50f6373955f51d2bc5d3bb4
 label: [section-coverage-ledger](../docs/long-term-memory/research/section-coverage-ledger.md#section-registry)
 routing_summary: Section inventory, focused dispositions and pending semantic review
 authority: owner instructions or inspected local evidence as identified in document
@@ -734,7 +734,7 @@ supersedes: current status only; prior evidence retained
 
 stable_id: dualmesh.execution-log-inventory
 path: docs/long-term-memory/reports/evidence/README.md
-sha256: aa10a1fc09eedf96d2079853edb2a98213856eb6f8012bda79aa92cd7c93af5a
+sha256: bffab9b54bfabce18fa070f97591e4bba0caa87dffebe660f27221d5d4354412
 label: [Exact historical execution logs](../docs/long-term-memory/reports/evidence/README.md#exact-log-inventory)
 routing_summary: Byte-preserved prior and current pre-package execution logs; fresh extraction log resides in outer handoff until next round
 authority: verified incoming manifests and actual current executions
@@ -1358,4 +1358,23 @@ label: [Native journal write-window and non-truncating replacement](../docs/long
 routing_summary: Read-only mounted claim, one explicit replacement window and checked non-truncating VFS replacement
 authority: local source and execution evidence
 truth_boundary: host POSIX and native API-shape doubles; not target FatFs, physical custody or production data
+review_status: human review pending
+
+stable_id: dualmesh.native-preflight-and-candidate-custody-proof
+path: docs/long-term-memory/reports/native-preflight-and-candidate-custody-proof.md
+sha256: c0a1bbdb9ccad8cb299bb4ca33dd77b877316426c01286200aa7786315bc47f1
+label: [Native SDK preflight, repeat recovery and candidate custody](../docs/long-term-memory/reports/native-preflight-and-candidate-custody-proof.md#implemented-contract)
+routing_summary: Shared SDK preflight, verified first receipt repeat recovery, exact candidate layout and receipt consistency
+authority: local inspected source and synthetic tooling execution
+truth_boundary: no genuine SDK build, production provider, peripheral or physical proof
+review_status: human review pending
+supersedes: current build workflow status only; prior proofs retained
+
+stable_id: dualmesh.inbox-triage-review-proof
+path: docs/long-term-memory/reports/inbox-triage-review-proof.md
+sha256: a22fdefe23bdff538448dfcf7a6c8e054e22ed414a2d7a6726215b5c8b657854
+label: [Inbox triage and reviewed local removal](../docs/long-term-memory/reports/inbox-triage-review-proof.md#implemented-contract)
+routing_summary: Explicit volatile unread state and counts, unread-only view, Keep-first exact-ID message actions
+authority: inspected source and local host execution
+truth_boundary: no target, physical, persistent unread, network receipt or archive deletion proof
 review_status: human review pending

@@ -1,0 +1,28 @@
+ASAN: exit 0
+BROWSER: exit 1
+CLANG: exit 0
+COVERAGE: exit 0
+FUZZ: exit 0
+GCC: exit 0
+JS: exit 0
+ORACLE-direct_fixture: exit 0
+ORACLE-mc_group: exit 0
+ORACLE-pki_fixture: exit 0
+ORACLE-plaintext: exit 0
+ORACLE-vault_fixture: exit 0
+PORTAL: exit 0
+TSAN-ARCHIVE: exit 0
+TSAN-BUILD: exit 0
+TSAN-SEAL: exit 0
+TSAN-SIM: exit 0
+TSAN-TASK: exit 0
+UBSAN: exit 0
+PREFLIGHT: exit 1
+NATIVE-A: exit 1
+NATIVE-B: exit 1
+NATIVE-COMPARE: exit 1
+NATIVE-CANDIDATE: exit 1
+BLOCKED: arduino-cli not installed; see the board guide.
+exit=2
+TSAN-SIM-INITIAL: exit 2
+TARGETED: exit 0 (19 tests)

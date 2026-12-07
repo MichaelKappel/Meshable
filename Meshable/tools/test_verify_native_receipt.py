@@ -26,7 +26,7 @@ class NativeReceiptTests(unittest.TestCase):
             r.write_text(json.dumps(obj))
             from native_flash_plan import stage
             out=base.parent / (base.name+'-candidate')
-            out.mkdir()
+            out.mkdir(mode=0o700)
             try:
                 stage(base,out)
                 self.assertEqual({x.name for x in out.iterdir()}, {'flash-plan.json','bootloader.bin','partition-table.bin','meshable_native_probe.bin'})

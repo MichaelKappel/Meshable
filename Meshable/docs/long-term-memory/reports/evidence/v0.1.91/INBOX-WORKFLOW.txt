@@ -1,0 +1,350 @@
+COMMANDS:
+archive-on
+receive mt peer first
+receive mc peer second
+inbox
+frame
+dismiss
+frame
+next
+next
+next
+select
+frame
+dismiss
+next
+select
+frame
+dismiss
+next
+select
+frame
+dismiss
+frame
+next
+next
+next
+select
+frame
+next
+dismiss
+next
+next
+select
+frame
+history
+quit
+OUTPUT:
+Meshable Pager application simulator; no device access or RF.
+Commands: home, timer, control-center, networks, mt, mc, offline, compose mt|mc, to ADDRESS, text MESSAGE, focus to|text, type CHAR, backspace, review, edit, confirm, discard, inbox, dismiss (review inbox actions), receive mt|mc SENDER TEXT, pki-fixture HEX (Linux public test identity only), mc-group-fixture HEX, mc-group-schedule DELAY_MS TIMESTAMP NAME: TEXT, mc-group-status, mc-group-cancel (public local loopback only), mt-direct-schedule DELAY_MS ID TEXT, mt-direct-next DELAY_MS TEXT, mt-direct-id-init INITIALIZE PUBLIC OUTGOING, mt-direct-id-status, mt-direct-status, mt-direct-cancel (public local fixture only), fixture-sink-reject, fixture-sink-uncertain (one-shot local test fault), pki-provider, vault-status, vault-init INITIALIZE PUBLIC VAULT, vault-open PUBLIC FIXTURE, vault-edit mt|mc NUMBER, vault-save, vault-lock [DISCARD PUBLIC EDITS], pki-ledger-status, pki-ledger-init INITIALIZE PUBLIC FIXTURE, power, diagnostics, poll, advance MS, pump, gauge-fail, charger-fail, outbox, stop-fail mt|mc, tx-busy mt|mc, tx-uncertain mt|mc, saver, screen-off, wake, tick, frame, alert-fail, settings, next, select, back, save, reload, settings-recheck, workspace-recheck, storage-hold, storage-step, storage-run, storage-status, storage-launch, storage-join, storage-task-on, storage-task-off, archive-on, archive-off, archive-seal SEAL HISTORY, archive-browse, archive-find all|mt|mc PAGE [QUERY], history, contact mt|mc PEER LABEL, contacts, draft-save, draft-open, draft-clear, workspace, history-view, contacts-view, draft-save-key, workspace-save, workspace-status, history-clear, sd-demo unsupported|unformatted|error|corrupt|ready|absent, sd-review, sd-cancel, sd-confirm ERASE SD, quit
+
+meshable. [SIMULATION] HOME | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0 | Unread MT:0 MC:0
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] HOME | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0 | Unread MT:0 MC:0
+SIMULATED alert request Meshtastic accepted
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] HOME | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:1 | Unread MT:1 MC:0
+SIMULATED alert request MeshCore accepted
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] HOME | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:2 | Unread MT:1 MC:1
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] INBOX | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:2 | Unread MT:1 MC:1
+Matches 1/2 | Filter: 
+Meshtastic from peer: first [Unread]
+meshable. | Energy Saver OFF | Offline
+Battery 50% | MT:0 MC:0 In:2
+Inbox | 1/2 matches | Type to filter
+Find: 
+Meshtastic | Sender unverified
+peer
+
+first
+
+
+Confirm: sender view | Select reply | Dismiss: actions
+Unread | Unread MT:1 MC:1 (RAM)
+Messaging + message alerts independent of display
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] INBOX | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:2 | Unread MT:1 MC:1
+Matches 1/2 | Filter: 
+Meshtastic from peer: first [Unread]
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] INBOX | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:2 | Unread MT:1 MC:1
+Matches 1/2 | Filter: 
+Meshtastic from peer: first [Unread]
+meshable. | Energy Saver OFF | Offline
+Battery 50% | MT:0 MC:0 In:2
+Inbox actions | local RAM only
+Meshtastic | Sender unverified
+peer
+
+first
+
+
+Keep (safe)
+Mark read (local only)
+Remove from inbox | Archive copies unaffected
+Show unread only
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] INBOX | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:2 | Unread MT:1 MC:1
+Matches 1/2 | Filter: 
+Meshtastic from peer: first [Unread]
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] INBOX | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:2 | Unread MT:1 MC:1
+Matches 1/2 | Filter: 
+Meshtastic from peer: first [Unread]
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] INBOX | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:2 | Unread MT:1 MC:1
+Matches 1/2 | Filter: 
+Meshtastic from peer: first [Unread]
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] INBOX | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:2 | Unread MT:1 MC:1
+Matches 1/2 | Filter: 
+Meshtastic from peer: first [Unread]
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] INBOX | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:2 | Unread MT:1 MC:1
+Matches 1/2 | Filter: 
+Meshtastic from peer: first [Unread]
+meshable. | Energy Saver OFF | Offline
+Battery 50% | MT:0 MC:0 In:2
+Inbox | 1/2 matches | Type to filter
+Find: 
+Meshtastic | Sender unverified
+peer
+
+first
+
+
+Confirm: sender view | Select reply | Dismiss: actions
+Unread | Unread MT:1 MC:1 (RAM) | Filter ON
+Messaging + message alerts independent of display
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] INBOX | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:2 | Unread MT:1 MC:1
+Matches 1/2 | Filter: 
+Meshtastic from peer: first [Unread]
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] INBOX | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:2 | Unread MT:1 MC:1
+Matches 1/2 | Filter: 
+Meshtastic from peer: first [Unread]
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] INBOX | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:2 | Unread MT:1 MC:1
+Matches 1/2 | Filter: 
+Meshtastic from peer: first [Unread]
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] INBOX | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:2 | Unread MT:0 MC:1
+Matches 1/1 | Filter: 
+MeshCore from peer: second [Unread]
+meshable. | Energy Saver OFF | Offline
+Battery 50% | MT:0 MC:0 In:2
+Inbox | 1/1 matches | Type to filter
+Find: 
+MeshCore | Sender unverified
+peer
+
+second
+
+
+Confirm: sender view | Select reply | Dismiss: actions
+Unread | Unread MT:0 MC:1 (RAM) | Filter ON
+Messaging + message alerts independent of display
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] INBOX | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:2 | Unread MT:0 MC:1
+Matches 1/1 | Filter: 
+MeshCore from peer: second [Unread]
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] INBOX | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:2 | Unread MT:0 MC:1
+Matches 1/1 | Filter: 
+MeshCore from peer: second [Unread]
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] INBOX | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:2 | Unread MT:0 MC:1
+Matches 1/1 | Filter: 
+MeshCore from peer: second [Unread]
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] INBOX | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:2 | Unread MT:0 MC:0
+Matches 0/0 | Filter: 
+No selected match
+meshable. | Energy Saver OFF | Offline
+Battery 50% | MT:0 MC:0 In:2
+Inbox | 0/0 matches | Type to filter
+Find: 
+No selected match; turn wheel or edit filter
+
+
+
+
+
+
+Unread filter ON | Dismiss: show all option
+Messaging + message alerts independent of display
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] INBOX | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:2 | Unread MT:0 MC:0
+Matches 0/0 | Filter: 
+No selected match
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] INBOX | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:2 | Unread MT:0 MC:0
+Matches 0/0 | Filter: 
+No selected match
+meshable. | Energy Saver OFF | Offline
+Battery 50% | MT:0 MC:0 In:2
+Inbox actions | local RAM only
+No selected unread message; show all to exit filter
+
+
+
+
+
+Keep (safe)
+Mark unavailable
+Remove unavailable
+Show all messages
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] INBOX | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:2 | Unread MT:0 MC:0
+Matches 0/0 | Filter: 
+No selected match
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] INBOX | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:2 | Unread MT:0 MC:0
+Matches 0/0 | Filter: 
+No selected match
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] INBOX | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:2 | Unread MT:0 MC:0
+Matches 0/0 | Filter: 
+No selected match
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] INBOX | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:2 | Unread MT:0 MC:0
+Matches 0/0 | Filter: 
+No selected match
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] INBOX | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:2 | Unread MT:0 MC:0
+Matches 1/2 | Filter: 
+Meshtastic from peer: first [Read]
+meshable. | Energy Saver OFF | Offline
+Battery 50% | MT:0 MC:0 In:2
+Inbox | 1/2 matches | Type to filter
+Find: 
+Meshtastic | Sender unverified
+peer
+
+first
+
+
+Confirm: sender view | Select reply | Dismiss: actions
+Read | Unread MT:0 MC:0 (RAM)
+Messaging + message alerts independent of display
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] INBOX | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:2 | Unread MT:0 MC:0
+Matches 1/2 | Filter: 
+Meshtastic from peer: first [Read]
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] INBOX | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:2 | Unread MT:0 MC:0
+Matches 2/2 | Filter: 
+MeshCore from peer: second [Read]
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] INBOX | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:2 | Unread MT:0 MC:0
+Matches 2/2 | Filter: 
+MeshCore from peer: second [Read]
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] INBOX | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:2 | Unread MT:0 MC:0
+Matches 2/2 | Filter: 
+MeshCore from peer: second [Read]
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] INBOX | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:2 | Unread MT:0 MC:0
+Matches 2/2 | Filter: 
+MeshCore from peer: second [Read]
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] INBOX | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:1 | Unread MT:0 MC:0
+Matches 1/1 | Filter: 
+Meshtastic from peer: first [Read]
+meshable. | Energy Saver OFF | Offline
+Battery 50% | MT:0 MC:0 In:1
+Inbox | 1/1 matches | Type to filter
+Find: 
+Meshtastic | Sender unverified
+peer
+
+first
+
+
+Confirm: sender view | Select reply | Dismiss: actions
+Read | Unread MT:0 MC:0 (RAM)
+Messaging + message alerts independent of display
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] INBOX | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:1 | Unread MT:0 MC:0
+Matches 1/1 | Filter: 
+Meshtastic from peer: first [Read]
+Archived RX Meshtastic peer: first
+Archived RX MeshCore peer: second
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] INBOX | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:1 | Unread MT:0 MC:0
+Matches 1/1 | Filter: 
+Meshtastic from peer: first [Read]
+
+Inbox reviewed triage, unread-filter exit, selected removal, independent archive and no TX passed.

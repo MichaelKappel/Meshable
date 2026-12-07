@@ -66,3 +66,7 @@ Current checked local dispatch and bound ingress checkpoint: review exact sink o
 Current native candidate and truth boundary: read the durable mounted FAT proof before any board/SD change; exact old contracts remain authoritative. [Native mounted FAT owner candidate](../docs/long-term-memory/reports/native-mounted-fat-owner-proof.md#implemented-contract).
 
 Current native storage checkpoint: retrieve explicit write-window and non-truncating replacement proof before modifying storage. [Native journal write-window and non-truncating replacement](../docs/long-term-memory/reports/native-journal-write-window-proof.md#implemented-contract).
+
+Current build-tooling evidence: shared SDK preflight, repeat recovery, and receipt/layout continuity through candidate promotion. [Native SDK preflight and candidate custody](../docs/long-term-memory/reports/native-preflight-and-candidate-custody-proof.md#implemented-contract)
+
+Current inbox triage: [Inbox triage and reviewed local removal](../docs/long-term-memory/reports/inbox-triage-review-proof.md#implemented-contract).

@@ -15,6 +15,7 @@ enum class Field { destination, body };
 enum class ContactField { network, peer, label };
 enum class ContactEditError { none, incomplete, duplicate, changed, full, invalid };
 enum class ArchiveResult : std::uint8_t { not_attempted, unavailable, disabled, retained, rejected };
+struct InboxReview {std::uint32_t id{};std::uint64_t navigation{};bool unread{},unread_only{};};
 struct Status {
     Screen screen;
     std::optional<dualmesh::Network> active;
@@ -22,6 +23,7 @@ struct Status {
     std::size_t meshtastic_pending, meshcore_pending, inbox_pending;
     std::uint32_t inbox_rejected;
     std::optional<dualmesh::Outcome> last_tx_attempt;
+    std::size_t mt_unread{},mc_unread{};
 };
 class Shell final {
 public:
@@ -31,7 +33,7 @@ public:
     Shell& operator=(const Shell&) = delete;
     Status status() const noexcept {
         return {screen_, messages_.active_network(), messages_.release_pending(),
-            messages_.pending(dualmesh::Network::meshtastic), messages_.pending(dualmesh::Network::meshcore), inbox_.pending(), inbox_.rejected(), messages_.last_attempt()};
+            messages_.pending(dualmesh::Network::meshtastic), messages_.pending(dualmesh::Network::meshcore), inbox_.pending(), inbox_.rejected(), messages_.last_attempt(), inbox_.unread(dualmesh::Network::meshtastic), inbox_.unread(dualmesh::Network::meshcore)};
     }
     bool open(Screen screen) noexcept {
         if (draft_network_ || (screen_==Screen::contact_edit || screen_==Screen::workspace_remove) || (screen != Screen::home && screen != Screen::networks &&
@@ -302,9 +304,46 @@ public:
     bool read(dualmesh::IncomingMessage& message) const noexcept {
         return screen_ == Screen::inbox && inbox_.find(inbox_selection_,message) && matches(message);
     }
-    bool dismiss(dualmesh::IncomingMessage& message) noexcept {
-        if (!read(message) || !inbox_.remove(inbox_selection_,message)) return false;
-        select_first_match(); return true;
+    // A passive frame/read never changes local read state. Capture the exact
+    // selected ID, navigation epoch and triage state before a reviewed action.
+    std::optional<InboxReview> review_inbox() const noexcept {
+        dualmesh::IncomingMessage message{};
+        if (screen_!=Screen::inbox||!navigation_current(navigation_revision_)) return {};
+        if(!read(message)){
+            if(!inbox_unread_only_)return {};
+            return InboxReview{0,navigation_revision_,false,true}; // filter exit only
+        }
+        return InboxReview{message.local_id,navigation_revision_,message.unread,inbox_unread_only_};
+    }
+    bool inbox_review_current(InboxReview review) const noexcept {
+        dualmesh::IncomingMessage message{};
+        if(screen_!=Screen::inbox||!navigation_current(review.navigation)||review.unread_only!=inbox_unread_only_)return false;
+        if(!review.id)return inbox_unread_only_&&!read(message);
+        return read(message)&&message.local_id==review.id&&message.unread==review.unread;
+    }
+    bool mark_inbox(InboxReview review) noexcept {
+        if(!review.id||!inbox_review_current(review))return false;
+        const auto position=inbox_position();
+        if(!inbox_.set_unread(review.id,!review.unread))return false;
+        if(inbox_unread_only_)select_match_at(position);
+        return true;
+    }
+    bool inbox_unread_only()const noexcept{return inbox_unread_only_;}
+    bool toggle_inbox_filter(InboxReview review)noexcept{
+        if(!inbox_review_current(review))return false;
+        inbox_unread_only_=!inbox_unread_only_;
+        dualmesh::IncomingMessage message{};
+        if(!read(message))select_first_match();
+        return true;
+    }
+    bool dismiss(InboxReview review) noexcept {
+        if (!review.id||!inbox_review_current(review)) return false;
+        const auto position=inbox_position();
+        dualmesh::IncomingMessage message{};
+        if (!inbox_.remove(review.id,message)) return false;
+        // Keep the next visible match, or the preceding one at the end.
+        // Preserve query/sender scope; never jump to a different network scope.
+        select_match_at(position);return true;
     }
     std::string_view inbox_query() const noexcept { return inbox_query_.view(); }
     std::size_t inbox_matches() const noexcept {
@@ -419,7 +458,7 @@ private:
         return false;
     }
     void reset_inbox_view()noexcept {
-        inbox_query_={}; inbox_selection_=0; scope_network_.reset(); scope_sender_={}; saved_query_={}; saved_selection_=0;
+        inbox_query_={}; inbox_selection_=0; inbox_unread_only_=false; scope_network_.reset(); scope_sender_={}; saved_query_={}; saved_selection_=0;
     }
     bool history_matches(const HistoryEntry& e)const noexcept {
         if(history_scope_network_&&(e.network!=*history_scope_network_||e.peer.view()!=history_scope_peer_.view()||history_origin(e.kind)!=history_scope_origin_))return false;
@@ -432,15 +471,20 @@ private:
         if(workspace_)for(std::size_t i=0;i<workspace_->history_size();++i)if(history_matches(*workspace_->history(i))){history_selection_=i;break;}
     }
     bool matches(const dualmesh::IncomingMessage& msg) const noexcept {
+        if(inbox_unread_only_&&!msg.unread)return false;
         if(scope_network_ && (msg.network!=*scope_network_||msg.sender.view()!=scope_sender_.view()||msg.origin!=scope_origin_))return false;
         const auto query=inbox_query();
         return contains(msg.sender.view(),query)||contains(msg.text.view(),query)||
             contains(msg.network==dualmesh::Network::meshcore?"MeshCore":"Meshtastic",query);
     }
-    void select_first_match() noexcept {
-        inbox_selection_=0;dualmesh::IncomingMessage msg{};
-        for(std::size_t i=0;inbox_.at(i,msg);++i) if(matches(msg)){inbox_selection_=msg.local_id;break;}
+    void select_match_at(std::size_t position) noexcept {
+        inbox_selection_=0;std::size_t n=0;dualmesh::IncomingMessage msg{};
+        for(std::size_t i=0;inbox_.at(i,msg);++i)if(matches(msg)){
+            inbox_selection_=msg.local_id;
+            if(++n>=position)break;
+        }
     }
+    void select_first_match() noexcept {select_match_at(1);}
     template<std::size_t N> static bool append(dualmesh::FixedText<N>& field, char c) noexcept {
         if (field.length >= N) return false;
         field.bytes[field.length++] = c; return true;
@@ -462,6 +506,7 @@ private:
     Screen screen_{Screen::home};
     dualmesh::FixedText<32> inbox_query_{};
     std::uint32_t inbox_selection_{},outbox_selection_{};
+    bool inbox_unread_only_{};
     bool outbox_review_{};
     std::optional<dualmesh::Network> scope_network_;
     dualmesh::IngressOrigin scope_origin_{};

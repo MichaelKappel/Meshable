@@ -211,3 +211,7 @@ Back: [pointer ledger](../../.uai/long-term-memory.uai).
 - [Native mounted FAT owner candidate](reports/native-mounted-fat-owner-proof.md#implemented-contract)
 
 - [Native journal write-window and non-truncating replacement](reports/native-journal-write-window-proof.md#implemented-contract)
+
+- [Native SDK preflight, repeat recovery and candidate custody](reports/native-preflight-and-candidate-custody-proof.md#implemented-contract)
+
+- [Inbox triage and reviewed local removal](reports/inbox-triage-review-proof.md#implemented-contract)

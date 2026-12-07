@@ -125,3 +125,24 @@ The same portable worker now supports exact accepted-baseline revalidation and t
 The detached `IdfMountedFat` candidate reuses the already-acquired prepared SD owner. One drive, exact namespace and BPB extent, checked sector callbacks and explicit drain/close; public offline authority default denied, no autoformat/trim. Native config requires single volume and heap LFN 64. Existing VFS slots bind both paths to owner. Host SDK doubles and independent POSIX journal files only, no actual FatFs execution or target compile. Actual board interlock required. [Proof](../../docs/long-term-memory/reports/native-mounted-fat-owner-proof.md#implemented-contract).
 
 Current write boundary: read-only mounted claims, one explicit replacement window, exclusive create when absent and non-truncating existing open with exact size check. Readback outside window; no sector ACL or actual FatFs proof. [Proof](../../docs/long-term-memory/reports/native-journal-write-window-proof.md#implemented-contract).
+
+## Exported SDK preflight and interrupted repeat recovery
+
+On the separately authorized device-free host, after exporting the verified SDK, use a new empty private directory (not one of the build directories):
+
+```sh
+umask 077
+mkdir -m 700 /absolute/private/native-preflight
+python tools/build_native_idf.py --preflight-only --evidence-dir /absolute/private/native-preflight
+```
+
+The optional check shares the real build's exact SDK checkout, submodule, tools manifest and IDF version gate. It observes the exported CMake, Ninja and Xtensa C/C++ executables, hashes their bytes and checks compiler target names. It does not install tools, configure the project, create binaries or emit a native receipt. A passing log is not a Python dependency audit, selected CMake tool attestation, genuine build or physical authorization. Keep `preflight.log` privately, including failure. The actual build still uses its own verification and independent output directory.
+
+If the first genuine build succeeded but the second was interrupted, keep the first unmodified and start a new empty mode-700 work directory:
+
+```sh
+mkdir -m 700 /absolute/private/candidate-retry
+python tools/prepare_native_candidate.py /absolute/private/candidate-retry --evidence /absolute/private/native-a --complete-repeat
+```
+
+This verifies the first receipt before building only the missing second observation, then performs the same two-receipt comparison and candidate validation. Never silently downgrade to single receipt. Explicit single-receipt preparation still works with its warning. Candidate preparation now checks the verified source receipt and interpreted plan before and after staging and against the actual ZIP's decoded plan; repeat comparison is rechecked before the local output is linked into place. Direct flash-plan staging requires a private mode-700 destination, verifies receipt/layout again before writing the plan, and leaves failed partial files for inspection (not a usable candidate). This is local consistency under trusted private custody, not hostile concurrent filesystem protection or release authorization. Never upload or flash automatically. [Proof](../../docs/long-term-memory/reports/native-preflight-and-candidate-custody-proof.md#implemented-contract).

@@ -210,3 +210,5 @@ A modeled admission alone is not sink acceptance, TX or delivery. All fixture ca
 Public-fixture offline FAT candidate only, no formatting/trim/remount, no actual private state, no new physical action authority. No write outside validated BPB extent. [Native mounted FAT owner candidate](../docs/long-term-memory/reports/native-mounted-fat-owner-proof.md#implemented-contract).
 
 No native sector writes during mount, scan, readback, revalidation or close; explicit one-shot replacement only, still public offline fixture authority. [Native journal write-window and non-truncating replacement](../docs/long-term-memory/reports/native-journal-write-window-proof.md#implemented-contract).
+
+Inbox removal requires explicit review of exact local ID with Keep default; read/unread and filter are RAM-only, no secure erase, no network read receipt or auto-eviction. Screen-off/input fault cancels review; valid RX still independent. [Inbox triage and reviewed local removal](../docs/long-term-memory/reports/inbox-triage-review-proof.md#implemented-contract).

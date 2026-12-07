@@ -32,3 +32,5 @@ Initial setup: source ZIP inspected, no previous .uai or Git metadata; native an
 - 0.1.60: owner-requested source version alignment; preserve outbox behavior and independent website version.
 
 - 0.1.61: bounded-text normalization and validated adapter tail clearing; normal patch advance.
+
+- 0.1.91: portable inbox triage and reviewed local removal, unread-only navigation and count presentation. No physical or native gate promotion. [Proof](../../docs/long-term-memory/reports/inbox-triage-review-proof.md#validation).

@@ -186,3 +186,7 @@ Retain prior required Linux CTest names including fixture_dispatch_outcome_integ
 Retain 59 required Linux CTest names including native_mounted_fat_stub_integration and 10 diagnostic-specific incompatible native configurations. Require actual target compilation separately. 31 process-isolated stub scenarios, real host VFS journal tests and namespace mismatch denial; never conflate mocked disk callbacks with POSIX files. [Native mounted FAT owner candidate](../docs/long-term-memory/reports/native-mounted-fat-owner-proof.md#implemented-contract).
 
 Retain 18 VFS fault scenarios, including six post-scan surprises, and native callback bridge; require zero unauthorized writes, no truncate/recreate, exact active peer bytes and shared inhibition. [Native journal write-window and non-truncating replacement](../docs/long-term-memory/reports/native-journal-write-window-proof.md#implemented-contract).
+
+Require preflight absence/observed-tool tests, complete-repeat verification and failure tests, coherent staged plan and source receipt drift denials; no synthetic target proof. [Native SDK preflight and candidate custody](../docs/long-term-memory/reports/native-preflight-and-candidate-custody-proof.md#implemented-contract)
+
+Inbox triage tests: wrapped-ring exact read state/counts; randomized model, cancel-first review, stale selected ID/state/navigation, wake/input fault, unread filter and empty exit, separate archive and no TX. [Inbox triage and reviewed local removal](../docs/long-term-memory/reports/inbox-triage-review-proof.md#implemented-contract).

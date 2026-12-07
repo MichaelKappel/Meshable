@@ -44,3 +44,6 @@ Use Inspect next to a stored candidate to view the verified plan, exact ZIP hash
 ## One-file candidate upload
 
 On your authorized SDK computer, use the **private source** (not this website ZIP): create a new empty private directory (mode 700 on POSIX), then run `python tools/prepare_native_candidate.py /absolute/private/candidate-work` from its source root. To reuse a matching existing build receipt, add `--evidence /absolute/private/native-evidence`. The tool builds (unless reusing evidence), verifies the receipt and stages one `meshable-candidate.zip`. Upload it under **Upload a prepared candidate ZIP** in `/admin`; compare the displayed SHA-256 with the build-host result. The ZIP is not a firmware image and cannot flash a device. The old four-file form still works. No private keys, logs or receipts are included in the ZIP.
+
+## Website documentation maintenance
+The owner deploys this tree from the public repository. The canonical files are exported from Meshable/backend. Check /docs, /status, /contribute, /disclaimer, /terms and /privacy after deployment; review draft legal pages and actual hosting privacy practices before adoption.

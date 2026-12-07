@@ -11,7 +11,7 @@ namespace meshable::pager_app {
 enum class Action { previous, next, select, back, confirm, discard, dismiss, character, erase, toggle_saver, screen_off, save_draft, control_center };
 enum class ActionResult { consumed, accepted, rejected };
 inline constexpr std::size_t home_items = 10, network_items = 5, settings_items = 7, workspace_items = 7;
-enum class Overlay { none, controls, network_review, archive_seal_review };
+enum class Overlay { none, controls, network_review, archive_seal_review, inbox_review };
 enum class NetworkActionResult { none, applied, cancelled, stale, blocked };
 struct NetworkReview { std::optional<dualmesh::Network> target; std::uint64_t revision; bool from_controls; };
 enum class WorkspaceStatus { unavailable, missing, loaded, recovered, invalid, requested, saved, failed, unsupported, baseline_requested, baseline_checked };
@@ -26,6 +26,8 @@ public:
     void sleep() noexcept { archive_request_.reset();shell_.close_archive();if(awake())++input_revision_;cancel_overlay();cancel_initialization();cancel_removal();cancel_draft_replacement();shell_.abort_outbox_cancel();gate_.sleep(); }
     Overlay overlay() const noexcept { return overlay_; }
     std::size_t overlay_focus() const noexcept { return overlay_focus_; }
+    bool inbox_review_current() const noexcept {return inbox_review_&&shell_.inbox_review_current(*inbox_review_);}
+    bool inbox_review_unread() const noexcept {return inbox_review_&&inbox_review_->unread;}
     const std::optional<NetworkReview>& network_review() const noexcept { return network_review_; }
     NetworkActionResult network_action_result() const noexcept { return network_result_; }
     bool network_review_current() const noexcept { return network_review_ && shell_.network_current(network_review_->revision); }
@@ -197,7 +199,11 @@ public:
                 if(screen==Screen::contacts)ok=begin_removal(RemoveKind::contact,focus_);
                 else if(screen==Screen::history)ok=begin_removal(RemoveKind::history);
                 else if(screen==Screen::workspace&&focus_==2)ok=begin_removal(RemoveKind::draft);
-                else {dualmesh::IncomingMessage msg{};ok=shell_.dismiss(msg);}break;
+                else if(screen==Screen::inbox){
+                    inbox_review_=shell_.review_inbox();
+                    if(inbox_review_){overlay_=Overlay::inbox_review;overlay_focus_=0;ok=true;}
+                }
+                break;
             }
             case Action::character:
                 if(shell_.status().screen==Screen::sd_initialize){if(initialize_.armed()&&!init_requested_&&phrase_length_<phrase_.size()&&character>=32&&character<=126){phrase_[phrase_length_++]=character;ok=true;}else if(phrase_length_==phrase_.size()&&!init_requested_)cancel_initialization();}
@@ -222,7 +228,7 @@ public:
 private:
     void cancel_overlay() noexcept {
         if (network_review_) network_result_=NetworkActionResult::cancelled;
-        network_review_.reset();seal_review_.reset();overlay_=Overlay::none;overlay_focus_=0;
+        network_review_.reset();seal_review_.reset();inbox_review_.reset();overlay_=Overlay::none;overlay_focus_=0;
     }
     bool begin_archive_review()noexcept{
         if(!request_archive_seal())return false;
@@ -250,6 +256,13 @@ private:
             if(network_review_)leave_network(NetworkActionResult::cancelled);else cancel_overlay();return true;
         }
         if(action==Action::previous||action==Action::next)return move(action==Action::next);
+        if(overlay_==Overlay::inbox_review){
+            if(action!=Action::select&&action!=Action::confirm)return false;
+            if(overlay_focus_==0){if(action==Action::select){cancel_overlay();return true;}return false;}
+            if(!inbox_review_current()){cancel_overlay();return false;}
+            const auto review=*inbox_review_;const auto choice=overlay_focus_;cancel_overlay();
+            return choice==1?shell_.mark_inbox(review):choice==2?shell_.dismiss(review):shell_.toggle_inbox_filter(review);
+        }
         if(overlay_==Overlay::archive_seal_review){
             if(action!=Action::select&&action!=Action::confirm)return false;
             if(overlay_focus_==0){if(action==Action::select){cancel_overlay();return true;}return false;}
@@ -293,7 +306,7 @@ private:
     EnergyMode mode() const noexcept{return settings_.value().saver?EnergyMode::saver:EnergyMode::normal;}
     void toggle_energy()noexcept{auto value=settings_.value();value.saver=!value.saver;settings_.replace(value);}
     bool move(bool forward) noexcept {
-        if(overlay_!=Overlay::none){const std::size_t count=overlay_==Overlay::network_review||overlay_==Overlay::archive_seal_review?2:7;overlay_focus_=(overlay_focus_+(forward?1:count-1))%count;return true;}
+        if(overlay_!=Overlay::none){const std::size_t count=overlay_==Overlay::inbox_review?4:overlay_==Overlay::network_review||overlay_==Overlay::archive_seal_review?2:7;overlay_focus_=(overlay_focus_+(forward?1:count-1))%count;return true;}
         const auto screen=shell_.status().screen;
         if(screen==Screen::workspace_remove||screen==Screen::draft_replace){focus_=focus_==0?1:0;return true;}
         if(screen==Screen::countdown) return countdown_.choose(forward);
@@ -394,6 +407,7 @@ private:
     Overlay overlay_{Overlay::none};
     std::size_t overlay_focus_{};
     std::optional<NetworkReview> network_review_;
+    std::optional<InboxReview> inbox_review_;
     NetworkActionResult network_result_{NetworkActionResult::none};
     Shell& shell_;
     InputGate gate_;

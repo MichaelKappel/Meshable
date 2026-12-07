@@ -16,6 +16,11 @@ int main() {
     for (std::size_t i = 1; i < inbox_capacity; ++i)
         CHECK(inbox.receive(Network::meshcore, "peer", std::to_string(i)) == Error::none);
     CHECK(inbox.pending() == inbox_capacity);
+    CHECK(inbox.unread(Network::meshtastic)==1&&inbox.unread(Network::meshcore)==inbox_capacity-1);
+    CHECK(inbox.peek(message)&&message.unread&&inbox.set_unread(message.local_id,false));
+    CHECK(inbox.unread(Network::meshtastic)==0&&inbox.pending()==inbox_capacity);
+    CHECK(inbox.peek(message)&&!message.unread&&inbox.set_unread(message.local_id,true));
+    CHECK(!inbox.set_unread(0,false)&&inbox.unread(Network::meshtastic)==1);
     CHECK(inbox.receive(Network::meshcore, "peer", "overflow") == Error::full);
     CHECK(inbox.rejected()==1);
     CHECK(inbox.receive(Network::meshcore, "", "invalid") == Error::invalid && inbox.rejected()==1);
@@ -33,7 +38,9 @@ int main() {
     CHECK(inbox.receive(Network::meshtastic,"p","tail")==Error::none);
     IncomingMessage keep{}, target{};
     CHECK(inbox.at(0,keep)&&inbox.at(5,target)&&keep.local_id!=target.local_id);
-    CHECK(inbox.remove(target.local_id,message)&&message.text.view()=="6");
+    CHECK(inbox.set_unread(target.local_id,false)&&inbox.unread(Network::meshcore)==inbox_capacity-2);
+    CHECK(inbox.remove(target.local_id,message)&&message.text.view()=="6"&&!message.unread);
+    CHECK(!inbox.set_unread(target.local_id,true)&&inbox.unread(Network::meshcore)==inbox_capacity-2);
     CHECK(!inbox.remove(target.local_id,message)&&inbox.pending()==inbox_capacity-1);
     CHECK(inbox.find(keep.local_id,message)&&message.text.view()=="1");
     CHECK(!inbox.at(inbox.pending(),message)&&!inbox.find(0,message));
