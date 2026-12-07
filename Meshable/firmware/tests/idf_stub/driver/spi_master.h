@@ -10,7 +10,13 @@ struct FakeSpiDevice {
     esp_err_t queue_error{ESP_OK},result_error{ESP_OK};unsigned queues{},polls{};
 };
 using spi_device_handle_t=FakeSpiDevice*;
-namespace sdk_spi_stub { inline unsigned queue_calls{},result_calls{}; }
+namespace sdk_spi_stub { inline unsigned queue_calls{},result_calls{},polling_calls{};
+inline esp_err_t (*polling_hook)(spi_device_handle_t,spi_transaction_t*){};
+}
+inline esp_err_t spi_device_polling_transmit(spi_device_handle_t d,spi_transaction_t* t){
+    ++sdk_spi_stub::polling_calls;
+    return sdk_spi_stub::polling_hook?sdk_spi_stub::polling_hook(d,t):ESP_ERR_INVALID_STATE;
+}
 inline esp_err_t spi_device_queue_trans(spi_device_handle_t d,spi_transaction_t* t,unsigned wait){
     ++sdk_spi_stub::queue_calls; ++d->queues;if(wait||d->pending)return ESP_ERR_INVALID_STATE;
     if(d->queue_error!=ESP_OK)return d->queue_error;

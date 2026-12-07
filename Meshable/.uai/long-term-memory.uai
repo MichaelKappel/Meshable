@@ -408,7 +408,7 @@ supersedes: none
 
 stable_id: dualmesh.pager-io-integration
 path: docs/long-term-memory/architecture/pager-io-integration.md
-sha256: 42253ff75d937fa74c39feb933a59e35cea544ef1f46acd4ee57b70034c68993
+sha256: 0f95f8bdc46a78997efff5e415cadbf723d96008ff4db818b29f788f56db58b5
 label: [pager-io-integration](../docs/long-term-memory/architecture/pager-io-integration.md#implemented-host-contract)
 routing_summary: Active protocol service and integrated RGB565, PCM and input evidence
 authority: inspected source and local tests; vendor references for candidate constraints
@@ -734,7 +734,7 @@ supersedes: current status only; prior evidence retained
 
 stable_id: dualmesh.execution-log-inventory
 path: docs/long-term-memory/reports/evidence/README.md
-sha256: 0dae1cac99a8b7c8c454864eeaabefbc99d847e587416ba433b3b378bebfc79d
+sha256: ba3a1c433eea2e1c95ff2b683c1f14e7400d8c8f959883d26b6d8a86d722e302
 label: [Exact historical execution logs](../docs/long-term-memory/reports/evidence/README.md#exact-log-inventory)
 routing_summary: Byte-preserved prior and current pre-package execution logs; fresh extraction log resides in outer handoff until next round
 authority: verified incoming manifests and actual current executions
@@ -1443,6 +1443,16 @@ path: docs/long-term-memory/reports/display-bus-admission-proof.md
 sha256: 179c5e934ed09fe0dd1bf654f52dada87bae8bb1c82ca5fae096506b2c712d19
 label: [Shared-bus display admission](../docs/long-term-memory/reports/display-bus-admission-proof.md#implemented-contract)
 routing_summary: Tri-state pixel writes and checked dispatcher gate with deferred refresh and runtime continuity
+authority: inspected implementation and host test execution
+truth_boundary: no native SDK, physical ownership, target deadlines or release proof
+review_status: human review pending
+
+
+stable_id: dualmesh.native-panel-transport-proof
+path: docs/long-term-memory/reports/native-panel-transport-proof.md
+sha256: cdb0954e65be138c0e2a6ece4e6c46fa18776b998a49d682cf374216096d1757
+label: [Detached native panel transport](../docs/long-term-memory/reports/native-panel-transport-proof.md#implemented-contract)
+routing_summary: Checked SDK polling phases, explicit RGB565 byte order and prepared panel geometry
 authority: inspected implementation and host test execution
 truth_boundary: no native SDK, physical ownership, target deadlines or release proof
 review_status: human review pending

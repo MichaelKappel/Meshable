@@ -49,3 +49,7 @@ Developer guide, support, status and capability registry explain schema 3 compil
 ## Shared-bus display admission milestone
 
 Controls and developer manual, status and capability registry explain host-tested deferral versus transport fault, checked strip continuation, independent light controls and remaining hardware deadlines. One shared project version. Portal regression checks these exact statements and the locked installer. See [shared-bus display proof](long-term-memory/reports/display-bus-admission-proof.md#implemented-contract).
+
+## Detached native panel transport milestone
+
+Controls and developer manual, status and capability registry explain the detached SDK-double-tested ST7796-family transport and its timing, initialization and ownership limits. One shared project version; portal checks the evidence descriptions and installer lock. See [panel transport proof](long-term-memory/reports/native-panel-transport-proof.md#implemented-contract).

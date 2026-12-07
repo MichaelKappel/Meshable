@@ -50,8 +50,8 @@ class PortalTests(unittest.TestCase):
     def test_portal_version(self):
         status, headers, body = self.request('/api/v1/status')
         self.assertEqual(status, '200 OK')
-        self.assertEqual(json.loads(body), {'portal_version': '0.1.101', 'kind': 'development-preview', 'documented_source_version': '0.1.101'})
-        self.assertIn(b'v0.1.101 installer preview', self.request('/install')[2])
+        self.assertEqual(json.loads(body), {'portal_version': '0.1.102', 'kind': 'development-preview', 'documented_source_version': '0.1.102'})
+        self.assertIn(b'v0.1.102 installer preview', self.request('/install')[2])
         self.assertEqual(headers['Cache-Control'], 'no-store')
         self.assertEqual(self.request('/api/v1/status', 'POST')[0], '405 Method Not Allowed')
 
@@ -96,7 +96,7 @@ class PortalTests(unittest.TestCase):
                 self.assertEqual(status, '200 OK')
                 self.assertIn(heading, body)
                 self.assertNotIn(b'<!-- SOURCE_VERSION -->', body)
-                self.assertIn(b'source 0.1.101', body)
+                self.assertIn(b'source 0.1.102', body)
                 self.assertIn(b'/terms', body)
                 self.assertIn(b'/privacy', body)
                 self.assertIn('serial=()', headers['Permissions-Policy'])
@@ -120,6 +120,16 @@ class PortalTests(unittest.TestCase):
                            ('/status', b'shared-bus display deferral'),
                            ('/api/v1/capabilities', b'shared-bus deferral'),
                            ('/docs/developer', b'Light controls must be independent of SPI')):
+            status, _, body = self.request(path)
+            self.assertEqual(status, '200 OK')
+            self.assertIn(text, body)
+        self.assertIn(b'"flashing_enabled": false', self.request('/api/v1/releases')[2])
+
+    def test_detached_panel_transport_truth_boundary(self):
+        for path, text in (('/docs/controls', b'detached ST7796-family byte transport'),
+                           ('/status', b'detached ST7796-family strip transport'),
+                           ('/api/v1/capabilities', b'detached ST7796-family transport SDK-double tested'),
+                           ('/docs/developer', b'Polling may block')):
             status, _, body = self.request(path)
             self.assertEqual(status, '200 OK')
             self.assertIn(text, body)

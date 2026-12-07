@@ -33,3 +33,5 @@ All ports are cooperative and single-owner; synchronous panel port calls must co
 Back: [pointer ledger](../../../.uai/long-term-memory.uai), [validation report](../reports/pager-io-integration-proof.md#validation).
 
 Current [shared-bus display admission proof](../reports/display-bus-admission-proof.md#implemented-contract): synchronous complete/deferred/fault contract and dispatcher gate with pre/post clock observation. Light controls must be SPI-independent. No physical binding.
+
+Current [detached native panel transport](../reports/native-panel-transport-proof.md#implemented-contract): prepared owner/geometry, six checked command/data phases with explicit byte order and a persistent bounded scratch buffer. Actual ST7796U config, SDK, timing and physical ownership remain unverified.

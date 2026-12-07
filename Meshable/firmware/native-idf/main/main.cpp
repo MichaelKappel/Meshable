@@ -6,6 +6,7 @@
 #include "idf_power.hpp"
 #include "idf_keyboard.hpp"
 #include "idf_spi.hpp"
+#include "idf_panel.hpp"
 #include "idf_raw_sd.hpp"
 #include "idf_sd_session.hpp"
 #include "idf_offline_sd_board.hpp"
@@ -39,6 +40,7 @@ bool detached_interfaces() noexcept {
     {meshable::native_sd::IdfOfflineSdBoard board;if(board.reserve(1))return false;}
     {meshable::native_sd::IdfSdSession session;if(session.acquire(1))return false;}
     {meshable::native_sd::IdfRawReader raw;meshable::pager_storage::Sector512 scratch{};if(raw.read_sector(0,scratch))return false;}
+    {static meshable::native_display::IdfPanel panel;if(panel.write(0,1,nullptr)!=meshable::pager_display::PixelWrite::fault||!panel.faulted())return false;}
     {static meshable::pager_bus::IdfSpi spi;if(spi.poll(0,nullptr,0)!=meshable::pager_bus::IdfSpi::Result::rejected)return false;}
     {meshable::pager_bus::IdfPower detached;std::uint8_t value{};if(detached.read(meshable::pager_power::identity_register,value))return false;}
     return true;

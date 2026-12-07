@@ -166,3 +166,5 @@ Current build evidence: [Receipt-bound native stack reports](../docs/long-term-m
 Current display resource milestone: [Bounded logical display strip presentation](../docs/long-term-memory/reports/display-strip-proof.md#implemented-contract). Four-scanline strip, captured row and hidden refresh, sleep cancellation and fault isolation; host only, target transport and timing remain open.
 
 Current shared-bus display milestone: [Shared-bus display admission](../docs/long-term-memory/reports/display-bus-admission-proof.md#implemented-contract). Deferred strips preserve captured rows and runtime continuity; clock/release faults inhibit grants. No physical or native SDK proof.
+
+Current detached native panel transport: [proof](../docs/long-term-memory/reports/native-panel-transport-proof.md#implemented-contract). Explicit prepared geometry, six SDK polling phases per strip, checked phase custody, independent light and full-frame SDK-double verification; no target or physical proof.

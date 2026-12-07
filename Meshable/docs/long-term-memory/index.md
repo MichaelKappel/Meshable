@@ -229,3 +229,5 @@ Back: [pointer ledger](../../.uai/long-term-memory.uai).
 - [Bounded logical display strip presentation](reports/display-strip-proof.md#implemented-contract)
 
 - [Shared-bus display admission](reports/display-bus-admission-proof.md#implemented-contract)
+
+- [Detached native panel transport](reports/native-panel-transport-proof.md#implemented-contract)

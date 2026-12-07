@@ -198,3 +198,5 @@ Current publication-boundary milestone: [Public source review candidate](../docs
 Retain exact native entry and Arduino doubles, frame reuse/blank/focus tests and full host regression. [Native resource budget proof](../docs/long-term-memory/reports/native-resource-budget-proof.md#implemented-contract)
 
 Current display resource milestone: [Bounded logical display strip presentation](../docs/long-term-memory/reports/display-strip-proof.md#implemented-contract). Four-scanline strip, captured row and hidden refresh, sleep cancellation and fault isolation; host only, target transport and timing remain open.
+
+Current detached native panel transport: [proof](../docs/long-term-memory/reports/native-panel-transport-proof.md#implemented-contract). Explicit prepared geometry, six SDK polling phases per strip, checked phase custody, independent light and full-frame SDK-double verification; no target or physical proof.

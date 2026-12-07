@@ -76,3 +76,5 @@ Current native diagnostic resource evidence: [Native resource budget proof](../d
 Current build evidence: [Receipt-bound native stack reports](../docs/long-term-memory/reports/native-stack-receipt-proof.md#implemented-contract). Schema 3 requires raw component reports; numeric public summary is diagnostic, not a target stack budget. Genuine SDK execution remains blocked.
 
 Current shared-bus display milestone: [Shared-bus display admission](../docs/long-term-memory/reports/display-bus-admission-proof.md#implemented-contract). Deferred strips preserve captured rows and runtime continuity; clock/release faults inhibit grants. No physical or native SDK proof.
+
+Current detached native panel transport: [proof](../docs/long-term-memory/reports/native-panel-transport-proof.md#implemented-contract). Explicit prepared geometry, six SDK polling phases per strip, checked phase custody, independent light and full-frame SDK-double verification; no target or physical proof.

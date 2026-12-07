@@ -2,7 +2,7 @@
 record: dualmesh.progress
 review_state: inspected; human review pending
 
-Source/diagnostic 0.1.101; portal 0.1.101 preview. Development source, not release. All eight independent reports received; focused ingestion completed, full adjudication remains open. Current native mounted FAT owner candidate; checked local fixture dispatch and bound ingress retained; outgoing fixture ID custody and prior shared dispatch retained; reviewed archive seal and shared task retained; indexed browser/menu retained; offline immutable archive shelf retained; exact baseline revalidation and tentative-read publication retained; prior methodology, native build workflow and protocol contracts retained; portal now includes a versioned user manual, contributor invitation, feature status, safety notice and draft terms/privacy. No firmware release promotion.
+Source/diagnostic 0.1.102; portal 0.1.102 preview. Development source, not release. All eight independent reports received; focused ingestion completed, full adjudication remains open. Current native mounted FAT owner candidate; checked local fixture dispatch and bound ingress retained; outgoing fixture ID custody and prior shared dispatch retained; reviewed archive seal and shared task retained; indexed browser/menu retained; offline immutable archive shelf retained; exact baseline revalidation and tentative-read publication retained; prior methodology, native build workflow and protocol contracts retained; portal now includes a versioned user manual, contributor invitation, feature status, safety notice and draft terms/privacy. No firmware release promotion.
 
 ## Current implemented baseline
 - Capacity-aware ASCII wrapping retained; compose/review now display exact current byte counts and RAM capacities (80 address, 160 body) and explicitly label wire limit unknown. [Current UI proof](../docs/long-term-memory/reports/composer-byte-budget-proof.md#implemented-contract).
@@ -104,3 +104,5 @@ Current build evidence: [Receipt-bound native stack reports](../docs/long-term-m
 Current display resource milestone: [Bounded logical display strip presentation](../docs/long-term-memory/reports/display-strip-proof.md#implemented-contract). Four-scanline strip, captured row and hidden refresh, sleep cancellation and fault isolation; host only, target transport and timing remain open.
 
 Current shared-bus display milestone: [Shared-bus display admission](../docs/long-term-memory/reports/display-bus-admission-proof.md#implemented-contract). Deferred strips preserve captured rows and runtime continuity; clock/release faults inhibit grants. No physical or native SDK proof.
+
+Current detached native panel transport: [proof](../docs/long-term-memory/reports/native-panel-transport-proof.md#implemented-contract). Explicit prepared geometry, six SDK polling phases per strip, checked phase custody, independent light and full-frame SDK-double verification; no target or physical proof.

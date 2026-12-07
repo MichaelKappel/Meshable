@@ -19,7 +19,7 @@ int main(int argc,char**){
     if(argc>1)clock_raw=-100;
     app_main();
     CHECK(log_count==1&&passed==(argc==1));
-    CHECK(sdk_i2c_stub::calls==0&&sdk_spi_stub::queue_calls==0&&sdk_spi_stub::result_calls==0&&sdk_raw_sd_stub::calls==0);
+    CHECK(sdk_i2c_stub::calls==0&&sdk_spi_stub::queue_calls==0&&sdk_spi_stub::result_calls==0&&sdk_spi_stub::polling_calls==0&&sdk_raw_sd_stub::calls==0);
     CHECK(sdk_bus_stub::starts==0&&sdk_bus_stub::frees==0);
     CHECK(sdk_sd_stub::host_starts==0&&sdk_sd_stub::host_stops==0&&sdk_sd_stub::attaches==0&&sdk_sd_stub::inits==0&&sdk_sd_stub::removes==0&&sdk_sd_stub::cid_reads==0);
     CHECK(sdk_fat_stub::drive_queries==0&&sdk_fat_stub::registers==0&&sdk_fat_stub::vfs_registers==0&&sdk_fat_stub::mounts==0&&sdk_fat_stub::unmounts==0&&sdk_raw_sd_stub::writes==0&&sdk_raw_sd_stub::statuses==0);
