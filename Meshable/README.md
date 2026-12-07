@@ -1,5 +1,7 @@
 # Meshable OS — v0.1.89 development handoff
 
+> **Developers and hardware testers wanted!** Meshable OS is a public, community-driven pre-alpha project. Help us bring native MeshCore and Meshtastic to the LILYGO T-LoRa Pager LR1121 and future platforms. [Volunteer or discuss contributions here](https://github.com/MichaelKappel/Meshable/issues/1). Native compilation and physical validation remain pending; do not flash the current diagnostic.
+
 Meshable (formerly DualMesh OS) is the umbrella brand; Meshable OS is the multi-platform communications firmware, Meshable Core the portable messaging engine, and Meshable Flash the web installer. Meshable Flash is official-release-first; portal 0.1.11 verifies the locked release API with retry and explicit failure states, and supports private application-only build retention. The full Pager reports and delivery gates are retained; The earlier radio lifecycle release-failure contract remains; the host-only charger prototype remains unchanged. Local file verification and complete three-part compile-only preflight are separate advanced tools; private password-protected admin stores candidate packages without publication or flashing. Diagnostic source is 0.1.89; host-tested board/application integration. Internal C++ names and UAIX record IDs remain stable.
 
 **Independent communications. Multiple platforms. One operating system.**
