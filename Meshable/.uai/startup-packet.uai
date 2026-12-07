@@ -38,3 +38,31 @@ Current persistent public fixture replay proof defines explicit initialization, 
 New public fixture vault proof includes record format, locked offline workflow, shared ownership and failure boundaries; review before storage/identity changes. [Public fixture vault milestone](../docs/long-term-memory/reports/public-fixture-vault-workflow-proof.md#implemented-contract).
 
 Current host protocol milestone adds group and local scheduling proof; retrieve relevant exact source and evidence before extending. [MeshCore group and local scheduler milestone](../docs/long-term-memory/reports/mc-group-scheduler-proof.md#implemented-contract).
+
+New engineering checkpoint: shared typed ingress, live/archive scope, MSW v1/v2 and fixture reply prevention. [Typed ingress provenance milestone](../docs/long-term-memory/reports/typed-ingress-provenance-proof.md#implemented-contract).
+
+Current checkpoint: native exact entry TU, config negative tests, private repeat-build comparison and provider package integrity finding. [Native repeat-build checkpoint](../docs/long-term-memory/reports/native-repeat-build-workflow-proof.md#implemented-contract).
+
+Current storage workflow checkpoint: exact settings tokens and snapshots, ticketed atomic coordinator/executor ownership, real-file blocked-I/O and restart tests, future schema guard. [Storage worker and schema compatibility milestone](../docs/long-term-memory/reports/storage-worker-and-schema-proof.md#implemented-contract).
+
+Current task handoff checkpoint: read ownership transfer and real-file tests before modifying dispatch or media owner. [Ticketed storage task handoff](../docs/long-term-memory/reports/storage-task-handoff-proof.md#implemented-contract).
+
+Current storage baseline checkpoint: retrieve exact-pair revalidation, tentative read publication and separate explicit-save workflow before modifying storage or recovery. [Exact baseline revalidation](../docs/long-term-memory/reports/storage-baseline-revalidation-proof.md#implemented-contract).
+
+Current offline archive shelf checkpoint; review quota, plaintext/synthetic-only boundary, explicit copy and separate RAM clear, same owner and checked full-catalog readback. [Offline archive shelf](../docs/long-term-memory/reports/offline-archive-shelf-proof.md#implemented-contract).
+
+Current host archive browser checkpoint: retrieve frozen snapshot/index, capability menu and one-shot request, exact scope and no replay; no native or encrypted archive proof. [Archive browser workflow](../docs/long-term-memory/reports/archive-browser-workflow-proof.md#implemented-contract).
+
+Current archive task checkpoint: exact ticket, streamed unpublished destination, navigation revision and join-before-publication; read proof before changing archive/storage/runtime. [Archive task and streaming capture](../docs/long-term-memory/reports/archive-task-streaming-proof.md#implemented-contract).
+
+Current reviewed archive seal checkpoint: history-only owned copy, exact ticket, checked old-result publication and streamed after-catalog verification; read before archive/task changes. [Reviewed archive seal and shared task](../docs/long-term-memory/reports/archive-seal-task-proof.md#implemented-contract).
+
+Current outgoing/correlation and shared dispatcher checkpoint: retrieve public encoder, exact ticket, retained cross-network synthetic charge and replay limits before protocol or radio changes. [Direct fixture and shared dispatch](../docs/long-term-memory/reports/direct-fixture-shared-dispatch-proof.md#implemented-contract).
+
+Current outbound custody checkpoint: review distinct incoming/outgoing ledger domains, exact commit-before-capture and rollback limitations before changing protocol, storage or backup. [Outgoing fixture ID custody](../docs/long-term-memory/reports/outgoing-fixture-id-custody-proof.md#implemented-contract).
+
+Current checked local dispatch and bound ingress checkpoint: review exact sink outcomes, uncertainty/charge and verified routing integration before changing protocol or radio ownership. [Checked local fixture dispatch and bound ingress](../docs/long-term-memory/reports/checked-fixture-dispatch-and-ingress-proof.md#implemented-contract).
+
+Current native candidate and truth boundary: read the durable mounted FAT proof before any board/SD change; exact old contracts remain authoritative. [Native mounted FAT owner candidate](../docs/long-term-memory/reports/native-mounted-fat-owner-proof.md#implemented-contract).
+
+Current native storage checkpoint: retrieve explicit write-window and non-truncating replacement proof before modifying storage. [Native journal write-window and non-truncating replacement](../docs/long-term-memory/reports/native-journal-write-window-proof.md#implemented-contract).

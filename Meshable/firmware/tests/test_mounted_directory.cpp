@@ -16,6 +16,10 @@ int main(){
         MountedDirectory contender(root);CHECK(!contender.ready());
         SessionAccess access(owner,owner.identity());VfsSdSlots prefs(access,1,owner.path());VfsWorkspaceSlots slots(access,1,owner.path());
         SdSettings settings(prefs);SdWorkspace journal(slots);SettingsBlob read{};Workspace live;
+        const auto outside=base/"unowned";CHECK(fs::create_directory(outside));
+        {std::ofstream f(outside/"meshable-prefs-a.bin");f<<"sentinel";}
+        VfsSdSlots wrong(access,1,outside.c_str());VfsWorkspaceSlots wrong_ws(access,1,outside.c_str());
+        CHECK(!wrong.begin()&&!wrong_ws.begin()&&fs::file_size(outside/"meshable-prefs-a.bin")==8&&owner.ready());
         CHECK(settings.read(read)==StorageRead::missing);CHECK(journal.load(live)==StorageRead::missing);
         auto state=meshable::pager_app::PreferencesState{};state.mute=true;CHECK(settings.write(meshable::pager_app::encode_settings(state)));
         CHECK(live.put_contact(dualmesh::Network::meshcore,"peer","label"));CHECK(journal.save(live));

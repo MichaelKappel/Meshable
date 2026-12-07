@@ -1,0 +1,125 @@
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_storage_revalidation.dir/firmware/tests/test_storage_revalidation.cpp.o
+[100%] Linking CXX executable test_storage_revalidation
+[100%] Built target test_storage_revalidation
+[ 75%] Built target dualmesh_core
+[100%] Building CXX object CMakeFiles/test_storage_worker.dir/firmware/tests/test_storage_worker.cpp.o
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp: In lambda function:
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:110:92: error: inconsistent types 'int' and 'meshable::pager_storage::StorageWorker::Completion' deduced for lambda return type
+  110 |         auto go=[&](){CHECK(job.capture(co)&&job.dispatch(co));return job.publish(co).value();};
+      |                                                                       ~~~~~~~~~~~~~~~~~~~~~^~
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:110:93: error: 'struct meshable::pager_storage::StorageWorker::Completion' used where a 'int' was expected
+  110 |         auto go=[&](){CHECK(job.capture(co)&&job.dispatch(co));return job.publish(co).value();};
+      |                                                                                             ^
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp: In function 'int main()':
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:113:50: error: request for member 'verified' in 'go.main()::<lambda()>()', which is of non-class type 'int'
+  113 |         CHECK(co.settings().request_save()&&go().verified&&a.writes==1);
+      |                                                  ^~~~~~~~
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:9:26: note: in definition of macro 'CHECK'
+    9 | #define CHECK(x) do{if(!(x)){std::cerr<<"Failed line "<<__LINE__<<": " #x "\n";return EXIT_FAILURE;}}while(false)
+      |                          ^
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:118:81: error: request for member 'published' in 'check', which is of non-class type 'int'
+  118 |         CHECK(co.settings().request_revalidation());auto check=go();CHECK(check.published&&!check.verified&&check.baseline==BaselineCheck::changed&&co.settings().changes_pending());
+      |                                                                                 ^~~~~~~~~
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:9:26: note: in definition of macro 'CHECK'
+    9 | #define CHECK(x) do{if(!(x)){std::cerr<<"Failed line "<<__LINE__<<": " #x "\n";return EXIT_FAILURE;}}while(false)
+      |                          ^
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:118:99: error: request for member 'verified' in 'check', which is of non-class type 'int'
+  118 |         CHECK(co.settings().request_revalidation());auto check=go();CHECK(check.published&&!check.verified&&check.baseline==BaselineCheck::changed&&co.settings().changes_pending());
+      |                                                                                                   ^~~~~~~~
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:9:26: note: in definition of macro 'CHECK'
+    9 | #define CHECK(x) do{if(!(x)){std::cerr<<"Failed line "<<__LINE__<<": " #x "\n";return EXIT_FAILURE;}}while(false)
+      |                          ^
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:118:115: error: request for member 'baseline' in 'check', which is of non-class type 'int'
+  118 |         CHECK(co.settings().request_revalidation());auto check=go();CHECK(check.published&&!check.verified&&check.baseline==BaselineCheck::changed&&co.settings().changes_pending());
+      |                                                                                                                   ^~~~~~~~
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:9:26: note: in definition of macro 'CHECK'
+    9 | #define CHECK(x) do{if(!(x)){std::cerr<<"Failed line "<<__LINE__<<": " #x "\n";return EXIT_FAILURE;}}while(false)
+      |                          ^
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:119:51: error: request for member 'verified' in 'go.main()::<lambda()>()', which is of non-class type 'int'
+  119 |         CHECK(co.settings().request_save()&&!go().verified&&a.writes==1&&co.settings().value().volume==40);
+      |                                                   ^~~~~~~~
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:9:26: note: in definition of macro 'CHECK'
+    9 | #define CHECK(x) do{if(!(x)){std::cerr<<"Failed line "<<__LINE__<<": " #x "\n";return EXIT_FAILURE;}}while(false)
+      |                          ^
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:120:89: error: request for member 'verified' in 'go.main()::<lambda()>()', which is of non-class type 'int'
+  120 |         a.states[1]=SlotState::missing;CHECK(co.settings().request_revalidation()&&go().verified&&co.settings().changes_pending()&&a.writes==1);
+      |                                                                                         ^~~~~~~~
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:9:26: note: in definition of macro 'CHECK'
+    9 | #define CHECK(x) do{if(!(x)){std::cerr<<"Failed line "<<__LINE__<<": " #x "\n";return EXIT_FAILURE;}}while(false)
+      |                          ^
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:121:50: error: request for member 'verified' in 'go.main()::<lambda()>()', which is of non-class type 'int'
+  121 |         CHECK(co.settings().request_save()&&go().verified&&a.writes==2&&!co.settings().changes_pending());
+      |                                                  ^~~~~~~~
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:9:26: note: in definition of macro 'CHECK'
+    9 | #define CHECK(x) do{if(!(x)){std::cerr<<"Failed line "<<__LINE__<<": " #x "\n";return EXIT_FAILURE;}}while(false)
+      |                          ^
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:124:51: error: request for member 'verified' in 'go.main()::<lambda()>()', which is of non-class type 'int'
+  124 |         CHECK(co.settings().request_save()&&!go().verified&&a.writes==2);
+      |                                                   ^~~~~~~~
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:9:26: note: in definition of macro 'CHECK'
+    9 | #define CHECK(x) do{if(!(x)){std::cerr<<"Failed line "<<__LINE__<<": " #x "\n";return EXIT_FAILURE;}}while(false)
+      |                          ^
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:125:58: error: request for member 'verified' in 'go.main()::<lambda()>()', which is of non-class type 'int'
+  125 |         CHECK(co.settings().request_revalidation()&&go().verified&&co.settings().changes_pending());
+      |                                                          ^~~~~~~~
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:9:26: note: in definition of macro 'CHECK'
+    9 | #define CHECK(x) do{if(!(x)){std::cerr<<"Failed line "<<__LINE__<<": " #x "\n";return EXIT_FAILURE;}}while(false)
+      |                          ^
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:126:101: error: request for member 'verified' in 'go.main()::<lambda()>()', which is of non-class type 'int'
+  126 |         CHECK(live.put_contact(Network::meshcore,"peer","label")&&co.request_workspace_save()&&go().verified);
+      |                                                                                                     ^~~~~~~~
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:9:26: note: in definition of macro 'CHECK'
+    9 | #define CHECK(x) do{if(!(x)){std::cerr<<"Failed line "<<__LINE__<<": " #x "\n";return EXIT_FAILURE;}}while(false)
+      |                          ^
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:128:109: error: cannot convert 'meshable::pager_storage::StorageWorker::Completion' to 'int' in assignment
+  128 |         CHECK(job.capture(co)&&job.dispatch(co)&&live.put_contact(Network::meshtastic,"new","label"));check=*job.publish(co);
+      |                                                                                                             ^~~~~~~~~~~~~~~~
+      |                                                                                                             |
+      |                                                                                                             meshable::pager_storage::StorageWorker::Completion
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:129:22: error: request for member 'published' in 'check', which is of non-class type 'int'
+  129 |         CHECK(!check.published&&!check.verified&&co.workspace_baseline_check()==BaselineCheck::stale&&co.workspace_changes_pending()&&q.writes==1);
+      |                      ^~~~~~~~~
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:9:26: note: in definition of macro 'CHECK'
+    9 | #define CHECK(x) do{if(!(x)){std::cerr<<"Failed line "<<__LINE__<<": " #x "\n";return EXIT_FAILURE;}}while(false)
+      |                          ^
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:129:40: error: request for member 'verified' in 'check', which is of non-class type 'int'
+  129 |         CHECK(!check.published&&!check.verified&&co.workspace_baseline_check()==BaselineCheck::stale&&co.workspace_changes_pending()&&q.writes==1);
+      |                                        ^~~~~~~~
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:9:26: note: in definition of macro 'CHECK'
+    9 | #define CHECK(x) do{if(!(x)){std::cerr<<"Failed line "<<__LINE__<<": " #x "\n";return EXIT_FAILURE;}}while(false)
+      |                          ^
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:130:50: error: request for member 'verified' in 'go.main()::<lambda()>()', which is of non-class type 'int'
+  130 |         CHECK(co.request_workspace_save()&&!go().verified&&q.writes==1);
+      |                                                  ^~~~~~~~
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:9:26: note: in definition of macro 'CHECK'
+    9 | #define CHECK(x) do{if(!(x)){std::cerr<<"Failed line "<<__LINE__<<": " #x "\n";return EXIT_FAILURE;}}while(false)
+      |                          ^
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:131:53: error: request for member 'verified' in 'go.main()::<lambda()>()', which is of non-class type 'int'
+  131 |         CHECK(co.request_workspace_save(true)&&go().verified&&co.workspace_changes_pending()&&q.writes==1);
+      |                                                     ^~~~~~~~
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:9:26: note: in definition of macro 'CHECK'
+    9 | #define CHECK(x) do{if(!(x)){std::cerr<<"Failed line "<<__LINE__<<": " #x "\n";return EXIT_FAILURE;}}while(false)
+      |                          ^
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:132:49: error: request for member 'verified' in 'go.main()::<lambda()>()', which is of non-class type 'int'
+  132 |         CHECK(co.request_workspace_save()&&go().verified&&q.writes==2&&!co.workspace_changes_pending());
+      |                                                 ^~~~~~~~
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:9:26: note: in definition of macro 'CHECK'
+    9 | #define CHECK(x) do{if(!(x)){std::cerr<<"Failed line "<<__LINE__<<": " #x "\n";return EXIT_FAILURE;}}while(false)
+      |                          ^
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:134:105: error: request for member 'verified' in 'go.main()::<lambda()>()', which is of non-class type 'int'
+  134 |         co.storage_unavailable();CHECK(job.discard());CHECK(co.settings().request_revalidation()&&!go().verified&&co.settings().baseline_check()==BaselineCheck::no_baseline);
+      |                                                                                                         ^~~~~~~~
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:9:26: note: in definition of macro 'CHECK'
+    9 | #define CHECK(x) do{if(!(x)){std::cerr<<"Failed line "<<__LINE__<<": " #x "\n";return EXIT_FAILURE;}}while(false)
+      |                          ^
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:135:54: error: request for member 'verified' in 'go.main()::<lambda()>()', which is of non-class type 'int'
+  135 |         CHECK(co.request_workspace_save(true)&&!go().verified&&co.workspace_baseline_check()==BaselineCheck::no_baseline);
+      |                                                      ^~~~~~~~
+/tmp/mesh80.cO7Auy/Meshable/firmware/tests/test_storage_worker.cpp:9:26: note: in definition of macro 'CHECK'
+    9 | #define CHECK(x) do{if(!(x)){std::cerr<<"Failed line "<<__LINE__<<": " #x "\n";return EXIT_FAILURE;}}while(false)
+      |                          ^
+gmake[3]: *** [CMakeFiles/test_storage_worker.dir/build.make:79: CMakeFiles/test_storage_worker.dir/firmware/tests/test_storage_worker.cpp.o] Error 1
+gmake[2]: *** [CMakeFiles/Makefile2:1261: CMakeFiles/test_storage_worker.dir/all] Error 2
+gmake[1]: *** [CMakeFiles/Makefile2:1268: CMakeFiles/test_storage_worker.dir/rule] Error 2
+gmake: *** [Makefile:537: test_storage_worker] Error 2

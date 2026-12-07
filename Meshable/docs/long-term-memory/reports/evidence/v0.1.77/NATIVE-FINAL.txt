@@ -1,0 +1,12 @@
+$ python tools/build_native_idf.py --evidence-dir [private native-final]
+Native compile failed or blocked: ESP-IDF is not installed/exported (IDF_PATH and idf.py required)
+exit=1
+
+BLOCKED OR FAILED: ESP-IDF is not installed/exported (IDF_PATH and idf.py required)
+$ python tools/verify_native_receipt.py [private native-final]
+Native receipt rejected: Missing, unsafe or oversized build file: native-receipt.json
+exit=1
+$ python tools/prepare_native_candidate.py [private candidate-blocked]
+Candidate preparation failed: ESP-IDF is not installed/exported (IDF_PATH and idf.py required)
+exit=1
+No candidate ZIP on blocked build

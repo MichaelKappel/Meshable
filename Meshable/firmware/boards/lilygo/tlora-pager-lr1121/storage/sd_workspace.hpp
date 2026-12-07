@@ -53,7 +53,7 @@ inline bool encode_workspace(const Workspace& w,std::uint32_t generation,Workspa
     if(!generation||w.history_size()>pager_app::history_capacity||w.contact_size()>pager_app::contact_capacity)return false;
     r.fill(0);r[0]='M';r[1]='S';r[2]='W';r[3]=1;r[4]=w.recording();r[5]=static_cast<std::uint8_t>(w.history_size());r[6]=static_cast<std::uint8_t>(w.contact_size());r[7]=w.draft().has_value();workspace_put_word(r,8,generation);
     std::size_t p=16;
-    for(std::size_t i=0;i<pager_app::history_capacity;++i){if(auto e=w.history(i)){r[p++]=static_cast<std::uint8_t>(e->kind);r[p++]=static_cast<std::uint8_t>(e->network);if(!pager_app::valid_history_kind(e->kind)||!dualmesh::valid_network(e->network)||!e->peer.valid_nonempty()||!e->body.valid_nonempty()||!field_write(r,p,80,e->peer.view())||!field_write(r,p,160,e->body.view()))return false;}else p+=history_wire;}
+    for(std::size_t i=0;i<pager_app::history_capacity;++i){if(auto e=w.history(i)){r[p++]=static_cast<std::uint8_t>(e->kind);r[p++]=static_cast<std::uint8_t>(e->network);if(pager_app::fixture_history(e->kind))r[3]=2;if(!pager_app::valid_history_origin(e->kind,e->network,e->peer.view())||!e->peer.valid_nonempty()||!e->body.valid_nonempty()||!field_write(r,p,80,e->peer.view())||!field_write(r,p,160,e->body.view()))return false;}else p+=history_wire;}
     for(std::size_t i=0;i<pager_app::contact_capacity;++i){if(auto e=w.contact(i)){r[p++]=static_cast<std::uint8_t>(e->network);if(!dualmesh::valid_network(e->network)||!e->peer.valid_nonempty()||!e->label.valid_nonempty()||!pager_app::workspace_printable(e->peer.view())||!pager_app::workspace_printable(e->label.view()))return false;
         // Decoder rejects duplicate network-qualified contact identities.
         for(std::size_t j=0;j<i;++j){const auto previous=w.contact(j);if(previous->network==e->network&&previous->peer.view()==e->peer.view())return false;}
@@ -63,22 +63,38 @@ inline bool encode_workspace(const Workspace& w,std::uint32_t generation,Workspa
 }
 // Scratch is deliberately caller-owned, to avoid multi-kilobyte stack use on ESP32.
 inline bool decode_workspace(const WorkspaceRecord& r,Workspace& scratch)noexcept{
-    if(r[0]!='M'||r[1]!='S'||r[2]!='W'||r[3]!=1||r[4]>1||r[5]>pager_app::history_capacity||r[6]>pager_app::contact_capacity||r[7]>1||!workspace_word(r,8)||!zero_range(r,12,4)||workspace_word(r,r.size()-4)!=workspace_crc(r))return false;
-    scratch.reset();scratch.set_recording(r[4]!=0);std::size_t p=16;std::string_view peer,body;
-    for(std::size_t i=0;i<pager_app::history_capacity;++i){if(i>=r[5]){if(!zero_range(r,p,history_wire))return false;p+=history_wire;continue;}auto k=static_cast<pager_app::HistoryKind>(r[p++]);auto n=static_cast<dualmesh::Network>(r[p++]);if(!field_read(r,p,80,peer)||!field_read(r,p,160,body)||!scratch.append_history(k,n,peer,body))return false;}
+    if(r[0]!='M'||r[1]!='S'||r[2]!='W'||(r[3]!=1&&r[3]!=2)||r[4]>1||r[5]>pager_app::history_capacity||r[6]>pager_app::contact_capacity||r[7]>1||!workspace_word(r,8)||!zero_range(r,12,4)||workspace_word(r,r.size()-4)!=workspace_crc(r))return false;
+    scratch.reset();scratch.set_recording(r[4]!=0);std::size_t p=16;std::string_view peer,body;bool has_fixture=false;
+    for(std::size_t i=0;i<pager_app::history_capacity;++i){if(i>=r[5]){if(!zero_range(r,p,history_wire))return false;p+=history_wire;continue;}auto k=static_cast<pager_app::HistoryKind>(r[p++]);auto n=static_cast<dualmesh::Network>(r[p++]);if(pager_app::fixture_history(k))has_fixture=true;if(!field_read(r,p,80,peer)||!field_read(r,p,160,body)||!scratch.append_history(k,n,peer,body))return false;}
+    if(has_fixture!=(r[3]==2))return false;
     for(std::size_t i=0;i<pager_app::contact_capacity;++i){if(i>=r[6]){if(!zero_range(r,p,contact_wire))return false;p+=contact_wire;continue;}auto n=static_cast<dualmesh::Network>(r[p++]);if(!field_read(r,p,80,peer)||!field_read(r,p,32,body)||!scratch.put_contact(n,peer,body)||scratch.contact_size()!=i+1)return false;}
     if(r[7]){auto n=static_cast<dualmesh::Network>(r[p++]);if(!field_read(r,p,80,peer)||!field_read(r,p,160,body)||!scratch.save_draft(n,peer,body))return false;}else if(!zero_range(r,p,draft_wire))return false;
     return true;
 }
+inline bool unsupported_workspace_record(const WorkspaceRecord& r)noexcept{
+    return r[0]=='M'&&r[1]=='S'&&r[2]=='W'&&r[3]!=1&&r[3]!=2&&workspace_word(r,8)&&workspace_word(r,r.size()-4)==workspace_crc(r);
+}
 class SdWorkspace final {
 public:
     explicit SdWorkspace(WorkspaceSlots& io)noexcept:io_(io){}
+    void invalidate_observation()noexcept{observed_=false;}
+    void forget_baseline()noexcept{observed_=known_=false;}
     StorageRead load(Workspace& live)noexcept{
+        forget_baseline();
         if(!io_.begin()){observed_=false;return StorageRead::unavailable;}
         const auto result=load_locked();
-        if(!io_.end()){observed_=false;return StorageRead::unavailable;}
+        if(!io_.end()){forget_baseline();return StorageRead::unavailable;}
         if(result==StorageRead::ok||result==StorageRead::recovered)live=scratch_;
         return result;
+    }
+    BaselineCheck revalidate()noexcept{
+        observed_=false;
+        if(!known_)return BaselineCheck::no_baseline;
+        if(!io_.begin())return BaselineCheck::unavailable;
+        const auto s=scan();const auto result=s.uncertain?BaselineCheck::unavailable:s.unsupported?BaselineCheck::unsupported:
+            s.invalid||s.conflict?BaselineCheck::invalid:!matches(s)?BaselineCheck::changed:BaselineCheck::matched;
+        if(!io_.end()){forget_baseline();return BaselineCheck::unavailable;}
+        observed_=result==BaselineCheck::matched;return result;
     }
     bool save(const Workspace& live)noexcept{
         // Failed acquisition cannot distinguish contention from lost continuity.
@@ -86,36 +102,36 @@ public:
         if(!io_.begin()){observed_=false;return false;}
         const bool result=save_locked(live);
         const bool released=io_.end();
-        if(!released||!result)observed_=false;
+        if(!released)forget_baseline();else if(!result)observed_=false;
         return released&&result;
     }
 private:
     StorageRead load_locked()noexcept{
-        observed_=false;auto s=scan();if(s.uncertain)return StorageRead::unavailable;if(s.conflict)return StorageRead::invalid;
+        observed_=false;auto s=scan();if(s.uncertain)return StorageRead::unavailable;if(s.unsupported)return StorageRead::unsupported;if(s.conflict)return StorageRead::invalid;
         if(s.latest<0){if(s.invalid)return StorageRead::invalid;remember(s);return StorageRead::missing;}
         if(!decode_workspace(records_[s.latest],scratch_))return StorageRead::invalid;
         if(s.invalid){scratch_.set_recording(false);return StorageRead::recovered;}
         remember(s);return StorageRead::ok;
     }
     bool save_locked(const Workspace& live)noexcept{
-        const auto s=scan();if(s.uncertain||s.invalid||s.conflict||!observed_||!matches(s))return false;
+        const auto s=scan();if(s.uncertain||s.unsupported||s.invalid||s.conflict||!observed_||!matches(s))return false;
         const auto generation=s.latest<0?0u:workspace_word(records_[s.latest],8);
         if(s.latest>=0){if(!encode_workspace(live,generation,buffer_))return false;if(buffer_==records_[s.latest])return true;}
         if(generation==UINT32_MAX)return false;
         if(!encode_workspace(live,generation+1,buffer_))return false;
         const unsigned slot=s.latest==0?1:0;
-        if(!io_.replace(slot,buffer_)||io_.read(slot,records_[slot])!=SlotState::ok||records_[slot]!=buffer_){io_.commit_uncertain();observed_=false;return false;}
+        if(!io_.replace(slot,buffer_)||io_.read(slot,records_[slot])!=SlotState::ok||records_[slot]!=buffer_){io_.commit_uncertain();forget_baseline();return false;}
         // Verify the complete final scan, not merely a generation/CRC pair.
         const auto final_scan=scan();
-        if(final_scan.uncertain||final_scan.invalid||final_scan.conflict||
+        if(final_scan.uncertain||final_scan.unsupported||final_scan.invalid||final_scan.conflict||
            final_scan.latest!=static_cast<int>(slot)||records_[slot]!=buffer_||
            !same_slot(final_scan,1u-slot)){
-            io_.commit_uncertain();observed_=false;return false;
+            io_.commit_uncertain();forget_baseline();return false;
         }
         remember(final_scan);return true;
     }
 private:
-    struct Scan {int latest{-1};bool uncertain{},invalid{},conflict{};SlotState states[2]{SlotState::missing,SlotState::missing};};
+    struct Scan {int latest{-1};bool uncertain{},invalid{},conflict{},unsupported{};SlotState states[2]{SlotState::missing,SlotState::missing};};
     // Full observed slot inventory, not a checksum-only identity, MAC or media lease.
     bool same_slot(const Scan& s,unsigned i)const noexcept{
         return baseline_states_[i]==s.states[i]&&
@@ -123,15 +139,15 @@ private:
     }
     bool matches(const Scan& s)const noexcept{return same_slot(s,0)&&same_slot(s,1);}
     void remember(const Scan& s)noexcept{
-        observed_=!s.uncertain&&!s.invalid&&!s.conflict;
+        observed_=known_=!s.uncertain&&!s.unsupported&&!s.invalid&&!s.conflict;
         for(unsigned i=0;i<2;++i){baseline_states_[i]=s.states[i];if(s.states[i]==SlotState::ok)baseline_[i]=records_[i];else baseline_[i].fill(0);}
     }
     Scan scan()noexcept{
-        Scan s{};for(unsigned i=0;i<2;++i){auto state=io_.read(i,records_[i]);s.states[i]=state;if(state==SlotState::missing)continue;if(slot_read_uncertain(state)){s.uncertain=true;continue;}if(state!=SlotState::ok||!decode_workspace(records_[i],scratch_)){s.invalid=true;continue;}
+        Scan s{};for(unsigned i=0;i<2;++i){auto state=io_.read(i,records_[i]);s.states[i]=state;if(state==SlotState::missing)continue;if(slot_read_uncertain(state)){s.uncertain=true;continue;}if(state==SlotState::ok&&unsupported_workspace_record(records_[i])){s.unsupported=true;continue;}if(state!=SlotState::ok||!decode_workspace(records_[i],scratch_)){s.invalid=true;continue;}
             if(s.latest<0||workspace_word(records_[i],8)>workspace_word(records_[s.latest],8))s.latest=static_cast<int>(i);
             else if(workspace_word(records_[i],8)==workspace_word(records_[s.latest],8)&&records_[i]!=records_[s.latest])s.conflict=true;
         }return s;
     }
-    WorkspaceSlots& io_;WorkspaceRecord records_[2]{},buffer_{},baseline_[2]{};Workspace scratch_{};bool observed_{};SlotState baseline_states_[2]{};
+    WorkspaceSlots& io_;WorkspaceRecord records_[2]{},buffer_{},baseline_[2]{};Workspace scratch_{};bool observed_{},known_{};SlotState baseline_states_[2]{};
 };
 }

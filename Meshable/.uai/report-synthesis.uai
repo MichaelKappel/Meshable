@@ -66,3 +66,31 @@ Applied N03-S008/S009/S012/S020/S024 narrowly to public group codec, unverified 
 
 ## Invention and recursive engineering
 Additional owner-supplied methodological source, separate from formal R/H/N engineering corpora: [Invention and recursive engineering](../docs/long-term-memory/research/invention-and-recursive-engineering.md#operating-practice). Preserve exact PDF and source hash; route creative methods as guidance, not externally verified technical claims. Do not change engineering corpus counts or imply independent companion experiment verification.
+
+N01-S019/S020, N02-S025 and N03-S012 applied narrowly to origin/identity UI and archive; no new external claims or reviewed routes. [Typed ingress provenance milestone](../docs/long-term-memory/reports/typed-ingress-provenance-proof.md#implemented-contract).
+
+N04-S006/S007/S020, N07-S017 and N08-S022 reviewed for native acquisition, negative config and reproducibility boundaries; primary upstream reference inspected but no SDK acquisition or full audit. [Native repeat-build checkpoint](../docs/long-term-memory/reports/native-repeat-build-workflow-proof.md#implemented-contract).
+
+N06-S020/S021/S022/S023 reviewed narrowly for shared worker, dirty state, compatibility and backups; physical FAT/AEAD claims remain proposals. No new research route. [Storage worker and schema compatibility milestone](../docs/long-term-memory/reports/storage-worker-and-schema-proof.md#implemented-contract).
+
+N06-S020–S023 applied narrowly to serialized task ownership, checked completion, volatile RX and media exclusion; no physical FAT, regulatory or crypto claim promoted. [Ticketed storage task handoff](../docs/long-term-memory/reports/storage-task-handoff-proof.md#implemented-contract).
+
+N06-S020–S023 applied narrowly to read-only exact baseline re-verification, tentative publication and active RX/dirty retention; no physical CID, FAT, crypto or new research route established. [Exact baseline revalidation](../docs/long-term-memory/reports/storage-baseline-revalidation-proof.md#implemented-contract).
+
+N06-S016–S018/S020–S023/S027 narrow implementation of immutable bounded history copy, exact readback and backup; production authenticated ring/index/key rotation and physical evidence remain unresolved, no new formal routes. [Offline archive shelf](../docs/long-term-memory/reports/offline-archive-shelf-proof.md#implemented-contract).
+
+N06-S016–S018/S020–S023/S027 narrow use for bounded index and one owner/UI; proposed encrypted index/ring and quantitative claims not established. No new formal research routes. [Archive browser workflow](../docs/long-term-memory/reports/archive-browser-workflow-proof.md#implemented-contract).
+
+N06-S016–S018/S020–S023/S027 applied narrowly to shared ownership, bounded staging, cancellation and checked release. Full semantic/figure/primary audit incomplete; no new routes. [Archive task and streaming capture](../docs/long-term-memory/reports/archive-task-streaming-proof.md#implemented-contract).
+
+N06-S016–S018/S020–S023/S027 narrowly applied to serialized ownership, fixed quota, exact readback, no purge/replay and independent runtime. Full semantic/figure/primary audit incomplete. [Reviewed archive seal and shared task](../docs/long-term-memory/reports/archive-seal-task-proof.md#implemented-contract).
+
+N03-S008/S009/S012/S020/S024 applied narrowly for immutable wire ownership, separate semantics, correlation/replay, cross-network resource history and negative tests. Prior tagged legacy CCM layout retained; no new regulatory or upstream proof. [Direct fixture and shared dispatch](../docs/long-term-memory/reports/direct-fixture-shared-dispatch-proof.md#implemented-contract).
+
+N03-S008/S009/S012/S020/S024 narrowly reviewed for separate protocol identity, replay/nonce history, exact frame admission and negative tests. No new external technical or regulatory verification. [Outgoing fixture ID custody](../docs/long-term-memory/reports/outgoing-fixture-id-custody-proof.md#implemented-contract).
+
+N03-S008/S009/S012/S020/S024 narrowly reviewed for exact admission, protocol-specific verification, local refusal and conservative uncertainty. No external legal, physical or provider verification added. [Checked local fixture dispatch and bound ingress](../docs/long-term-memory/reports/checked-fixture-dispatch-and-ingress-proof.md#implemented-contract).
+
+N06-S020–S023 narrowly inspected for single owner, checked storage and maintenance; offline public candidate does not prove native concurrent live messaging or encryption. [Native mounted FAT owner candidate](../docs/long-term-memory/reports/native-mounted-fat-owner-proof.md#implemented-contract).
+
+N06-S020–S023 narrow application to one actor, explicit replacement, read-only verification and maintenance boundaries; no new routes or physical/crypto claims. [Native journal write-window and non-truncating replacement](../docs/long-term-memory/reports/native-journal-write-window-proof.md#implemented-contract).

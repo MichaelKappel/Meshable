@@ -59,6 +59,7 @@ Status decode(const dualmesh::wire::Frame& f,Result& out) noexcept {
     // Strict fixture subset: flags zero and shortest zero-padded encoding.
     if(!timestamp||plain.data[4]!=0||!valid_text(text)||((5+len+15)/16)*16!=n||!std::all_of(zero,end,[](auto b){return b==0;}))return Status::unsupported_text;
     Result candidate{};candidate.timestamp=timestamp;
+    candidate.message.origin=dualmesh::IngressOrigin::public_group_fixture;
     if(!candidate.message.sender.assign(channel_label)||!candidate.message.text.assign(text))return Status::unsupported_text;
     out=candidate;return Status::accepted;
 }

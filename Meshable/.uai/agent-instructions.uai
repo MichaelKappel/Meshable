@@ -43,3 +43,29 @@ Owner again asks for larger rounds. Complete a coherent critical-path milestone 
 
 ## Invention and recursive engineering
 Owner-approved methodological guidance: [Invention and recursive engineering](../docs/long-term-memory/research/invention-and-recursive-engineering.md#operating-practice). Work backward from an end-to-end product outcome, compare genuinely different approaches, question inherited implementation assumptions, and seek a reusable mechanism when repeated work can be collapsed. Complete dependent functional slices, not just the first acceptable fix. Preserve safety and final verification.
+
+Apply invention method through reusable common boundaries and connected workflows; target remaining native blockers rather than repeating detached fixture work. [Typed ingress provenance milestone](../docs/long-term-memory/reports/typed-ingress-provenance-proof.md#implemented-contract).
+
+Owner creative method: remove repeated manual verification with actual shared build/compare/preparation path; do not equate tooling improvement with closing target or physical gates. [Native repeat-build checkpoint](../docs/long-term-memory/reports/native-repeat-build-workflow-proof.md#implemented-contract).
+
+Owner creative method: common request/dispatch/completion mechanism serves both settings/workspace and actual host task handoff; use common ownership instead of adding redundant queues or isolated fixtures. Product blocker (real native owner) remains. [Storage worker and schema compatibility milestone](../docs/long-term-memory/reports/storage-worker-and-schema-proof.md#implemented-contract).
+
+Continue the creative methodology by connecting native task and media ownership to this working host workflow; compare alternatives, measure blocker removal, retain complete regression and exact failures. [Ticketed storage task handoff](../docs/long-term-memory/reports/storage-task-handoff-proof.md#implemented-contract).
+
+Use existing owner and worker to extend product workflows. Preserve both accepted-baseline and stale read tests, do not claim physical recovery or add automatic repair; apply owner creative methodology to move actual critical dependencies. [Exact baseline revalidation](../docs/long-term-memory/reports/storage-baseline-revalidation-proof.md#implemented-contract).
+
+Use common retrieval mechanism rather than repeating independent disk queries; record host footprint and actual user workflow, keep native acceptance and privacy gates unchanged. [Archive browser workflow](../docs/long-term-memory/reports/archive-browser-workflow-proof.md#implemented-contract).
+
+Prefer reusing verified task ownership over additional specialized queues; compare measured host staging and actual user workflow. Preserve full native and security gates. [Archive task and streaming capture](../docs/long-term-memory/reports/archive-task-streaming-proof.md#implemented-contract).
+
+Complete read/write workflows through shared owner rather than duplicate task machinery. Verify review, before/after dispatch distinction, memory use, restart and separate clear/save. [Reviewed archive seal and shared task](../docs/long-term-memory/reports/archive-seal-task-proof.md#implemented-contract).
+
+Use shared synthetic dispatcher and exact correlation rather than separate budget reset or untyped receipt. Do not count public fixture match as actual delivery. Require real SDK and trusted provider for production. [Direct fixture and shared dispatch](../docs/long-term-memory/reports/direct-fixture-shared-dispatch-proof.md#implemented-contract).
+
+Preserve exact outbound reservation before schedule, distinct typed domains and backup; no restoring queued work, no claiming real nonce security. Prefer actual native enablement and production-critical connected work. [Outgoing fixture ID custody](../docs/long-term-memory/reports/outgoing-fixture-id-custody-proof.md#implemented-contract).
+
+Preserve exact checked sink boundary and bound verified ingress, never claim actual TX or delivery. Prioritize genuine target and production dependencies beyond fixtures. [Checked local fixture dispatch and bound ingress](../docs/long-term-memory/reports/checked-fixture-dispatch-and-ingress-proof.md#implemented-contract).
+
+Reuse guarded native prepared SD and existing ticketed journal architecture; next actual SDK/physical custody dependency, not more fixture-only work. Explicit public fixture authority never extends to real private storage. [Native mounted FAT owner candidate](../docs/long-term-memory/reports/native-mounted-fat-owner-proof.md#implemented-contract).
+
+Preserve read-only claim and one-shot replacement scope, exact record checks and shared inhibition; do not add independent FAT driver. [Native journal write-window and non-truncating replacement](../docs/long-term-memory/reports/native-journal-write-window-proof.md#implemented-contract).

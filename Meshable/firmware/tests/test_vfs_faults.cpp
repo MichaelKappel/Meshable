@@ -47,6 +47,24 @@ public:
     MountedIdentity identity{1,{1},true};bool held{},inhibited{};unsigned claims{},releases{},recoveries{};
     bool claim()noexcept override{if(held||inhibited)return false;held=true;++claims;return true;}
     bool observe(MountedIdentity& out)noexcept override{if(!held||inhibited)return false;out=identity;return true;}
+    std::string root;
+    bool permits_path(const char* path)const noexcept override{
+        if(!path||root.empty())return false;
+        const std::string_view v(path);
+        return v.size()>root.size()&&v.substr(0,root.size())==root&&v[root.size()]=='/'&&v.substr(root.size()+1).find('/')==std::string_view::npos;
+    }
+    enum class Surprise { none, create, resize, remove };
+    Surprise surprise{Surprise::none}; unsigned authorizations{},finished{};
+    bool authorize_replace(const char* path)noexcept override{
+        if(!held||inhibited||!permits_path(path))return false;
+        ++authorizations;
+        if(surprise==Surprise::create||surprise==Surprise::resize){
+            // Inject a violation of the cooperating-owner contract after scan.
+            std::ofstream changed(path,std::ios::binary|std::ios::trunc);changed<<"unexpected bytes";
+        }else if(surprise==Surprise::remove)::unlink(path);
+        return true;
+    }
+    bool finish_replace()noexcept override{++finished;return held&&!inhibited;}
     bool missing(const char* path)noexcept override{struct stat st{};return held&&!inhibited&&::stat(path,&st)<0&&errno==ENOENT;}
     bool relinquish()noexcept override{held=false;++releases;return true;}
     void recovery_required()noexcept override{inhibited=true;++recoveries;}
@@ -55,7 +73,7 @@ static std::vector<char> bytes(const std::filesystem::path& p){std::ifstream f(p
 static bool scenario(Fault mode,bool workspace){
     char dir[]="/tmp/meshable-vfs-fault-XXXXXX";CHECK(::mkdtemp(dir));
     struct Cleanup{const char* p;~Cleanup(){std::error_code e;std::filesystem::remove_all(p,e);}} cleanup{dir};
-    Owner owner;SessionAccess session(owner,owner.identity);
+    Owner owner;owner.root=dir;SessionAccess session(owner,owner.identity);
     VfsSdSlots prefs(session,1,dir);VfsWorkspaceSlots slots(session,1,dir);
     SdSettings settings(prefs);SdWorkspace journal(slots);SettingsBlob result{};Workspace live{};
     CHECK(settings.read(result)==StorageRead::missing);CHECK(journal.load(live)==StorageRead::missing);
@@ -80,10 +98,33 @@ static bool scenario(Fault mode,bool workspace){
     CHECK(bytes(pref_path)==old_prefs&&bytes(ws_path)==old_ws);
     return true;
 }
+static bool replacement_surprise(Owner::Surprise surprise,bool workspace){
+    char dir[]="/tmp/meshable-vfs-window-XXXXXX";CHECK(::mkdtemp(dir));
+    struct Cleanup{const char* p;~Cleanup(){std::error_code e;std::filesystem::remove_all(p,e);}} cleanup{dir};
+    Owner owner;owner.root=dir;SessionAccess session(owner,owner.identity);
+    VfsSdSlots ps(session,1,dir);VfsWorkspaceSlots ws(session,1,dir);
+    SdSettings prefs(ps);SdWorkspace disk(ws);SettingsBlob blob{};Workspace live;
+    CHECK(prefs.read(blob)==StorageRead::missing&&disk.load(live)==StorageRead::missing);
+    CHECK(owner.authorizations==0&&owner.finished==0);
+    meshable::pager_app::PreferencesState p{};
+    auto save=[&]{return workspace?disk.save(live):prefs.write(meshable::pager_app::encode_settings(p));};
+    auto name=[&](char slot){return std::filesystem::path(dir)/(std::string(workspace?"meshable-workspace-":"meshable-prefs-")+slot+".bin");};
+    CHECK(save());p.volume=40;live.set_recording(true);
+    if(surprise!=Owner::Surprise::create){CHECK(save());p.volume=80;live.set_recording(false);}
+    const auto target=name(surprise==Owner::Surprise::create?'b':'a');const auto other=name(surprise==Owner::Surprise::create?'a':'b');
+    const auto old=bytes(other);const auto auth=owner.authorizations,finished=owner.finished;
+    owner.surprise=surprise;wrote=false;write_fd=-1;CHECK(!save()&&!wrote&&owner.inhibited&&owner.recoveries==1);
+    CHECK(owner.authorizations==auth+1&&owner.finished==finished&&bytes(other)==old);
+    if(surprise==Owner::Surprise::remove)CHECK(!std::filesystem::exists(target));
+    else {const std::string expected="unexpected bytes";CHECK(bytes(target)==std::vector<char>(expected.begin(),expected.end()));}
+    CHECK(!ps.begin()&&!ws.begin());return true;
+}
 int main(){
     for(auto f:{Fault::short_read,Fault::short_write,Fault::sync,Fault::close_after_write,Fault::readback})
         for(bool workspace:{false,true})if(!scenario(f,workspace))return EXIT_FAILURE;
     for(bool workspace:{false,true})if(!scenario(Fault::final_scan,workspace))return EXIT_FAILURE;
-    std::cout<<"12 fault scenarios passed: actual host calls, injected reported faults, sibling inhibition and old slots preserved\n";
+    for(auto surprise:{Owner::Surprise::create,Owner::Surprise::resize,Owner::Surprise::remove})
+        for(bool workspace:{false,true})if(!replacement_surprise(surprise,workspace))return EXIT_FAILURE;
+    std::cout<<"18 fault scenarios passed: actual host calls, injected reported faults, sibling inhibition and old slots preserved\n";
     return EXIT_SUCCESS;
 }

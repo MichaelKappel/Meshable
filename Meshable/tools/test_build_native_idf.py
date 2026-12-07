@@ -14,14 +14,14 @@ class NativeBuildTests(unittest.TestCase):
     def test_wrong_target_or_architecture(self):
         with tempfile.TemporaryDirectory() as temp:
             p = Path(temp); config = p/'sdkconfig'
-            config.write_text('CONFIG_IDF_TARGET="esp32s3"\nCONFIG_SPIRAM_MODE_QUAD=y\nCONFIG_ESPTOOLPY_FLASHSIZE_16MB=y\nCONFIG_APP_REPRODUCIBLE_BUILD=y\n')
+            config.write_text('CONFIG_IDF_TARGET="esp32s3"\nCONFIG_SPIRAM=y\nCONFIG_SPIRAM_MODE_QUAD=y\nCONFIG_ESPTOOLPY_FLASHSIZE_16MB=y\nCONFIG_APP_REPRODUCIBLE_BUILD=y\nCONFIG_FATFS_LFN_HEAP=y\nCONFIG_FATFS_MAX_LFN=64\nCONFIG_FATFS_VOLUME_COUNT=1\n')
             image = bytearray(24); image[0] = 0xe9; struct.pack_into('<H', image, 12, 9)
             (p/'meshable_native_probe.bin').write_bytes(image)
             elf = bytearray(52); elf[:6] = b'\x7fELF\x01\x01'; struct.pack_into('<H', elf, 18, 94)
             (p/'meshable_native_probe.elf').write_bytes(elf)
             from test_native_flash_plan import fixture
             fixture(p,config)
-            self.assertEqual(len(check_outputs(p,config)),6) # synthetic receipt-format fixture, never evidence
+            self.assertEqual(len(check_outputs(p,config)),7) # synthetic receipt-format fixture, never evidence
             elf[18] = 0; (p/'meshable_native_probe.elf').write_bytes(elf)
             with self.assertRaisesRegex(ValueError,'Xtensa'):
                 check_outputs(p,config)

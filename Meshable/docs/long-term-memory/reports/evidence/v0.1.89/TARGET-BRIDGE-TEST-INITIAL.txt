@@ -1,0 +1,2 @@
+31 prepared FAT owner scenarios: two successful direct/MBR workflows, 29 denied/fault cases; SDK doubles and independent POSIX journal/task path
+Failed at 116: !save()&&!wrote&&owner.inhibited&&owner.recoveries==1

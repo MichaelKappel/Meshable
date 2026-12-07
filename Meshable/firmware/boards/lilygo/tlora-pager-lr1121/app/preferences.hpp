@@ -2,6 +2,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 namespace meshable::pager_app {
 // User intent, never a physical power/codec/rail setting. Energy Saver is a persisted user intent; network ownership is not.
 struct PreferencesState {
@@ -29,46 +30,79 @@ inline bool decode_settings(const SettingsBlob& blob,PreferencesState& output) n
     if(!state.valid())return false;
     output=state;return true;
 }
-enum class StorageRead { ok, recovered, missing, unavailable, invalid };
+enum class StorageRead { ok, recovered, missing, unavailable, invalid, unsupported };
 class SettingsPort {
 public:
     virtual ~SettingsPort()=default;
     virtual StorageRead read(SettingsBlob&) noexcept=0;
     virtual bool write(const SettingsBlob&) noexcept=0;
+    // Ports that verify their complete final record under one lease override
+    // this to avoid adopting a second, unrelated observation.
+    virtual bool write_verified(const SettingsBlob& expected)noexcept{
+        SettingsBlob check{};return write(expected)&&read(check)==StorageRead::ok&&check==expected;
+    }
 };
-enum class SettingsStatus { unsaved, loaded, dirty, load_requested, save_requested, saved, recovered, missing, unavailable, invalid, failed };
+enum class BaselineCheck { unavailable, no_baseline, changed, invalid, unsupported, matched, stale };
+enum class SettingsStatus { unsaved, loaded, dirty, load_requested, save_requested, saved, recovered, missing, unavailable, invalid, failed, unsupported, baseline_requested, baseline_checked };
+// Tokens are session-local; the dispatcher must own and serialize all state.
+enum class SettingsOperation { load, save, revalidate };
+struct SettingsRequest {std::uint64_t id{};SettingsOperation operation{};SettingsBlob blob{};};
 class DeviceSettings final {
 public:
     const PreferencesState& value()const noexcept{return value_;}
     SettingsStatus status()const noexcept{return status_;}
+    BaselineCheck baseline_check()const noexcept{return baseline_check_;}
     bool changes_pending()const noexcept{return dirty_;}
+    std::optional<SettingsRequest> request()const noexcept{return request_;}
+    bool current(const SettingsRequest& r)const noexcept{
+        return request_&&request_->id==r.id&&request_->operation==r.operation&&request_->blob==r.blob;
+    }
     bool replace(const PreferencesState& state)noexcept{
         if(!state.valid())return false;
-        if(!(state==value_)){value_=state;dirty_=true;status_=SettingsStatus::dirty;}
+        if(!(state==value_)){value_=state;dirty_=true;status_=SettingsStatus::dirty;request_.reset();}
         return true;
     }
-    // Load only on explicit owner request. Invalid/unavailable storage never
-    // changes live preferences; no auto-format or automatic overwrite.
-    bool load(SettingsPort& port)noexcept{
-        SettingsBlob blob{};const auto result=port.read(blob);
-        if(result!=StorageRead::ok&&result!=StorageRead::recovered){status_=result==StorageRead::invalid?SettingsStatus::invalid:result==StorageRead::missing?SettingsStatus::missing:SettingsStatus::unavailable;return false;}
+    // A completion may publish only for the exact outstanding request. Edits,
+    // media loss and replacement requests cannot be cleared by older work.
+    bool complete(const SettingsRequest& r,StorageRead result,const SettingsBlob& blob)noexcept{
+        if(!current(r)||r.operation==SettingsOperation::revalidate)return false;
+        request_.reset();
+        if(r.operation==SettingsOperation::save){
+            if(result!=StorageRead::ok||blob!=r.blob){status_=SettingsStatus::failed;return false;}
+            dirty_=false;status_=SettingsStatus::saved;return true;
+        }
+        if(result!=StorageRead::ok&&result!=StorageRead::recovered){status_=result==StorageRead::unsupported?SettingsStatus::unsupported:result==StorageRead::invalid?SettingsStatus::invalid:result==StorageRead::missing?SettingsStatus::missing:SettingsStatus::unavailable;return false;}
         PreferencesState state{};if(!decode_settings(blob,state)){status_=SettingsStatus::invalid;return false;}
         value_=state;dirty_=false;status_=result==StorageRead::recovered?SettingsStatus::recovered:SettingsStatus::loaded;return true;
     }
-    // Storage owner loss never changes live user intent.
-    void storage_unavailable()noexcept{status_=SettingsStatus::unavailable;}
-    void request_load()noexcept{status_=SettingsStatus::load_requested;}
-    bool service_load(SettingsPort& port)noexcept{return status_==SettingsStatus::load_requested&&load(port);}
-    void request_save()noexcept{status_=SettingsStatus::save_requested;}
-    // Explicitly serviced outside RX/audio/display loop by storage owner. A
-    // successful readback is consistency evidence, not power-loss proof.
+    bool complete_revalidation(const SettingsRequest& r,BaselineCheck result)noexcept{
+        if(r.operation!=SettingsOperation::revalidate||!current(r))return false;
+        request_.reset();baseline_check_=result;status_=SettingsStatus::baseline_checked;
+        return result==BaselineCheck::matched;
+    }
+    bool request_revalidation()noexcept{return begin(SettingsOperation::revalidate);}
+    // Compatibility synchronous owner path; ordinary runtime uses StorageWorker.
+    bool load(SettingsPort& port)noexcept{return request_load()&&service_load(port);}
+    void storage_unavailable()noexcept{request_.reset();status_=SettingsStatus::unavailable;}
+    bool request_load()noexcept{return begin(SettingsOperation::load);}
+    bool request_save()noexcept{return begin(SettingsOperation::save);}
+    bool service_load(SettingsPort& port)noexcept{
+        if(!request_||request_->operation!=SettingsOperation::load)return false;
+        const auto r=*request_;SettingsBlob blob{};const auto result=port.read(blob);return complete(r,result,blob);
+    }
     bool service_save(SettingsPort& port)noexcept{
-        if(status_!=SettingsStatus::save_requested)return false;
-        const auto blob=encode_settings(value_);SettingsBlob check{};
-        if(!port.write(blob)||port.read(check)!=StorageRead::ok||check!=blob){status_=SettingsStatus::failed;return false;}
-        dirty_=false;status_=SettingsStatus::saved;return true;
+        if(!request_||request_->operation!=SettingsOperation::save)return false;
+        const auto r=*request_;
+        const auto result=port.write_verified(r.blob)?StorageRead::ok:StorageRead::unavailable;
+        return complete(r,result,r.blob);
     }
 private:
-    PreferencesState value_{};SettingsStatus status_{SettingsStatus::unsaved};bool dirty_{};
+    bool begin(SettingsOperation op)noexcept{
+        if(request_||sequence_==UINT64_MAX)return false;
+        request_=SettingsRequest{++sequence_,op,encode_settings(value_)};
+        status_=op==SettingsOperation::save?SettingsStatus::save_requested:op==SettingsOperation::revalidate?SettingsStatus::baseline_requested:SettingsStatus::load_requested;return true;
+    }
+    PreferencesState value_{};SettingsStatus status_{SettingsStatus::unsaved};bool dirty_{};BaselineCheck baseline_check_{BaselineCheck::unavailable};
+    std::uint64_t sequence_{};std::optional<SettingsRequest> request_;
 };
 }

@@ -13,6 +13,7 @@ def fixture(build, config):
     img=bytearray(24); img[0]=0xe9; struct.pack_into('<H',img,12,9)
     (build/'bootloader/bootloader.bin').write_bytes(img)
     (build/'meshable_native_probe.bin').write_bytes(img)
+    (build/'meshable_native_probe.map').write_text('Synthetic map format fixture, NOT linker evidence\n')
     entries=struct.pack('<HBBII16sI',0x50aa,1,2,0x9000,0x6000,b'nvs',0)+struct.pack('<HBBII16sI',0x50aa,0,0,0x10000,0x180000,b'factory',0)
     table=entries+b'\xeb\xeb'+b'\xff'*14+hashlib.md5(entries).digest()+b'\xff'*32
     (build/'partition_table/partition-table.bin').write_bytes(table)

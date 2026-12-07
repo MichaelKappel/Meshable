@@ -115,3 +115,31 @@ Bound group ciphertext and zero padding before publish; validate provider output
 
 ## Invention and recursive engineering
 Use executable miniatures and tests to explore design alternatives; record expected and observed behavior, keep failing seeds and do not loosen established contracts to accommodate an experiment. Consolidate repeated mechanisms where justified by tests. [Invention and recursive engineering](../docs/long-term-memory/research/invention-and-recursive-engineering.md#operating-practice).
+
+Prefer shared explicit ingress type and validated boundary over label-based inference. Validate before publish/queue, preserve default unverified, do not promote old records. [Typed ingress provenance milestone](../docs/long-term-memory/reports/typed-ingress-provenance-proof.md#implemented-contract).
+
+Compile the exact native entry TU against narrowly scoped SDK doubles; use negative configuration compile tests that match intended diagnostics rather than arbitrary failure. Keep host doubles out of target. [Native repeat-build checkpoint](../docs/long-term-memory/reports/native-repeat-build-workflow-proof.md#implemented-contract).
+
+Capture immutable owned request bytes before storage dispatch, recheck live token/revision, publish only matching completion. Discarded settings reload invalidates observed baseline; repeated media loss invalidates both request classes. No mutable UI pointers across task boundary. One coordinator, one executor, exact non-reused dispatch ticket and release/acquire ownership; deferred discard, no concurrent owner calls, join/drain before destruction. [Storage worker and schema compatibility milestone](../docs/long-term-memory/reports/storage-worker-and-schema-proof.md#implemented-contract).
+
+Pack bounded ticket and phase in one unsigned atomic word, compare exact authorization in one CAS; release/acquire state transitions, no cross-task access to mutable Controller or journals. Coordinator must invalidate tokens on discard; after execution starts drain, do not clear owned bytes. [Ticketed storage task handoff](../docs/long-term-memory/reports/storage-task-handoff-proof.md#implemented-contract).
+
+Separate accepted baseline from observed/write-eligible state and tentative read. Stale load must never establish a new anchor; soft invalidation retains old bytes, media discard/release failure/post-dispatch uncertainty forgets them. Recheck matches both complete records and presence. Exact operation/revision/token gates remain. [Exact baseline revalidation](../docs/long-term-memory/reports/storage-baseline-revalidation-proof.md#implemented-contract).
+
+Reuse validated MSW history fields via distinct MSA magic/ordinal and canonical round-trip; no copying contact/draft fields. Bounded validated results after release, checked exact bytes and immutable quota. Do not equate coordinates with global IDs or trust. [Offline archive shelf](../docs/long-term-memory/reports/offline-archive-shelf-proof.md#implemented-contract).
+
+ArchiveBrowser validates entire segment before append, owns bounded rows and byte-indexed result offsets; query validates ASCII/length and scopes exact case-sensitive peer bytes with network/kind. One-shot owner request, no I/O in controller/frame; no unsafe cached fallback on refresh. [Archive browser workflow](../docs/long-term-memory/reports/archive-browser-workflow-proof.md#implemented-contract).
+
+Use capture_closed only on a private closed destination and clear partial data on failure; compatibility snapshot wrapper keeps unchanged output. Route successful screen transitions through saturating navigation revision; no ABA on away/back. Keep entire-catalog exact comparison for writes. [Archive task and streaming capture](../docs/long-term-memory/reports/archive-task-streaming-proof.md#implemented-contract).
+
+Reuse existing history snapshot and ticket, not live controller access from executor. Exact retained old bytes and candidate plus positive absent suffix, no digest substitution, checked read/close/release. Preserve unknown and uncertain results. [Reviewed archive seal and shared task](../docs/long-term-memory/reports/archive-seal-task-proof.md#implemented-contract).
+
+Reuse canonical text codec, checked EVP results, exact owned bytes and ticket, shared retained modeled charge. Reserve strictly increasing public packet IDs before scheduler capture in mounted mode (on successful schedule in volatile mode); no claim of production nonce safety. Only accepted bounded routing with exact request, revision and deadline may match; preserve rejection/no replay. [Direct fixture and shared dispatch](../docs/long-term-memory/reports/direct-fixture-shared-dispatch-proof.md#implemented-contract).
+
+Keep receive/outgoing ID stores distinct by interface and magic; reuse checked append. Validate canonical order before adoption, commit before scheduler capture, preserve exact prior output on failure; no implicit volatile downgrade. [Outgoing fixture ID custody](../docs/long-term-memory/reports/outgoing-fixture-id-custody-proof.md#implemented-contract).
+
+No default success callback; require noexcept checked outcome, consume before invocation, preserve exact output on failure, reject reentry. Only the bound receiver can supply routing to the direct correlation check. No raw Result routing replay API or reason promotion to delivery. [Checked local fixture dispatch and bound ingress](../docs/long-term-memory/reports/checked-fixture-dispatch-and-ingress-proof.md#implemented-contract).
+
+Bind both journal slot paths to exact owner namespace before file access; logical claim and raw reservation are distinct. Never infer physical custody from a CID observation or automatically clean up uncertain hardware. [Native mounted FAT owner candidate](../docs/long-term-memory/reports/native-mounted-fat-owner-proof.md#implemented-contract).
+
+VFS replacements require current positive observation, exclusive create when missing, non-truncating existing open and exact size check. No automatic repair; deny on uncertainty. [Native journal write-window and non-truncating replacement](../docs/long-term-memory/reports/native-journal-write-window-proof.md#implemented-contract).

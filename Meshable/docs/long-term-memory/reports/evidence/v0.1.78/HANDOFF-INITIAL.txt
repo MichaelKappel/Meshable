@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/tmp/mesh78.ltHn/Meshable/tools/verify_handoff.py", line 169, in <module>
+    verify()
+    ~~~~~~^^
+  File "/tmp/mesh78.ltHn/Meshable/tools/verify_handoff.py", line 93, in verify
+    log_count=verify_execution_logs(ROOT)
+  File "/tmp/mesh78.ltHn/Meshable/tools/verify_handoff.py", line 87, in verify_execution_logs
+    require(bool(seen) and seen==actual, 'Incomplete execution log inventory')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/mesh78.ltHn/Meshable/tools/verify_handoff.py", line 14, in require
+    raise ValueError(detail)
+ValueError: Incomplete execution log inventory

@@ -20,6 +20,7 @@ public:
     // reservation even if subsequent evidence or preparation fails.
     virtual bool claim(std::uint64_t generation)noexcept=0;
     virtual OfflineSdEvidence observe()noexcept=0;
+    virtual bool public_fat_window(std::uint64_t,const char*)noexcept{return false;}
     virtual std::uint64_t monotonic_us()noexcept=0;
     // Called only after SDK device removal, host deinit and SPI bus free.
     // Must prove electrical idle/isolation, and release atomically on success.
@@ -68,6 +69,9 @@ public:
         if(state_!=State::ready||generation!=generation_)return false;
         if(!fresh()){recovery_required();return false;}
         return true;
+    }
+    bool public_fat_window(std::uint64_t generation,const char* path)noexcept override {
+        return exclusive(generation)&&platform_->public_fat_window(generation,path)&&exclusive(generation);
     }
     std::uint64_t monotonic_us()noexcept override{return platform_?platform_->monotonic_us():0;}
     bool relinquish(std::uint64_t generation)noexcept override {

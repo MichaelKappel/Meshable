@@ -52,6 +52,32 @@ bool decrypt(const dualmesh::wire::Frame& f,const dualmesh::wire::Envelope& e,
         EVP_DecryptUpdate(ctx.get(),plain.bytes.data(),&length,data,size)==1&&length==size;
 }
 }
+Status encode_direct(std::uint32_t id,std::string_view text,dualmesh::wire::Frame& out) noexcept {
+    using namespace dualmesh;
+    if(!id||text.empty()||text.size()>max_text||!std::all_of(text.begin(),text.end(),[](unsigned char c){return c>=32&&c<=126;}))return Status::unsupported_data;
+    wire::TextData data{};data.length=text.size();std::copy(text.begin(),text.end(),data.bytes.begin());
+    wire::PlainData plain{};if(wire::encode_text_data(data,plain)!=wire::DataStatus::ok||plain.length>wire::mt_data_capacity-pki_overhead)return Status::unsupported_data;
+    Scratch<32> key;if(!fixture_key(key))return Status::authentication_failed;
+    wire::Frame f{};f.network=Network::meshtastic;f.length=wire::mt_header+plain.length+pki_overhead;
+    // This constant extra nonce is intentional PUBLIC fixture material. IDs
+    // must not repeat within a DirectSession; restart is not nonce custody.
+    constexpr std::uint32_t extra=0x01020304;
+    std::array<unsigned char,13> nonce{};
+    auto put=[](auto* p,std::uint32_t v){for(unsigned i=0;i<4;++i)p[i]=static_cast<unsigned char>(v>>(i*8));};
+    put(f.bytes.data(),peer_node);put(f.bytes.data()+4,local_node);put(f.bytes.data()+8,id);f.bytes[12]=0x0b;
+    put(nonce.data(),id);put(nonce.data()+4,extra);put(nonce.data()+8,local_node);
+    auto* ciphertext=f.bytes.data()+wire::mt_header;const auto size=static_cast<int>(plain.length);
+    Cipher ctx(EVP_CIPHER_CTX_new(),EVP_CIPHER_CTX_free);int n=0,final=0;
+    if(!ctx||EVP_EncryptInit_ex(ctx.get(),EVP_aes_256_ccm(),nullptr,nullptr,nullptr)!=1||
+       EVP_CIPHER_CTX_ctrl(ctx.get(),EVP_CTRL_AEAD_SET_IVLEN,static_cast<int>(nonce.size()),nullptr)!=1||
+       EVP_CIPHER_CTX_ctrl(ctx.get(),EVP_CTRL_AEAD_SET_TAG,8,nullptr)!=1||
+       EVP_EncryptInit_ex(ctx.get(),nullptr,nullptr,key.bytes.data(),nonce.data())!=1||
+       EVP_EncryptUpdate(ctx.get(),nullptr,&n,nullptr,size)!=1||
+       EVP_EncryptUpdate(ctx.get(),ciphertext,&n,plain.bytes.data(),size)!=1||n!=size||
+       EVP_EncryptFinal_ex(ctx.get(),ciphertext+n,&final)!=1||final!=0||
+       EVP_CIPHER_CTX_ctrl(ctx.get(),EVP_CTRL_AEAD_GET_TAG,8,ciphertext+size)!=1)return Status::authentication_failed;
+    put(ciphertext+size+8,extra);out=f;return Status::text;
+}
 bool ReplayState::valid() const noexcept {
     if(count>ids.size())return false;
     for(std::size_t i=0;i<ids.size();++i){
@@ -96,7 +122,8 @@ Status Receiver::accept(const dualmesh::wire::Frame& f,Result& out) noexcept {
     if(wire::decode_text_data(plain.bytes.data(),n,text)==wire::DataStatus::ok){
         // Current handheld renderer is ASCII; never truncate or substitute Unicode.
         if(text.length>max_text||!std::all_of(text.bytes.begin(),text.bytes.begin()+text.length,[](auto v){return v>=32&&v<=126;}))return result;
-        if(!candidate.text.sender.assign("PKI-test:55667788")||!candidate.text.text.assign({reinterpret_cast<const char*>(text.bytes.data()),text.length}))return result;
+        candidate.text.origin=dualmesh::IngressOrigin::public_pki_fixture;
+        if(!candidate.text.sender.assign(dualmesh::pki_fixture_label)||!candidate.text.text.assign({reinterpret_cast<const char*>(text.bytes.data()),text.length}))return result;
         result=Status::text;
     }else if(wire::decode_routing_data(plain.bytes.data(),n,candidate.routing)==wire::DataStatus::ok){result=Status::routing;}
     if(result==Status::unsupported_data)return result;

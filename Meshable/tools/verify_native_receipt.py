@@ -1,63 +1,95 @@
-"""Verify native compile receipt consistency against this exact private source.
-This does not authenticate a builder, prove compilation happened, or authorize boot.
+"""Verify native receipt consistency and compare two repeat-build observations.
+Neither verifies builder authenticity, complete dependency custody or physical approval.
 """
 import argparse
 import json
 from pathlib import Path
+import re
 import sys
-from build_native_idf import SDK_COMMIT, SDK_VERSION, check_outputs, digest, inventory
+from build_native_idf import SDK_COMMIT, SDK_VERSION, POLICY, TOOL_NAMES, MAP, check_outputs, digest, inventory
+from native_flash_plan import regular, inspect, FILES
 
 
 def unique_object(pairs):
-    obj = {}
-    for k, v in pairs:
-        if k in obj:
-            raise ValueError('Duplicate JSON field: '+k)
-        obj[k] = v
+    obj={}
+    for k,v in pairs:
+        if k in obj: raise ValueError('Duplicate JSON field: '+k)
+        obj[k]=v
     return obj
 
 
+def hash_string(x):
+    return isinstance(x,str) and re.fullmatch(r'[a-f0-9]{64}',x) is not None
+
+
 def verify_receipt(directory):
-    base = Path(directory).resolve()
-    def regular(rel):
-        p = base/rel
-        if p.is_symlink() or p.resolve() != p or not p.is_file():
-            raise ValueError('Missing or unsafe native evidence: '+rel)
-        return p
-    receipt = regular('native-receipt.json')
-    if receipt.stat().st_size > 2*1024*1024:
-        raise ValueError('Oversized native receipt')
-    obj = json.loads(receipt.read_text(), object_pairs_hook=unique_object)
-    keys = {'schema', 'classification', 'sdk_version', 'sdk_commit', 'sdk_submodules', 'target', 'sources', 'artifacts', 'build_log_sha256'}
-    if not isinstance(obj, dict) or set(obj) != keys or type(obj['schema']) is not int or obj['schema'] != 1:
-        raise ValueError('Unexpected native receipt schema')
-    if (obj['classification'],obj['sdk_version'],obj['sdk_commit'],obj['target']) != ('compile-only; no physical approval', SDK_VERSION, SDK_COMMIT, 'esp32s3'):
+    base=Path(directory).resolve()
+    receipt=regular(base,'native-receipt.json',2*1024*1024)
+    obj=json.loads(receipt.read_text(),object_pairs_hook=unique_object)
+    keys={'schema','classification','sdk_version','sdk_commit','sdk_submodules','sdk_tools_sha256',
+          'target','policy','tools','sources','artifacts','build_log_sha256'}
+    if not isinstance(obj,dict) or set(obj)!=keys or type(obj['schema']) is not int or obj['schema']!=2:
+        raise ValueError('Unexpected native receipt schema; use a matching historical reader for schema 1')
+    if (obj['classification'],obj['sdk_version'],obj['sdk_commit'],obj['target'])!=('compile-only; no physical approval',SDK_VERSION,SDK_COMMIT,'esp32s3'):
         raise ValueError('Native receipt target, SDK or classification mismatch')
-    subs = obj['sdk_submodules']
-    if not isinstance(subs,str) or not subs.strip() or any(not line.startswith(' ') for line in subs.splitlines()):
+    subs=obj['sdk_submodules']
+    if not isinstance(subs,str) or not subs.strip() or any(not re.fullmatch(r' [a-f0-9]{40} .+',line) for line in subs.splitlines()):
         raise ValueError('Missing or inconsistent SDK submodule status')
-    if obj['sources'] != inventory():
-        raise ValueError('Native receipt source inventory mismatch')
-    for rel in ('sdkconfig','build/meshable_native_probe.bin','build/meshable_native_probe.elf','build.log'):
-        regular(rel)
-    if obj['artifacts'] != check_outputs(base/'build',base/'sdkconfig'):
+    if obj['policy']!=POLICY or not hash_string(obj['sdk_tools_sha256']):
+        raise ValueError('Native receipt build policy or SDK tools manifest mismatch')
+    tools=obj['tools']
+    if not isinstance(tools,dict) or set(tools)!=TOOL_NAMES:
+        raise ValueError('Missing selected tool inventory')
+    for name,value in tools.items():
+        if not isinstance(value,dict) or set(value)!={'sha256','version'} or not hash_string(value['sha256']) or not isinstance(value['version'],str) or not 0<len(value['version'])<=16384:
+            raise ValueError('Invalid selected tool evidence: '+name)
+    if tools['idf']['version']!='ESP-IDF v'+SDK_VERSION:
+        raise ValueError('Selected IDF version mismatch')
+    if obj['sources']!=inventory(): raise ValueError('Native receipt source inventory mismatch')
+    # Check every artifact through bounded, nonsymlinked paths before hashing.
+    if (base/'build').resolve()!=base/'build': raise ValueError('Unsafe native build directory')
+    expected=check_outputs(base/'build',base/'sdkconfig')
+    artifacts=obj['artifacts']
+    if not isinstance(artifacts,dict) or any(not isinstance(v,dict) or type(v.get('bytes')) is not int for v in artifacts.values()) or artifacts!=expected:
         raise ValueError('Native artifact hash, size or configuration mismatch')
-    if obj['build_log_sha256'] != digest(base/'build.log'):
+    if obj['build_log_sha256']!=digest(regular(base,'build.log',64*1024*1024)):
         raise ValueError('Native build log hash mismatch')
     return obj
 
 
+def compare_receipts(first,second):
+    a,b=Path(first).resolve(),Path(second).resolve()
+    if a==b or a.is_relative_to(b) or b.is_relative_to(a):
+        raise ValueError('Require two separate, nonnested evidence directories')
+    left,right=verify_receipt(a),verify_receipt(b)
+    fields=('sdk_commit','sdk_version','sdk_submodules','sdk_tools_sha256','policy','tools','target','sources')
+    changed=[k for k in fields if left[k]!=right[k]]
+    if changed: raise ValueError('Repeat-build input mismatch: '+', '.join(changed))
+    required=sorted(set(FILES)|{'sdkconfig'})
+    differs=[k for k in required if left['artifacts'][k]!=right['artifacts'][k]]
+    # Compare interpreted flash layout, not path-dependent raw JSON text.
+    if inspect(a/'build',a/'sdkconfig')!=inspect(b/'build',b/'sdkconfig'):
+        differs.append('flash layout')
+    if differs: raise ValueError('Repeat-build output mismatch: '+', '.join(differs))
+    return {'classification':'matching compile-only observations; no builder authentication or physical approval',
+            'matching_required_artifacts':required,'elf_identical':left['artifacts']['meshable_native_probe.elf']==right['artifacts']['meshable_native_probe.elf'],
+            'map_identical':left['artifacts'][MAP]==right['artifacts'][MAP],
+            'flasher_json_identical':left['artifacts']['flasher_args.json']==right['artifacts']['flasher_args.json'],
+            'receipt_sha256':[digest(a/'native-receipt.json'),digest(b/'native-receipt.json')]}
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('directory', type=Path)
+    parser.add_argument('directory',type=Path)
+    parser.add_argument('--compare',type=Path,help='Compare another separate receipt; not independent-builder proof')
     args=parser.parse_args()
     try:
-        verify_receipt(args.directory)
-        print('Native receipt consistency verified; no builder authentication or physical approval.')
+        if args.compare: print(json.dumps(compare_receipts(args.directory,args.compare),indent=2,sort_keys=True))
+        else:
+            verify_receipt(args.directory)
+            print('Native receipt consistency verified; no builder authentication or physical approval.')
         return 0
-    except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
-        print('Native receipt rejected:',exc,file=sys.stderr)
-        return 1
+    except (OSError,ValueError,TypeError,KeyError,AttributeError) as exc:
+        print('Native receipt rejected:',exc,file=sys.stderr);return 1
 
-if __name__ == '__main__':
-    sys.exit(main())
+if __name__=='__main__':sys.exit(main())

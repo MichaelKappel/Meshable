@@ -65,3 +65,13 @@ class SourceInventoryTests(unittest.TestCase):
             with patch.object(package,'ROOT',root), patch.object(package,'source_files',return_value=[(source,'meshable-os/docs/archive.txt')]), patch.object(package,'web_files',return_value=[(web,'index.html')]):
                 with self.assertRaisesRegex(ValueError,'Nested ZIP'):
                     package.write_github_update(root/'out.zip','0.1.51')
+
+    def test_only_reviewed_native_config_script_allowed(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td); path=root/'firmware/tests'; path.mkdir(parents=True)
+            (path/'check_native_config.cmake').write_text('reviewed host-only test')
+            with patch.object(package,'ROOT',root):
+                self.assertEqual(len(list(package.source_files())),1)
+                (path/'other.cmake').write_text('unreviewed')
+                with self.assertRaisesRegex(ValueError,'Unclassified source file'):
+                    list(package.source_files())

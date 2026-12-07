@@ -20,6 +20,8 @@ public:
     // guarantees no side effect; true retains ownership until clean finish.
     virtual bool claim_prepared(std::uint64_t generation)noexcept=0;
     virtual PreparedSdConditions snapshot()noexcept=0;
+    // Explicitly authorize the public fixture card and sole FAT/VFS namespace.
+    virtual bool public_fat_window(std::uint64_t,const char*)noexcept{return false;}
     // Must atomically recheck generation, edge epoch and electrical isolation
     // and release the external reservation only on success. No auto power cut.
     virtual bool finish_prepared(std::uint64_t generation,std::uint64_t epoch)noexcept=0;
@@ -56,6 +58,9 @@ public:
         const auto after=owner_->snapshot();
         if(present!=IdfSdDetect::Presence::present||!accept(after)){latch_recovery();return {};}
         return {generation_,true,true,true,true,true,true};
+    }
+    bool public_fat_window(std::uint64_t generation,const char* path)noexcept override {
+        return generation==generation_&&observe().valid(generation_)&&owner_->public_fat_window(generation,path)&&observe().valid(generation_);
     }
     std::uint64_t monotonic_us()noexcept override {
         if(state_!=State::held)return UINT64_MAX;

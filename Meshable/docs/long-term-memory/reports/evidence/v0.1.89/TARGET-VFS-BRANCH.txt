@@ -1,0 +1,6 @@
++ g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror -DESP_PLATFORM -I firmware/tests/idf_stub -I firmware/core/include -I firmware/boards/lilygo/tlora-pager-lr1121 firmware/tests/test_idf_mounted_fat.cpp /tmp/mesh89.poWk/target/libdualmesh_core.a -pthread -Wl,--wrap=write -Wl,--wrap=fsync -o /tmp/mesh89.poWk/target/test_idf_mounted_fat_target_branch
++ /tmp/mesh89.poWk/target/test_idf_mounted_fat_target_branch
+31 prepared FAT owner scenarios: two successful direct/MBR workflows, 29 denied/fault cases; SDK doubles and independent POSIX journal/task path
++ g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror -DESP_PLATFORM -I firmware/core/include -I firmware/boards/lilygo/tlora-pager-lr1121 firmware/tests/test_vfs_faults.cpp /tmp/mesh89.poWk/target/libdualmesh_core.a -Wl,--wrap=read -Wl,--wrap=write -Wl,--wrap=fsync -Wl,--wrap=close -o /tmp/mesh89.poWk/target/test_vfs_faults_target_branch
++ /tmp/mesh89.poWk/target/test_vfs_faults_target_branch
+18 fault scenarios passed: actual host calls, injected reported faults, sibling inhibition and old slots preserved

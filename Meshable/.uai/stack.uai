@@ -76,3 +76,15 @@ Linux simulator uses existing OpenSSL Crypto for unkeyed record digest and legac
 Existing host OpenSSL 3 Crypto only; no new native dependency. Public fixture uses fixed scrypt and AES-GCM; provider provenance mismatch remains. Optional Python cryptography API oracle, not independent underlying crypto. [Public fixture vault milestone](../docs/long-term-memory/reports/public-fixture-vault-workflow-proof.md#implemented-contract).
 
 Existing OpenSSL 3 host-only provider additionally used for MeshCore public group AES-128-ECB/HMAC-SHA256; no new dependency or target linkage. Provider provenance unresolved. [MeshCore group and local scheduler milestone](../docs/long-term-memory/reports/mc-group-scheduler-proof.md#implemented-contract).
+
+SDK source pin unchanged; receipt schema 2 selected tool observation and fixed reproducibility settings; actual SDK unavailable. Host provider mismatch also fails installed package checksum inventory. [Native repeat-build checkpoint](../docs/long-term-memory/reports/native-repeat-build-workflow-proof.md#implemented-contract).
+
+Existing host-only OpenSSL EVP legacy CCM additionally encodes public outgoing direct fixtures. No imported library or target linkage. Provider discrepancy remains; Python cryptography local oracle not independent primitive proof. [Direct fixture and shared dispatch](../docs/long-term-memory/reports/direct-fixture-shared-dispatch-proof.md#implemented-contract).
+
+Existing host-only EVP SHA-256 prefix digest reused in two distinct public domains; no dependency or target linkage changes. Provider discrepancy still blocks production. [Outgoing fixture ID custody](../docs/long-term-memory/reports/outgoing-fixture-id-custody-proof.md#implemented-contract).
+
+Host scheduler/receiver integration reuses existing public OpenSSL APIs and same formats; no new dependency or target linkage. Provider remains unapproved. [Checked local fixture dispatch and bound ingress](../docs/long-term-memory/reports/checked-fixture-dispatch-and-ingress-proof.md#implemented-contract).
+
+Native candidate adds FatFs component, single-volume heap LFN length 64 config and exact native build/entry guards. Pinned source API inspected; no genuine SDK build. [Native mounted FAT owner candidate](../docs/long-term-memory/reports/native-mounted-fat-owner-proof.md#implemented-contract).
+
+Pinned VFS open modes and fstat behavior reviewed; actual SDK not compiled. [Native journal write-window and non-truncating replacement](../docs/long-term-memory/reports/native-journal-write-window-proof.md#implemented-contract).

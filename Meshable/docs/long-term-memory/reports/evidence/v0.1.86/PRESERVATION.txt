@@ -1,0 +1,44 @@
+Protected original paths byte-identical: 1224
+Missing incoming files: 0
+Changed incoming files: 41
+Meshable/.uai/agent-instructions.uai
+Meshable/.uai/agent-pickup.uai
+Meshable/.uai/architecture.uai
+Meshable/.uai/coding-standards.uai
+Meshable/.uai/constraints.uai
+Meshable/.uai/context.uai
+Meshable/.uai/decisions.uai
+Meshable/.uai/identity.uai
+Meshable/.uai/long-term-memory.uai
+Meshable/.uai/next-actions.uai
+Meshable/.uai/next-recursive-prompt.uai
+Meshable/.uai/open-questions.uai
+Meshable/.uai/operations.uai
+Meshable/.uai/progress.uai
+Meshable/.uai/receiver-brief.uai
+Meshable/.uai/report-synthesis.uai
+Meshable/.uai/risk-register.uai
+Meshable/.uai/stack.uai
+Meshable/.uai/startup-packet.uai
+Meshable/.uai/test-plan.uai
+Meshable/.uai/world-context.uai
+Meshable/CMakeLists.txt
+Meshable/HANDOFF-PROMPT.md
+Meshable/README.md
+Meshable/docs/long-term-memory/architecture/radio-lifecycle.md
+Meshable/docs/long-term-memory/architecture/sd-workspace.md
+Meshable/docs/long-term-memory/index.md
+Meshable/docs/long-term-memory/reports/evidence/README.md
+Meshable/firmware/boards/lilygo/tlora-pager-lr1121/bringup/bringup.ino
+Meshable/firmware/tests/test_bringup.cpp
+Meshable/simulator/direct_fixture_session.hpp
+Meshable/simulator/mounted_state.hpp
+Meshable/simulator/mt_pki_fixture.hpp
+Meshable/simulator/pager.cpp
+Meshable/simulator/pki_replay_file.hpp
+Meshable/tools/backup_state.py
+Meshable/tools/check_project.py
+Meshable/tools/compile_probe.py
+Meshable/tools/package.py
+Meshable/tools/test_backup_state.py
+Meshable/tools/test_compile_probe.py

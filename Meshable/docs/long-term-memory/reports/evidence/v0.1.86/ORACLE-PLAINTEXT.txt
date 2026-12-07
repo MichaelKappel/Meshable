@@ -1,0 +1,1 @@
+Independent protobuf runtime 6.33.6: 140 generated fixture cases passed; exact text fixture 0801120548656c6c6f3d04030201488001; local descriptor, not upstream firmware capture.

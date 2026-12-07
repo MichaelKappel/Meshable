@@ -4,7 +4,7 @@ namespace meshable::pager_storage {
 // Read-only candidate discovery. Never converts a result into format consent.
 // One raw-reader owner, current exclusive lease, 512-byte logical sectors.
 enum class LayoutResult { unknown, unavailable, other_layout, exfat_candidate, fat32_candidate };
-struct LayoutInspection { LayoutResult result{LayoutResult::unknown}; VolumeExtent extent{}; };
+struct LayoutInspection { LayoutResult result{LayoutResult::unknown}; VolumeExtent extent{}; std::uint64_t fat32_volume_sectors{}; };
 inline LayoutInspection inspect_card_layout(SectorReader& reader, MediaAccess& owner,
                                             std::uint64_t lease, std::uint64_t capacity) noexcept {
     using exfat_detail::le;
@@ -26,7 +26,7 @@ inline LayoutInspection inspect_card_layout(SectorReader& reader, MediaAccess& o
     auto verify_fat32=[&](VolumeExtent extent,const Sector512& boot) noexcept -> LayoutInspection {
         const auto r=inspect_fat32(reader,owner,lease,extent,boot);
         if(r==Fat32Result::unavailable)return {LayoutResult::unavailable,{}};
-        if(r==Fat32Result::boot_geometry_candidate)return {LayoutResult::fat32_candidate,extent};
+        if(r==Fat32Result::boot_geometry_candidate)return {LayoutResult::fat32_candidate,extent,le(boot,32,4)};
         return {};
     };
     if(fat32_detail::volume_hint(first))return verify_fat32({0,capacity,capacity},first);

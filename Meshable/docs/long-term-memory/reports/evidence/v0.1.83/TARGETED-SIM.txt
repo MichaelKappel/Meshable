@@ -1,0 +1,100 @@
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator
+Pager simulator end-to-end scenario passed (synthetic data only).
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator
+Screen-off/Energy Saver end-to-end scenario passed (synthetic data only).
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator
+Countdown, screen-off RX, separate tone and acknowledgment passed (synthetic only).
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator
+TX deferral, uncertainty, release lock, continued RX and explicit recovery passed (synthetic only).
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator
+Queued outbox browse, review/cancel and no-transmit scenario passed (synthetic only).
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator
+Cross-network inbox browsing, filter and reply-to-draft scenario passed (synthetic data only).
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator
+Sender scope and read-only loaded archive filtering scenarios passed.
+Mounted state ownership: second process and backup denied while live; stopped-owner backup passed.
+Mounted state pathname replacement: live RX, unsaved RAM, unavailable UI and no redirected writes passed.
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-state-xmps4zcz
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-state-xmps4zcz
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-state-xmps4zcz
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-state-xmps4zcz
+SD-surrogate separate-process save/restore and recovery passed.
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-storage-worker-1s5omueb
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-storage-worker-1s5omueb
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-storage-worker-1s5omueb
+Storage worker interleaving/restart and unsupported intact schema guards passed.
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-7vvisfc_
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-7vvisfc_
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-7vvisfc_
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-7vvisfc_
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-7vvisfc_
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-7vvisfc_
+Storage task handoff, media exclusion, screen-off service and restart passed.
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-mz0g7fuc
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-mz0g7fuc
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-mz0g7fuc
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-mz0g7fuc
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-mz0g7fuc
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-mz0g7fuc
+Exact baseline recheck, stale load/recheck rejection, threaded and menu paths, explicit save/restart passed.
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-recheck-conflict-efuidsy8/state
+Real-file changed same-generation tentative reload refused without overwriting either RAM or disk.
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-workspace-hyix2x2_
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-workspace-hyix2x2_
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-workspace-hyix2x2_
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-workspace-hyix2x2_
+Workspace separate-process persistence, no replay, and recovery passed.
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-restored-c5zqx_av
+Offline backup and restore followed by application recovery passed.
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator
+SD initialization offer and explicit confirmation scenario passed (no media changes).
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator
+Native workspace navigation and native initialization review scenarios passed.
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-contact-58ebb58e
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-contact-58ebb58e
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-contact-58ebb58e
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-contact-58ebb58e
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-contact-58ebb58e
+Standalone contact create/rename, explicit persistence and no-transmit scenarios passed.
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-workspace-lifecycle-lo2c6u05
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-workspace-lifecycle-lo2c6u05
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-workspace-lifecycle-lo2c6u05
+Workspace lifecycle removal, draft replacement and restart/no-replay scenarios passed.
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator
+Network transition review, control center, mute and editor preservation scenario passed.
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator
+Public PKI fixture ingress, screen-off runtime, archive, alert, replay, and switch discard passed; no TX.
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-replay-c26o7i8e/state
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-replay-c26o7i8e/state
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-replay-c26o7i8e/state
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-replay-c26o7i8e/restored
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-replay-c26o7i8e/state
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-replay-c26o7i8e/state
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-replay-c26o7i8e/state
+Persistent public fixture ledger: explicit setup, restart, backup/restore, and torn-state rejection passed.
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-vault-vxmhok6q/state
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-vault-vxmhok6q/state
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-vault-vxmhok6q/state
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-vault-vxmhok6q/restored
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-vault-vxmhok6q/state
+Public encrypted vault: explicit setup, staged edits, restart, lock, network/sleep gating, backup/restore and torn record rejection passed.
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator
+Public MeshCore group: active-network receive, replay, screen-off timed local loopback, archive, expiry and transition cancellation passed; no RF.
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-origin-3hcoy2fk
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-origin-3hcoy2fk
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-origin-3hcoy2fk
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-origin-restored-s05tpjq7
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-origin-3hcoy2fk
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-origin-3hcoy2fk
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-origin-3hcoy2fk
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-shelf-restored-lk5mlmzb
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-origin-3hcoy2fk
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-origin-3hcoy2fk
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-origin-3hcoy2fk
++ /tmp/mesh83.9lx8/target/meshable_pager_simulator --state-dir /tmp/meshable-origin-3hcoy2fk
+Typed dual-protocol provenance: v1/v2 persistence, restart, exact backup and no-reply/no-replay passed.
+Offline immutable archive shelf: verified history-only seal, separate reviewed clear, paged search, restart/backup and torn rejection passed.
+Archive snapshot: capability menu, exact scope/filter, read-only navigation, sleep/network/media closure and corrupt capture rejection passed.
+Archive task: shared ticketed capture, held/automatic modes, away/back and sleep discard, media exclusion and exit drain passed.

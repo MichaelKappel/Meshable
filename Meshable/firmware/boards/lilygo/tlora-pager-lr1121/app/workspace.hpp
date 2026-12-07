@@ -4,12 +4,32 @@ namespace meshable::pager_app {
 // User-selected archive of decoded messages, not a delivery ledger. No credentials.
 // Bounded append-only history until explicit export/clear (not automatic eviction).
 constexpr std::size_t history_capacity=16, contact_capacity=8, label_capacity=32;
-enum class HistoryKind : std::uint8_t { received=1, queued=2 };
+// MSW v1 contains only received/queued. MSW v2 adds explicitly typed public
+// diagnostic receive kinds without changing record size or field positions.
+enum class HistoryKind : std::uint8_t { received=1, queued=2, public_pki=3, public_group=4 };
+inline constexpr HistoryKind history_kind(dualmesh::IngressOrigin origin) noexcept {
+    switch(origin){
+        case dualmesh::IngressOrigin::unverified:return HistoryKind::received;
+        case dualmesh::IngressOrigin::public_pki_fixture:return HistoryKind::public_pki;
+        case dualmesh::IngressOrigin::public_group_fixture:return HistoryKind::public_group;
+    }
+    return static_cast<HistoryKind>(0);
+}
+inline constexpr dualmesh::IngressOrigin history_origin(HistoryKind kind) noexcept {
+    return kind==HistoryKind::public_pki?dualmesh::IngressOrigin::public_pki_fixture:
+        kind==HistoryKind::public_group?dualmesh::IngressOrigin::public_group_fixture:dualmesh::IngressOrigin::unverified;
+}
+inline constexpr bool fixture_history(HistoryKind kind) noexcept {return kind==HistoryKind::public_pki||kind==HistoryKind::public_group;}
+inline constexpr bool valid_history_kind(HistoryKind kind) noexcept {return kind==HistoryKind::received||kind==HistoryKind::queued||fixture_history(kind);}
+inline constexpr bool valid_history_origin(HistoryKind kind,dualmesh::Network n,std::string_view peer) noexcept {
+    // Old v1 records with reserved labels are preserved as untyped, never
+    // promoted to fixture provenance or reply destinations.
+    return valid_history_kind(kind)&&dualmesh::valid_network(n)&&(!fixture_history(kind)||dualmesh::valid_ingress_origin(n,peer,history_origin(kind)));
+}
 struct HistoryEntry { HistoryKind kind{}; dualmesh::Network network{}; dualmesh::FixedText<dualmesh::max_address> peer; dualmesh::FixedText<dualmesh::max_text> body; };
 struct Contact {dualmesh::Network network{};dualmesh::FixedText<dualmesh::max_address> peer;dualmesh::FixedText<label_capacity> label;};
 struct SavedDraft {dualmesh::Network network{};dualmesh::FixedText<dualmesh::max_address> peer;dualmesh::FixedText<dualmesh::max_text> body;};
 inline bool workspace_printable(std::string_view v)noexcept{for(unsigned char c:v)if(c<32||c>126)return false;return true;}
-inline bool valid_history_kind(HistoryKind kind)noexcept{return kind==HistoryKind::received||kind==HistoryKind::queued;}
 class Workspace final {
 public:
     Workspace()=default;
@@ -40,7 +60,7 @@ public:
     // Separate decode path; no recorder enable or loss-counter side effect.
     bool append_history(HistoryKind kind,dualmesh::Network n,std::string_view peer,std::string_view body)noexcept{
         HistoryEntry entry{};entry.kind=kind;entry.network=n;
-        if(history_count_==history_capacity||!valid_history_kind(kind)||!dualmesh::valid_network(n)||!entry.peer.assign(peer)||!entry.body.assign(body))return false;
+        if(history_count_==history_capacity||!valid_history_origin(kind,n,peer)||!entry.peer.assign(peer)||!entry.body.assign(body))return false;
         history_[history_count_++]=entry;changed();return true;
     }
     bool put_contact(dualmesh::Network n,std::string_view peer,std::string_view label)noexcept{

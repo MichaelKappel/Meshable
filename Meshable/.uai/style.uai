@@ -103,3 +103,21 @@ PKI fixture ledger status distinguishes volatile, uninitialized, ready and block
 Explicit public fixture vault status: locked/unlocked/blocked, generation and staged public profile selectors only while unlocked; dirty lock requires discard, forced lock gives notice. Never label production trust. [Public fixture vault milestone](../docs/long-term-memory/reports/public-fixture-vault-workflow-proof.md#implemented-contract).
 
 Fixed public group channel label with unverified sender; claimed name remains inside message content. No trust badge or native reply address promise. [MeshCore group and local scheduler milestone](../docs/long-term-memory/reports/mc-group-scheduler-proof.md#implemented-contract).
+
+Distinguish typed public PKI and public group from ordinary RX and legacy fixture labels; scope by network+peer+origin; no reply or trust badge for diagnostics, ordinary blank reply unchanged. [Typed ingress provenance milestone](../docs/long-term-memory/reports/typed-ingress-provenance-proof.md#implemented-contract).
+
+Storage status must distinguish unsupported schema from corrupt and unavailable, dirty RAM from snapshot saved, and canceled/uncertain completion from known no-op. Never imply disk undo. [Storage worker and schema compatibility milestone](../docs/long-term-memory/reports/storage-worker-and-schema-proof.md#implemented-contract).
+
+Show task ownership and pending join distinctly from verified save; do not say canceled execution was undone. Dirty RAM and last committed snapshot are separate. [Ticketed storage task handoff](../docs/long-term-memory/reports/storage-task-handoff-proof.md#implemented-contract).
+
+Present recheck as read-only keep-RAM, not Reload or Save. Distinguish matched/changed/unknown/invalid/unsupported/unavailable/stale and dirty RAM; no success wording implying data saved. [Exact baseline revalidation](../docs/long-term-memory/reports/storage-baseline-revalidation-proof.md#implemented-contract).
+
+Host CLI shelf shows fixed coordinate, counts, provenance and queued-not-delivered. Search is read-only, no reply/resend; separate reviewed live-history clear and explicit save. Physical handheld disk search UI not implemented. [Offline archive shelf](../docs/long-term-memory/reports/offline-archive-shelf-proof.md#implemented-contract).
+
+Capability-bound archive view uses distinct frozen public-test label, coordinate and typed/queued status, query/count, exact scope and no reply/delete. Unbound native menu unchanged. Workspace status/dirty summary preserved with eight items. [Archive browser workflow](../docs/long-term-memory/reports/archive-browser-workflow-proof.md#implemented-contract).
+
+Workspace shows Disk shelf capture pending; navigate to cancel while request current; view only after verified result. Distinguish stale discard from invalid/unavailable; do not imply aborting actual I/O. [Archive task and streaming capture](../docs/long-term-memory/reports/archive-task-streaming-proof.md#implemented-contract).
+
+Workspace shelf row: Select browse; Confirm review export. Cancel default, show history count, plaintext/public limitation, fixed quota and no undo after dispatch. Pending and last result distinguish old request; no automatic clear. [Reviewed archive seal and shared task](../docs/long-term-memory/reports/archive-seal-task-proof.md#implemented-contract).
+
+Diagnostic status must distinguish scheduled, awaiting fixture routing, matched fixture routing (not delivery), canceled/expired/rejected; raw reason is meaningful only for a matched fixture. Do not change normal outbox to delivered or create history/alert from routing. [Direct fixture and shared dispatch](../docs/long-term-memory/reports/direct-fixture-shared-dispatch-proof.md#implemented-contract).

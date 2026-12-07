@@ -5,6 +5,8 @@ namespace meshable::simulator::pki {
 constexpr std::uint32_t local_node=0x11223344, peer_node=0x55667788;
 constexpr std::size_t replay_capacity=64, pki_overhead=12;
 enum class Status { text, routing, bad_frame, wrong_peer, authentication_failed, unsupported_data, replay, exhausted, storage_blocked };
+// Public deterministic outgoing fixture only; never a production nonce/key API.
+Status encode_direct(std::uint32_t packet_id,std::string_view text,dualmesh::wire::Frame&) noexcept;
 struct Result {
     dualmesh::DecodedMessage text{};
     dualmesh::wire::RoutingData routing{};
@@ -16,10 +18,24 @@ struct ReplayState {
     bool valid() const noexcept;
     bool operator==(const ReplayState& other) const noexcept {return count==other.count&&ids==other.ids;}
 };
+inline bool increasing_ids(const ReplayState& state) noexcept {
+    if(!state.valid())return false;
+    for(std::size_t i=1;i<state.count;++i)if(state.ids[i]<=state.ids[i-1])return false;
+    return true;
+}
 enum class StoreState { missing, ready, blocked };
 class ReplayStore {
 public:
     virtual ~ReplayStore()=default;
+    virtual StoreState load(ReplayState&) noexcept=0;
+    virtual bool initialize() noexcept=0;
+    virtual bool append(const ReplayState&,std::uint32_t) noexcept=0;
+};
+// Deliberately a different interface: RX IDs are unordered and belong to the
+// public peer; outbound IDs are strictly increasing and belong to local fixtures.
+class OutgoingIdStore {
+public:
+    virtual ~OutgoingIdStore()=default;
     virtual StoreState load(ReplayState&) noexcept=0;
     virtual bool initialize() noexcept=0;
     virtual bool append(const ReplayState&,std::uint32_t) noexcept=0;

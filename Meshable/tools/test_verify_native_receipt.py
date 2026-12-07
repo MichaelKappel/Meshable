@@ -3,14 +3,14 @@ import struct
 import tempfile
 import unittest
 from pathlib import Path
-from build_native_idf import SDK_COMMIT, SDK_VERSION, check_outputs, digest, inventory
+from build_native_idf import SDK_COMMIT, SDK_VERSION, POLICY, TOOL_NAMES, check_outputs, digest, inventory
 from verify_native_receipt import verify_receipt
 
 class NativeReceiptTests(unittest.TestCase):
     def test_consistency_only_fixture_and_tampering(self):
         with tempfile.TemporaryDirectory() as td:
             base=Path(td);build=base/'build';build.mkdir();config=base/'sdkconfig'
-            config.write_text('CONFIG_IDF_TARGET="esp32s3"\nCONFIG_SPIRAM_MODE_QUAD=y\nCONFIG_ESPTOOLPY_FLASHSIZE_16MB=y\nCONFIG_APP_REPRODUCIBLE_BUILD=y\n')
+            config.write_text('CONFIG_IDF_TARGET="esp32s3"\nCONFIG_SPIRAM=y\nCONFIG_SPIRAM_MODE_QUAD=y\nCONFIG_ESPTOOLPY_FLASHSIZE_16MB=y\nCONFIG_APP_REPRODUCIBLE_BUILD=y\nCONFIG_FATFS_LFN_HEAP=y\nCONFIG_FATFS_MAX_LFN=64\nCONFIG_FATFS_VOLUME_COUNT=1\n')
             app=bytearray(24);app[0]=0xe9;struct.pack_into('<H',app,12,9)
             binfile=build/'meshable_native_probe.bin';binfile.write_bytes(app)
             elf=bytearray(52);elf[:6]=b'\x7fELF\x01\x01';struct.pack_into('<H',elf,18,94)
@@ -18,7 +18,7 @@ class NativeReceiptTests(unittest.TestCase):
             from test_native_flash_plan import fixture
             fixture(build,config)
             log=base/'build.log';log.write_text('Synthetic format fixture, NOT compiler output\n')
-            obj={'schema':1,'classification':'compile-only; no physical approval','sdk_version':SDK_VERSION,'sdk_commit':SDK_COMMIT,'sdk_submodules':' '+'0'*40+' synthetic','target':'esp32s3','sources':inventory(),'artifacts':check_outputs(build,config),'build_log_sha256':digest(log)}
+            obj={'schema':2,'classification':'compile-only; no physical approval','sdk_version':SDK_VERSION,'sdk_commit':SDK_COMMIT,'sdk_submodules':' '+'0'*40+' synthetic','target':'esp32s3','policy':POLICY,'sdk_tools_sha256':'a'*64,'tools':{n:{'sha256':'b'*64,'version':'ESP-IDF v'+SDK_VERSION if n=='idf' else 'synthetic tool'} for n in TOOL_NAMES},'sources':inventory(),'artifacts':check_outputs(build,config),'build_log_sha256':digest(log)}
             r=base/'native-receipt.json';r.write_text(json.dumps(obj));self.assertEqual(verify_receipt(base),obj)
             for key,value in [('sources',{}),('target','esp32'),('sdk_submodules',''),('artifacts',{}),('schema',True)]:
                 r.write_text(json.dumps(dict(obj,**{key:value})))

@@ -53,7 +53,7 @@ public:
         dualmesh::Network source{}; dualmesh::DecodedMessage decoded{};
         result.protocol=messages_.service_active(source,decoded);
         if(result.protocol==dualmesh::ServiceState::received){
-            const auto rx=receive(source,decoded.sender.view(),decoded.text.view());
+            const auto rx=receive(source,decoded.sender.view(),decoded.text.view(),decoded.origin);
             result.receive_error=rx.error;result.receive_archive=rx.archive;result.receive_alert_accepted=rx.alert_accepted;result.receive_alert_suppressed=rx.alert_suppressed;
         }
         if(result.protocol!=dualmesh::ServiceState::fault) {
@@ -78,12 +78,12 @@ public:
         return result;
     }
     // Already-decoded input only; caller owns protocol authenticity and RX routing.
-    ReceiveResult receive(dualmesh::Network network, std::string_view sender, std::string_view text) noexcept {
-        const auto error = inbox_.receive(network,sender,text);
+    ReceiveResult receive(dualmesh::Network network, std::string_view sender, std::string_view text, dualmesh::IngressOrigin origin=dualmesh::IngressOrigin::unverified) noexcept {
+        const auto error = inbox_.receive(network,sender,text,origin);
         // Invalid decoded input must never enter archive or audio. Capacity
         // failures must not suppress independent opt-in archive and alerts.
         if (error != dualmesh::Error::none && error != dualmesh::Error::full && error != dualmesh::Error::exhausted) return {error,false};
-        const auto archive=shell_.archive_received(network,sender,text);
+        const auto archive=shell_.archive_received(network,sender,text,origin);
         const bool muted = !controls_.energy().message_sound;
         alert_.set_muted(muted);
         if(muted){if(suppressed_!=UINT32_MAX)++suppressed_;return {error,false,archive,true};}

@@ -1,0 +1,14 @@
+GCC version:
+g++ (Debian 14.2.0-19) 14.2.0
+Probe source:
+#include "archive_shelf.hpp"
+#include <iostream>
+using namespace meshable::simulator::archive;
+using namespace meshable::pager_app;
+__attribute__((noinline)) Status snapshot_probe(Shelf& shelf,ArchiveBrowser& b){return shelf.snapshot(b);}
+#ifdef NEW_CAPTURE
+__attribute__((noinline)) ArchiveRead direct_probe(Shelf& shelf,ArchiveBrowser& b){return shelf.capture_closed(b);}
+#endif
+int main(){std::cout<<"ArchiveBrowser="<<sizeof(ArchiveBrowser)<<" WorkspaceRecord="<<sizeof(WorkspaceRecord)<<" Workspace="<<sizeof(Workspace)<<" RecordArray="<<sizeof(std::array<WorkspaceRecord,capacity>)<<'\n';}
+Flags: -std=c++17 -O2 -fstack-usage; prior v0.1.82 source headers, current v0.1.83 headers with -DNEW_CAPTURE
+Compared prior source headers to verified incoming ZIP: 61 matching simulator/core/board files.

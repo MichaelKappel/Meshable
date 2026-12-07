@@ -182,3 +182,31 @@ Persistent public fixture mode requires a positively absent explicit offline cre
 No real secrets or identity keys; public fixture phrase means no adversarial confidentiality or authenticity. No implicit initialization, repair, reset, fallback, replay, format or RF. Both present slots must verify. Forced lock discards public staged edits with notice. [Public fixture vault milestone](../docs/long-term-memory/reports/public-fixture-vault-workflow-proof.md#implemented-contract).
 
 Group names are unverified content; never treat the public fixture key, two-byte MAC or claimed sender as authentication. Exact-payload replay set is volatile. Local schedule has no RF authority, expires and cannot bypass lifecycle revision/epoch/clock checks. No automatic retry or real region policy. [MeshCore group and local scheduler milestone](../docs/long-term-memory/reports/mc-group-scheduler-proof.md#implemented-contract).
+
+Public fixtures are diagnostic, not production identity. Exact typed network/label required; legacy reserved names remain unverified and nonreplyable. CRC is not authentication; old readers may recover stale v1. [Typed ingress provenance milestone](../docs/long-term-memory/reports/typed-ingress-provenance-proof.md#implemented-contract).
+
+Native source rejects wrong SDK/target, missing QUAD/OCT configuration conflict, flash-size or reproducibility mismatch. Two-build matching is not physical approval, authenticated builder evidence or independent host attestation. [Native repeat-build checkpoint](../docs/long-term-memory/reports/native-repeat-build-workflow-proof.md#implemented-contract).
+
+Intact current-size unknown schema with recognizable magic, generation and outer CRC is unsupported, not corrupt/absent; no salvage publication or write. Unknown-size or corrupt records not guaranteed classifiable. Old readers still unsafe to downgrade. No auto format, repair or retry. [Storage worker and schema compatibility milestone](../docs/long-term-memory/reports/storage-worker-and-schema-proof.md#implemented-contract).
+
+Task handoff is not I/O cancellation or new authority. Only exact ticket may claim an authorized slot; no real FAT ownership, hardware deadline or automatic recovery. Unknown schema guard preserved. [Ticketed storage task handoff](../docs/long-term-memory/reports/storage-task-handoff-proof.md#implemented-contract).
+
+Revalidation only compares a previously accepted clean exact pair under the same continuous owner and checked release. Changed/unsupported/invalid/uncertain records block. No stale candidate adoption, implicit writes, physical reattach, repair, anti-rollback or clearance of uncertainty. [Exact baseline revalidation](../docs/long-term-memory/reports/storage-baseline-revalidation-proof.md#implemented-contract).
+
+Archive shelf is explicitly plaintext synthetic diagnostic data only, no real user messages/credentials. Fixed quota, no auto purge/clear/format/replay, no arbitrary paths, no secure erase or rollback guarantee. Offline awake idle owner only, no target latency claim. [Offline archive shelf](../docs/long-term-memory/reports/offline-archive-shelf-proof.md#implemented-contract).
+
+Browse only explicit awake offline idle mounted host owner. No real private data, reply, delete, live import, replay or new trust. Capture all canonical records and checked release; frozen snapshot not live consistency. Close on observed media loss, sleep, input fault, navigation or network change. [Archive browser workflow](../docs/long-term-memory/reports/archive-browser-workflow-proof.md#implemented-contract).
+
+Only the executor may touch the unpublished archive model during acquisition/execution; all other media clients excluded until drain, then poll before publication. Stale navigation/sleep/network/media cancels result, not actual read. Plaintext synthetic only; no reply/delete/import/replay. [Archive task and streaming capture](../docs/long-term-memory/reports/archive-task-streaming-proof.md#implemented-contract).
+
+Seal starts only awake/offline/current review or explicit phrase; later network or sleep cannot undo an acquired task. Checked result describes captured copy only, never workspace saved/clear. Native bus contention unproved; plaintext synthetic only. No other media clients until drain. [Reviewed archive seal and shared task](../docs/long-term-memory/reports/archive-seal-task-proof.md#implemented-contract).
+
+Both public fixture networks share one explicitly fictitious policy/resource ledger, not a real regional rule or protocol identity mapping. Public deterministic outgoing nonce/key fixture only; do not use real text, keys or recipients. No RF/automatic ACK/retry/relay or delivery claim. Correlation session only; inbound persistence retains prior replay limits. [Direct fixture and shared dispatch](../docs/long-term-memory/reports/direct-fixture-shared-dispatch-proof.md#implemented-contract).
+
+Public test ID reservation in mounted mode is explicit, no volatile fallback. No reuse within the intact accepted ledger; valid-prefix rollback, deletion, other directories and prior volatile mode remain outside the guarantee. [Outgoing fixture ID custody](../docs/long-term-memory/reports/outgoing-fixture-id-custody-proof.md#implemented-contract).
+
+A modeled admission alone is not sink acceptance, TX or delivery. All fixture callbacks are trusted synchronous local diagnostics. Preserve no physical gate claim, no retry, no refund after local refusal, no rearm after uncertainty. Actual native radio owner and measured policy remain absent. [Checked local fixture dispatch and bound ingress](../docs/long-term-memory/reports/checked-fixture-dispatch-and-ingress-proof.md#implemented-contract).
+
+Public-fixture offline FAT candidate only, no formatting/trim/remount, no actual private state, no new physical action authority. No write outside validated BPB extent. [Native mounted FAT owner candidate](../docs/long-term-memory/reports/native-mounted-fat-owner-proof.md#implemented-contract).
+
+No native sector writes during mount, scan, readback, revalidation or close; explicit one-shot replacement only, still public offline fixture authority. [Native journal write-window and non-truncating replacement](../docs/long-term-memory/reports/native-journal-write-window-proof.md#implemented-contract).

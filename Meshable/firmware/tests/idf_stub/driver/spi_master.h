@@ -3,20 +3,21 @@
 #include <cstddef>
 #include <cstdint>
 using esp_err_t=int;
-inline constexpr esp_err_t ESP_OK=0,ESP_ERR_TIMEOUT=1,ESP_ERR_INVALID_STATE=2;
+inline constexpr esp_err_t ESP_OK=0,ESP_ERR_TIMEOUT=1,ESP_ERR_INVALID_STATE=2,ESP_ERR_NOT_FOUND=3;
 struct spi_transaction_t { std::size_t length{},rxlength{};const void* tx_buffer{};void* rx_buffer{}; };
 struct FakeSpiDevice {
     spi_transaction_t* pending{};bool ready{},wrong_descriptor{};
     esp_err_t queue_error{ESP_OK},result_error{ESP_OK};unsigned queues{},polls{};
 };
 using spi_device_handle_t=FakeSpiDevice*;
+namespace sdk_spi_stub { inline unsigned queue_calls{},result_calls{}; }
 inline esp_err_t spi_device_queue_trans(spi_device_handle_t d,spi_transaction_t* t,unsigned wait){
-    ++d->queues;if(wait||d->pending)return ESP_ERR_INVALID_STATE;
+    ++sdk_spi_stub::queue_calls; ++d->queues;if(wait||d->pending)return ESP_ERR_INVALID_STATE;
     if(d->queue_error!=ESP_OK)return d->queue_error;
     d->pending=t;return ESP_OK;
 }
 inline esp_err_t spi_device_get_trans_result(spi_device_handle_t d,spi_transaction_t** t,unsigned wait){
-    ++d->polls;if(wait||d->result_error!=ESP_OK)return ESP_ERR_INVALID_STATE;
+    ++sdk_spi_stub::result_calls; ++d->polls;if(wait||d->result_error!=ESP_OK)return ESP_ERR_INVALID_STATE;
     if(!d->pending||!d->ready)return ESP_ERR_TIMEOUT;
     if(d->wrong_descriptor){*t=nullptr;return ESP_OK;}
     auto* rx=static_cast<std::uint8_t*>(d->pending->rx_buffer);

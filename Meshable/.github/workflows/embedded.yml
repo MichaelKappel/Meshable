@@ -25,22 +25,26 @@ jobs:
           git clone --branch v5.5.6 --recursive https://github.com/espressif/esp-idf.git "$RUNNER_TEMP/esp-idf"
           test "$(git -C "$RUNNER_TEMP/esp-idf" rev-parse HEAD)" = 880a203ae603d08a94d06aa01e0d6761958e5e9e
           "$RUNNER_TEMP/esp-idf/install.sh" esp32s3
-      - name: Compile and verify native receipt
+      - name: Compile twice and compare native receipts
         run: |
           . "$RUNNER_TEMP/esp-idf/export.sh"
           mkdir -m 700 "$RUNNER_TEMP/native-evidence"
           python3 tools/build_native_idf.py --evidence-dir "$RUNNER_TEMP/native-evidence"
-          python3 tools/verify_native_receipt.py "$RUNNER_TEMP/native-evidence"
+          mkdir -m 700 "$RUNNER_TEMP/native-repeat-evidence"
+          python3 tools/build_native_idf.py --evidence-dir "$RUNNER_TEMP/native-repeat-evidence"
+          python3 tools/verify_native_receipt.py "$RUNNER_TEMP/native-evidence" --compare "$RUNNER_TEMP/native-repeat-evidence"
       - name: Record native diagnostics in private job log
         if: always()
         run: |
-          for name in build.log failed-build.log native-receipt.json; do
-            file="$RUNNER_TEMP/native-evidence/$name"
-            if test -f "$file"; then cat "$file"; fi
+          for directory in native-evidence native-repeat-evidence; do
+            for name in build.log native-receipt.json; do
+              file="$RUNNER_TEMP/$directory/$name"
+              if test -f "$file"; then cat "$file"; fi
+            done
           done
       - name: Remove private build output
         if: always()
-        run: rm -rf "$RUNNER_TEMP/native-evidence"
+        run: rm -rf "$RUNNER_TEMP/native-evidence" "$RUNNER_TEMP/native-repeat-evidence"
   arduino:
     needs: privacy
     runs-on: ubuntu-24.04

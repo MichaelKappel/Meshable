@@ -8,12 +8,13 @@ struct IncomingMessage {
     std::uint32_t local_id{}; // volatile identity; not an RF packet ID
     FixedText<max_address> sender;
     FixedText<max_text> text;
+    IngressOrigin origin{IngressOrigin::unverified};
 };
 // Single-owner FIFO of already-decoded messages. No authentication or RF claims.
 // When full, reject new entries; never overwrite an unread message.
 class Inbox final {
 public:
-    Error receive(Network network, std::string_view sender, std::string_view text) noexcept;
+    Error receive(Network network, std::string_view sender, std::string_view text, IngressOrigin origin=IngressOrigin::unverified) noexcept;
     bool peek(IncomingMessage& message) const noexcept;
     bool pop(IncomingMessage& message) noexcept;
     bool at(std::size_t index, IncomingMessage& message) const noexcept;

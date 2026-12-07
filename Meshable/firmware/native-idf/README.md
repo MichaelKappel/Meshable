@@ -70,7 +70,7 @@ After exporting the pinned SDK, from the private source root create a separate e
 python tools/prepare_native_candidate.py /absolute/private/candidate-work
 ```
 
-This orchestrates the existing compile-only build, receipt verification and exact flash-plan staging. For an existing matching receipt add `--evidence /absolute/private/native-evidence`. It writes `meshable-candidate.zip` only after validation; the build receipt/logs remain outside the uploaded ZIP. Upload that file through the private admin and compare SHA-256. Failed builds do not produce a candidate. Do not flash or boot this diagnostic. A consistency-checked or signed ZIP is not physical approval or authenticated compiler provenance.
+This orchestrates the existing compile-only build, receipt verification and exact flash-plan staging. For an existing matching receipt add `--evidence /absolute/private/native-evidence`; add `--repeat-evidence` for a second verified receipt. Single receipt mode is explicitly not repeat-build proof. It now performs two clean builds by default and writes `meshable-candidate.zip` only after validation and comparison; the build receipt/logs remain outside the uploaded ZIP. Upload that file through the private admin and compare SHA-256. Failed builds do not produce a candidate. Do not flash or boot this diagnostic. A consistency-checked or signed ZIP is not physical approval or authenticated compiler provenance.
 
 ## Final offline release and recovery
 
@@ -95,3 +95,33 @@ Existing detached native IdfPower read-only adapter is now covered by the SDK-st
 ## Raw rotary input candidate
 
 The existing Events now includes a full-cycle phase decoder with an externally verified detent phase and orientation; the compile-only probe exercises synthetic input only. No GPIO/ISR or actual hardware configuration. See [rotary proof](../../docs/long-term-memory/reports/rotary-quadrature-proof.md#implemented-contract).
+
+## Repeat-build checkpoint and offline transfer
+
+The compile-only workflow now emits schema 2 receipts. Use a trusted private Linux workstation, no attached devices, with a clean complete pinned Git checkout (including submodules and Git metadata) and separately provisioned tools. Espressif's [offline installation route](https://docs.espressif.com/projects/idf-im-ui/en/latest/offline_installation.html) is an acquisition option, not automatic acceptance of a source archive. An unpacked release ZIP without Git identity does not satisfy the existing checkout gate. Prepare the verified checkout and tool environment on an authorized staging host, record upstream archive digests and signatures separately, and transfer through a private offline channel. Never place SDK archives or compiler binaries into this project handoff. No automated install from this repository.
+
+After `. /absolute/private/esp-idf/export.sh`, use short ASCII paths on a device-free, network-isolated build host:
+
+```sh
+umask 077
+mkdir -m 700 /absolute/private/native-a /absolute/private/native-b
+python tools/build_native_idf.py --evidence-dir /absolute/private/native-a
+python tools/build_native_idf.py --evidence-dir /absolute/private/native-b
+python tools/verify_native_receipt.py /absolute/private/native-a --compare /absolute/private/native-b
+mkdir -m 700 /absolute/private/candidate-work
+python tools/prepare_native_candidate.py /absolute/private/candidate-work --evidence /absolute/private/native-a --repeat-evidence /absolute/private/native-b
+```
+
+Alternatively invoke `prepare_native_candidate.py` with only an empty private work directory; it now performs two clean builds in separate evidence directories and compares them before staging. Explicit `--evidence` without `--repeat-evidence` still permits single-build diagnostic staging, with a visible warning. Neither mode permits flashing, boot or publication. Actual commands, stdout/stderr (including failed preflight and timeouts), size/size-components/size-files, SDK submodules, tools.json digest, selected C/C++ compiler, Python, IDF, CMake and Ninja hashes/versions, sdkconfig, ELF, map, and three flash-part hashes are retained privately. Fixed epoch, disabled component manager and disabled compiler cache are build settings, not a network sandbox. Selected tool hashes are sampled after build and again after size checks; this is not full dependency custody. Compare requires matching source/SDK/policy/tool observations, configuration, three binary artifacts and interpreted layout. ELF/map/flasher JSON equality are separate reported diagnostics; raw debug/path differences do not imply equal ELF. Two directories on one host are not independent-builder attestation. Schema 1 remains historical; use its matching source/reader, never fabricate v2 evidence. Build log failures do not produce a receipt or candidate ZIP. The exact native entry TU and ten incompatible config cases are tested with host API-shape doubles; they do not substitute for actual SDK compilation.
+
+For this environment, both GitHub and the vendor download host failed DNS resolution. The genuine SDK build is still blocked. The local crypto provider also fails the package's own checksum verification; do not repair or replace system libraries silently, and do not provision real identities here. Use a separately verified clean provider environment. See [native repeat-build checkpoint](../../docs/long-term-memory/reports/native-repeat-build-workflow-proof.md#implemented-contract).
+
+The current detached entry also exercises the shared portable StorageWorker with null ports; host tests require failed completion with no device I/O. See [storage worker proof](../../docs/long-term-memory/reports/storage-worker-and-schema-proof.md#implemented-contract). The same portable StorageWorker now has a ticketed single-coordinator/single-executor host mailbox and real host-thread tests. Target FreeRTOS binding, atomic ABI, physical FAT ownership and timing remain unverified. See [task handoff proof](../../docs/long-term-memory/reports/storage-task-handoff-proof.md#implemented-contract).
+
+The same portable worker now supports exact accepted-baseline revalidation and tentative settings load publication; host proof only. [Storage revalidation](../../docs/long-term-memory/reports/storage-baseline-revalidation-proof.md#implemented-contract).
+
+## Offline public mounted FAT candidate
+
+The detached `IdfMountedFat` candidate reuses the already-acquired prepared SD owner. One drive, exact namespace and BPB extent, checked sector callbacks and explicit drain/close; public offline authority default denied, no autoformat/trim. Native config requires single volume and heap LFN 64. Existing VFS slots bind both paths to owner. Host SDK doubles and independent POSIX journal files only, no actual FatFs execution or target compile. Actual board interlock required. [Proof](../../docs/long-term-memory/reports/native-mounted-fat-owner-proof.md#implemented-contract).
+
+Current write boundary: read-only mounted claims, one explicit replacement window, exclusive create when absent and non-truncating existing open with exact size check. Readback outside window; no sector ACL or actual FatFs proof. [Proof](../../docs/long-term-memory/reports/native-journal-write-window-proof.md#implemented-contract).

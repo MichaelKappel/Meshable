@@ -183,3 +183,31 @@ Back: [pointer ledger](../../.uai/long-term-memory.uai).
 - [MeshCore group and local scheduler milestone](reports/mc-group-scheduler-proof.md#implemented-contract)
 
 - [Invention and recursive engineering — methodological source and practical routes](research/invention-and-recursive-engineering.md#source-and-disposition)
+
+- [Typed ingress provenance milestone](reports/typed-ingress-provenance-proof.md#implemented-contract)
+
+- [Native repeat-build checkpoint](reports/native-repeat-build-workflow-proof.md#implemented-contract)
+
+- [Storage worker and schema compatibility milestone](reports/storage-worker-and-schema-proof.md#implemented-contract)
+
+- [Ticketed storage task handoff](reports/storage-task-handoff-proof.md#implemented-contract)
+
+- [Exact baseline revalidation](reports/storage-baseline-revalidation-proof.md#implemented-contract)
+
+- [Offline archive shelf](reports/offline-archive-shelf-proof.md#implemented-contract)
+
+- [Archive browser workflow](reports/archive-browser-workflow-proof.md#implemented-contract)
+
+- [Archive task and streaming capture](reports/archive-task-streaming-proof.md#implemented-contract)
+
+- [Reviewed archive seal and shared task](reports/archive-seal-task-proof.md#implemented-contract)
+
+- [Direct fixture and shared dispatch](reports/direct-fixture-shared-dispatch-proof.md#implemented-contract)
+
+- [Outgoing fixture ID custody](reports/outgoing-fixture-id-custody-proof.md#implemented-contract)
+
+- [Checked local fixture dispatch and bound ingress](reports/checked-fixture-dispatch-and-ingress-proof.md#implemented-contract)
+
+- [Native mounted FAT owner candidate](reports/native-mounted-fat-owner-proof.md#implemented-contract)
+
+- [Native journal write-window and non-truncating replacement](reports/native-journal-write-window-proof.md#implemented-contract)

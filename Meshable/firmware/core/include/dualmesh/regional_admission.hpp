@@ -44,6 +44,10 @@ class SyntheticRegionalAdmission final {
 public:
     static constexpr std::size_t history_capacity=16;
     explicit SyntheticRegionalAdmission(SyntheticRadioRule r) noexcept : rule_(r) {}
+    // Explicit same-policy synthetic sharing for a single modeled radio. Both
+    // network profiles must satisfy ALL the same pinned rule fields; this is
+    // not a mechanism for mixing real regulatory or modem rules.
+    SyntheticRegionalAdmission(SyntheticRadioRule r,Network second) noexcept : rule_(r),second_(second) {}
     SyntheticRegionalAdmission(const SyntheticRegionalAdmission&)=delete;
     SyntheticRegionalAdmission& operator=(const SyntheticRegionalAdmission&)=delete;
     bool configure(SyntheticRadioProfile p) noexcept {
@@ -119,7 +123,8 @@ private:
     bool valid() const noexcept {
         const auto& p=profile_; const auto& r=rule_;
         if(!r.jurisdiction||!r.revision||!r.hardware||!r.radio||!r.antenna||!r.protocol_revision||!r.profile_revision||
-           !valid_network(r.network)||p.network!=r.network||p.jurisdiction!=r.jurisdiction||p.rule_revision!=r.revision||
+           !valid_network(r.network)||(second_&&(!valid_network(*second_)||*second_==r.network))||
+           (p.network!=r.network&&(!second_||p.network!=*second_))||p.jurisdiction!=r.jurisdiction||p.rule_revision!=r.revision||
            p.hardware!=r.hardware||p.radio!=r.radio||p.antenna!=r.antenna||p.protocol_revision!=r.protocol_revision||p.profile_revision!=r.profile_revision||
            !p.occupied_evidence||!p.nominal_bw_hz||!p.occupied_bw_hz||p.occupied_bw_hz>r.max_bw_hz||
            p.nominal_bw_hz>r.max_bw_hz||p.nominal_bw_hz>1000000||!r.lower_hz||r.lower_hz>=r.upper_hz||!r.dwell_us||!r.budget_us||
@@ -132,7 +137,7 @@ private:
         return eirp<=r.max_eirp_mdbm;
     }
     struct Charge { std::uint64_t release_us{}, airtime_us{}; };
-    const SyntheticRadioRule rule_; SyntheticRadioProfile profile_{};
+    const SyntheticRadioRule rule_; const std::optional<Network> second_{}; SyntheticRadioProfile profile_{};
     std::array<Charge,history_capacity> history_{};
     std::size_t head_{},count_{};
     std::uint64_t used_{},last_now_{},next_start_us_{},last_access_sequence_{},armed_since_us_{};

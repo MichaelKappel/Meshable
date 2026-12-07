@@ -1,0 +1,1 @@
+CHECK failed: shell.open(Screen::workspace)&&c.workspace_item_count()==8&&std::string_view(make_frame(shell,c,0).lines[10].data()).find("Browse disk shelf")!=std::string_view::npos at 54

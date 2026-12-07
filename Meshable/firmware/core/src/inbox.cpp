@@ -1,10 +1,11 @@
 #include "dualmesh/inbox.hpp"
 
 namespace dualmesh {
-Error Inbox::receive(Network network, std::string_view sender, std::string_view text) noexcept {
+Error Inbox::receive(Network network, std::string_view sender, std::string_view text, IngressOrigin origin) noexcept {
     IncomingMessage message{};
     message.network = network;
-    if (!valid_network(network) || !message.sender.assign(sender) || !message.text.assign(text))
+    message.origin = origin;
+    if (!valid_ingress_origin(network,sender,origin) || !message.sender.assign(sender) || !message.text.assign(text))
         return Error::invalid;
     if (count_ == inbox_capacity || !next_id_) {
         if (rejected_ != UINT32_MAX) ++rejected_;

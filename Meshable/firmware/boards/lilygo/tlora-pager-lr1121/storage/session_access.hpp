@@ -17,6 +17,12 @@ public:
     virtual ~MountedMediaPort()=default;
     virtual bool claim()noexcept=0; // nonblocking exclusive logical ownership
     virtual bool observe(MountedIdentity&)noexcept=0; // positive fresh evidence, not cached presence
+    // Exact owned namespace/leaf check, pure and immutable during this session.
+    virtual bool permits_path(const char*)const noexcept=0;
+    // One explicit replacement window inside a read-only claim. The port
+    // must deny data mutation outside this window; it is not a file-sector ACL.
+    virtual bool authorize_replace(const char*)noexcept=0;
+    virtual bool finish_replace()noexcept=0;
     virtual bool missing(const char*)noexcept=0; // positive directory scan, under claim
     // Logical claim release only; must not resume clients after recovery_required.
     virtual bool relinquish()noexcept=0;
@@ -33,7 +39,7 @@ public:
     ~SessionAccess(){if(held_)invalidate();} // logical inhibition only; owner must outlive session
     bool acquire(std::uint64_t lease)noexcept override{
         if(held_||invalid_||!expected_.usable()||lease!=expected_.generation||!port_.claim())return false;
-        held_=true;
+        held_=true;write_used_=writing_=false;
         if(!valid(lease)){release(lease);return false;}return true;
     }
     bool valid(std::uint64_t lease)noexcept override{
@@ -43,11 +49,24 @@ public:
     }
     bool release(std::uint64_t lease)noexcept override{
         if(!held_||lease!=expected_.generation)return false;
-        const bool current=valid(lease);const bool released=port_.relinquish();held_=false;
+        if(writing_)invalidate();
+        const bool current=valid(lease);const bool released=port_.relinquish();held_=writing_=false;
         if(!current||!released){invalidate();return false;}return true;
     }
+    bool permits_path(const char* path)const noexcept{return path&&!invalid_&&expected_.usable()&&port_.permits_path(path);}
+    bool authorize_replace(const char* path)noexcept{
+        if(write_used_||writing_||!permits_path(path)||!valid(expected_.generation))return false;
+        if(!port_.authorize_replace(path)){invalidate();return false;}
+        writing_=write_used_=true;return valid(expected_.generation);
+    }
+    bool finish_replace()noexcept{
+        if(!writing_||!valid(expected_.generation))return false;
+        writing_=false;
+        if(!port_.finish_replace()){invalidate();return false;}
+        return valid(expected_.generation);
+    }
     bool missing_verified(const char* path)noexcept override{
-        if(!path||!valid(expected_.generation))return false;
+        if(!permits_path(path)||!valid(expected_.generation))return false;
         const bool result=port_.missing(path);return valid(expected_.generation)&&result;
     }
     // Called by a journal under its current claim on uncertain VFS I/O. The
@@ -57,6 +76,6 @@ public:
     }
 private:
     void invalidate()noexcept {if(!invalid_){invalid_=true;port_.recovery_required();}}
-    MountedMediaPort& port_;const MountedIdentity expected_;bool held_{},invalid_{};
+    MountedMediaPort& port_;const MountedIdentity expected_;bool held_{},invalid_{},write_used_{},writing_{};
 };
 }

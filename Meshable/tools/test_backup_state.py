@@ -36,13 +36,35 @@ class BackupTests(unittest.TestCase):
         self.assertEqual(restore(self.backup,self.target),3)
         self.assertEqual((self.target/FILES[4]).read_bytes(),data)
 
+    def test_outgoing_id_domain_copied_exactly_even_if_torn(self):
+        leaf='meshable-pki-outgoing.bin'
+        self.assertEqual(FILES[-1],leaf)
+        data=b'MPKITX01'+bytes(range(19))
+        (self.source/leaf).write_bytes(data)
+        self.assertEqual(backup(self.source,self.backup),3)
+        self.assertEqual(verify(self.backup)[leaf],data)
+        self.assertEqual(restore(self.backup,self.target),3)
+        self.assertEqual((self.target/leaf).read_bytes(),data)
+
     def test_public_vault_slots_copied_exactly_even_if_torn(self):
-        for name,body in zip(FILES[-2:],(b'public encrypted fixture',b'torn fixture')):
+        for name,body in zip(FILES[5:7],(b'public encrypted fixture',b'torn fixture')):
             (self.source/name).write_bytes(body)
         self.assertEqual(backup(self.source,self.backup),4)
         self.assertEqual(restore(self.backup,self.target),4)
-        for name in FILES[-2:]:
+        for name in FILES[5:7]:
             self.assertEqual((self.source/name).read_bytes(),(self.target/name).read_bytes())
+
+    def test_archive_shelf_exact_copy_including_torn_segment(self):
+        names=tuple(f'meshable-archive-{i}.bin' for i in range(8))
+        self.assertEqual(FILES[7:15],names)
+        for i,name in enumerate(names):
+            (self.source/name).write_bytes(bytes([i])*(5087 if i<7 else 64))
+        (self.source/'meshable-archive-8.bin').write_bytes(b'outside quota')
+        self.assertEqual(backup(self.source,self.backup),10)
+        self.assertEqual(restore(self.backup,self.target),10)
+        for name in names:
+            self.assertEqual((self.source/name).read_bytes(),(self.target/name).read_bytes())
+        self.assertFalse((self.target/'meshable-archive-8.bin').exists())
 
     def test_tampered_backup_rejected_before_restore(self):
         backup(self.source, self.backup)

@@ -40,3 +40,15 @@ Distinguish verified host restart replay from malicious rollback protection, sep
 
 ## Invention and recursive engineering
 Traveling workshop principle: [Invention and recursive engineering](../docs/long-term-memory/research/invention-and-recursive-engineering.md#operating-practice). Retain concise authoritative current claims, executable artifact references, assumptions, alternative hypotheses and open questions; keep detailed exact history cold. Inherited preferences are revisable through evidence and owner-approved scope, not self-validating or authority to edit protected anchors.
+
+Preserve exact predecessor and distinction between old untyped labels and newly typed origin; do not rewrite history into a trust claim. [Typed ingress provenance milestone](../docs/long-term-memory/reports/typed-ingress-provenance-proof.md#implemented-contract).
+
+Keep predecessor and raw logs; distinguish synthetic receipt tests, host entry compilation, genuine target evidence and repeat observations. Do not upgrade schema 1 or invent a receipt from a fixture. [Native repeat-build checkpoint](../docs/long-term-memory/reports/native-repeat-build-workflow-proof.md#implemented-contract).
+
+Preserve the exact newer predecessor even when the owner pastes an older continuation; distinguish inherited native/provider findings from fresh host storage execution. Preserve failed scenario and precise uncertainty semantics. [Storage worker and schema compatibility milestone](../docs/long-term-memory/reports/storage-worker-and-schema-proof.md#implemented-contract).
+
+Retain previous cooperative proof as dated history; current host ownership claims are in task handoff proof. Preserve exact predecessor and distinguish host thread evidence from native scheduling and physical tests. [Ticketed storage task handoff](../docs/long-term-memory/reports/storage-task-handoff-proof.md#implemented-contract).
+
+Retain worker/task proofs as dated history; latest recheck proof supersedes stale settings read observation adoption and only re-enables exact accepted pair. Update pointer hashes, preserve earlier logs and prompts. [Exact baseline revalidation](../docs/long-term-memory/reports/storage-baseline-revalidation-proof.md#implemented-contract).
+
+Distinguish historical held-claim write permission from current explicit replacement window; keep old proof exact. [Native journal write-window and non-truncating replacement](../docs/long-term-memory/reports/native-journal-write-window-proof.md#implemented-contract).

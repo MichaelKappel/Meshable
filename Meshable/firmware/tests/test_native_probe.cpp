@@ -12,6 +12,14 @@ public:
     MountedIdentity current{1,{1},true};bool held{},release_ok{true},observation_ok{true},allow_missing{true},inhibited{};unsigned claims{},releases{},recoveries{};
     bool claim()noexcept override{if(held||inhibited)return false;held=true;++claims;return true;}
     bool observe(MountedIdentity& out)noexcept override{if(!held||!observation_ok)return false;out=current;return true;}
+    std::string root;
+    bool permits_path(const char* path)const noexcept override{
+        if(!path||root.empty())return false;
+        const std::string_view v(path);
+        return v.size()>root.size()&&v.substr(0,root.size())==root&&v[root.size()]=='/'&&v.substr(root.size()+1).find('/')==std::string_view::npos;
+    }
+    bool authorize_replace(const char* path)noexcept override{return held&&!inhibited&&permits_path(path);}
+    bool finish_replace()noexcept override{return held&&!inhibited;}
     bool missing(const char* path)noexcept override{struct stat info{};return held&&allow_missing&&::stat(path,&info)<0&&errno==ENOENT;}
     bool relinquish()noexcept override{held=false;++releases;return release_ok;}
     void recovery_required()noexcept override{inhibited=true;++recoveries;}
@@ -39,7 +47,7 @@ int main(){
     CHECK((!meshable::pager_board::ExpanderBit{2,0}.valid()));
     char dir[]="/tmp/meshable-vfs-XXXXXX";CHECK(::mkdtemp(dir));
     struct Cleanup{const char* p;~Cleanup(){std::error_code e;std::filesystem::remove_all(p,e);}} cleanup{dir};
-    MountedPort owner;SessionAccess mounted(owner,owner.current);
+    MountedPort owner;owner.root=dir;SessionAccess mounted(owner,owner.current);
     VfsSdSlots slots(mounted,1,dir);SdSettings journal(slots);SettingsBlob out{};
     VfsWorkspaceSlots ws(mounted,1,dir);WorkspaceRecord w{};
     CHECK(ws.begin()&&ws.read(0,w)==SlotState::missing&&ws.end());
@@ -59,17 +67,17 @@ int main(){
     CHECK(!ws.begin()&&owner.claims==owner.releases);
     VfsSdSlots another(mounted,1,dir);CHECK(!another.begin());
     // A separately prepared synthetic owner exercises unverified missing.
-    MountedPort second;second.allow_missing=false;SessionAccess second_session(second,second.current);
+    MountedPort second;second.root=dir;second.allow_missing=false;SessionAccess second_session(second,second.current);
     VfsWorkspaceSlots fresh(second_session,1,dir);CHECK(fresh.begin());
     w.fill(0x37);auto untouched=w;
     CHECK(fresh.read(1,w)==SlotState::unavailable&&w==untouched);
     CHECK(fresh.read(0,w)==SlotState::unavailable&&!fresh.end()&&second.recoveries==1);
     CHECK(!fresh.begin());
-    MountedPort third;SessionAccess third_session(third,third.current);
+    MountedPort third;third.root=dir;SessionAccess third_session(third,third.current);
     VfsSdSlots last(third_session,1,dir);SdSettings last_journal(last);
     third.release_ok=false;CHECK(last_journal.read(out)==StorageRead::unavailable&&out==sentinel);
     CHECK(third.recoveries==1&&!last.begin());
-    MountedPort abandoned;{
+    MountedPort abandoned;abandoned.root=dir;{
         SessionAccess active(abandoned,abandoned.current);
         {VfsSdSlots temp(active,1,dir);CHECK(temp.begin());}
         CHECK(abandoned.recoveries==1&&!active.valid(1));

@@ -39,7 +39,7 @@ Error MessagingService::shutdown() noexcept {
 }
 Receipt MessagingService::enqueue(Network n,std::string_view address,std::string_view text) noexcept {
     Message m{}; m.network=n;
-    if (!find(n) || !m.destination.assign(address) || !m.text.assign(text)) return {0,Error::invalid};
+    if (!find(n) || reserved_fixture_label(address) || !m.destination.assign(address) || !m.text.assign(text)) return {0,Error::invalid};
     if (count_==queue_capacity) return {0,Error::full};
     if (next_id_==0) return {0,Error::exhausted};
     m.tx_epoch=find(n)->tx_epoch();
@@ -52,7 +52,8 @@ ServiceState MessagingService::service_active(Network& source, DecodedMessage& d
     DecodedMessage candidate{};
     const auto state=active_->service(candidate);
     if (state==ServiceState::idle) return state;
-    if (state==ServiceState::received && candidate.sender.valid_nonempty() && candidate.text.valid_nonempty()) {
+    if (state==ServiceState::received && candidate.sender.valid_nonempty() && candidate.text.valid_nonempty() &&
+        valid_ingress_origin(active_->network(),candidate.sender.view(),candidate.origin)) {
         // Only validated logical content crosses the adapter boundary.
         // Canonicalize the unused tail even if the adapter supplied raw bytes.
         (void)candidate.sender.assign(candidate.sender.view());

@@ -1,0 +1,9 @@
+=== old ===
+Catalog payload=40696 Workspace=5616 record=5087
+/tmp/mesh83.9lx8/Meshable/simulator/archive_shelf.hpp:44:12:meshable::simulator::archive::Status meshable::simulator::archive::Shelf::scan(Catalog&)	5904	static
+/tmp/mesh83.9lx8/Meshable/simulator/archive_shelf.hpp:103:12:meshable::simulator::archive::Status meshable::simulator::archive::Shelf::seal(const meshable::pager_app::Workspace&)	91664	static
+/tmp/mesh84.InXiyh/stack_probe.cpp:4:34:meshable::simulator::archive::Status seal_probe(meshable::simulator::archive::Shelf&, const meshable::pager_app::Workspace&)	8	static
+=== new ===
+Catalog payload=40696 Workspace=5616 record=5087
+/tmp/mesh84.InXiyh/Meshable/simulator/archive_shelf.hpp:99:12:meshable::simulator::archive::Status meshable::simulator::archive::Shelf::seal(const meshable::pager_app::Workspace&)	51680	static
+/tmp/mesh84.InXiyh/stack_probe.cpp:4:34:meshable::simulator::archive::Status seal_probe(meshable::simulator::archive::Shelf&, const meshable::pager_app::Workspace&)	8	static

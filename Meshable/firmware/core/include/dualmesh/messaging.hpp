@@ -42,7 +42,34 @@ struct Message {
     std::uint32_t tx_epoch{}; // volatile authorization, never restored
 };
 // Adapter output is already decoded; sender/text validated before inbox insertion.
-struct DecodedMessage { FixedText<max_address> sender; FixedText<max_text> text; };
+// Explicit diagnostic provenance, not proof of real-world identity. The
+// adapter owns verification; the common boundary validates the vocabulary.
+enum class IngressOrigin : std::uint8_t { unverified, public_pki_fixture, public_group_fixture };
+inline constexpr std::string_view pki_fixture_label="PKI-test:55667788";
+inline constexpr std::string_view group_fixture_label="public-mc-fixture (unverified)";
+inline constexpr bool reserved_fixture_label(std::string_view s) noexcept {
+    return s.substr(0,9)=="PKI-test:" || s.substr(0,17)=="public-mc-fixture";
+}
+inline constexpr bool valid_ingress_origin(Network n,std::string_view s,IngressOrigin origin) noexcept {
+    switch(origin){
+        case IngressOrigin::unverified:return valid_network(n)&&!reserved_fixture_label(s);
+        case IngressOrigin::public_pki_fixture:return n==Network::meshtastic&&s==pki_fixture_label;
+        case IngressOrigin::public_group_fixture:return n==Network::meshcore&&s==group_fixture_label;
+    }
+    return false;
+}
+inline constexpr bool replyable_origin(IngressOrigin origin,std::string_view s) noexcept {
+    return origin==IngressOrigin::unverified&&!reserved_fixture_label(s);
+}
+inline constexpr const char* ingress_label(IngressOrigin origin,std::string_view s) noexcept {
+    switch(origin){
+        case IngressOrigin::unverified:return reserved_fixture_label(s)?"Legacy fixture label":"Sender unverified";
+        case IngressOrigin::public_pki_fixture:return "Public PKI test; no trust";
+        case IngressOrigin::public_group_fixture:return "Public group; sender unverified";
+    }
+    return "Unknown origin";
+}
+struct DecodedMessage { FixedText<max_address> sender; FixedText<max_text> text; IngressOrigin origin{IngressOrigin::unverified}; };
 enum class ServiceState { idle, received, fault };
 struct Receipt { std::uint32_t id{}; Error error{Error::none}; };
 struct Outcome { std::uint32_t id{}; Delivery delivery{}; Error error{}; };

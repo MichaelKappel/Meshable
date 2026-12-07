@@ -28,8 +28,9 @@ public:
     VfsJournalSlots& operator=(const VfsJournalSlots&)=delete;
     ~VfsJournalSlots(){if(held_)uncertain();} // no automatic release or physical recovery
     bool begin() noexcept override {
-        if(held_||!lease_||!owner_.acquire(lease_))return false;
-        held_=true;fault_=false;return true;
+        if(held_||!lease_||!owner_.permits_path(paths_[0].data())||!owner_.permits_path(paths_[1].data())||!owner_.acquire(lease_))return false;
+        if(!owner_.permits_path(paths_[0].data())||!owner_.permits_path(paths_[1].data())){(void)owner_.release(lease_);lease_=0;return false;}
+        held_=true;fault_=false;seen_.fill(SlotState::unavailable);return true;
     }
     bool end() noexcept override {
         if(!held_)return false;
@@ -47,7 +48,7 @@ public:
 #endif
         if(fd<0){
             const bool missing=errno==ENOENT&&owner_.missing_verified(path);
-            if(usable()&&missing)return SlotState::missing;
+            if(usable()&&missing)return seen_[slot]=SlotState::missing;
             uncertain();return SlotState::unavailable;
         }
         struct stat info{};SlotState state=SlotState::unavailable;
@@ -58,36 +59,40 @@ public:
         if(::close(fd)!=0)state=SlotState::unavailable;
         if(!usable()||state==SlotState::unavailable){uncertain();return SlotState::unavailable;}
         if(state==SlotState::ok)out=candidate_;
-        return state;
+        return seen_[slot]=state;
     }
     bool replace(unsigned slot,const Blob& in) noexcept override {
         if(slot>1||!usable())return false;
-        // Only invoked after the journal's scan and baseline checks, under the same lease.
-        // The FAT owner must prevent external writes and media swaps within the lease.
+        // Require a positive read in this claim. Existing fixed-size slots
+        // are overwritten in place without truncation; missing slots use
+        // exclusive creation. The same continuous owner excludes other writers.
+        const auto prior=seen_[slot];
+        if((prior!=SlotState::ok&&prior!=SlotState::missing)||!owner_.authorize_replace(paths_[slot].data())){uncertain();return false;}
+        const int create=prior==SlotState::missing?(O_CREAT|O_EXCL):0;
 #if defined(__linux__) && !defined(ESP_PLATFORM)
-        // Host surrogate: do not truncate a symlink, hard link or special file.
-        // The directory owner must still exclude uncooperative path mutations.
-        const int fd=::open(paths_[slot].data(),O_WRONLY|O_CREAT|O_NOFOLLOW|O_NONBLOCK,0600);
+        const int fd=::open(paths_[slot].data(),O_WRONLY|create|O_NOFOLLOW|O_NONBLOCK,0600);
 #else
-        const int fd=::open(paths_[slot].data(),O_WRONLY|O_CREAT|O_TRUNC,0600);
+        const int fd=::open(paths_[slot].data(),O_WRONLY|create,0600);
 #endif
         if(fd<0){uncertain();return false;}
-#if defined(__linux__) && !defined(ESP_PLATFORM)
         struct stat info{};
-        const bool writable=usable()&&::fstat(fd,&info)==0&&S_ISREG(info.st_mode)&&info.st_nlink==1&&::ftruncate(fd,0)==0;
-#else
-        const bool writable=true;
+        const bool writable=usable()&&::fstat(fd,&info)==0&&S_ISREG(info.st_mode)&&
+            info.st_size==static_cast<decltype(info.st_size)>(prior==SlotState::missing?0:in.size())
+#if defined(__linux__) && !defined(ESP_PLATFORM)
+            &&info.st_nlink==1
 #endif
+            ;
         const bool written=writable&&usable()&&::write(fd,in.data(),in.size())==static_cast<ssize_t>(in.size());
         const bool synced=written&&usable()&&::fsync(fd)==0;
         const bool closed=::close(fd)==0;
-        if(!usable()||!synced||!closed){uncertain();return false;}
+        if(!usable()||!synced||!closed||!owner_.finish_replace()){uncertain();return false;}
+        seen_[slot]=SlotState::unavailable; // must read back before any further observation
         return true;
     }
 private:
     void uncertain()noexcept {fault_=true;owner_.report_uncertain(lease_);}
     bool usable() noexcept {if(!held_||fault_)return false;if(!owner_.valid(lease_)){fault_=true;return false;}return true;}
-    SessionAccess& owner_;std::uint64_t lease_;Blob candidate_{};std::array<std::array<char,128>,2> paths_{};bool held_{},fault_{};
+    SessionAccess& owner_;std::uint64_t lease_;Blob candidate_{};std::array<SlotState,2> seen_{};std::array<std::array<char,128>,2> paths_{};bool held_{},fault_{};
 };
 using VfsSdSlots=VfsJournalSlots<SlotIo,Record>;
 using VfsWorkspaceSlots=VfsJournalSlots<WorkspaceSlots,WorkspaceRecord>;

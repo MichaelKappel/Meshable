@@ -2,7 +2,7 @@
 Stop the simulator/device writer first. Use trusted private directories; no concurrent writers.
 On Linux a nonblocking advisory directory lock additionally excludes cooperating simulators and copy tools.
 Copies exact bytes, including corrupt records; the app decides schema validity. No secrets
-should be in these files, but messages/contacts are sensitive plaintext. No network access. Restoring an older public fixture ledger can permit replay; no anti-rollback claim.
+should be in these files, but messages/contacts and archive exports are sensitive plaintext. No network access. Restoring an older public fixture ledger can permit replay or outgoing ID reuse; no anti-rollback claim.
 """
 import argparse
 from contextlib import contextmanager
@@ -14,7 +14,7 @@ import stat
 import sys
 
 FILES = ('meshable-prefs-a.bin', 'meshable-prefs-b.bin',
-         'meshable-workspace-a.bin', 'meshable-workspace-b.bin', 'meshable-pki-replay.bin', 'meshable-vault-a.bin', 'meshable-vault-b.bin')
+         'meshable-workspace-a.bin', 'meshable-workspace-b.bin', 'meshable-pki-replay.bin', 'meshable-vault-a.bin', 'meshable-vault-b.bin') + tuple(f'meshable-archive-{i}.bin' for i in range(8)) + ('meshable-pki-outgoing.bin',)
 MANIFEST = 'meshable-state-manifest.json'
 MAX_BYTES = 65536  # bounded forensic copy; schema compatibility checked by firmware, not here
 
@@ -171,7 +171,7 @@ def main():
     try:
         count = len(verify(args.source)) if args.action == 'verify' else (backup if args.action == 'backup' else restore)(args.source, args.destination)
         print(f'{args.action}: {count} record files verified; byte integrity only, no schema, RF or durability approval.')
-        print('Public fixture replay records are copied exactly if present; old snapshots can permit replay or roll back the public profile vault; not anti-rollback protection.')
+        print('Public fixture replay records are copied exactly if present; old snapshots can permit replay/outgoing ID reuse or roll back the public profile vault; not anti-rollback protection.')
         return 0
     except (OSError, ValueError) as exc:
         print(f'Failed: {exc}. Any partial copy is not a verified backup.', file=sys.stderr)

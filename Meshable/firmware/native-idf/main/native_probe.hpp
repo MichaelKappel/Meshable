@@ -2,6 +2,7 @@
 #include "app/presentation.hpp"
 #include "storage/vfs_sd.hpp"
 #include "storage/session_access.hpp"
+#include "storage/storage_worker.hpp"
 #include "input/key_events.hpp"
 namespace meshable::native_probe {
 class Adapter final:public dualmesh::IProtocol {
@@ -105,7 +106,11 @@ inline bool run_with_clock(Sample sample) noexcept {
     const bool button=input.attach_button(0,5,10,true)&&input.button_sample(true,1)==ActionResult::consumed&&
         !controls.awake()&&input.button_sample(true,6)==ActionResult::consumed&&controls.awake()&&
         input.button_sample(false,7)==ActionResult::consumed&&input.button_sample(false,12)==ActionResult::consumed;
-    return button&&messages.shutdown()==Error::none&&ok&&browsed&&contact&&independent&&suppressed&&retained&&no_replay&&queue_view&&clock_ok&&rotary;
+    static pager_storage::StorageWorker storage(nullptr,nullptr);
+    const bool requested=controls.settings().request_save()&&storage.capture(controls)&&storage.dispatch(controls);
+    const auto completion=storage.publish(controls);
+    const bool storage_detached=requested&&completion&&completion->published&&!completion->verified&&controls.settings().status()==SettingsStatus::failed;
+    return storage_detached&&button&&messages.shutdown()==Error::none&&ok&&browsed&&contact&&independent&&suppressed&&retained&&no_replay&&queue_view&&clock_ok&&rotary;
 }
 inline bool run_once() noexcept {
     std::uint64_t now=0;

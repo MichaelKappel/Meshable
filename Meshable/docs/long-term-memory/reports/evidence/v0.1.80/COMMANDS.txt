@@ -1,0 +1,75 @@
+Commands used in private workspace, source root Meshable; no device or remote operation.
+
+--- run_profile.sh ---
+#!/bin/bash
+set -euo pipefail
+cd "$(cat /tmp/mesh80path)/Meshable"
+W=$(cat /tmp/mesh80path); name=$1; compiler=$2; profile=$3; build="$W/build-$name"
+export CXX="$compiler"
+cmake -S . -B "$build" -DCMAKE_BUILD_TYPE=Release -DMESHABLE_TEST_PROFILE="$profile"
+cmake --build "$build" --parallel 2
+ctest --test-dir "$build" --output-on-failure --no-tests=error
+PYTHONPATH=tools python - "$build" <<'PY'
+import check_project as c,sys,json,subprocess
+from pathlib import Path
+b=Path(sys.argv[1]);c.verify_test_inventory(json.loads(subprocess.check_output(['ctest','--test-dir',str(b),'--show-only=json-v1'])))
+c.run([c.binary(b,'dualmesh_simulator')]);c.check_simulator(c.binary(b,'meshable_pager_simulator'));c.check_wire_inspector(c.binary(b,'meshable_frame_inspector'))
+PY
+if [[ "$profile" == coverage ]]; then python tools/coverage_report.py "$build"; python tools/coverage_report.py "$build" --simulator; fi
+
+--- run_all.sh ---
+#!/bin/bash
+W=$(cat /tmp/mesh80path); export PYTHONDONTWRITEBYTECODE=1
+run(){ bash "$W/run_profile.sh" "$1" "$2" "$3" >"$W/logs/$1.txt" 2>&1; echo $? >"$W/logs/$1.exit"; }
+run GCC g++ release &
+run CLANG clang++ release &
+run UBSAN g++ ubsan &
+run ASAN clang++ asan &
+run COVERAGE g++ coverage &
+bash "$W/run_shared.sh" &
+bash "$W/run_fuzz_final.sh" >"$W/logs/FUZZ.txt" 2>&1 & f=$!
+wait "$f";echo $? >"$W/logs/FUZZ.exit"
+wait
+
+--- run_shared.sh ---
+#!/bin/bash
+cd "$(cat /tmp/mesh80path)/Meshable"
+W=$(cat /tmp/mesh80path); export PYTHONDONTWRITEBYTECODE=1
+(cd backend; python -m unittest discover -s tests -v) >"$W/logs/PORTAL.txt" 2>&1; echo $? >"$W/logs/PORTAL.exit"
+(for script in check_installer.js check_file.js check_flash_plan.js; do node "backend/tests/$script" || exit $?; done) >"$W/logs/JS.txt" 2>&1; echo $? >"$W/logs/JS.exit"
+python tools/check_browser.py >"$W/logs/BROWSER.txt" 2>&1; echo $? >"$W/logs/BROWSER.exit"
+mkdir -m700 "$W/native-evidence"; python tools/build_native_idf.py --evidence-dir "$W/native-evidence" >"$W/logs/NATIVE.txt" 2>&1; echo $? >"$W/logs/NATIVE.exit"
+python tools/compile_probe.py >"$W/logs/ARDUINO.txt" 2>&1; echo $? >"$W/logs/ARDUINO.exit"
+
+--- run_fuzz_final.sh ---
+#!/bin/bash
+set -euo pipefail
+W=$(cat /tmp/mesh80path); cd "$W/Meshable"
+CXX=clang++ cmake -S . -B "$W/fuzz-final" -DMESHABLE_FUZZ_STORAGE=ON -DMESHABLE_FUZZ_WIRE=ON
+cmake --build "$W/fuzz-final" --target fuzz_storage_records fuzz_wire_frame --parallel 2
+cd "$W"; mkdir -p wire-final-corpus
+printf '\x09\x45\xaa\xbb\xcc\xdd\xee\xff\x00\x11\x22\x33\x44' >wire-final-corpus/mc
+printf '\x78\x56\x34\x12\xef\xcd\xab\x90\x04\x03\x02\x01\xbb\x12\x34\x56\xaa' >wire-final-corpus/mt
+printf '\x08\x01\x12\x05Hello\x3d\x04\x03\x02\x01\x48\x80\x01' >wire-final-corpus/mt-data
+printf '\x08\x05\x12\x02\x18\x00\x35\x04\x03\x02\x01' >wire-final-corpus/mt-routing
+./fuzz-final/fuzz_storage_records -seed=1701 -runs=20000 -max_len=96 -timeout=5 -rss_limit_mb=512
+./fuzz-final/fuzz_wire_frame wire-final-corpus -seed=1701 -runs=20000 -max_len=256 -timeout=5 -rss_limit_mb=512
+
+--- run_tsan.sh ---
+#!/bin/bash
+set -euo pipefail
+W=$(cat /tmp/mesh80path); cd "$W/Meshable"
+CXX=g++ cmake -S . -B "$W/tsan" -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS='-fsanitize=thread -fno-omit-frame-pointer -fno-pie' -DCMAKE_EXE_LINKER_FLAGS='-fsanitize=thread -no-pie'
+cmake --build "$W/tsan" --target test_storage_task meshable_pager_simulator --parallel 2
+TSAN_OPTIONS=halt_on_error=1 "$W/tsan/test_storage_task" >"$W/logs/TSAN-TASK.txt" 2>&1; echo $? >"$W/logs/TSAN-TASK.exit"
+state=$(mktemp -d "$W/tsan-state.XXXXXX")
+printf 'settings\nsave\nstorage-task-on\nsettings-recheck\nstorage-join\narchive-on\nworkspace-save\nstorage-join\nworkspace-recheck\nstorage-join\nstorage-task-off\nquit\n' | TSAN_OPTIONS=halt_on_error=1 "$W/tsan/meshable_pager_simulator" --state-dir "$state" >"$W/logs/TSAN-SIM.txt" 2>&1; echo $? >"$W/logs/TSAN-SIM.exit"
+rm -rf "$state"
+
+--- run_tooling.sh ---
+#!/bin/bash
+W=$(cat /tmp/mesh80path);cd "$W/Meshable";export PYTHONDONTWRITEBYTECODE=1
+python -m unittest discover -s tools -p 'test_*.py' -v >"$W/logs/TOOLING.txt" 2>&1; echo $? >"$W/logs/TOOLING.exit"
+
+Local oracle commands: python tools/check_plaintext_oracle.py <private-build>/meshable_frame_inspector; python tools/check_pki_fixture_oracle.py; python tools/check_mc_group_oracle.py; python tools/check_vault_fixture_oracle.py.
+Package: python tools/package.py --output <private-output> --github-update; verify CRC, SHA256SUMS, fresh extraction and local git add both roots.

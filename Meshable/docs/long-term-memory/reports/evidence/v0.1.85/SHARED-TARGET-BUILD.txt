@@ -1,0 +1,19 @@
+[ 37%] Built target dualmesh_core
+[ 87%] Built target meshable_host_pki_fixture
+[100%] Building CXX object CMakeFiles/test_direct_fixture_session.dir/firmware/tests/test_direct_fixture_session.cpp.o
+[100%] Linking CXX executable test_direct_fixture_session
+[100%] Built target test_direct_fixture_session
+[ 33%] Built target dualmesh_core
+[ 77%] Built target meshable_host_pki_fixture
+[ 88%] Building CXX object CMakeFiles/test_fixture_scheduler.dir/firmware/tests/test_fixture_scheduler.cpp.o
+[100%] Linking CXX executable test_fixture_scheduler
+[100%] Built target test_fixture_scheduler
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_regional_admission.dir/firmware/tests/test_regional_admission.cpp.o
+[100%] Linking CXX executable test_regional_admission
+[100%] Built target test_regional_admission
+[ 37%] Built target dualmesh_core
+[ 87%] Built target meshable_host_pki_fixture
+[100%] Building CXX object CMakeFiles/meshable_pager_simulator.dir/simulator/pager.cpp.o
+[100%] Linking CXX executable meshable_pager_simulator
+[100%] Built target meshable_pager_simulator

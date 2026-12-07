@@ -3,7 +3,7 @@
 namespace meshable::simulator::mc_group {
 // Public project-specific channel, never an upstream default or user credential.
 // A two-byte MAC is not sender authentication. Claimed sender stays in text.
-constexpr std::string_view channel_label="public-mc-fixture (unverified)";
+constexpr std::string_view channel_label=dualmesh::group_fixture_label;
 constexpr std::size_t replay_capacity=64;
 enum class Status { accepted, bad_frame, wrong_channel, bad_mac, unsupported_text, replay, exhausted, provider_error };
 struct Result { dualmesh::DecodedMessage message{}; std::uint32_t timestamp{}; };

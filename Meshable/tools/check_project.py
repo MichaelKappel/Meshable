@@ -35,10 +35,21 @@ button_debounce_host_contract
 sd_settings_host_contract
 workspace_host_contract
 workspace_lifecycle_integration
+storage_worker_integration
+storage_revalidation_integration
+storage_task_handoff_integration
+archive_shelf_integration
+archive_browser_contract
+archive_task_integration
+archive_seal_task_integration
 network_controls_integration
+ingress_provenance_integration
 model_workspace_properties
 sd_initialize_host_contract
 native_idf_portable_contract
+native_entry_stub_contract
+native_entry_invalid_clock_stub_contract
+native_config_negative_stub_contract
 native_bus_media_host_contract
 idf_spi_stub_contract
 idf_raw_sd_stub_contract
@@ -46,6 +57,7 @@ idf_sd_session_stub_contract
 idf_offline_sd_board_stub_contract
 idf_sd_detect_stub_contract
 native_idf_prepared_sd_platform_stub_contract
+native_mounted_fat_stub_integration
 mounted_vfs_fault_injection
 mounted_directory_integration
 wire_frame_contract
@@ -56,6 +68,9 @@ fixture_vault_integration
 fixture_vault_codec_contract
 mc_group_fixture_contract
 fixture_scheduler_integration
+direct_fixture_session_integration
+fixture_dispatch_outcome_integration
+outgoing_id_file_integration
 idf_keyboard_stub_contract
 idf_clock_stub_contract
 idf_power_stub_contract
@@ -241,7 +256,7 @@ def check_simulator(executable):
                     root.rename(old); root.mkdir()
                     _, err = proc.communicate('archive-on\nmc\nreceive mc peer after-media-loss\nsettings\nselect\nsave\nframe\nworkspace-save\nworkspace-status\nquit\n',timeout=10)
                     out=(Path(tmp)/'stdout.log').read_text()
-                    expected = ['State directory inhibited','Storage unavailable','RAM changes; explicit SD save required','Workspace not saved; RAM data retained','Workspace disk: unavailable','SIMULATED alert request MeshCore accepted']
+                    expected = ['State directory inhibited','Storage unavailable','RAM changes; explicit SD save required','Storage work canceled; RAM retained; disk outcome may be uncertain','Workspace disk: unavailable','SIMULATED alert request MeshCore accepted']
                     if proc.returncode or any(x not in out for x in expected) or any(root.iterdir()): raise ValueError('Media-loss UI, RAM/RX or no-write invariant failed: '+repr([x for x in expected if x not in out]))
                 finally:
                     if proc.poll() is None: proc.kill(); proc.communicate()
@@ -267,6 +282,117 @@ def check_simulator(executable):
         if 'Recovered older SD record' not in out or 'ENERGY SAVER ON' not in out:
             raise ValueError('SD-surrogate interrupted save recovery failed')
         print('SD-surrogate separate-process save/restore and recovery passed.')
+    # Same owner and real journal files: pause logical worker phases without
+    # blocking on simulated I/O, receive in between, and verify on restart.
+    with tempfile.TemporaryDirectory(prefix='meshable-storage-worker-') as state:
+        args=[executable,'--state-dir',state];root=Path(state)
+        commands=('storage-hold\nsettings\nselect\nsave\nstorage-status\nstorage-step\nselect\nstorage-step\n'
+                  'save\nstorage-step\nstorage-step\narchive-on\nworkspace-save\nstorage-status\nstorage-step\n'
+                  'screen-off\nreceive mc peer after-snapshot\ntick\nstorage-step\nwake\nworkspace-save\nstorage-step\nstorage-step\nquit\n')
+        out=run(args,input=commands,capture_output=True,text=True).stdout
+        expected=('Storage worker: captured | held','Storage completion stale; live RAM retained',
+                  'Workspace snapshot saved; newer RAM edits retained','Workspace saved and read back','SIMULATED tone start MeshCore accepted')
+        if any(x not in out for x in expected):raise ValueError('Storage-worker interleaving failed')
+        out=run(args,input='settings\nframe\nworkspace-status\nhistory\nquit\n',capture_output=True,text=True).stdout
+        if any(x not in out for x in ('Brightness: 25%','Archived RX MeshCore peer: after-snapshot','History 1')):raise ValueError('Storage-worker restart failed')
+        # Both unknown schemas preserve original bytes and refuse to publish a stale valid peer.
+        import zlib
+        for stem in ('prefs','workspace'):
+            path=root/f'meshable-{stem}-b.bin';data=bytearray(path.read_bytes());data[3]=3
+            data[-4:]=zlib.crc32(data[:-4]).to_bytes(4,'little');path.write_bytes(data)
+        before={p.name:p.read_bytes() for p in root.glob('meshable-*.bin')}
+        out=run(args,input='settings\nframe\nworkspace-status\nworkspace\nframe\nsave\nworkspace-save\nquit\n',capture_output=True,text=True).stdout
+        if any(x not in out for x in ('Unsupported settings schema; writes locked','unsupported schema; writes locked','Unsupported workspace schema; writes locked','History 0','Workspace not saved; RAM data retained')) or before!={p.name:p.read_bytes() for p in root.glob('meshable-*.bin')}:
+            raise ValueError('Unknown intact schema publication/write guard failed')
+        print('Storage worker interleaving/restart and unsupported intact schema guards passed.')
+    # Explicit task handoff uses the same journal owner and ordinary simulator
+    # controls. Commands while the executor owns media may not touch it.
+    with tempfile.TemporaryDirectory(prefix='meshable-storage-task-') as state:
+        args=[executable,'--state-dir',state]
+        commands=('storage-hold\narchive-on\nworkspace-save\nstorage-launch\nstorage-status\n'
+                  'sd-demo error\nstorage-step\nvault-status\npki-ledger-status\nscreen-off\nreceive mc peer during-executor\ntick\n'
+                  'storage-join\nstorage-step\nwake\nworkspace-save\nstorage-step\nstorage-step\nquit\n')
+        out=run(args,input=commands,capture_output=True,text=True).stdout
+        for marker in ('Storage executor launched','executor-owned | join required','Storage executor owns media; join first',
+                       'Storage executor joined','Workspace snapshot saved; newer RAM edits retained',
+                       'Workspace saved and read back','SIMULATED tone start MeshCore accepted'):
+            if marker not in out:raise ValueError('Storage task handoff missing '+marker)
+        out=run(args,input='history\nworkspace-status\nquit\n',capture_output=True,text=True).stdout
+        if 'Archived RX MeshCore peer: during-executor' not in out or 'History 1' not in out:raise ValueError('Storage task restart failed')
+        # Opt-in automatic task mode uses ordinary save/reload and workspace
+        # commands; an explicit join is an allowed maintenance/test barrier.
+        out=run(args,input='storage-task-on\nsettings\nselect\nsave\nstorage-join\nreload\nstorage-join\narchive-off\nworkspace-save\nstorage-join\nstorage-task-off\nquit\n',capture_output=True,text=True).stdout
+        if any(x not in out for x in ('Storage task mode enabled','Settings storage operation verified','Workspace saved and read back','Storage cooperative mode enabled')):raise ValueError('Automatic storage task mode failed')
+        out=run(args,input='settings\nframe\nworkspace-status\nquit\n',capture_output=True,text=True).stdout
+        if 'Brightness: 100%' not in out or 'Archive OFF' not in out:raise ValueError('Automatic storage task restart failed')
+        out=run(args,input='storage-hold\narchive-on\nworkspace-save\nstorage-launch\nquit\n',capture_output=True,text=True).stdout
+        if 'Storage executor drained on exit; completion not published' not in out:raise ValueError('Storage task shutdown drain missing')
+        out=run(args,input='workspace-status\nquit\n',capture_output=True,text=True).stdout
+        if 'Archive ON' not in out or 'History 1' not in out:raise ValueError('Storage task drained snapshot missing after restart')
+        print('Storage task handoff, media exclusion, screen-off service and restart passed.')
+    # Revalidation is read-only and does not clear RAM edits. Exercise real
+    # files through the exact threaded ticket and UI selection paths.
+    with tempfile.TemporaryDirectory(prefix='meshable-baseline-recheck-') as state:
+        args=[executable,'--state-dir',state];root=Path(state)
+        out=run(args,input='settings\nselect\nsave\narchive-on\nworkspace-save\nquit\n',capture_output=True,text=True).stdout
+        if 'Settings storage operation verified' not in out or 'Workspace saved and read back' not in out:
+            raise ValueError('Baseline scenario seed failed')
+        before={p.name:p.read_bytes() for p in root.glob('meshable-*.bin')}
+        settings=('storage-hold\nsettings\nreload\nstorage-step\nselect\nstorage-step\n'
+                  'save\nstorage-step\nstorage-step\nsettings-recheck\nstorage-launch\nstorage-join\nstorage-step\nframe\n')
+        work=('workspace-recheck\nstorage-step\nscreen-off\nreceive mc peer recheck-rx\ntick\nstorage-step\nwake\n'
+              'workspace-save\nstorage-step\nstorage-step\nworkspace-recheck\nstorage-launch\nstorage-join\nstorage-step\nworkspace\nframe\n')
+        out=run(args,input=settings+work+'quit\n',capture_output=True,text=True).stdout
+        markers=('Storage completion stale; live RAM retained','Settings storage operation not applied','Baseline matched; RAM kept; save separately',
+                 'Brightness: 25%','Workspace not saved; RAM data retained','RAM changes; explicit SD save required','SIMULATED tone start MeshCore accepted')
+        if any(x not in out for x in markers) or before!={p.name:p.read_bytes() for p in root.glob('meshable-*.bin')}:
+            raise ValueError('Read-only recheck/dirty RAM workflow failed: '+repr([x for x in markers if x not in out]))
+        # Explicit saves alone persist the newer RAM snapshots.
+        out=run(args,input=settings+work+'save\nstorage-step\nstorage-step\nworkspace-save\nstorage-step\nstorage-step\nquit\n',capture_output=True,text=True).stdout
+        if 'Workspace saved and read back' not in out or 'Settings storage operation verified' not in out:
+            raise ValueError('Explicit post-recheck save failed')
+        out=run(args,input='settings\nframe\nhistory\nworkspace-status\nquit\n',capture_output=True,text=True).stdout
+        if any(x not in out for x in ('Brightness: 25%','Archived RX MeshCore peer: recheck-rx','History 1')):
+            raise ValueError('Post-recheck restart failed')
+        before={p.name:p.read_bytes() for p in root.glob('meshable-*.bin')}
+        # Actual handheld menu routes (appended option, original indices remain).
+        for screen in ('settings','workspace'):
+            out=run(args,input=screen+'\n'+'next\n'*6+'select\nframe\nquit\n',capture_output=True,text=True).stdout
+            if 'Recheck saved baseline (keep RAM)' not in out or 'Baseline matched; RAM kept; save separately' not in out:
+                raise ValueError('Baseline menu selection failed: '+screen)
+        if before!={p.name:p.read_bytes() for p in root.glob('meshable-*.bin')}:
+            raise ValueError('Menu recheck modified disk')
+        print('Exact baseline recheck, stale load/recheck rejection, threaded and menu paths, explicit save/restart passed.')
+    if sys.platform.startswith('linux'):
+        # Controlled offline byte replacement in a private test directory while
+        # the simulator is paused before dispatch. This is a fault scenario,
+        # not an assertion that VFS defends against concurrent hostile writers.
+        import time,zlib
+        with tempfile.TemporaryDirectory(prefix='meshable-recheck-conflict-') as tmp:
+            root=Path(tmp)/'state';root.mkdir();args=[executable,'--state-dir',root]
+            run(args,input='settings\nsave\nquit\n',capture_output=True,text=True)
+            path=root/'meshable-prefs-a.bin';original=path.read_bytes();changed=bytearray(original)
+            changed[5]=20 if changed[5]!=20 else 40
+            changed[12:16]=zlib.crc32(changed[:12]).to_bytes(4,'little')
+            changed[20:24]=zlib.crc32(changed[:20]).to_bytes(4,'little')
+            log=Path(tmp)/'stdout.log'
+            with log.open('w') as output,subprocess.Popen([str(x) for x in args],stdin=subprocess.PIPE,stdout=output,stderr=subprocess.PIPE,text=True) as proc:
+                try:
+                    proc.stdin.write('storage-hold\nsettings\nreload\nframe\n');proc.stdin.flush()
+                    deadline=time.monotonic()+10
+                    while proc.poll() is None and time.monotonic()<deadline:
+                        if 'Reload requested; awaiting SD' in log.read_text():break
+                        time.sleep(.01)
+                    else:raise ValueError('Recheck conflict readiness failed')
+                    path.write_bytes(changed)
+                    proc.communicate('storage-step\nselect\nstorage-step\nsettings-recheck\nstorage-step\nstorage-step\nframe\nsave\nstorage-step\nstorage-step\nquit\n',timeout=10)
+                    out=log.read_text()
+                    if proc.returncode or any(x not in out for x in ('Storage completion stale; live RAM retained','Disk changed; writes locked; RAM kept','Brightness: 100%','Alert volume: 60%','Settings storage operation not applied')) or path.read_bytes()!=changed or len(list(root.glob('meshable-prefs-*.bin')))!=1:
+                        raise ValueError('Changed same-generation disk baseline not rejected')
+                finally:
+                    if proc.poll() is None:proc.kill();proc.communicate()
+        print('Real-file changed same-generation tentative reload refused without overwriting either RAM or disk.')
+
     with tempfile.TemporaryDirectory(prefix='meshable-workspace-') as state:
         args = [executable, '--state-dir', state]
         commands = ('archive-on\ncontact mt peer Field team\ncontact mc peer Other network\n'
@@ -467,6 +593,245 @@ def check_simulator(executable):
             'Queued #' in out or 'forbidden' in out or 'spoof' in out):
             raise ValueError('MeshCore public group receive/scheduled loopback lifecycle failed')
         print('Public MeshCore group: active-network receive, replay, screen-off timed local loopback, archive, expiry and transition cancellation passed; no RF.')
+        # Actual public outgoing encoder, exact-frame synthetic admission and
+        # accepted legacy routing correlation; never touch the application outbox.
+        direct_vectors = dict(re.findall(r'char (\w+)\[\]="([0-9a-f]+)"', (ROOT/'firmware/tests/mt_direct_vectors.hpp').read_text()))
+        def direct_rx(key): return 'pki-fixture '+direct_vectors[key]+'\n'
+        commands=('mt-direct-schedule 0 16909060 X\nnetworks\nmt\narchive-on\n'
+                  'mt-direct-schedule 100 16909060 X\n'+direct_rx('early')+'tick\n'
+                  'screen-off\nadvance 100\ntick\n'+direct_rx('wrong')+direct_rx('match')+direct_rx('match')+
+                  'wake\nmt-direct-status\nmt-direct-schedule 0 16909060 X\n'
+                  'advance 2000\nmt-direct-schedule 100 16909061 X\nnetworks\nmc\nnetworks\nmt\nadvance 100\ntick\nmt-direct-status\n'
+                  'mt-direct-schedule 0 16909062 X\ntick\nadvance 5000\n'+direct_rx('late')+'mt-direct-status\n'
+                  'mt-direct-schedule 100 16909063 X\nmt-direct-cancel\nadvance 100\ntick\nmt-direct-status\nhistory\noutbox\nquit\n')
+        out=run([executable],input=commands,capture_output=True,text=True).stdout
+        expected=('Public MT encoded fixture: '+direct_vectors['text_1'], 'MT direct fixture: matched fixture routing (not delivery) | request 16909060 | reason 3',
+                  'MT direct fixture: canceled | request 16909061', 'MT direct fixture: expired | request 16909062',
+                  'MT direct fixture: canceled | request 16909063','PKI fixture: fixture replay')
+        if any(x not in out for x in expected) or out.count('Matched public MT fixture routing; no delivery update')!=1 or out.count('Public MT direct fixture admitted | request')!=2 or any(x in out for x in ('SIMULATED adapter accepted','Queued #','SIMULATED tone start','Archived RX')):
+            raise ValueError('Public MT outgoing/correlation lifecycle failed: '+repr([x for x in expected if x not in out]))
+        # Switching protocols does not reset the shared synthetic charge or
+        # overlap guard. A rejected attempt is consumed, never retried.
+        commands=('networks\nmt\narchive-on\nmt-direct-schedule 0 1 X\ntick\nnetworks\nmc\n'
+                  'mc-group-schedule 0 90 Denied: overlap\ntick\nadvance 1000\ntick\n'
+                  'mc-group-schedule 0 91 Allowed: later\ntick\nnetworks\nmt\n'
+                  'mt-direct-schedule 0 2 X\ntick\nmt-direct-status\nadvance 1000\nmt-direct-schedule 0 3 X\ntick\nhistory\nquit\n')
+        out=run([executable],input=commands,capture_output=True,text=True).stdout
+        if out.count('Public MT direct fixture admitted | request')!=2 or out.count('Public MC local loopback admitted #')!=1 or 'MT direct fixture: rejected | request 2' not in out or 'Denied: overlap' in out or 'Allowed: later' not in out:
+            raise ValueError('Shared cross-network modeled charge or one-shot guard failed')
+        with tempfile.TemporaryDirectory(prefix='meshable-direct-') as state:
+            args=[executable,'--state-dir',state]
+            init='pki-ledger-init INITIALIZE PUBLIC FIXTURE\nmt-direct-id-init INITIALIZE PUBLIC OUTGOING\nnetworks\nmt\nmt-direct-schedule 0 16909060 X\ntick\n'
+            first=run(args,input=init+direct_rx('match')+'mt-direct-status\nquit\n',capture_output=True,text=True).stdout
+            ledger=Path(state)/'meshable-pki-replay.bin'; before=ledger.read_bytes()
+            second=run(args,input='networks\nmt\nmt-direct-status\n'+direct_rx('match')+'mt-direct-status\nquit\n',capture_output=True,text=True).stdout
+            if ('matched fixture routing (not delivery)' not in first or 'PKI fixture: fixture replay' not in second or second.count('MT direct fixture: idle | request 0')!=2 or 'Matched public MT fixture routing' in second or ledger.read_bytes()!=before):
+                raise ValueError('Public routing replay/restart isolation failed')
+        # Local sink failure consumes the admission attempt and ID without
+        # starting a response expectation. Uncertainty inhibits both networks.
+        commands=('networks\nmt\nfixture-sink-reject\nmt-direct-schedule 0 16909060 X\ntick\nmt-direct-status\n'+direct_rx('match')+
+                  'mt-direct-status\nnetworks\nmc\nmc-group-schedule 0 81 Denied: overlap\ntick\nadvance 1000\n'
+                  'fixture-sink-uncertain\nmc-group-schedule 0 82 Uncertain: no publish\ntick\n'
+                  'advance 2000\nnetworks\nmt\nmt-direct-schedule 0 16909061 X\ntick\nhistory\noutbox\nquit\n')
+        out=run([executable],input=commands,capture_output=True,text=True).stdout
+        if (out.count('MT direct fixture: local sink rejected | request 16909060')!=2 or
+            'PKI fixture: verified test routing (not delivery)' not in out or 'Public MC local sink uncertain (dispatcher inhibited)' not in out or
+            'Matched public MT fixture routing' in out or 'Public MT encoded fixture:' in out or 'Public MC local loopback admitted #' in out or
+            'SIMULATED tone start' in out or 'Denied: overlap' in out or 'Uncertain: no publish' in out or 'Queued #' in out):
+            raise ValueError('Local sink rejection/uncertainty or response isolation failed')
+        # A genuine group duplicate is a local sink rejection, not successful
+        # admission publication; no second RX alert or archive entry.
+        commands=('networks\nmc\narchive-on\nmc-group-schedule 0 83 Duplicate: body\ntick\nadvance 1000\n'
+                  'mc-group-schedule 0 83 Duplicate: body\ntick\nhistory\nquit\n')
+        out=run([executable],input=commands,capture_output=True,text=True).stdout
+        if (out.count('Public MC local loopback admitted #')!=1 or 'Public MC local sink rejected' not in out or
+            'MC group fixture: group fixture replay' not in out or out.count('SIMULATED tone start MeshCore accepted')!=1 or
+            out.count('Archived RX MeshCore public-mc-fixture (unverified): Duplicate: body')!=1):
+            raise ValueError('Group replay sink refusal was reported as successful dispatch')
+        print('Checked local fixture sinks: retained charge, rejected and uncertain outcomes, no false match or second group publication passed.')
+        # Outgoing ID reservations persist independently of incoming replay, but
+        # never restore a queued frame or response expectation.
+        with tempfile.TemporaryDirectory(prefix='meshable-outid-') as state, tempfile.TemporaryDirectory(prefix='meshable-outid-backup-') as snapshot, tempfile.TemporaryDirectory(prefix='meshable-outid-restored-') as restored:
+            import hashlib
+            from backup_state import backup, restore
+            args=[executable,'--state-dir',state]; leaf=Path(state)/'meshable-pki-outgoing.bin'
+            def run_ids(commands):
+                return run(args,input=commands+'quit\n',capture_output=True,text=True).stdout
+            def expected(*ids):
+                data=b'MPKITX01'
+                for id in ids:
+                    data+=id.to_bytes(4,'little');data+=hashlib.sha256(data).digest()
+                return data
+            out=run_ids('networks\nmt\nmt-direct-next 0 public\ntick\nmt-direct-id-status\n')
+            if leaf.exists() or 'Public MT direct fixture admitted | request' in out or 'uninitialized' not in out:
+                raise ValueError('Missing outbound ledger must never fall back to volatile IDs')
+            out=run_ids('mt-direct-id-init INITIALIZE PUBLIC OUTGOING\nnetworks\nmt\nmt-direct-schedule 100 10 public\nmt-direct-cancel\nmt-direct-next 0 public\nmt-direct-id-status\n')
+            if leaf.read_bytes()!=expected(10,11) or 'highest 11 | reserved 2/64 | next 12' not in out or 'Public MT direct fixture admitted | request' in out:
+                raise ValueError('Outgoing reservation must commit before dispatch and survive cancel/exit')
+            out=run_ids('networks\nmt\nmt-direct-status\ntick\nmt-direct-schedule 0 11 public\nmt-direct-next 0 public\ntick\nmt-direct-id-status\n')
+            if leaf.read_bytes()!=expected(10,11,12) or 'MT direct fixture: idle | request 0' not in out or out.count('Public MT direct fixture admitted | request')!=1 or 'admitted | request 12 |' not in out:
+                raise ValueError('Outgoing restart must reject reused IDs and not restore pending work')
+            if backup(Path(state),Path(snapshot))!=1 or restore(Path(snapshot),Path(restored))!=1 or (Path(restored)/leaf.name).read_bytes()!=leaf.read_bytes():
+                raise ValueError('Outgoing ledger exact backup/restore failed')
+            out=run([executable,'--state-dir',restored],input='networks\nmt\nmt-direct-next 0 public\ntick\nquit\n',capture_output=True,text=True).stdout
+            if 'admitted | request 13 |' not in out or (Path(restored)/leaf.name).read_bytes()!=expected(10,11,12,13):
+                raise ValueError('Restored outgoing ledger did not retain high-water mark')
+            leaf.write_bytes(expected(10,11,12)+b'X');before=leaf.read_bytes()
+            out=run_ids('mt-direct-id-init INITIALIZE PUBLIC OUTGOING\nnetworks\nmt\nmt-direct-next 0 public\ntick\nmt-direct-id-status\n')
+            if 'persistent outgoing fixture IDs blocked' not in out or 'Public MT direct fixture admitted | request' in out or leaf.read_bytes()!=before:
+                raise ValueError('Torn outgoing ledger must block without repair or emission')
+        # Persistent rejection and uncertainty consume the exact outgoing
+        # reservation and accepted incoming response independently. Restart
+        # retains IDs, but neither an expectation nor a session fault is restored.
+        with tempfile.TemporaryDirectory(prefix='meshable-sink-custody-') as state:
+            args=[executable,'--state-dir',state]; leaf=Path(state)/'meshable-pki-outgoing.bin'; rx=Path(state)/'meshable-pki-replay.bin'
+            commands=('pki-ledger-init INITIALIZE PUBLIC FIXTURE\nmt-direct-id-init INITIALIZE PUBLIC OUTGOING\nnetworks\nmt\n'
+                      'fixture-sink-reject\nmt-direct-schedule 0 16909060 X\ntick\n'+direct_rx('match')+
+                      'mt-direct-status\nadvance 1000\nfixture-sink-uncertain\nmt-direct-next 0 X\ntick\nmt-direct-status\n'
+                      'advance 1000\nnetworks\nmc\nmc-group-schedule 0 84 Denied: uncertain\ntick\nquit\n')
+            out=run(args,input=commands,capture_output=True,text=True).stdout
+            expected_rx=b'MPKIRP01'+bytes.fromhex(direct_vectors['match'])[8:12];expected_rx+=hashlib.sha256(expected_rx).digest()
+            if (leaf.read_bytes()!=expected(16909060,16909061) or rx.read_bytes()!=expected_rx or
+                'MT direct fixture: local sink rejected | request 16909060' not in out or
+                'MT direct fixture: local sink uncertain (dispatcher inhibited) | request 16909061' not in out or
+                'Matched public MT fixture routing' in out or 'Public MT encoded fixture:' in out or 'Public MC local loopback admitted #' in out):
+                raise ValueError('Persistent sink failure did not retain exact reservations and inbound replay')
+            out=run(args,input='networks\nmt\nmt-direct-status\n'+direct_rx('match')+'mt-direct-next 0 X\ntick\nquit\n',capture_output=True,text=True).stdout
+            if (leaf.read_bytes()!=expected(16909060,16909061,16909062) or rx.read_bytes()!=expected_rx or
+                'MT direct fixture: idle | request 0' not in out or 'PKI fixture: fixture replay' not in out or
+                'Public MT direct fixture admitted | request 16909062' not in out or 'Matched public MT fixture routing' in out):
+                raise ValueError('Restart after local sink uncertainty restored work or reused a spent ID')
+        with tempfile.TemporaryDirectory(prefix='meshable-outid-exclusion-') as state:
+            args=[executable,'--state-dir',state]; leaf=Path(state)/'meshable-pki-outgoing.bin'
+            commands=('mt-direct-id-init INITIALIZE PUBLIC OUTGOING\nstorage-hold\nsettings\nsave\nstorage-launch\n'
+                      'networks\nmt\nmt-direct-next 0 blocked\nmt-direct-id-status\n'
+                      'storage-join\nstorage-step\nmt-direct-id-status\nmt-direct-next 0 allowed\ntick\n'
+                      'mt-direct-cancel\nsd-demo error\nmt-direct-next 0 blocked\ntick\nmt-direct-id-status\nquit\n')
+            out=run(args,input=commands,capture_output=True,text=True).stdout
+            if (out.count('Storage executor owns media; join first')!=2 or 'highest 0 | reserved 0/64 | next 1' not in out or
+                    out.count('Public MT direct fixture admitted | request')!=1 or 'admitted | request 1 |' not in out or
+                    'persistent outgoing fixture IDs blocked' not in out or leaf.read_bytes()!=expected(1)):
+                raise ValueError('Outgoing ledger owner exclusion/media invalidation failed')
+        print('Public MT outgoing reservations: explicit init, independent Python digest, cancel/exit/restart, exact backup/restore and torn rejection passed.')
+        print('Public MT direct outgoing, exact admitted bytes, early/wrong/duplicate/late routing, lifecycle cancellation and persistent receive replay passed; no RF or delivery.')
+        # Both protocol sources share typed provenance through the real mounted
+        # workspace, across process restart and exact backup/restore. Legacy
+        # ordinary-only records keep v1; typed records require v2.
+        with tempfile.TemporaryDirectory(prefix='meshable-origin-') as state, tempfile.TemporaryDirectory(prefix='meshable-origin-backup-') as snapshot, tempfile.TemporaryDirectory(prefix='meshable-origin-restored-') as restored:
+            args=[executable,'--state-dir',state]
+            seed='archive-on\nreceive mc peer ordinary\nworkspace-save\nquit\n'
+            out=run(args,input=seed,capture_output=True,text=True).stdout
+            a=Path(state)/'meshable-workspace-a.bin';b=Path(state)/'meshable-workspace-b.bin'
+            if 'Workspace saved and read back' not in out or a.read_bytes()[3]!=1:raise ValueError('Ordinary-only archive must remain v1')
+            commands=('pki-ledger-init INITIALIZE PUBLIC FIXTURE\nnetworks\nmt\n'+inject('message')+'tick\nnetworks\nmc\nmc-group-fixture '+group+'\ntick\ninbox\nframe\nselect\nnext\nframe\nselect\nframe\nworkspace-save\nquit\n')
+            out=run(args,input=commands,capture_output=True,text=True).stdout
+            if any(x not in out for x in ('Public PKI test','No reply','Workspace saved and read back')) or b.read_bytes()[3]!=2 or 'Queued #' in out:raise ValueError('Typed archive save or live reply isolation failed')
+            backup(Path(state),Path(snapshot));restore(Path(snapshot),Path(restored))
+            commands='history\nhistory-view\nnext\nframe\nselect\nnext\nframe\nselect\nframe\nquit\n'
+            for dest in (state,restored):
+                out=run([executable,'--state-dir',dest],input=commands,capture_output=True,text=True).stdout
+                if any(x not in out for x in ('Archive origin: Public PKI test; no trust | no reply','Archive origin: Public group; sender unverified | no reply','Public PKI test','Public group','No reply','Inbox pending:0')) or 'Draft ' in out or 'Queued #' in out or 'SIMULATED tone start' in out:raise ValueError('Typed archive restart/backup isolation failed')
+            if (Path(restored)/b.name).read_bytes()!=b.read_bytes():raise ValueError('Typed archive backup changed record bytes')
+            # Offline archive shelf extends retention beyond the 16-entry live window.
+            # It copies only history, never contacts/drafts or TX intent. Verify
+            # the exact MSA envelope independently and clear only via old review.
+            leaf=Path(state)/'meshable-archive-0.bin'
+            commands=('contact mt peer not-in-export\narchive-seal WRONG\narchive-find all 1\n'
+                      'networks\nmt\narchive-seal SEAL HISTORY\noffline\n'
+                      'storage-hold\nworkspace-save\narchive-seal SEAL HISTORY\nstorage-run\n'
+                      'archive-seal SEAL HISTORY\narchive-seal SEAL HISTORY\n'
+                      'archive-find mt 1 VERIFIED\narchive-find mc 1\nworkspace-status\nquit\n')
+            out=run(args,input=commands,capture_output=True,text=True).stdout
+            expected=('Archive shelf: empty shelf','Archive shelf requires awake offline idle mounted owner',
+                      'Archive seal: verified','Archive seal: duplicate snapshot','Segments 1/8 | Entries 3 | Matches 1 | Page 1',
+                      'Shelf 1:2 Meshtastic Public PKI test; no trust | PKI-test:55667788: fixture verified',
+                      'Shelf 1:3 MeshCore Public group; sender unverified | public-mc-fixture (unverified): Fixture: hello',
+                      'History 3 | Contacts 1')
+            if any(x not in out for x in expected) or out.count('Archive seal: verified')!=1 or out.count('Archive shelf requires awake offline idle mounted owner')!=2 or 'SIMULATED adapter accepted' in out:
+                raise ValueError('Archive seal, ownership exclusion, duplicate and typed search scenario failed')
+            import zlib
+            data=leaf.read_bytes()
+            if len(data)!=5087 or data[:8]!=b'MSA\x02\x00\x03\x00\x00' or int.from_bytes(data[8:12],'little')!=1 or zlib.crc32(data[:-4])!=int.from_bytes(data[-4:],'little') or b'not-in-export' in data:
+                raise ValueError('Archive independent format oracle failed')
+            out=run(args,input='history-clear\nconfirm\nworkspace-status\nhistory-clear\nnext\nconfirm\nworkspace-save\narchive-find all 1\nworkspace-status\nquit\n',capture_output=True,text=True).stdout
+            if any(x not in out for x in ('History 3 | Contacts 1','History 0 | Contacts 1','Workspace saved and read back','Segments 1/8 | Entries 3 | Matches 3 | Page 1')) or leaf.read_bytes()!=data:
+                raise ValueError('Cancel-first clear and independent archive retention failed')
+            with tempfile.TemporaryDirectory(prefix='meshable-shelf-backup-') as copy, tempfile.TemporaryDirectory(prefix='meshable-shelf-restored-') as recovered:
+                backup(Path(state),Path(copy));restore(Path(copy),Path(recovered))
+                for dest in (state,recovered):
+                    out=run([executable,'--state-dir',dest],input='workspace-status\narchive-find all 1\narchive-find all 2\narchive-find all 17\nquit\n',capture_output=True,text=True).stdout
+                    if any(x not in out for x in ('History 0 | Contacts 1','Segments 1/8 | Entries 3 | Matches 3 | Page 1','Segments 1/8 | Entries 3 | Matches 3 | Page 2','Archive shelf: invalid query','Public PKI test; no trust','Public group; sender unverified')) or 'Queued #' in out or 'SIMULATED tone start' in out or (Path(dest)/leaf.name).read_bytes()!=data:
+                        raise ValueError('Archive restart and backup search/no replay failed')
+            # Open via the actual workspace menu (eight items only when mounted),
+            # then browse without disk I/O. Close on sleep/network/media change.
+            commands=('workspace\nframe\n'+'next\n'*7+'select\nframe\nnext\nframe\nconfirm\nframe\n'
+                      'type v\nframe\nback\nframe\nback\nframe\n'
+                      'archive-browse\nselect\nframe\ndismiss\nframe\nscreen-off\nframe\nwake\nframe\n'
+                      'archive-browse\nnetworks\nmt\narchive-browse\noffline\narchive-browse\nframe\n'
+                      'sd-demo absent\nframe\nworkspace-status\nquit\n')
+            out=run(args,input=commands,capture_output=True,text=True).stdout
+            expected=('Browse disk shelf (public test)','Archive snapshot: verified','Disk shelf snapshot | read-only, public test',
+                      'All | 1/3 matches | 3 entries','All | 2/3 matches | 3 entries','Exact scope | 1/1 matches | 3 entries',
+                      'Find: v','Public PKI test; no trust','Meshtastic | 1/1 matches | 3 entries',
+                      'No reply or delete','[SCREEN OFF]','Archive shelf requires awake offline idle mounted owner','History 0 | Contacts 1')
+            if any(x not in out for x in expected) or out.count('Archive snapshot: verified')!=4 or 'Draft Meshtastic to' in out or 'SIMULATED adapter accepted' in out or leaf.read_bytes()!=data:
+                raise ValueError('Archive snapshot menu/filter/scope/lifecycle isolation failed: '+repr([x for x in expected if x not in out]))
+            # Held capture is the same mailbox as settings/workspace, not a
+            # second executor. Explicit join then publish; away/back, sleep,
+            # and media-client exclusion must not expose a stale browser.
+            commands=('workspace\nstorage-hold\narchive-browse\nframe\nstorage-launch\n'
+                      'archive-find all 1\narchive-seal SEAL HISTORY\n'
+                      'home\nworkspace\nstorage-join\nstorage-step\nframe\n'
+                      'archive-browse\nstorage-launch\nstorage-join\nstorage-step\nframe\nback\n'
+                      'archive-browse\nstorage-launch\nscreen-off\ntick\nstorage-join\nstorage-step\nwake\nframe\n'
+                      'storage-run\nstorage-task-on\narchive-browse\nstorage-join\nframe\nback\nstorage-task-off\nquit\n')
+            out=run(args,input=commands,capture_output=True,text=True).stdout
+            expected=('Disk shelf capture pending; navigate to cancel','Archive snapshot: stale; discarded',
+                      'Archive snapshot: verified','Storage executor owns media; join first',
+                      'Storage task mode enabled','Disk shelf snapshot | read-only, public test')
+            if (any(x not in out for x in expected) or out.count('Archive snapshot: verified')!=2 or
+                    out.count('Archive snapshot: stale; discarded')!=2 or
+                    out.count('Storage executor owns media; join first')!=2 or leaf.read_bytes()!=data or
+                    'SIMULATED adapter accepted' in out):
+                raise ValueError('Threaded archive capture/revocation/exclusion scenario failed: '+repr([x for x in expected if x not in out]))
+            out=run(args,input='storage-hold\narchive-browse\nstorage-launch\nquit\n',capture_output=True,text=True).stdout
+            if 'Storage executor drained on exit; completion not published' not in out or 'Archive snapshot: verified' in out or leaf.read_bytes()!=data:
+                raise ValueError('Archive capture exit drain published a result or changed disk')
+            leaf.write_bytes(data[:-1])
+            out=run(args,input='archive-find all 1\narchive-browse\nframe\narchive-seal SEAL HISTORY\nquit\n',capture_output=True,text=True).stdout
+            if 'Archive shelf: invalid shelf' not in out or 'Archive snapshot: invalid shelf' not in out or 'Disk shelf snapshot | read-only' in out or 'Shelf 1:' in out or leaf.read_bytes()!=data[:-1]:
+                raise ValueError('Torn archive must not expose partial results or repair')
+        # Sealing follows the same mailbox as browsing and journals. Review is
+        # cancel-first; after authorization, an immutable copy may commit even
+        # when screen/navigation changes. No implicit live workspace save.
+        with tempfile.TemporaryDirectory(prefix='meshable-seal-task-') as state:
+            args=[executable,'--state-dir',state]
+            root=Path(state);first=root/'meshable-archive-0.bin';second=root/'meshable-archive-1.bin'
+            out=run(args,input=('archive-on\nreceive mc peer original\ncontact mc contact never-export\nworkspace\n'+'next\n'*7+
+                'confirm\nframe\nconfirm\nselect\nconfirm\nframe\nnext\nconfirm\nframe\narchive-find all 1\nworkspace-status\nquit\n'),capture_output=True,text=True).stdout
+            expected=('Seal history | plaintext diagnostic export','Cancel (safe)','Last seal: verified','Archive seal: verified','History 1 | Contacts 1','Shelf 1:1 MeshCore')
+            if any(x not in out for x in expected) or out.count('Archive seal: verified')!=1 or not first.is_file() or b'never-export' in first.read_bytes() or b'original' not in first.read_bytes() or (root/'meshable-workspace-a.bin').exists():
+                raise ValueError('Reviewed archive seal/unchanged RAM workflow failed: '+repr([x for x in expected if x not in out]))
+            old=first.read_bytes()
+            commands=('archive-on\nreceive mc peer captured\nstorage-hold\narchive-seal SEAL HISTORY\nreceive mc peer changed-before-dispatch\nstorage-step\nstorage-step\n'
+                      'archive-seal SEAL HISTORY\nstorage-launch\narchive-find all 1\nreceive mc peer changed-after-launch\nscreen-off\ntick\nstorage-join\nstorage-step\nwake\n'
+                      'archive-find all 1\nworkspace-status\nquit\n')
+            out=run(args,input=commands,capture_output=True,text=True).stdout
+            expected=('Archive seal: canceled before dispatch','Archive seal: verified | RAM unchanged; plaintext diagnostic copy | original request no longer current','Storage executor owns media; join first','History 3 | Contacts 0','Segments 2/8 | Entries 3')
+            if any(x not in out for x in expected) or not second.is_file() or first.read_bytes()!=old or b'changed-before-dispatch' not in second.read_bytes() or b'changed-after-launch' in second.read_bytes() or (root/'meshable-workspace-a.bin').exists():
+                raise ValueError('Threaded immutable archive seal/ownership failed: '+repr([x for x in expected if x not in out]))
+            saved=second.read_bytes()
+            out=run(args,input='archive-on\nreceive mt peer exit-snapshot\nstorage-hold\narchive-seal SEAL HISTORY\nstorage-launch\nquit\n',capture_output=True,text=True).stdout
+            if 'Storage executor drained on exit; completion not published' not in out or 'Archive seal: verified' in out or not (root/'meshable-archive-2.bin').is_file() or first.read_bytes()!=old or second.read_bytes()!=saved:
+                raise ValueError('Seal exit drain failed')
+            out=run(args,input='archive-find all 1\nworkspace-status\nquit\n',capture_output=True,text=True).stdout
+            if 'Segments 3/8 | Entries 4' not in out or 'History 0 | Contacts 0' not in out or 'exit-snapshot' not in out or 'SIMULATED adapter accepted' in out:
+                raise ValueError('Seal exit/restart retention failed')
+        print('Archive seal task: cancel-first review, stale predispatch, history-only owned snapshot, threaded completion and exit/restart passed.')
+        print('Typed dual-protocol provenance: v1/v2 persistence, restart, exact backup and no-reply/no-replay passed.')
+        print('Offline immutable archive shelf: verified history-only seal, separate reviewed clear, paged search, restart/backup and torn rejection passed.')
+        print('Archive snapshot: capability menu, exact scope/filter, read-only navigation, sleep/network/media closure and corrupt capture rejection passed.')
+        print('Archive task: shared ticketed capture, held/automatic modes, away/back and sleep discard, media exclusion and exit drain passed.')
 
 
 

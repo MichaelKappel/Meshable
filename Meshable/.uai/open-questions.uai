@@ -66,3 +66,31 @@ Production authenticated anti-rollback and nonce custody, audited provider prove
 Resolve actual production vault format/entropy/VMK recovery and passphrase rotation, physical FAT owner and latency, provider provenance and upstream protocol fixtures; this host prototype does not settle any production gate. [Public fixture vault milestone](../docs/long-term-memory/reports/public-fixture-vault-workflow-proof.md#implemented-contract).
 
 Production MeshCore direct text/adverts/ACK/route semantics, typed provenance and reply addressing, persistent replay, real provider provenance, native timer/correlation and physical dispatcher remain open. [MeshCore group and local scheduler milestone](../docs/long-term-memory/reports/mc-group-scheduler-proof.md#implemented-contract).
+
+Native identity/provenance, provider pinning, physical SD owner, authenticated archives and compatible migration remain open. [Typed ingress provenance milestone](../docs/long-term-memory/reports/typed-ingress-provenance-proof.md#implemented-contract).
+
+Need actual authorized device-free SDK host, verified full toolchain/source provenance and independent clean repeat, map/size limits, real board ownership, clean crypto provider, production key custody and native engine. [Native repeat-build checkpoint](../docs/long-term-memory/reports/native-repeat-build-workflow-proof.md#implemented-contract).
+
+Target task binding/atomic ABI, FAT owner and SD latency, explicit baseline revalidation without discarding RAM, schema migration and old-reader downgrade safety remain open. [Storage worker and schema compatibility milestone](../docs/long-term-memory/reports/storage-worker-and-schema-proof.md#implemented-contract).
+
+Physical task priority/timing, native atomic implementation, physical detection/mount/revalidation, authenticated vault and safe migration remain unresolved. [Ticketed storage task handoff](../docs/long-term-memory/reports/storage-task-handoff-proof.md#implemented-contract).
+
+Physical continuous media proof, recovery from actual uncertain commits, production anti-rollback, authenticated vault, migration, retention/indexing and native scheduling remain unresolved. [Exact baseline revalidation](../docs/long-term-memory/reports/storage-baseline-revalidation-proof.md#implemented-contract).
+
+Production archive must settle encrypted record/index formats, key hierarchy and deletion/rotation, real FAT deadlines, capacity/wear and canonical peer identities. Host shelf has no timestamp, global ID, production privacy, automatic retention or independent sender trust. [Offline archive shelf](../docs/long-term-memory/reports/offline-archive-shelf-proof.md#implemented-contract).
+
+Production archive must resolve authenticated durable index, scalable retention, unique message identity, real task handoff and measured RAM/stack/FAT latency. Host 35320-byte frozen browser object excludes staging; not a target allocation plan. [Archive browser workflow](../docs/long-term-memory/reports/archive-browser-workflow-proof.md#implemented-contract).
+
+Host direct capture frame reduced, browser remains 35320 bytes and nested codec temporaries/peak stack and native task ABI unknown. Real encrypted index/rotation, target allocation and measured physical latency remain unresolved. [Archive task and streaming capture](../docs/long-term-memory/reports/archive-task-streaming-proof.md#implemented-contract).
+
+Seal host frame still 51680 bytes plus nested calls; no target stack/physical bus budget. Real encrypted scalable archive and rotation, provider, native task ABI/FAT and protocols unresolved. [Reviewed archive seal and shared task](../docs/long-term-memory/reports/archive-seal-task-proof.md#implemented-contract).
+
+Actual upstream outgoing capture, real trusted peer/ACK proof, production persistent nonce custody, replay/receipt identity, target compiler/board/native owner and physical admission remain open. Shared synthetic profile uses identical rule fields by design, not a real regulatory policy. [Direct fixture and shared dispatch](../docs/long-term-memory/reports/direct-fixture-shared-dispatch-proof.md#implemented-contract).
+
+Production nonce/key generation binding, safe rollback-resistant high-water custody, trusted storage/provider and asynchronous native scheduling remain open. New public outbound ledger only demonstrates retained-state restart behavior. [Outgoing fixture ID custody](../docs/long-term-memory/reports/outgoing-fixture-id-custody-proof.md#implemented-contract).
+
+Actual SDK/provider, signed peer enrollment, real physical dispatcher and durable/regulatory timing remain open. Host synchronous callbacks do not demonstrate native driver completion, concurrency, production authentication or rollback protection. [Checked local fixture dispatch and bound ingress](../docs/long-term-memory/reports/checked-fixture-dispatch-and-ingress-proof.md#implemented-contract).
+
+Resolve actual target compile, FatFs registration and teardown behavior, board continuity interlock, latency, task ABI and physical power-cut tests under separate authority. [Native mounted FAT owner candidate](../docs/long-term-memory/reports/native-mounted-fat-owner-proof.md#implemented-contract).
+
+Actual native FatFs mutation timing and callback behavior, target ABI and continuous physical interlock remain unresolved. [Native journal write-window and non-truncating replacement](../docs/long-term-memory/reports/native-journal-write-window-proof.md#implemented-contract).

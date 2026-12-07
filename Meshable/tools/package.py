@@ -10,7 +10,7 @@ SOURCE_FIXED = {'AGENTS.md', 'README.md', '.gitignore', '.gitattributes', 'CMake
                 'LICENSE', 'LICENSING.md', 'TRADEMARKS.md', 'CONTRIBUTING.md', 'GOVERNANCE.md',
                 'SECURITY.md', 'COMPATIBILITY.md', 'THIRD_PARTY_NOTICES.md', 'CODE_OF_CONDUCT.md',
                 'GITHUB-IMPORT.md', 'HANDOFF-PROMPT.md', 'docs/long-term-memory/research/creative-method-source.pdf', '.github/workflows/ci.yml',
-                '.github/workflows/embedded.yml'}
+                '.github/workflows/embedded.yml', 'firmware/tests/check_native_config.cmake'}
 SOURCE_DIRS = {'firmware', 'simulator', 'backend', 'docs', '.uai', 'tools', 'agent-file-handoff'}
 SOURCE_SUFFIXES = {'.md', '.uai', '.human', '.cpp', '.hpp', '.py', '.txt', '.css', '.html', '.js', '.ino', '.h'}
 WEB_FIXED = {'START-HERE.md', 'DEPLOY.md', 'passenger_wsgi.py', 'requirements.txt', 'run.py', 'setup_admin.py', 'review_candidate.py'}
@@ -140,7 +140,7 @@ def main():
         name = f'Meshable-GitHub-v{version}-Complete-Update.zip'
         print(f'{write_github_update(output/name, version)}  {name}')
         return
-    artifacts = [('meshable-os-v0.1.75-uaix.zip', source_files()), ('meshable-web-v0.1.11-preview.zip', web_files())]
+    artifacts = [('meshable-os-v0.1.89-uaix.zip', source_files()), ('meshable-web-v0.1.11-preview.zip', web_files())]
     checksums = []
     for name, files in artifacts:
         digest = write_zip(output/name, files)

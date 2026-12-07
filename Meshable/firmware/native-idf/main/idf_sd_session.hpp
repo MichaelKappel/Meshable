@@ -4,6 +4,7 @@
 #include "bus/pager_pins.hpp"
 #include <array>
 namespace meshable::native_sd {
+class IdfMountedFat;
 struct RawIdentity {
     std::uint64_t generation{};
     std::array<std::uint8_t,16> cid{};
@@ -24,6 +25,9 @@ public:
     virtual bool reserve(std::uint64_t generation)noexcept=0; // false leaves no reservation; true retains it even on preparation failure
     // Fresh board evidence; must not issue SPI traffic.
     virtual bool exclusive(std::uint64_t generation)noexcept=0;
+    // Stronger explicit permission for a prepared PUBLIC fixture FAT namespace.
+    // Must cover all VFS/diskio clients and continuous physical ownership.
+    virtual bool public_fat_window(std::uint64_t,const char*)noexcept{return false;}
     virtual std::uint64_t monotonic_us()noexcept=0;
     // SDK removal changes CS to input. Restore safe CS/rail state before release.
     virtual bool relinquish(std::uint64_t generation)noexcept=0;
@@ -79,7 +83,7 @@ public:
         stage_=previous;return true;
     }
     bool release(std::uint64_t lease)noexcept override {
-        if(!valid(lease))return false;
+        if(fat_owned_||!valid(lease))return false;
         stage_=Stage::detach;
         if(sdspi_host_remove_device(handle_)!=ESP_OK||!safe())return fail();
         stage_=Stage::board_release;
@@ -89,10 +93,10 @@ public:
         stage_=Stage::closed;state_=State::closed;return true;
     }
     bool missing_verified(const char*)noexcept override{return false;}
-    bool offline_exclusive(std::uint64_t lease)noexcept override{return state_==State::held&&lease==lease_&&safe();}
+    bool offline_exclusive(std::uint64_t lease)noexcept override{return !fat_owned_&&state_==State::held&&lease==lease_&&safe();}
     std::uint64_t monotonic_us()noexcept override{return board_?board_->monotonic_us():0;}
     pager_storage::LayoutInspection inspect(std::uint64_t lease)noexcept {
-        if(!valid(lease))return {pager_storage::LayoutResult::unavailable,{}};
+        if(fat_owned_||!valid(lease))return {pager_storage::LayoutResult::unavailable,{}};
         stage_=Stage::inspect;
         IdfRawReader reader(card_,*this,*gate_,*this,lease,1000000);
         auto result=pager_storage::inspect_card_layout(reader,*this,lease,static_cast<std::uint64_t>(card_.csd.capacity));
@@ -100,6 +104,8 @@ public:
         stage_=Stage::held;return result;
     }
 private:
+    friend class IdfMountedFat;
+    bool fat_owned_{};
     // Pinned SDK's SDSPI CMD10 transfers the 16-byte register as data (not
     // the native SD-mode R2 response). Check R1 separately: idle is not ready.
     bool read_identity(RawIdentity& out)noexcept {

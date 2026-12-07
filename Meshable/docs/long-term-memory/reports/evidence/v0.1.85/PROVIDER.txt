@@ -1,0 +1,16 @@
+IDF_PATH=unset
+3.5.7
+OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)
+libssl-dev:amd64	3.5.7-1~deb13u2
+libssl3t64:amd64	3.5.7-1~deb13u2
+??5??????   /usr/lib/x86_64-linux-gnu/engines-3/afalg.so
+??5??????   /usr/lib/x86_64-linux-gnu/engines-3/loader_attic.so
+??5??????   /usr/lib/x86_64-linux-gnu/engines-3/padlock.so
+??5??????   /usr/lib/x86_64-linux-gnu/libcrypto.so.3
+??5??????   /usr/lib/x86_64-linux-gnu/libssl.so.3
+missing     /usr/share/doc/libssl3t64/NEWS.Debian.gz
+missing     /usr/share/doc/libssl3t64/changelog.Debian.gz
+missing     /usr/share/doc/libssl3t64/changelog.gz
+missing     /usr/share/lintian/overrides/libssl3t64
+Commands: home, timer, control-center, networks, mt, mc, offline, compose mt|mc, to ADDRESS, text MESSAGE, focus to|text, type CHAR, backspace, review, edit, confirm, discard, inbox, dismiss, receive mt|mc SENDER TEXT, pki-fixture HEX (Linux public test identity only), mc-group-fixture HEX, mc-group-schedule DELAY_MS TIMESTAMP NAME: TEXT, mc-group-status, mc-group-cancel (public local loopback only), mt-direct-schedule DELAY_MS ID TEXT, mt-direct-status, mt-direct-cancel (public local fixture only), pki-provider, vault-status, vault-init INITIALIZE PUBLIC VAULT, vault-open PUBLIC FIXTURE, vault-edit mt|mc NUMBER, vault-save, vault-lock [DISCARD PUBLIC EDITS], pki-ledger-status, pki-ledger-init INITIALIZE PUBLIC FIXTURE, power, diagnostics, poll, advance MS, pump, gauge-fail, charger-fail, outbox, stop-fail mt|mc, tx-busy mt|mc, tx-uncertain mt|mc, saver, screen-off, wake, tick, frame, alert-fail, settings, next, select, back, save, reload, settings-recheck, workspace-recheck, storage-hold, storage-step, storage-run, storage-status, storage-launch, storage-join, storage-task-on, storage-task-off, archive-on, archive-off, archive-seal SEAL HISTORY, archive-browse, archive-find all|mt|mc PAGE [QUERY], history, contact mt|mc PEER LABEL, contacts, draft-save, draft-open, draft-clear, workspace, history-view, contacts-view, draft-save-key, workspace-save, workspace-status, history-clear, sd-demo unsupported|unformatted|error|corrupt|ready|absent, sd-review, sd-cancel, sd-confirm ERASE SD, quit
+PKI provider headers: OpenSSL 3.5.7 9 Jun 2026 | loaded: OpenSSL 3.5.5 27 Jan 2026 | version mismatch | public fixtures only; production disabled

@@ -2,7 +2,7 @@
 record: dualmesh.long-term-memory
 review_state: inspected; human review pending
 
-Pointer ledger only. Durable target: [docs index](../docs/long-term-memory/index.md). Current ledger: Meshable OS 0.1.69 development handoff; stable legacy record IDs retained; remote commit message observed; local archive not tied to verified remote tree. Recompute hashes after reviewing changed bodies. Prior reports retained as historical evidence.
+Pointer ledger only. Durable target: [docs index](../docs/long-term-memory/index.md). Current ledger: Meshable OS 0.1.89 development handoff; stable legacy record IDs retained; remote commit message observed; local archive not tied to verified remote tree. Recompute hashes after reviewing changed bodies. Prior reports retained as historical evidence.
 
 stable_id: dualmesh.distribution
 path: docs/long-term-memory/decisions/distribution.md
@@ -272,7 +272,7 @@ supersedes: none
 
 stable_id: dualmesh.radio-lifecycle
 path: docs/long-term-memory/architecture/radio-lifecycle.md
-sha256: c2d39b179d6806758da379f1090ed93ad100d6cfb2b3926a53491f41f096666e
+sha256: bb14a1e32b0ca4952857060fcf87ef16463b26b3afcf7ef31477061eecb58d1a
 label: [Radio lifecycle and recovery contract](../docs/long-term-memory/architecture/radio-lifecycle.md#contract-and-failure-paths)
 routing_summary: Radio lifecycle and recovery contract
 authority: inspected source and local tests; vendor documentation for reference only
@@ -432,7 +432,7 @@ supersedes: none
 
 stable_id: dualmesh.sd-first-state
 path: docs/long-term-memory/architecture/sd-first-state.md
-sha256: f57cf20267565978d8e4320554533f191f315758bb311b16b4471529d86c4844
+sha256: e343f3ec4cf5d8b89bc9ac8795a22a56f67f95147122cd54977cc7145f696110
 label: [SD-first sd-first-state](../docs/long-term-memory/architecture/sd-first-state.md#product-directive)
 routing_summary: Owner SD-first state directive and preference integration
 authority: owner instruction, inspected code and local tests; vendor references for candidate constraints
@@ -456,7 +456,7 @@ supersedes: none
 
 stable_id: dualmesh.sd-workspace
 path: docs/long-term-memory/architecture/sd-workspace.md
-sha256: cb73ce128a27a4b1f5896db00749137a28df5737a9ee981da900a0c3ca792eab
+sha256: 79cca1cfea67b6a343fa2a97ee0e1a07a35b9a67ed8b0fa9dfda6e704760ccc0
 label: [sd-workspace](../docs/long-term-memory/architecture/sd-workspace.md#implemented-host-contract)
 routing_summary: SD workspace, backup, and explicit initialization offer
 authority: owner directives and inspected source; local tests; vendor references for candidate constraints
@@ -734,7 +734,7 @@ supersedes: current status only; prior evidence retained
 
 stable_id: dualmesh.execution-log-inventory
 path: docs/long-term-memory/reports/evidence/README.md
-sha256: ad6a95160850831860a7808d31cae122b28392267c021b649cd0940ba4e54f3a
+sha256: aa10a1fc09eedf96d2079853edb2a98213856eb6f8012bda79aa92cd7c93af5a
 label: [Exact historical execution logs](../docs/long-term-memory/reports/evidence/README.md#exact-log-inventory)
 routing_summary: Byte-preserved prior and current pre-package execution logs; fresh extraction log resides in outer handoff until next round
 authority: verified incoming manifests and actual current executions
@@ -1232,4 +1232,130 @@ label: [Invention and recursive engineering](../docs/long-term-memory/research/i
 routing_summary: Owner-supplied creative methodology; reframe problems, compare alternatives, seek leverage, test experiments and preserve traveling workshop continuity
 authority: owner request to integrate methodological guidance
 truth_boundary: methodological guidance and proposals only; no engineering, hardware or production verification, no public distribution authority
+review_status: human review pending
+
+stable_id: dualmesh.typed-ingress-provenance-proof
+path: docs/long-term-memory/reports/typed-ingress-provenance-proof.md
+sha256: ae36cc4c928351cc834f35dcde2dd9561da615bf22244e93c8fe84dfe729b685
+label: [Typed ingress provenance milestone](../docs/long-term-memory/reports/typed-ingress-provenance-proof.md#implemented-contract)
+routing_summary: Shared ingress origin, runtime, canonical archive v1/v2, UI reply isolation and exact restart/backup
+authority: local source and exact execution evidence
+truth_boundary: host public fixtures only; no production trust, authenticated archive, physical durability, native engine or safe downgrade
+review_status: human review pending
+
+stable_id: dualmesh.native-repeat-build-workflow-proof
+path: docs/long-term-memory/reports/native-repeat-build-workflow-proof.md
+sha256: df0ba7a22ccdc36f85b3263b8bd8d6ee12b11578f77c0522f73d54eb71eceed3
+label: [Native repeat-build checkpoint](../docs/long-term-memory/reports/native-repeat-build-workflow-proof.md#implemented-contract)
+routing_summary: Native exact entry and config gates, selected tool and SDK evidence, repeat-build comparison and private staging; provider integrity
+authority: local source and exact execution evidence, referenced upstream documentation
+truth_boundary: host/tooling only; no actual target compile, independent builder, production provider or physical authority
+review_status: human review pending
+
+stable_id: dualmesh.storage-worker-and-schema-proof
+path: docs/long-term-memory/reports/storage-worker-and-schema-proof.md
+sha256: 3ae1fcab66532c7f587d326928ffffa09a8bbc751409510da0d8db08f4db6bfb
+label: [Storage worker and schema compatibility milestone](../docs/long-term-memory/reports/storage-worker-and-schema-proof.md#implemented-contract)
+routing_summary: Common storage request/dispatch/publication, stale settings and workspace completion, unknown intact schema, native detached shape
+authority: local source and exact execution evidence
+truth_boundary: cooperative host only; no real task synchronization, physical media, migration or production vault
+review_status: human review pending
+
+stable_id: dualmesh.storage-task-handoff-proof
+path: docs/long-term-memory/reports/storage-task-handoff-proof.md
+sha256: 9f1ac24d182b9bae1a430a04b7ca3fb74dbe605da14b7151e082d9d5a2ea531e
+label: [Ticketed storage task handoff](../docs/long-term-memory/reports/storage-task-handoff-proof.md#implemented-contract)
+routing_summary: Exact dispatch ticket/phase ownership, deferred discard, real concurrent VFS integration and optional threaded simulator mode
+authority: local source and exact execution evidence
+truth_boundary: host coordinator/executor only; no target atomic ABI, physical FAT owner, bounded latency or production vault
+review_status: human review pending
+
+stable_id: dualmesh.storage-baseline-revalidation-proof
+path: docs/long-term-memory/reports/storage-baseline-revalidation-proof.md
+sha256: 1434ee197416807fed5ad8c21e4d67728725f36e423e8620aae547b0e79b36e3
+label: [Exact baseline revalidation](../docs/long-term-memory/reports/storage-baseline-revalidation-proof.md#implemented-contract)
+routing_summary: Known accepted exact pair versus observation eligibility, tentative settings reads, explicit read-only recheck and separate save across worker/controller/UI and host files
+authority: local source and exact execution evidence
+truth_boundary: host continuously owned session only; no physical media recovery, anti-rollback, native task or production vault
+review_status: human review pending
+
+stable_id: dualmesh.offline-archive-shelf-proof
+path: docs/long-term-memory/reports/offline-archive-shelf-proof.md
+sha256: 0c2eb2ee40fcb77aecc363d2d58119524ab1a81120261f497830303239663ee9
+label: [Offline archive shelf](../docs/long-term-memory/reports/offline-archive-shelf-proof.md#implemented-contract)
+routing_summary: History-only fixed quota MSA immutable snapshot, bounded read-only page, typed origins, explicit reviewed clear and exact backup under same owner
+authority: local source and execution evidence
+truth_boundary: Linux plaintext synthetic diagnostics only, no production encrypted index, native task, physical durability, anti-rollback or secure erase
+review_status: human review pending
+
+stable_id: dualmesh.archive-browser-workflow-proof
+path: docs/long-term-memory/reports/archive-browser-workflow-proof.md
+sha256: 1f4cf25f4da7cfe96e570893cbba53135439f16cc534e1a481f1ac55d52233ac
+label: [Archive browser workflow](../docs/long-term-memory/reports/archive-browser-workflow-proof.md#implemented-contract)
+routing_summary: Shared validated frozen shelf capture and bounded RAM result index, capability menu, one-shot request, exact scope and read-only logical frame
+authority: local source and execution evidence
+truth_boundary: plaintext synthetic host capture, no persistent index, real target memory, production trust or physical timing
+review_status: human review pending
+
+stable_id: dualmesh.archive-task-streaming-proof
+path: docs/long-term-memory/reports/archive-task-streaming-proof.md
+sha256: d7a9820f0d92a7dda1a1fecdb4d8423e361ed3c56a40bfa2f3021dd62b6cfef6
+label: [Archive task and streaming capture](../docs/long-term-memory/reports/archive-task-streaming-proof.md#implemented-contract)
+routing_summary: Streamed unpublished archive capture under existing ticketed task, checked release/navigation revision, stale discard and measured host frame
+authority: local source and execution evidence
+truth_boundary: plaintext synthetic host, no native task, peak stack, encrypted index or physical proof
+review_status: human review pending
+
+stable_id: dualmesh.archive-seal-task-proof
+path: docs/long-term-memory/reports/archive-seal-task-proof.md
+sha256: 90417aaa8dca4362698a44cf8d70b2c6b746b4cf1ce9837b41bb9f38179c7ff1
+label: [Reviewed archive seal and shared task](../docs/long-term-memory/reports/archive-seal-task-proof.md#implemented-contract)
+routing_summary: Reviewed immutable archive seal, shared ticketed executor and exact streamed catalog readback; old result and independent RAM
+authority: local source and execution evidence
+truth_boundary: plaintext synthetic host, no native task/peak stack/AEAD/physical proof
+review_status: human review pending
+
+stable_id: dualmesh.direct-fixture-shared-dispatch-proof
+path: docs/long-term-memory/reports/direct-fixture-shared-dispatch-proof.md
+sha256: e026164149d74fe4fb4318f880477220c1251892e20d72e5fbb60549fc9e7f21
+label: [Direct fixture and shared dispatch](../docs/long-term-memory/reports/direct-fixture-shared-dispatch-proof.md#implemented-contract)
+routing_summary: Public outgoing MT fixture, exact-ticket response correlation, retained cross-network synthetic budget and lifecycle
+authority: local source and execution evidence
+truth_boundary: deterministic public fixtures only, no actual TX/delivery/native/regulatory/nonce custody proof
+review_status: human review pending
+
+stable_id: dualmesh.outgoing-fixture-id-custody-proof
+path: docs/long-term-memory/reports/outgoing-fixture-id-custody-proof.md
+sha256: 602d45ea5cf2b329701e527e8f902941960af207c38d5682e586f6f17bc61b21
+label: [Outgoing fixture ID custody](../docs/long-term-memory/reports/outgoing-fixture-id-custody-proof.md#implemented-contract)
+routing_summary: Separate public outgoing ID domain, exact pre-schedule reservation, retained high-water, restart and backup/fault checks
+authority: local source and execution evidence
+truth_boundary: intact cooperative host fixture state only, no rollback or production nonce custody, RF or delivery
+review_status: human review pending
+
+stable_id: dualmesh.checked-fixture-dispatch-and-ingress-proof
+path: docs/long-term-memory/reports/checked-fixture-dispatch-and-ingress-proof.md
+sha256: 1a86c44c7ec1332553435cb2fb2192a14d05ac9c50e697a6d85a2fcf58923341
+label: [Checked local fixture dispatch and bound ingress](../docs/long-term-memory/reports/checked-fixture-dispatch-and-ingress-proof.md#implemented-contract)
+routing_summary: Checked exact local sink outcomes with retained charge and uncertainty latch, bound verified receiver before direct routing match
+authority: local source and execution evidence
+truth_boundary: synchronous public host fixtures only, no physical RF, delivery or production trust
+review_status: human review pending
+
+stable_id: dualmesh.native-mounted-fat-owner-proof
+path: docs/long-term-memory/reports/native-mounted-fat-owner-proof.md
+sha256: 9aa865ec97cf80f729df18321c8313cd9fb7d49d67ed11f1ed923023d569ea03
+label: [Native mounted FAT owner candidate](../docs/long-term-memory/reports/native-mounted-fat-owner-proof.md#implemented-contract)
+routing_summary: Offline prepared SD owner, bounded FAT callbacks, exact path binding, checked release and host stub integration
+authority: local source and execution evidence
+truth_boundary: host API-shape and independent POSIX files only; no actual SDK mount, physical custody, private data or live RX proof
+review_status: human review pending
+
+stable_id: dualmesh.native-journal-write-window-proof
+path: docs/long-term-memory/reports/native-journal-write-window-proof.md
+sha256: 8a5aa2743acf66b327a0686b786c3ba4b40ba6d0e1ba35bfe922863181e49e7e
+label: [Native journal write-window and non-truncating replacement](../docs/long-term-memory/reports/native-journal-write-window-proof.md#implemented-contract)
+routing_summary: Read-only mounted claim, one explicit replacement window and checked non-truncating VFS replacement
+authority: local source and execution evidence
+truth_boundary: host POSIX and native API-shape doubles; not target FatFs, physical custody or production data
 review_status: human review pending
