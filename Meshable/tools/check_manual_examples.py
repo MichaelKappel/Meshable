@@ -32,6 +32,8 @@ def check(executable):
             ('compose', block('messaging', 0), (), ('Queued #1 (not delivered)', 'Outcome #1: submitted; not delivered')),
             ('inbox', block('messaging', 1) + '\nback', (), ('Unread MT:1 MC:1', 'Meshtastic from peer: hello [Unread]')),
             ('paused draft', block('messaging', 2), (), ('Draft paused (RAM only)', 'Meshtastic from other: Incoming while paused', 'Draft MeshCore to peer', 'Keep this draft', 'Discard unsent RAM draft?', 'Keep draft (safe)')),
+            ('edit queued', block('messaging', 3), (), ('Queued #1 (not delivered)', 'Return queued message to draft?', 'Keep queued (safe)', 'Compose | MeshCore', 'Corrected message', 'Review before queueing | MeshCore')),
+            ('read cleanup', block('messaging', 4), (), ('Review cleanup | already-read RAM only', '1 read matches in current view', 'Keep all (safe)', 'Unread MT:1 MC:0 (RAM)', 'unread arrival')),
             ('saver', block('controls', 0), (), ('ENERGY SAVER ON | Screen off', 'Unread MT:1 MC:0')),
             ('workspace', block('storage', 1), ('--state-dir', workspace), ('Workspace saved and read back', 'History 1 | Contacts 1')),
         )
@@ -42,6 +44,8 @@ def check(executable):
                 raise RuntimeError(f'Manual scenario {name} failed:\n{result.stdout}\n{result.stderr}')
             if name == 'paused draft' and ('Queued #' in result.stdout or 'SIMULATED adapter accepted' in result.stdout):
                 raise RuntimeError('Paused draft scenario unexpectedly queued or submitted a message')
+            if name == 'edit queued' and (result.stdout.count('Queued #') != 1 or 'SIMULATED adapter accepted' in result.stdout):
+                raise RuntimeError('Return-to-draft unexpectedly requeued or submitted')
             print(f'{name}: published commands and expected observations passed')
 
 

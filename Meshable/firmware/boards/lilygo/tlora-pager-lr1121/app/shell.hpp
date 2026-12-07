@@ -15,6 +15,8 @@ enum class Field { destination, body };
 enum class ContactField { network, peer, label };
 enum class ContactEditError { none, incomplete, duplicate, changed, full, invalid };
 enum class ArchiveResult : std::uint8_t { not_attempted, unavailable, disabled, retained, rejected };
+struct OutboxEditReview {std::uint32_t id{};std::uint64_t navigation{};};
+struct InboxCleanupReview {std::array<std::uint32_t,dualmesh::inbox_capacity> ids{};std::size_t count{};std::uint64_t navigation{};};
 struct InboxReview {std::uint32_t id{};std::uint64_t navigation{};bool unread{},unread_only{};};
 struct Status {
     Screen screen;
@@ -117,7 +119,7 @@ public:
         if(auto* archive=archive_view())return archive->type(c);
         if (screen_==Screen::inbox) {
             if (!append(inbox_query_,c)) return false;
-            select_first_match(); return true;
+            select_first_match();change_navigation(); return true;
         }
         if (screen_==Screen::history) {
             if(!append(history_query_,c))return false;
@@ -137,7 +139,7 @@ public:
         if(auto* archive=archive_view())return archive->erase();
         if (screen_==Screen::inbox) {
             if (!erase_last(inbox_query_)) return false;
-            select_first_match(); return true;
+            select_first_match();change_navigation(); return true;
         }
         if (screen_==Screen::history) {
             if(!erase_last(history_query_))return false;
@@ -312,11 +314,31 @@ public:
         const auto position=outbox_position();
         const auto index=position?(forward?position%count:(position+count-2)%count):(forward?0:count-1);
         dualmesh::Message m{};if(!messages_.queued_at(index,m))return false;
-        outbox_selection_=m.id;return true;
+        outbox_selection_=m.id;change_navigation();return true;
+    }
+    // Copy only an exact, still-queued message back into the single RAM editor.
+    // A review does not freeze dispatch. No saved draft or history mutation.
+    std::optional<OutboxEditReview> review_outbox_edit() const noexcept {
+        dualmesh::Message m{};
+        if(draft_network_||outbox_review_||!navigation_current(navigation_revision_)||!read_outbox(m)||
+           !m.destination.valid_nonempty()||!m.text.valid_nonempty()||!printable(m.destination.view())||!printable(m.text.view()))return {};
+        return OutboxEditReview{m.id,navigation_revision_};
+    }
+    bool outbox_edit_current(OutboxEditReview review) const noexcept {
+        const auto current=review_outbox_edit();return current&&current->id==review.id&&current->navigation==review.navigation;
+    }
+    bool return_outbox_to_draft(OutboxEditReview review) noexcept {
+        dualmesh::Message m{};
+        if(!outbox_edit_current(review)||!read_outbox(m)||m.id!=review.id)return false;
+        // Single-owner event loop: exact ID removal and no-fail fixed-buffer
+        // editor assignment are one local operation, with no adapter call.
+        if(!messages_.cancel(m.id))return false;
+        draft_network_=m.network;draft_paused_=false;destination_=m.destination;text_=m.text;field_=Field::body;
+        outbox_selection_=0;outbox_review_=false;set_screen(Screen::compose);return true;
     }
     bool review_outbox_cancel() noexcept {
         dualmesh::Message m{};if(!read_outbox(m))return false;
-        outbox_review_=true;return true;
+        outbox_review_=true;change_navigation();return true;
     }
     bool outbox_cancel_armed()const noexcept{return screen_==Screen::outbox&&outbox_review_;}
     void abort_outbox_cancel()noexcept{outbox_review_=false;}
@@ -352,7 +374,30 @@ public:
         const auto position=inbox_position();
         if(!inbox_.set_unread(review.id,!review.unread))return false;
         if(inbox_unread_only_)select_match_at(position);
-        return true;
+        change_navigation();return true;
+    }
+    // Snapshot exactly the read entries matching the current query and sender
+    // scope; never admit unread entries or implicitly broaden the filter.
+    std::optional<InboxCleanupReview> review_inbox_cleanup()const noexcept {
+        if(screen_!=Screen::inbox||inbox_unread_only_||!navigation_current(navigation_revision_))return {};
+        InboxCleanupReview review{};review.navigation=navigation_revision_;
+        dualmesh::IncomingMessage message{};
+        for(std::size_t i=0;inbox_.at(i,message);++i)
+            if(!message.unread&&matches(message))review.ids[review.count++]=message.local_id;
+        if(!review.count)return {};
+        return review;
+    }
+    bool inbox_cleanup_current(const InboxCleanupReview& review)const noexcept {
+        const auto current=review_inbox_cleanup();
+        return current&&current->navigation==review.navigation&&current->count==review.count&&current->ids==review.ids;
+    }
+    bool cleanup_inbox(const InboxCleanupReview& review)noexcept {
+        if(!inbox_cleanup_current(review))return false;
+        const auto position=inbox_position();
+        if(!inbox_.remove_read_batch(review.ids,review.count))return false;
+        dualmesh::IncomingMessage message{};
+        if(!read(message))select_match_at(position);
+        change_navigation();return true;
     }
     bool inbox_unread_only()const noexcept{return inbox_unread_only_;}
     bool toggle_inbox_filter(InboxReview review)noexcept{
@@ -360,7 +405,7 @@ public:
         inbox_unread_only_=!inbox_unread_only_;
         dualmesh::IncomingMessage message{};
         if(!read(message))select_first_match();
-        return true;
+        change_navigation();return true;
     }
     bool dismiss(InboxReview review) noexcept {
         if (!review.id||!inbox_review_current(review)) return false;
@@ -369,7 +414,7 @@ public:
         if (!inbox_.remove(review.id,message)) return false;
         // Keep the next visible match, or the preceding one at the end.
         // Preserve query/sender scope; never jump to a different network scope.
-        select_match_at(position);return true;
+        select_match_at(position);change_navigation();return true;
     }
     std::string_view inbox_query() const noexcept { return inbox_query_.view(); }
     std::size_t inbox_matches() const noexcept {
@@ -394,7 +439,7 @@ public:
         }
         if(!count){inbox_selection_=0;return false;}
         const auto next=selected>=count?(forward?0:count-1):(forward?(selected+1)%count:(selected+count-1)%count);
-        inbox_selection_=ids[next]; return true;
+        inbox_selection_=ids[next];change_navigation(); return true;
     }
     // A decoded sender/network scope is not an authenticated conversation ID.
     bool sender_scope() const noexcept { return scope_network_.has_value(); }
@@ -406,13 +451,13 @@ public:
         if(sender_scope() || !read(msg))return false;
         scope_network_=msg.network; scope_sender_=msg.sender; scope_origin_=msg.origin;
         saved_query_=inbox_query_; saved_selection_=inbox_selection_;
-        inbox_query_={}; return true;
+        inbox_query_={};change_navigation(); return true;
     }
     bool leave_sender_scope() noexcept {
         if(screen_!=Screen::inbox || !sender_scope())return false;
         scope_network_.reset(); scope_sender_={};
         inbox_query_=saved_query_; inbox_selection_=saved_selection_;
-        saved_query_={}; saved_selection_=0; return true;
+        saved_query_={}; saved_selection_=0;change_navigation(); return true;
     }
     std::string_view history_query()const noexcept{return history_query_.view();}
     const HistoryEntry* read_history()const noexcept {

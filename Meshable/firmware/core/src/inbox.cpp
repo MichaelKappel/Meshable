@@ -53,6 +53,25 @@ bool Inbox::remove(std::uint32_t id, IncomingMessage& message) noexcept {
     }
     return false;
 }
+bool Inbox::remove_read_batch(const std::array<std::uint32_t,inbox_capacity>& ids,std::size_t count) noexcept {
+    if(!count||count>count_)return false;
+    for(std::size_t i=0;i<count;++i){
+        IncomingMessage message{};
+        if(!find(ids[i],message)||message.unread)return false;
+        for(std::size_t j=0;j<i;++j)if(ids[j]==ids[i])return false;
+    }
+    // The single owner has validated the entire batch. Compact in logical FIFO
+    // order, never overwriting a source ahead of the current read position.
+    std::size_t kept=0;
+    for(std::size_t i=0;i<count_;++i){
+        const auto& entry=entries_[(head_+i)%inbox_capacity];
+        bool remove=false;
+        for(std::size_t j=0;j<count;++j)if(entry.local_id==ids[j])remove=true;
+        if(!remove){entries_[(head_+kept)%inbox_capacity]=entry;++kept;}
+    }
+    for(std::size_t i=kept;i<count_;++i)entries_[(head_+i)%inbox_capacity]={};
+    count_=kept;return true;
+}
 bool Inbox::set_unread(std::uint32_t id, bool unread) noexcept {
     if (!id) return false;
     for (std::size_t i=0; i<count_; ++i) {

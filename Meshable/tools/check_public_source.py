@@ -20,8 +20,9 @@ def main():
         check_simulator(binary(build, 'meshable_pager_simulator'))
         check_wire_inspector(binary(build, 'meshable_frame_inspector'))
         run([sys.executable, ROOT/'tools/check_manual_examples.py', binary(build, 'meshable_pager_simulator')])
+        run([sys.executable, ROOT/'tools/check_tour.py', binary(build, 'meshable_pager_simulator')])
     run([sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-v'], ROOT/'backend')
-    for script in ('check_installer.js', 'check_file.js', 'check_flash_plan.js', 'check_manual.js', 'check_support.js'):
+    for script in ('check_installer.js', 'check_file.js', 'check_flash_plan.js', 'check_manual.js', 'check_support.js', 'check_learn.js', 'check_deployment_check.js'):
         run(['node', ROOT/'backend/tests'/script])
     print('Selected host and website checks passed; no SDK, private ledger, browser or physical proof.')
 

@@ -19,8 +19,8 @@ FIXED = frozenset(('CMakeLists.txt', 'LICENSE', 'LICENSING.md', 'THIRD_PARTY_NOT
 TOOLS = frozenset(('build_native_idf.py', 'verify_native_receipt.py', 'native_flash_plan.py',
                    'prepare_native_candidate.py', 'public_native_summary.py', 'compile_probe.py',
                    'verify_compile_receipt.py', 'backup_state.py', 'check_project.py',
-                   'check_manual_examples.py', 'check_browser.py', 'coverage_report.py',
-                   'check_public_source.py'))
+                   'check_manual_examples.py', 'check_tour.py', 'check_browser.py', 'coverage_report.py',
+                   'check_public_source.py', 'review_public_overlay.py'))
 CODE = frozenset(('.cpp', '.hpp', '.h', '.ino', '.py', '.js', '.html', '.css', '.cmake'))
 BUILD_FILES = frozenset(('CMakeLists.txt', 'sdkconfig.defaults'))
 
@@ -64,13 +64,16 @@ def payload():
             raise ValueError('Missing or changed native build input: ' + rel)
     version = re.search(r'project\(Meshable VERSION (\d+\.\d+\.\d+) LANGUAGES CXX\)',
                         result['Meshable/CMakeLists.txt'].decode()).group(1)
+    package.verify_website_identity(version)
     http = result['Meshable/backend/app/interfaces/http.py'].decode()
     if f'SOURCE_VERSION = "{version}"' not in http or 'PREVIEW_VERSION = SOURCE_VERSION' not in http:
         raise ValueError('Project version mismatch')
     for name, data in result.items():
         if name.startswith('Meshable-Web/') and result.get('Meshable/backend/' + name.removeprefix('Meshable-Web/')) != data:
             raise ValueError('Website export differs: ' + name)
-    result['README.md'] = f'''# Meshable {version} — source review candidate
+    result.update(package.project_documents(version))
+    package.verify_project_documents(result, version)
+    result['SOURCE-REVIEW.md'] = f'''# Meshable {version} — source review candidate
 
 Public community project, pre-alpha. This **review-only** export is not a release,
 rights clearance or instruction to upload. It includes selected buildable software,
@@ -90,6 +93,12 @@ From the extracted root verify `sha256sum -c REVIEW-SHA256SUMS.txt`, then from
 compiler, OpenSSL 3 development headers, Python 3.10+ and Node installed. This checks
 host, website and executable manual examples, not the absent private handoff ledger.
 Some retained code and legal notices point to engineering documents not exported here.
+Before integrating into an existing clean local checkout, run the read-only
+`python tools/review_public_overlay.py /absolute/checkout /absolute/review.zip --sha256 EXPECTED_SHA256`
+from this extracted Meshable directory, using the independently obtained archive digest.
+Review added, replaced, unchanged, conflicting and retained paths and the base commit;
+no changes, deletion or publication are performed. Keep path-level output private.
+See https://meshable.org/build-readiness for the owner approval and native build path.
 
 For the native compile-only path use ESP-IDF 5.5.6, exact commit
 `880a203ae603d08a94d06aa01e0d6761958e5e9e`, exported on a trusted device-free host.

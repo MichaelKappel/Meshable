@@ -2,7 +2,7 @@
 record: dualmesh.progress
 review_state: inspected; human review pending
 
-Source/diagnostic 0.1.102; portal 0.1.102 preview. Development source, not release. All eight independent reports received; focused ingestion completed, full adjudication remains open. Current native mounted FAT owner candidate; checked local fixture dispatch and bound ingress retained; outgoing fixture ID custody and prior shared dispatch retained; reviewed archive seal and shared task retained; indexed browser/menu retained; offline immutable archive shelf retained; exact baseline revalidation and tentative-read publication retained; prior methodology, native build workflow and protocol contracts retained; portal now includes a versioned user manual, contributor invitation, feature status, safety notice and draft terms/privacy. No firmware release promotion.
+Source/diagnostic 0.1.110; portal 0.1.110 preview. Development source, not release. All eight independent reports received; focused ingestion completed, full adjudication remains open. Current native mounted FAT owner candidate; checked local fixture dispatch and bound ingress retained; outgoing fixture ID custody and prior shared dispatch retained; reviewed archive seal and shared task retained; indexed browser/menu retained; offline immutable archive shelf retained; exact baseline revalidation and tentative-read publication retained; prior methodology, native build workflow and protocol contracts retained; portal now includes a versioned user manual, contributor invitation, feature status, safety notice and draft terms/privacy. No firmware release promotion.
 
 ## Current implemented baseline
 - Capacity-aware ASCII wrapping retained; compose/review now display exact current byte counts and RAM capacities (80 address, 160 body) and explicitly label wire limit unknown. [Current UI proof](../docs/long-term-memory/reports/composer-byte-budget-proof.md#implemented-contract).
@@ -106,3 +106,19 @@ Current display resource milestone: [Bounded logical display strip presentation]
 Current shared-bus display milestone: [Shared-bus display admission](../docs/long-term-memory/reports/display-bus-admission-proof.md#implemented-contract). Deferred strips preserve captured rows and runtime continuity; clock/release faults inhibit grants. No physical or native SDK proof.
 
 Current detached native panel transport: [proof](../docs/long-term-memory/reports/native-panel-transport-proof.md#implemented-contract). Explicit prepared geometry, six SDK polling phases per strip, checked phase custody, independent light and full-frame SDK-double verification; no target or physical proof.
+
+Current website-first milestone: [Website redesign and deployment identity](../docs/long-term-memory/reports/website-deployment-identity-proof.md#implemented-contract). Product-first homepage and shared shell, six exact host simulator captures, task and section manual navigation, canonical website manifest plus served version/build check. Fresh host and portal verification, no runtime behavior changes beyond version metadata. Live hosting/browser and native gates remain unverified.
+
+Current project onboarding milestone: [Public root documentation and onboarding](../docs/long-term-memory/reports/public-project-onboarding-proof.md#implemented-contract). Root README, contribution/security guides and exact existing license in both exports; matching site onboarding and version/fingerprint. Remote GitHub source-tree mismatch observed; no mutation or live verification.
+
+Current website milestone: [Guided practice and served content](../docs/long-term-memory/reports/guided-practice-and-served-content-proof.md#implemented-contract). Twelve actual host checkpoints, three independent recorded lessons, exact public page/API comparison. No target or live proof.
+
+Current website milestone: [Offline field guide](../docs/long-term-memory/reports/offline-field-guide-proof.md#implemented-contract). Eleven canonical sections, all eighteen recorded screens, self-contained HTML with embedded style and no scripts, local navigation and exact served identity. No native or physical proof.
+
+Current website milestone: [Deployment identity workstation](../docs/long-term-memory/reports/deployment-identity-workstation-proof.md#implemented-contract). Browser-local comparison of a declared manifest and reported public identity; recovery guidance and unchanged exact HTTP verifier. No physical or live deployment proof.
+
+Current queue correction milestone: [Reviewed return to RAM draft](../docs/long-term-memory/reports/queued-draft-return-proof.md#implemented-contract). Exact ID/navigation revision, single editor, Keep-first; no queue freeze, retraction, automatic send/save or archive mutation. Native SDK/physical gates remain open. Website manual, support and fourth recorded lesson synchronized.
+
+Current inbox capacity milestone: [Reviewed read-match cleanup](../docs/long-term-memory/reports/inbox-read-cleanup-proof.md#implemented-contract). Single-owner exact bounded ID set, Keep-first review, preserve unread and out-of-scope records, no archive/TX/missed-counter mutation, no physical keymap. Seven manual workflows, six tour and twenty lesson checkpoints. Actual SDK/physical gates remain open.
+
+Current blocker-removal work: [integration review and native build readiness](../docs/long-term-memory/reports/native-build-integration-review-proof.md#implemented-contract). Actual SDK remains unavailable. Read-only GitHub workflow registered; no matching native evidence or authorization. Fresh host/website/tool checks, no runtime feature change.

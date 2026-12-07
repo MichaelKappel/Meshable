@@ -87,6 +87,32 @@ inline void render_frame(Frame& frame, Shell& shell, const Controller& controls,
         frame.put(10,"Discard RAM draft",controls.overlay_focus()==1);
         frame.put(11,"Saved copy and queued messages unaffected");return;
     }
+    if(controls.overlay()==Overlay::outbox_edit_review){
+        frame.put(2,"Return queued message to draft?");
+        dualmesh::Message msg{};
+        if(controls.outbox_edit_current()&&shell.read_outbox(msg)){
+            std::snprintf(line,sizeof(line),"#%lu %s | Not submitted",static_cast<unsigned long>(msg.id),frame_network(msg.network));frame.put(3,line);
+            frame.wrap(4,2,msg.destination.view());frame.wrap(6,3,msg.text.view());
+        }else frame.put(3,"Queue changed; cancel and reopen");
+        frame.put(9,"Keep queued (safe)",controls.overlay_focus()==0);
+        frame.put(10,"Move to RAM draft",controls.overlay_focus()==1);
+        frame.put(11,"TX may proceed until applied; cannot retract");
+        frame.put(12,"Review again before queueing a new ID");return;
+    }
+    if(controls.overlay()==Overlay::inbox_cleanup_review){
+        frame.put(2,"Review cleanup | already-read RAM only");
+        std::snprintf(line,sizeof(line),"%zu read matches in current view",controls.inbox_cleanup_count());frame.put(3,line);
+        frame.put(4,controls.inbox_cleanup_current()?"Unread arrivals remain; no archive changes":"Read set changed; cancel and reopen");
+        std::snprintf(line,sizeof(line),"Find: %.*s",int(shell.inbox_query().size()),shell.inbox_query().data());frame.put(5,line);
+        if(auto network=shell.sender_scope_network()){
+            std::snprintf(line,sizeof(line),"Sender scope: %s | %s",frame_network(*network),dualmesh::ingress_label(shell.sender_scope_origin(),shell.sender_scope_peer()));frame.put(6,line);
+            frame.wrap(7,2,shell.sender_scope_peer());
+        }else frame.put(6,"All networks in current query");
+        frame.put(9,"Keep all (safe)",controls.overlay_focus()==0);
+        frame.put(10,"Remove reviewed read matches",controls.overlay_focus()==1);
+        frame.put(11,"No network receipt or automatic archive erase");
+        frame.put(12,"Back cancels | Select applies reviewed choice");return;
+    }
     if(controls.overlay()==Overlay::inbox_review){
         frame.put(2,"Inbox actions | local RAM only");
         dualmesh::IncomingMessage msg{};
@@ -178,7 +204,7 @@ inline void render_frame(Frame& frame, Shell& shell, const Controller& controls,
                 std::snprintf(line,sizeof(line),"#%lu %s | Not submitted",static_cast<unsigned long>(msg.id),frame_network(msg.network));frame.put(3,line);
                 frame.wrap(4,2,msg.destination.view());frame.wrap(6,3,msg.text.view());
                 frame.put(9,shell.outbox_cancel_armed()?"Cancel review: queue only; TX may proceed":"Select reviews cancellation; wheel browses");
-                frame.put(10,shell.outbox_cancel_armed()?"Confirm cancels exact ID | Back keeps":"Cannot retract submitted or uncertain messages");
+                frame.put(10,shell.outbox_cancel_armed()?"Confirm cancels exact ID | Back keeps":shell.draft_network()?"Draft exists; edit unavailable":"Dismiss: review move to draft");
             }else{frame.put(4,count?"Selected item gone; rotate to select":"No queued messages");frame.put(10,"Back: networks");}
             break;}
         case Screen::inbox:{
@@ -317,11 +343,13 @@ inline void render_frame(Frame& frame, Shell& shell, const Controller& controls,
     if(status.screen==Screen::workspace&&controls.focus_index()==2&&!controls.workspace_changes_pending())frame.put(11,"Dismiss: review removal of saved draft");
     else if(status.screen!=Screen::home&&status.screen!=Screen::history&&status.screen!=Screen::settings&&status.screen!=Screen::workspace&&status.screen!=Screen::inbox&&status.screen!=Screen::compose&&status.screen!=Screen::review)frame.put(11,"Saver shortcut: toggle | Screen off: shortcut");
     if(status.screen==Screen::outbox){
+        frame.put(11,"Cannot retract submitted or uncertain messages");
         // Historical, global attempt: never imply it describes the selected queue item.
         if(status.last_tx_attempt){const auto& tx=*status.last_tx_attempt;
             std::snprintf(line,sizeof(line),"Last attempt #%lu: %s",static_cast<unsigned long>(tx.id),frame_delivery(tx.delivery));frame.put(12,line);
         }else frame.put(12,"Last attempt: none this session");
-    }else if(status.screen==Screen::workspace&&controls.focus_index()==2&&controls.workspace_changes_pending())frame.put(12,"Dismiss: review removal of saved draft");
+    }else if(status.screen==Screen::inbox&&shell.review_inbox_cleanup())frame.put(12,"Discard: review cleanup of read matches");
+    else if(status.screen==Screen::workspace&&controls.focus_index()==2&&controls.workspace_changes_pending())frame.put(12,"Dismiss: review removal of saved draft");
     else frame.put(12,"Messaging + message alerts independent of display");
     return;
 }

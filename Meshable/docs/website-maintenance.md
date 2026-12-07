@@ -53,3 +53,27 @@ Controls and developer manual, status and capability registry explain host-teste
 ## Detached native panel transport milestone
 
 Controls and developer manual, status and capability registry explain the detached SDK-double-tested ST7796-family transport and its timing, initialization and ownership limits. One shared project version; portal checks the evidence descriptions and installer lock. See [panel transport proof](long-term-memory/reports/native-panel-transport-proof.md#implemented-contract).
+
+## Visible redesign and deployment identity milestone
+
+The owner explicitly requires substantial visible website changes and reliable deployed version alignment. The product-first shell/homepage, six exact recorded simulator screens, section-topic navigation, task links, controls and backup references and deployment checker now form one connected workflow. Do not claim the site is updated solely because a source tree or filename is versioned. Every future round must verify exact extracted website contents, run the portal and tour checks and confirm local served version/build identity before packaging; report public-site verification separately, and show user-visible changes or explain why no visible change was appropriate. Regenerate the expected manifest only in the canonical backend after changing files, never to hide deployment drift. See [website redesign and exact deployment identity proof](long-term-memory/reports/website-deployment-identity-proof.md#implemented-contract) and [deployment instructions](../backend/DEPLOY.md#exact-deployment-version-and-fingerprint-check).
+
+## Public project onboarding milestone
+
+The root README, contributor and security guides and exact GPL license are generated in both complete and selected-source exports. Website contribution quick start links GitHub, the manual and reporting guidance; status history retains previous redesign. Verify version alignment and root documents and links, exact website manifest and actual served identity. No remote mutation or legal finalization. See [onboarding proof](long-term-memory/reports/public-project-onboarding-proof.md#implemented-contract).
+
+## Guided practice and served content
+
+Maintain four ordered host lessons and exact checkpoints via `tools/check_tour.py`; update recordings and meaningful user instructions with runtime changes. `/learn` is a recording navigator, not a device emulator. Verify full public rendered pages and API content as well as exact website assets and identity; investigate hosting transformations. See [proof](long-term-memory/reports/guided-practice-and-served-content-proof.md#implemented-contract).
+
+## Offline field guide
+
+Keep `/docs/offline` generated from the five canonical chapters, tour, practice, compatibility, status, recovery and safety. Preserve internal anchors, no active resources, explicit online links, embedded print styling and the same version/build ID. The served verifier compares the complete HTML. Save the exact rendered HTML as a standalone companion for each release. Do not represent it as device software. See [proof](long-term-memory/reports/offline-field-guide-proof.md#implemented-contract).
+
+## Deployment identity workstation
+
+Maintain the browser-local ZIP-versus-site comparison at `/tools/deployment-check`. Preserve bounded manifest and observed identity inputs, declared inventory digest validation, mismatch-specific advice, asynchronous invalidation and clear, script-free fallback and no upload/storage. A matching report is not actual file or served content proof. The full unchanged Python verifier remains mandatory; never regenerate live identity to hide mismatches. See [proof](long-term-memory/reports/deployment-identity-workstation-proof.md#implemented-contract).
+
+## Queued message correction
+
+The messaging manual, support, capability registry, status, root README and fourth guided lesson now document exact reviewed return of a still-queued item to the RAM editor, with no recall or automatic resend. Six executable manual examples and sixteen lesson checkpoints (plus six tour screens); offline guide includes the same content. [Proof](long-term-memory/reports/queued-draft-return-proof.md#implemented-contract).

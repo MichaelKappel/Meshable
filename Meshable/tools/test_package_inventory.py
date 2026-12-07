@@ -46,14 +46,14 @@ class SourceInventoryTests(unittest.TestCase):
             source.write_bytes(b'memory'); web.write_bytes(b'website')
             (root/'tools').mkdir(); (root/'tools/public-native-workflow.txt').write_text('manual-only workflow')
             out=root/'out.zip'
-            with patch.object(package,'ROOT',root), patch.object(package,'source_files',return_value=[(source,'meshable-os/.uai/memory.uai')]), patch.object(package,'web_files',return_value=[(web,'index.html')]):
+            with patch.object(package,'ROOT',root), patch.object(package,'source_files',return_value=[(source,'meshable-os/.uai/memory.uai')]), patch.object(package,'web_files',return_value=[(web,'index.html')]), patch.object(package,'project_documents',return_value={'README.md':b'# Meshable 0.1.51','CONTRIBUTING.md':b'[Read](README.md)','SECURITY.md':b'# Security'}):
                 package.write_github_update(out,'0.1.51')
                 before=out.read_bytes()
                 package.write_github_update(out,'0.1.51')
                 self.assertEqual(out.read_bytes(),before)
             with ZipFile(out) as archive:
                 self.assertIsNone(archive.testzip())
-                self.assertEqual(set(archive.namelist()),{'Meshable/.uai/memory.uai','Meshable-Web/index.html','.github/workflows/meshable-native-compile.yml','START-HERE.md','SHA256SUMS.txt'})
+                self.assertEqual(set(archive.namelist()),{'Meshable/.uai/memory.uai','Meshable-Web/index.html','.github/workflows/meshable-native-compile.yml','START-HERE.md','SHA256SUMS.txt','README.md','CONTRIBUTING.md','SECURITY.md'})
                 manifest={line.split('  ',1)[1]:line.split('  ',1)[0] for line in archive.read('SHA256SUMS.txt').decode().splitlines()}
                 self.assertEqual(set(manifest),set(archive.namelist())-{'SHA256SUMS.txt'})
                 for name,digest in manifest.items():
@@ -77,3 +77,52 @@ class SourceInventoryTests(unittest.TestCase):
                 (path/'other.cmake').write_text('unreviewed')
                 with self.assertRaisesRegex(ValueError,'Unclassified source file'):
                     list(package.source_files())
+
+class WebsiteArchiveIdentityTests(unittest.TestCase):
+    def test_archive_requires_exact_manifest_and_bytes(self):
+        import hashlib, json
+        from zipfile import ZipFile
+        expected = {'schema': 1, 'project_version': '0.1.107', 'build_id': 'synthetic',
+                    'files': {'app/static/site.css': hashlib.sha256(b'new').hexdigest()}}
+        with tempfile.TemporaryDirectory() as td:
+            archive = Path(td)/'web.zip'
+            def write(data, extra=False):
+                with ZipFile(archive, 'w') as z:
+                    z.writestr('DEPLOYMENT-ID.txt', json.dumps(expected))
+                    z.writestr('app/static/site.css', data)
+                    if extra: z.writestr('old.css', b'old')
+            write(b'new'); package.verify_website_archive(archive, expected, exact=True)
+            write(b'old')
+            with self.assertRaisesRegex(ValueError, 'bytes mismatch'):
+                package.verify_website_archive(archive, expected, exact=True)
+            write(b'new', extra=True)
+            with self.assertRaisesRegex(ValueError, 'inventory mismatch'):
+                package.verify_website_archive(archive, expected, exact=True)
+
+class RootDocumentationTests(unittest.TestCase):
+    def test_real_templates_version_and_matching_documents(self):
+        import re
+        version = re.search(r'project\(Meshable VERSION ([0-9.]+) ', (package.ROOT/'CMakeLists.txt').read_text())[1]
+        documents = package.project_documents(version)
+        self.assertIn(f'Project version: {version}'.encode(), documents['README.md'])
+        self.assertEqual(documents['LICENSE'], (package.ROOT/'LICENSE').read_bytes())
+        self.assertNotIn(b'@PROJECT_VERSION@', documents['README.md'])
+        payload = dict(documents)
+        for path, name in package.source_files():
+            payload['Meshable/'+name.removeprefix('meshable-os/')] = b''
+        for path, name in package.web_files():
+            payload['Meshable-Web/'+name] = b''
+        package.verify_project_documents(payload, version)
+        with self.assertRaisesRegex(ValueError, 'Root documentation mismatch'):
+            major, minor, patch_number = version.split('.')
+            package.verify_project_documents(payload, f'{major}.{minor}.{int(patch_number)+1}')
+        del payload['Meshable/LICENSING.md']
+        with self.assertRaisesRegex(ValueError, 'Missing root documentation destination'):
+            package.verify_project_documents(payload, version)
+
+    def test_source_review_documents_match_complete_docs(self):
+        import public_review
+        version, payload = public_review.payload()
+        self.assertEqual({name: payload[name] for name in package.project_documents(version)}, package.project_documents(version))
+        self.assertIn('SOURCE-REVIEW.md', payload)
+        self.assertNotIn('Meshable/.uai/totem.uai', payload)

@@ -21,6 +21,8 @@ public:
     bool at(std::size_t index, IncomingMessage& message) const noexcept;
     bool find(std::uint32_t id, IncomingMessage& message) const noexcept;
     bool remove(std::uint32_t id, IncomingMessage& message) noexcept;
+    // Single-owner all-or-none removal of exact, distinct, already-read IDs.
+    bool remove_read_batch(const std::array<std::uint32_t,inbox_capacity>& ids,std::size_t count) noexcept;
     bool set_unread(std::uint32_t id, bool unread) noexcept;
     std::size_t unread(Network network) const noexcept;
     std::size_t pending() const noexcept { return count_; }

@@ -217,6 +217,44 @@ int main() {
     CHECK(tap(7,Action::back)==ActionResult::accepted&&app.status().screen==Screen::networks);
     CHECK(controls.rotate(false)==ActionResult::accepted&&controls.rotate(false)==ActionResult::accepted&&tap(7,Action::select)==ActionResult::accepted&&app.status().screen==Screen::outbox);
     CHECK(fresh.shutdown()==Error::none);
+    // Return to draft is a separate Keep-first review. Queue may advance;
+    // an exact stale ID must never substitute a later queue item.
+    {
+        Adapter x(Network::meshtastic),y(Network::meshcore);MessagingService queue(x,y);Inbox rx;Workspace ws;
+        ws.set_recording(true);CHECK(ws.add_history(HistoryKind::received,Network::meshcore,"p","old"));
+        Shell s(queue,rx,monitor,&ws);Controller c(s);
+        auto press=[&](Action action){auto result=c.key(8,true,action);c.key(8,false,action);return result;};
+        auto old=queue.enqueue(Network::meshtastic,"old-peer","old body");
+        auto next=queue.enqueue(Network::meshcore,"new-peer","correct me");
+        CHECK(old.error==Error::none&&next.error==Error::none&&s.open(Screen::outbox));
+        const auto ws_revision=ws.revision();
+        CHECK(press(Action::dismiss)==ActionResult::accepted&&c.overlay()==Overlay::outbox_edit_review&&c.outbox_edit_current());
+        auto frame=make_frame(s,c,0);CHECK(frame.focused[9]&&std::string_view(frame.lines[9].data())=="Keep queued (safe)");
+        CHECK(press(Action::confirm)==ActionResult::rejected&&queue.pending()==2);
+        CHECK(press(Action::select)==ActionResult::accepted&&c.overlay()==Overlay::none&&queue.pending()==2);
+        CHECK(press(Action::dismiss)==ActionResult::accepted&&c.rotate(true)==ActionResult::accepted);
+        CHECK(queue.activate(Network::meshtastic)==Error::none&&queue.pump(outcome)&&outcome.id==old.id);
+        CHECK(!c.outbox_edit_current());frame=make_frame(s,c,0);CHECK(std::string_view(frame.lines[3].data())=="Queue changed; cancel and reopen");
+        CHECK(press(Action::select)==ActionResult::rejected&&!s.draft_network()&&queue.pending()==1);
+        CHECK(c.rotate(true)==ActionResult::accepted&&s.read_outbox(pending)&&pending.id==next.id);
+        CHECK(press(Action::dismiss)==ActionResult::accepted&&c.rotate(true)==ActionResult::accepted);c.sleep();
+        CHECK(c.overlay()==Overlay::none&&press(Action::select)==ActionResult::consumed&&queue.pending()==1);
+        CHECK(press(Action::dismiss)==ActionResult::accepted&&c.rotate(true)==ActionResult::accepted);c.input_fault();
+        CHECK(c.overlay()==Overlay::none&&queue.pending()==1&&!s.draft_network());
+        Controller recovered(s);auto key=[&](Action action){auto result=recovered.key(8,true,action);recovered.key(8,false,action);return result;};
+        CHECK(key(Action::dismiss)==ActionResult::accepted&&key(Action::back)==ActionResult::accepted&&queue.pending()==1);
+        const auto stale=s.review_outbox_edit();CHECK(stale&&s.browse_outbox(true)&&!s.outbox_edit_current(*stale));
+        CHECK(key(Action::dismiss)==ActionResult::accepted&&recovered.rotate(true)==ActionResult::accepted);
+        CHECK(key(Action::select)==ActionResult::accepted&&queue.pending()==0&&!queue.find_queued(next.id,pending));
+        CHECK(s.status().screen==Screen::compose&&s.draft_network()==Network::meshcore&&s.destination()=="new-peer"&&s.text()=="correct me"&&s.field()==Field::body);
+        CHECK(!s.return_outbox_to_draft(*stale)&&x.submissions==1&&y.submissions==0&&ws.revision()==ws_revision);
+        CHECK(s.set_text("corrected")&&s.review());auto replacement=s.confirm();CHECK(replacement.error==Error::none&&replacement.id>next.id&&queue.pending()==1&&y.submissions==0);
+        CHECK(s.compose(Network::meshtastic)&&s.set_destination("p")&&s.set_text("paused")&&s.pause_draft()&&s.open(Screen::outbox));
+        CHECK(!s.review_outbox_edit()&&key(Action::dismiss)==ActionResult::rejected&&queue.pending()==1&&s.draft_paused());
+        s.discard();CHECK(queue.cancel(replacement.id));auto bad=queue.enqueue(Network::meshtastic,"p","line\nbreak");
+        CHECK(bad.error==Error::none&&s.open(Screen::outbox)&&!s.review_outbox_edit()&&queue.pending()==1);
+        CHECK(queue.shutdown()==Error::none);
+    }
     // One RAM draft may pause across inbox/network navigation, with no overwrite,
     // no implicit queue, and fresh review required on resume.
     CHECK(app.compose(Network::meshcore)&&app.set_destination("draft-peer")&&app.set_text("preserved text")&&app.focus(Field::body));
@@ -245,5 +283,27 @@ int main() {
     CHECK(tap(7,Action::discard)==ActionResult::accepted&&controls.rotate(true)==ActionResult::accepted&&tap(7,Action::confirm)==ActionResult::accepted);
     CHECK(!app.draft_network()&&!app.draft_paused()&&fresh.pending(Network::meshcore)==1&&fresh.active_network()==Network::meshtastic);
     CHECK(fresh.shutdown()==Error::none);
+    // Bulk cleanup is a separate Keep-first review of the exact read set.
+    { Adapter a(Network::meshtastic),b(Network::meshcore);MessagingService m(a,b);Inbox in;Port p;pager_monitor::Monitor mon(p,p);Shell sh(m,in,mon);Controller c(sh);
+      auto press=[&](Action ac){auto v=c.key(7,true,ac);c.key(7,false,ac);return v;};
+      CHECK(in.receive(Network::meshcore,"peer","read one")==Error::none&&in.receive(Network::meshcore,"peer","read two")==Error::none&&in.receive(Network::meshtastic,"peer","other network")==Error::none&&in.receive(Network::meshcore,"else","other sender")==Error::none);
+      IncomingMessage msg{};std::array<std::uint32_t,4> id{};for(std::size_t i=0;i<id.size();++i){CHECK(in.at(i,msg));id[i]=msg.local_id;CHECK(in.set_unread(id[i],false));}
+      CHECK(sh.open(Screen::inbox)&&sh.enter_sender_scope()&&sh.type('r'));
+      CHECK(press(Action::discard)==ActionResult::accepted&&c.overlay()==Overlay::inbox_cleanup_review&&c.inbox_cleanup_count()==2&&c.overlay_focus()==0);
+      auto frame=make_frame(sh,c,0);CHECK(frame.focused[9]&&std::string_view(frame.lines[3].data())=="2 read matches in current view"&&std::string_view(frame.lines[6].data()).find("MeshCore")!=std::string_view::npos);
+      CHECK(press(Action::confirm)==ActionResult::rejected&&in.pending()==4&&press(Action::select)==ActionResult::accepted&&in.pending()==4);
+      CHECK(press(Action::discard)==ActionResult::accepted&&c.rotate(true)==ActionResult::accepted);
+      CHECK(in.set_unread(id[1],true)&&!c.inbox_cleanup_current()&&press(Action::confirm)==ActionResult::rejected&&in.pending()==4&&in.find(id[0],msg));
+      CHECK(in.set_unread(id[1],false)&&press(Action::discard)==ActionResult::accepted&&c.rotate(true)==ActionResult::accepted);
+      CHECK(sh.backspace()&&sh.type('r')&&!c.inbox_cleanup_current()&&press(Action::select)==ActionResult::rejected&&in.pending()==4);
+      CHECK(press(Action::discard)==ActionResult::accepted&&c.rotate(true)==ActionResult::accepted);c.sleep();CHECK(press(Action::confirm)==ActionResult::consumed&&in.pending()==4);
+      CHECK(press(Action::discard)==ActionResult::accepted&&c.rotate(true)==ActionResult::accepted);c.input_fault();CHECK(press(Action::confirm)==ActionResult::consumed&&c.recover_input(true)&&in.pending()==4);
+      CHECK(press(Action::discard)==ActionResult::accepted&&c.rotate(true)==ActionResult::accepted);
+      CHECK(in.receive(Network::meshcore,"peer","read-like new arrival")==Error::none&&c.inbox_cleanup_current());
+      CHECK(press(Action::select)==ActionResult::accepted&&in.pending()==3&&!in.find(id[0],msg)&&!in.find(id[1],msg)&&in.find(id[2],msg)&&in.find(id[3],msg));
+      CHECK(sh.read(msg)&&msg.unread&&msg.text.view()=="read-like new arrival"&&sh.sender_scope()&&sh.inbox_query()=="r"&&m.pending()==0);
+      CHECK(press(Action::discard)==ActionResult::rejected);CHECK(sh.leave_sender_scope()&&sh.open(Screen::inbox)&&sh.read(msg));
+      const auto single=sh.review_inbox();CHECK(single&&sh.toggle_inbox_filter(*single)&&sh.inbox_unread_only()&&!sh.review_inbox_cleanup());
+    }
     return EXIT_SUCCESS;
 }

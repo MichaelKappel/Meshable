@@ -2,7 +2,7 @@
 record: dualmesh.long-term-memory
 review_state: inspected; human review pending
 
-Pointer ledger only. Durable target: [docs index](../docs/long-term-memory/index.md). Current ledger: Meshable OS 0.1.101 development handoff; stable legacy record IDs retained; remote commit message observed; local archive not tied to verified remote tree. Recompute hashes after reviewing changed bodies. Prior reports retained as historical evidence.
+Pointer ledger only. Durable target: [docs index](../docs/long-term-memory/index.md). Current ledger: Meshable OS 0.1.110 development handoff; stable legacy record IDs retained; remote commit message observed; local archive not tied to verified remote tree. Recompute hashes after reviewing changed bodies. Prior reports retained as historical evidence.
 
 stable_id: dualmesh.distribution
 path: docs/long-term-memory/decisions/distribution.md
@@ -640,7 +640,7 @@ supersedes: current status only; original evidence preserved
 
 stable_id: dualmesh.section-coverage-ledger
 path: docs/long-term-memory/research/section-coverage-ledger.md
-sha256: 96fd905dfb783246a60c397254c9911b982e40374473055ef86ff1b5e986305a
+sha256: 0e3bb4c95f4db9fbd52074d0c85df78d0ef115acd22db454831d32f68088a93a
 label: [section-coverage-ledger](../docs/long-term-memory/research/section-coverage-ledger.md#section-registry)
 routing_summary: Section inventory, focused dispositions and pending semantic review
 authority: owner instructions or inspected local evidence as identified in document
@@ -734,7 +734,7 @@ supersedes: current status only; prior evidence retained
 
 stable_id: dualmesh.execution-log-inventory
 path: docs/long-term-memory/reports/evidence/README.md
-sha256: ba3a1c433eea2e1c95ff2b683c1f14e7400d8c8f959883d26b6d8a86d722e302
+sha256: 4d3e656578fba22624af8072caf536a26dc2f9182907c272cf5b5c732f094b3c
 label: [Exact historical execution logs](../docs/long-term-memory/reports/evidence/README.md#exact-log-inventory)
 routing_summary: Byte-preserved prior and current pre-package execution logs; fresh extraction log resides in outer handoff until next round
 authority: verified incoming manifests and actual current executions
@@ -1455,4 +1455,83 @@ label: [Detached native panel transport](../docs/long-term-memory/reports/native
 routing_summary: Checked SDK polling phases, explicit RGB565 byte order and prepared panel geometry
 authority: inspected implementation and host test execution
 truth_boundary: no native SDK, physical ownership, target deadlines or release proof
+review_status: human review pending
+
+
+stable_id: dualmesh.website-deployment-identity-proof
+path: docs/long-term-memory/reports/website-deployment-identity-proof.md
+sha256: 6cb6b86e7fe5b1a2d9cb65f5186e517daab417ce5cb143f57d3d8fee0ec11231
+label: [Website redesign and deployment identity](../docs/long-term-memory/reports/website-deployment-identity-proof.md#implemented-contract)
+routing_summary: Product-first website, exact recorded tour and verified package/served content identity
+authority: inspected implementation and host HTTP execution
+truth_boundary: no live hosting, real browser or hardware validation
+review_status: human review pending
+
+
+stable_id: dualmesh.public-project-onboarding-proof
+path: docs/long-term-memory/reports/public-project-onboarding-proof.md
+sha256: 97b1a9788e9d46a6eb8806ab3bc0dc33aaf645cbb62c7204ac532998956ab3b5
+label: [Public project root documentation and onboarding](../docs/long-term-memory/reports/public-project-onboarding-proof.md#implemented-contract)
+routing_summary: Generated root docs, shared version, contributor access and website onboarding
+authority: inspected source, package and host verification
+truth_boundary: no remote publication, live website, native SDK or physical approval
+review_status: human review pending
+
+
+stable_id: dualmesh.guided-practice-and-served-content-proof
+path: docs/long-term-memory/reports/guided-practice-and-served-content-proof.md
+sha256: 48f7d2d323fd3541e25e666110bc17e4fb3359a90e8efcc47b2f30f6b2a226ec
+label: [Guided practice and served content](../docs/long-term-memory/reports/guided-practice-and-served-content-proof.md#implemented-contract)
+routing_summary: Actual simulator checkpoints and exact served page/API comparison
+authority: inspected source and host tests
+truth_boundary: no live hosting, native compilation, physical validation or publication
+review_status: human review pending
+
+
+stable_id: dualmesh.offline-field-guide-proof
+path: docs/long-term-memory/reports/offline-field-guide-proof.md
+sha256: 5bb0784b3de79b32dd5f8c1159b00b247ddb9181540c24d255d8854a05fb096d
+label: [Offline field guide](../docs/long-term-memory/reports/offline-field-guide-proof.md#implemented-contract)
+routing_summary: Single-file offline manual, recorded host lessons, version identity and exact HTTP checks
+authority: inspected source and host tests
+truth_boundary: no live hosting, native compilation, physical validation or publication
+review_status: human review pending
+
+
+stable_id: dualmesh.deployment-identity-workstation-proof
+path: docs/long-term-memory/reports/deployment-identity-workstation-proof.md
+sha256: 1d571c702bd72c70a696afae7f9da0209adcd0f8a0b8c5eead5fa2076f0d0231
+label: [Deployment identity workstation](../docs/long-term-memory/reports/deployment-identity-workstation-proof.md#implemented-contract)
+routing_summary: Local declared manifest fingerprint and reported deployment comparison; recovery and exact HTTP verification boundary
+authority: inspected source and host tests
+truth_boundary: no live hosting, native compilation, physical validation or publication
+review_status: human review pending
+
+
+stable_id: dualmesh.queued-draft-return-proof
+path: docs/long-term-memory/reports/queued-draft-return-proof.md
+sha256: 33bdfa4ab1aa8e571db6a88222e7770d34eb057a3e9b2efed4c8f7f31db8e341
+label: [Reviewed queued-message return to RAM draft](../docs/long-term-memory/reports/queued-draft-return-proof.md#implemented-contract)
+routing_summary: Exact still-queued transfer, stale review rejection and verified guided lesson
+authority: inspected implementation and host tests
+truth_boundary: no genuine native compilation, physical recall, live hosting or publication proof
+review_status: human review pending
+
+
+stable_id: dualmesh.inbox-read-cleanup-proof
+path: docs/long-term-memory/reports/inbox-read-cleanup-proof.md
+sha256: 8500b49a5ad168205e14bd5fb87495db8c7b8da75967ff52bf5bf7f55e9d1b97
+label: [Reviewed read-match inbox cleanup](../docs/long-term-memory/reports/inbox-read-cleanup-proof.md#implemented-contract)
+routing_summary: Exact read-ID set, scoped review, stable compaction, capacity recovery and guided lesson
+authority: inspected source and host tests
+truth_boundary: no target, physical, secure-erasure, live deployment or publication proof
+review_status: human review pending
+
+stable_id: dualmesh.native-build-integration-review-proof
+path: docs/long-term-memory/reports/native-build-integration-review-proof.md
+sha256: 5fc24da5ec6d72a40e5238e6a3304eab2cdd9820a265e443818f9c6499098b25
+label: [Native build integration review](../docs/long-term-memory/reports/native-build-integration-review-proof.md#implemented-contract)
+routing_summary: Read-only exact selected archive comparison, retained paths and owner-authorized native build route
+authority: inspected source and local Git/host tests
+truth_boundary: no remote integration, rights clearance, native compile, physical proof or deployment
 review_status: human review pending

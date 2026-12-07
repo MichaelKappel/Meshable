@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/mnt/data/mesh103-work/Meshable/tools/verify_handoff.py", line 171, in <module>
+    verify()
+    ~~~~~~^^
+  File "/mnt/data/mesh103-work/Meshable/tools/verify_handoff.py", line 152, in verify
+    require('../../../.uai/long-term-memory.uai' in target.read_text(), f'Missing durable backlink {stable_id}')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/mesh103-work/Meshable/tools/verify_handoff.py", line 14, in require
+    raise ValueError(detail)
+ValueError: Missing durable backlink dualmesh.website-deployment-identity-proof

@@ -62,3 +62,34 @@ class ManualTests(unittest.TestCase):
         for forbidden in (b'fetch(', b'XMLHttpRequest', b'localStorage', b'innerHTML'):
             self.assertNotIn(forbidden, source)
         self.assertEqual(self.portal.release_status(), {'releases': [], 'flashing_enabled': False})
+
+    def test_public_readme_onboarding(self):
+        body = self.portal.page('/contribute')
+        self.assertIn('id="start-contributing"', body)
+        self.assertIn('From first visit to first contribution', body)
+        self.assertIn('https://github.com/MichaelKappel/Meshable#readme', body)
+        self.assertIn('https://github.com/MichaelKappel/Meshable/security', body)
+        self.assertIn('git clone https://github.com/MichaelKappel/Meshable.git', self.portal.page('/docs/getting-started'))
+        self.assertIn('repository-root README', self.portal.page('/status'))
+        self.assertIn('href="/contribute#start-contributing"', self.portal.page('/'))
+
+    def test_queued_correction_discoverable(self):
+        page=self.portal.page('/docs/messaging')
+        self.assertIn('id="edit-queued"', page)
+        self.assertIn('does not freeze the queue', page)
+        self.assertIn('href="/learn#lesson-edit-queued"', page)
+        self.assertIn('href="/docs/messaging#edit-queued"', self.portal.page('/support'))
+        self.assertIn('reviewed return of still-queued messages',self.portal.page('/status'))
+        self.assertEqual(self.portal.release_status(), {'releases': [], 'flashing_enabled': False})
+
+    def test_read_cleanup_discoverable(self):
+        page=self.portal.page('/docs/messaging')
+        self.assertIn('id="read-cleanup"',page)
+        self.assertIn('href="/learn#lesson-cleanup"',page)
+        self.assertIn('does not clear the missed counter',page)
+        self.assertIn('href="/docs/messaging#read-cleanup"',self.portal.page('/support'))
+        self.assertIn('reviewed cleanup of exact already-read inbox matches',self.portal.page('/status'))
+        self.assertIn('reviewed read-match cleanup',self.portal.page('/status'))
+        self.assertIn('safe inbox cleanup',self.portal.page('/'))
+        self.assertIn('chapter-messaging--read-cleanup',self.portal.page('/docs/offline'))
+        self.assertEqual(self.portal.release_status(),{'releases':[],'flashing_enabled':False})

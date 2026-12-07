@@ -230,5 +230,17 @@ int main(){
      CHECK(!fault.local_clock_valid&&fault.power==pager_monitor::Poll::clock_error&&c.energy_clock_fault());
      CHECK(p.reads==(mode==0?1U:0U)&&observations==(mode==0?2U:1U)&&q.services==1);
      CHECK(!sh.battery(101).battery&&!r.tick(101).local_clock_valid&&p.reads==(mode==0?1U:0U));}
+    // A full inbox can reclaim read capacity without freezing RX, modifying
+    // independently recorded history, or erasing the rejected-RX counter.
+    {Adapter a(Network::meshtastic),b(Network::meshcore);MessagingService m(a,b);Inbox in;Port p;
+     pager_monitor::Monitor mon(p,p);Workspace w;w.set_recording(true);Shell sh(m,in,mon,&w);Controller c(sh);Alert q;Runtime r(sh,c,m,in,q);
+     auto press=[&](Action ac){auto v=c.key(1,true,ac);c.key(1,false,ac);return v;};
+     for(std::size_t i=0;i<inbox_capacity;++i)CHECK(in.receive(Network::meshcore,"p","old")==Error::none);
+     IncomingMessage msg{};CHECK(in.at(0,msg)&&in.set_unread(msg.local_id,false)&&in.at(2,msg)&&in.set_unread(msg.local_id,false));
+     CHECK(m.activate(Network::meshcore)==Error::none&&sh.open(Screen::inbox)&&press(Action::discard)==ActionResult::accepted&&c.inbox_cleanup_count()==2&&c.rotate(true)==ActionResult::accepted);
+     b.incoming=true;auto full=r.tick(10);CHECK(full.protocol==ServiceState::received&&full.receive_error==Error::full&&full.receive_alert_accepted&&full.receive_archive==ArchiveResult::retained&&w.history_size()==1&&in.rejected()==1&&c.inbox_cleanup_current());
+     const auto revision=w.revision();CHECK(press(Action::select)==ActionResult::accepted&&in.pending()==14&&in.rejected()==1&&w.matches_revision(revision));
+     b.incoming=true;auto accepted=r.tick(11);CHECK(accepted.protocol==ServiceState::received&&accepted.receive_error==Error::none&&accepted.receive_alert_accepted&&in.pending()==15&&in.unread(Network::meshcore)==15&&w.history_size()==2&&q.count==2&&q.services==2);
+    }
     std::cout<<"Energy/display/alert runtime and countdown contract passed\n";return EXIT_SUCCESS;
 }

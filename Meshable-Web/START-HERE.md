@@ -6,7 +6,7 @@ This ZIP contains the complete Python WSGI website (no third-party Python depend
 
 1. Extract this entire ZIP to a folder. Install Python 3.10 or later if necessary.
 2. Open a terminal in that folder and run `python run.py` (on Windows, `py -3 run.py` also works if Python Launcher is installed).
-3. Open http://127.0.0.1:8000/install in desktop Chrome or Edge. Keep the terminal open. Ctrl+C stops the local server. Localhost is appropriate for development; public hosting must use HTTPS.
+3. Open http://127.0.0.1:8000/ in desktop Chrome or Edge. Keep the terminal open. Ctrl+C stops the local server. Localhost is appropriate for development; public hosting must use HTTPS.
 
 ## Install existing firmware using its original project
 
@@ -47,3 +47,7 @@ On your authorized SDK computer, use the **private source** (not this website ZI
 
 ## Website documentation maintenance
 The owner deploys this tree from the public repository. The canonical files are exported from Meshable/backend. Check /docs, /status, /contribute, /disclaimer, /terms and /privacy after deployment; review draft legal pages and actual hosting privacy practices before adoption.
+
+## Verify the deployed version, not just the filename
+
+Run `python verify_deployment.py` from the extracted website folder. The version and full build fingerprint must match `DEPLOYMENT-ID.txt`. After deploying and restarting Passenger, open https://meshable.org/deployment and run `python verify_deployment.py --url https://meshable.org` from the unchanged local extracted folder. If the check fails, do not treat the site as updated. Check the correct app path, restart and cache configuration; see DEPLOY.md. Never regenerate the manifest on the live host to silence a mismatch.

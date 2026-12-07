@@ -1,0 +1,1 @@
+Public vault fixed vector verified; local API oracle, not independent underlying crypto

@@ -63,6 +63,6 @@ class CapabilityTests(unittest.TestCase):
         self.assertIn('id="compile-check"', body)
         self.assertIn('tools/public_native_summary.py', body)
         self.assertIn('Do not dispatch without authorization', body)
-        self.assertIn('not an active or passing workflow yet', body)
+        self.assertIn('not evidence of a passing run or authorization', body)
         self.assertIn('/docs/developer#compile-check', self.portal.page('/contribute'))
         self.assertEqual(self.portal.release_status(), {'releases': [], 'flashing_enabled': False})

@@ -214,3 +214,7 @@ No native sector writes during mount, scan, readback, revalidation or close; exp
 Inbox removal requires explicit review of exact local ID with Keep default; read/unread and filter are RAM-only, no secure erase, no network read receipt or auto-eviction. Screen-off/input fault cancels review; valid RX still independent. [Inbox triage and reviewed local removal](../docs/long-term-memory/reports/inbox-triage-review-proof.md#implemented-contract).
 
 Paused draft retains original network and blocks new composer, reply and saved-draft/SD workspace; resume requires new send review, discard is explicit and never removes saved copies. [Draft continuity](../docs/long-term-memory/reports/draft-continuity-proof.md#implemented-contract).
+
+Current queue correction milestone: [Reviewed return to RAM draft](../docs/long-term-memory/reports/queued-draft-return-proof.md#implemented-contract). Exact ID/navigation revision, single editor, Keep-first; no queue freeze, retraction, automatic send/save or archive mutation. Native SDK/physical gates remain open. Website manual, support and fourth recorded lesson synchronized.
+
+Current inbox capacity milestone: [Reviewed read-match cleanup](../docs/long-term-memory/reports/inbox-read-cleanup-proof.md#implemented-contract). Single-owner exact bounded ID set, Keep-first review, preserve unread and out-of-scope records, no archive/TX/missed-counter mutation, no physical keymap. Seven manual workflows, six tour and twenty lesson checkpoints. Actual SDK/physical gates remain open.

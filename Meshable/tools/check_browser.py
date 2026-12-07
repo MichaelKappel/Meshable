@@ -24,6 +24,41 @@ with make_server('127.0.0.1', 0, create_app()) as server:
                     page = browser.new_page(viewport={'width': width, 'height': 900})
                     errors = []
                     page.on('pageerror', lambda error: errors.append(str(error)))
+                    for route in ('/', '/tour', '/deployment'):
+                        page.goto(f'http://127.0.0.1:{server.server_port}' + route)
+                        assert page.locator('meta[name=meshable-project-version]').get_attribute('content')
+                        assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+                    page.goto(f'http://127.0.0.1:{server.server_port}/tools/deployment-check')
+                    manifest = Path(__file__).resolve().parents[1] / 'backend/DEPLOYMENT-ID.txt'
+                    page.locator('#expected-file').set_input_files(str(manifest))
+                    page.wait_for_function('document.getElementById("expected-identity").value.length > 0')
+                    page.click('#use-running-identity')
+                    page.click('#compare-identities')
+                    page.wait_for_function('document.getElementById("identity-result").textContent.includes("agree")')
+                    page.click('#clear-identities')
+                    assert page.locator('#expected-identity').input_value() == ''
+                    assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+                    page.goto(f'http://127.0.0.1:{server.server_port}/learn')
+                    lesson = page.locator('#lesson-draft')
+                    assert lesson.locator('[data-progress]').inner_text() == 'Step 1 of 4'
+                    lesson.locator('[data-next]').click()
+                    assert lesson.locator('[data-progress]').inner_text() == 'Step 2 of 4'
+                    assert lesson.locator('[data-stage="1"]').is_visible()
+                    assert page.locator('#lesson-inbox [data-progress]').inner_text() == 'Step 1 of 4'
+                    lesson.locator('[data-reset]').click()
+                    assert lesson.locator('[data-progress]').inner_text() == 'Step 1 of 4'
+                    correction = page.locator('#lesson-edit-queued')
+                    assert correction.locator('[data-progress]').inner_text() == 'Step 1 of 4'
+                    correction.locator('[data-next]').click()
+                    assert 'Keep queued (safe)' in correction.locator('[data-stage="1"]').inner_text()
+                    correction.locator('[data-next]').click()
+                    assert 'Correct this' in correction.locator('[data-stage="2"]').inner_text()
+                    correction.locator('[data-reset]').click()
+                    assert correction.locator('[data-progress]').inner_text() == 'Step 1 of 4'
+                    page.goto(f'http://127.0.0.1:{server.server_port}/tour')
+                    assert page.locator('.screen-capture').count() == 6
+                    page.locator('details summary').first.click()
+                    assert page.locator('details pre').first.is_visible()
                     page.goto(f'http://127.0.0.1:{server.server_port}/install')
                     assert page.locator('#prep-progress').evaluate('(el) => el.value') == 0
                     assert page.locator('#variant').is_disabled()
@@ -58,7 +93,7 @@ with make_server('127.0.0.1', 0, create_app()) as server:
                     assert page.locator('#manual-empty').is_visible()
                     page.fill('#manual-query', '')
                     assert page.locator('#manual-results').inner_text() == '5 of 5 chapters'
-                    page.get_by_role('link', name='Messages and networks').click()
+                    page.locator('#manual-chapters').get_by_role('link', name='Messages and networks', exact=True).click()
                     assert page.get_by_role('heading', name='Messages and networks', exact=True).is_visible()
                     for route in ('/docs/storage', '/devices', '/support', '/terms', '/privacy'):
                         page.goto(f'http://127.0.0.1:{server.server_port}' + route)

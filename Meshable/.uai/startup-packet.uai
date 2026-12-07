@@ -78,3 +78,9 @@ Current build evidence: [Receipt-bound native stack reports](../docs/long-term-m
 Current shared-bus display milestone: [Shared-bus display admission](../docs/long-term-memory/reports/display-bus-admission-proof.md#implemented-contract). Deferred strips preserve captured rows and runtime continuity; clock/release faults inhibit grants. No physical or native SDK proof.
 
 Current detached native panel transport: [proof](../docs/long-term-memory/reports/native-panel-transport-proof.md#implemented-contract). Explicit prepared geometry, six SDK polling phases per strip, checked phase custody, independent light and full-frame SDK-double verification; no target or physical proof.
+
+Current queue correction milestone: [Reviewed return to RAM draft](../docs/long-term-memory/reports/queued-draft-return-proof.md#implemented-contract). Exact ID/navigation revision, single editor, Keep-first; no queue freeze, retraction, automatic send/save or archive mutation. Native SDK/physical gates remain open. Website manual, support and fourth recorded lesson synchronized.
+
+Current inbox capacity milestone: [Reviewed read-match cleanup](../docs/long-term-memory/reports/inbox-read-cleanup-proof.md#implemented-contract). Single-owner exact bounded ID set, Keep-first review, preserve unread and out-of-scope records, no archive/TX/missed-counter mutation, no physical keymap. Seven manual workflows, six tour and twenty lesson checkpoints. Actual SDK/physical gates remain open.
+
+Current integration route: [native build integration review and readiness workshop](../docs/long-term-memory/reports/native-build-integration-review-proof.md#implemented-contract). Ask owner for private SDK host or scoped public compile-only authority; no automatic remote action.

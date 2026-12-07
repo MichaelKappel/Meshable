@@ -1,0 +1,4 @@
+  File "backend/app/interfaces/http.py", line 75
+    return re.sub(r'(["'])(/static/[a-z-]+\.(?:css|js))\1',
+                        ^
+SyntaxError: closing parenthesis ']' does not match opening parenthesis '('

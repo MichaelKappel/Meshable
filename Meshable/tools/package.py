@@ -13,7 +13,7 @@ SOURCE_FIXED = {'AGENTS.md', 'README.md', '.gitignore', '.gitattributes', 'CMake
                 '.github/workflows/embedded.yml', 'firmware/tests/check_native_config.cmake'}
 SOURCE_DIRS = {'firmware', 'simulator', 'backend', 'docs', '.uai', 'tools', 'agent-file-handoff'}
 SOURCE_SUFFIXES = {'.md', '.uai', '.human', '.cpp', '.hpp', '.py', '.txt', '.css', '.html', '.js', '.ino', '.h'}
-WEB_FIXED = {'START-HERE.md', 'DEPLOY.md', 'passenger_wsgi.py', 'requirements.txt', 'run.py', 'setup_admin.py', 'review_candidate.py'}
+WEB_FIXED = {'START-HERE.md', 'DEPLOY.md', 'passenger_wsgi.py', 'requirements.txt', 'run.py', 'setup_admin.py', 'review_candidate.py', 'verify_deployment.py', 'DEPLOYMENT-ID.txt'}
 WEB_SUFFIXES = {'.py', '.css', '.html', '.js'}
 SECRET_PATTERN = re.compile(rb'-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:AKIA|ASIA)[A-Z0-9]{16}|gh[pousr]_[A-Za-z0-9]{30,}|(?:password|api[_-]?key|secret|token)\s*=\s*[\"\'][^\"\'\n]{8,}[\"\']', re.I)
 
@@ -74,6 +74,38 @@ def write_zip(path, files):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def project_documents(version):
+    """Shared root-facing public docs, generated from reviewed source templates."""
+    if not re.fullmatch(r'\d+\.\d+\.\d+', version):
+        raise ValueError('Invalid project version for root documentation')
+    docs = {}
+    for name in ('README', 'CONTRIBUTING', 'SECURITY'):
+        template = check_file(ROOT/'tools'/f'public-project-{name.lower()}.md').decode('utf-8')
+        if name == 'README' and template.count('@PROJECT_VERSION@') != 1:
+            raise ValueError('Root README requires exactly one project version token')
+        text = template.replace('@PROJECT_VERSION@', version)
+        if '@PROJECT_VERSION@' in text:
+            raise ValueError('Unresolved project version token')
+        docs[name + '.md'] = text.encode('utf-8')
+    docs['LICENSE'] = check_file(ROOT/'LICENSE')
+    return docs
+
+
+def verify_project_documents(payload, version):
+    """Check versioned root docs and all local relative Markdown destinations."""
+    for name, expected in project_documents(version).items():
+        if payload.get(name) != expected:
+            raise ValueError('Root documentation mismatch: ' + name)
+        if not name.endswith('.md'):
+            continue
+        for link in re.findall(r'\]\(([^)]+)\)', expected.decode('utf-8')):
+            if '://' in link or link.startswith('#'):
+                continue
+            target = link.split('#', 1)[0]
+            if target not in payload and not any(p.startswith(target.rstrip('/') + '/') for p in payload):
+                raise ValueError('Missing root documentation destination: ' + target)
+
+
 def write_github_update(path, version):
     """One flat private import archive, with no nested archives or Git metadata."""
     entries = [(p, 'Meshable/' + name.removeprefix('meshable-os/'))
@@ -95,6 +127,8 @@ def write_github_update(path, version):
         if data.startswith((b'PK\x03\x04', b'PK\x05\x06', b'PK\x07\x08')):
             raise ValueError('Nested ZIP content prohibited: ' + name)
         payload[name] = data
+    payload.update(project_documents(version))
+    verify_project_documents(payload, version)
     payload['START-HERE.md'] = f"""# Meshable GitHub update — {version}
 
 Public project development handoff, not a firmware release. Extract once. `Meshable/` is the complete
@@ -102,6 +136,7 @@ OS repository including hidden memory, integrated backend and evidence;
 `Meshable-Web/` is the deployable website exported from the integrated backend. No nested archives.
 Verify SHA256SUMS.txt from the extracted root. Both trees belong to the same public GitHub repository. Preserve .git and unrelated work. Review private data and redistribution rights before publishing changes. Review diff and test locally. The root .github workflow is a manual-dispatch compile-only proposal; owner review and authorization required before running. No binary uploads.
 Never automatically publish, deploy, flash, format or transmit RF.
+README.md is the public project entry; CONTRIBUTING.md and SECURITY.md guide community participation.
 Read Meshable/AGENTS.md and Meshable/HANDOFF-PROMPT.md for continuity.
 See the durable proof and execution logs for the current verification status.
 """.encode('utf-8')
@@ -124,6 +159,37 @@ See the durable proof and execution logs for the current verification status.
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def verify_website_identity(version):
+    # Load the canonical backend verifier without importing the WSGI app.
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('meshable_deployment', ROOT/'backend/app/deployment.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    expected = module.verify(ROOT/'backend', version)
+    names = {name for _, name in web_files()}
+    if names != set(expected['files']) | {module.MANIFEST}:
+        raise ValueError('Website manifest does not match exported inventory')
+    return expected
+
+
+def verify_website_archive(path, expected, prefix='', exact=False):
+    """Reject ZIP drift independently of the pre-export source check."""
+    import json
+    with ZipFile(path) as archive:
+        names = archive.namelist()
+        if len(names) != len(set(names)) or archive.testzip() is not None:
+            raise ValueError('Website archive duplicate or CRC failure')
+        expected_names = {prefix + name for name in expected['files']} | {prefix + 'DEPLOYMENT-ID.txt'}
+        actual_names = {name for name in names if name.startswith(prefix)}
+        if (exact or prefix) and expected_names != actual_names:
+            raise ValueError('Website archive inventory mismatch')
+        if json.loads(archive.read(prefix + 'DEPLOYMENT-ID.txt')) != expected:
+            raise ValueError('Website archive manifest mismatch')
+        for name, digest in expected['files'].items():
+            if hashlib.sha256(archive.read(prefix + name)).hexdigest() != digest:
+                raise ValueError('Website archive bytes mismatch: ' + name)
+
+
 def main():
     from verify_handoff import verify
     parser = argparse.ArgumentParser(description=__doc__)
@@ -135,6 +201,7 @@ def main():
     http = (ROOT/'backend/app/interfaces/http.py').read_text()
     if f'SOURCE_VERSION = "{source}"' not in http or 'PREVIEW_VERSION = SOURCE_VERSION' not in http:
         raise ValueError('Website version does not match CMake')
+    website = verify_website_identity(source)
     output = args.output.resolve()
     if output.is_relative_to(ROOT):
         raise ValueError('Package into a directory outside the source root')
@@ -142,12 +209,16 @@ def main():
     if args.github_update:
         version = re.search(r'project\(Meshable VERSION ([0-9.]+) LANGUAGES CXX\)', (ROOT/'CMakeLists.txt').read_text()).group(1)
         name = f'Meshable-GitHub-v{version}-Complete-Update.zip'
-        print(f'{write_github_update(output/name, version)}  {name}')
+        digest = write_github_update(output/name, version)
+        verify_website_archive(output/name, website, 'Meshable-Web/')
+        print(f'{digest}  {name}')
         return
     artifacts = [(f'meshable-os-v{source}-uaix.zip', source_files()), (f'meshable-web-v{source}-preview.zip', web_files())]
     checksums = []
     for name, files in artifacts:
         digest = write_zip(output/name, files)
+        if name == f'meshable-web-v{source}-preview.zip':
+            verify_website_archive(output/name, website, exact=True)
         checksums.append(f'{digest}  {name}')
     (output/'SHA256SUMS.txt').write_text('\n'.join(checksums)+'\n', encoding='utf-8')
     print('\n'.join(checksums))

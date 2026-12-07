@@ -37,6 +37,18 @@ class PortalTests(unittest.TestCase):
         self.assertIn('frame-ancestors', headers['Content-Security-Policy'])
         self.assertEqual(int(headers['Content-Length']), len(body))
 
+    def test_build_readiness_workshop(self):
+        status, headers, body = self.request('/build-readiness')
+        self.assertEqual(status, '200 OK')
+        for item in (b'review_public_overlay.py', b'--preflight-only', b'public_native_summary.py', b'G0 is blocked', b'no deletion inferred', b'<!-- SOURCE_VERSION -->'):
+            if item == b'<!-- SOURCE_VERSION -->':
+                self.assertNotIn(item, body)
+            else:
+                self.assertIn(item, body)
+        for route in ('/contribute', '/docs/developer', '/status', '/support'):
+            self.assertIn(b'/build-readiness', self.request(route)[2])
+        self.assertEqual(self.request('/build-readiness', 'POST')[0], '405 Method Not Allowed')
+
     def test_devices(self):
         status, _, body = self.request('/api/v1/devices')
         self.assertEqual(status, '200 OK')
@@ -50,8 +62,8 @@ class PortalTests(unittest.TestCase):
     def test_portal_version(self):
         status, headers, body = self.request('/api/v1/status')
         self.assertEqual(status, '200 OK')
-        self.assertEqual(json.loads(body), {'portal_version': '0.1.102', 'kind': 'development-preview', 'documented_source_version': '0.1.102'})
-        self.assertIn(b'v0.1.102 installer preview', self.request('/install')[2])
+        self.assertEqual(json.loads(body), {'portal_version': '0.1.110', 'kind': 'development-preview', 'documented_source_version': '0.1.110'})
+        self.assertIn(b'Meshable OS v0.1.110', self.request('/install')[2])
         self.assertEqual(headers['Cache-Control'], 'no-store')
         self.assertEqual(self.request('/api/v1/status', 'POST')[0], '405 Method Not Allowed')
 
@@ -87,7 +99,7 @@ class PortalTests(unittest.TestCase):
                 self.assertIn(b'MESHABLE<span>.</span>', body)
                 self.assertNotIn(b'DualMesh', body)
                 self.assertNotIn(b'mesh.builttoresist.com', body)
-        self.assertIn(b'Different networks.<br>One connection.', self.request('/')[2])
+        self.assertIn(b'Stay connected.<br><em>Beyond the internet.</em>', self.request('/')[2])
 
     def test_public_manual_and_legal_pages(self):
         for path, heading in {'/docs': b'Meshable OS user manual', '/status': b'What works today', '/contribute': b'Developers and hardware testers wanted', '/disclaimer': b'Safety and disclaimer', '/terms': b'Terms of use', '/privacy': b'Privacy notice'}.items():
@@ -96,7 +108,7 @@ class PortalTests(unittest.TestCase):
                 self.assertEqual(status, '200 OK')
                 self.assertIn(heading, body)
                 self.assertNotIn(b'<!-- SOURCE_VERSION -->', body)
-                self.assertIn(b'source 0.1.102', body)
+                self.assertIn(b'Meshable OS v0.1.110', body)
                 self.assertIn(b'/terms', body)
                 self.assertIn(b'/privacy', body)
                 self.assertIn('serial=()', headers['Permissions-Policy'])

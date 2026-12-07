@@ -1,0 +1,31 @@
+.......................................................................................................
+----------------------------------------------------------------------
+Ran 103 tests in 8.328s
+
+OK
+Verified CTest inventory: 59 cases
+Single receipt only; repeat-build consistency NOT established.
+Private candidate files prepared. NOT authorized for flashing, boot or publication.
+Private candidate files prepared. NOT authorized for flashing, boot or publication.
+Candidate SHA-256: 70558b2cd60cf5c5389e92c7bebaacc57c0fa8e23cd818b0135d126af834dbfe
+Upload /tmp/tmp597znkdg/work/meshable-candidate.zip to /admin. Compile-only; NOT approved for flashing.
+Private candidate files prepared. NOT authorized for flashing, boot or publication.
+Candidate SHA-256: 70558b2cd60cf5c5389e92c7bebaacc57c0fa8e23cd818b0135d126af834dbfe
+Upload /tmp/tmpb309mtdc/meshable-candidate.zip to /admin. Compile-only; NOT approved for flashing.
+Exported SDK preflight observed; still requires genuine builds and receipts.
+Private candidate files prepared. NOT authorized for flashing, boot or publication.
+Candidate SHA-256: 70558b2cd60cf5c5389e92c7bebaacc57c0fa8e23cd818b0135d126af834dbfe
+Upload /tmp/tmp4e6x9wv5/out/meshable-candidate.zip to /admin. Compile-only; NOT approved for flashing.
+Single receipt only; repeat-build consistency NOT established.
+Private candidate files prepared. NOT authorized for flashing, boot or publication.
+Single receipt only; repeat-build consistency NOT established.
+Handoff checks passed: 34 active records, 6620 local links, 139 checksummed durable pointers; 8 original engineering reports and 10 hardware originals (73 inline PNGs, 405 spans, 55 focused); 79 research topics in 10 owning records; 357 inventoried research spans, 154 non-triage dispositions; 1599 exact execution logs; 8 returned originals (44 inline figures, 285 spans, 32 routes); structural checks only; intake placeholder-only.
+Private candidate files prepared. NOT authorized for flashing, boot or publication.
+Single receipt only; repeat-build consistency NOT established.
+Private candidate files prepared. NOT authorized for flashing, boot or publication.
+Candidate SHA-256: 70558b2cd60cf5c5389e92c7bebaacc57c0fa8e23cd818b0135d126af834dbfe
+Upload /tmp/tmp3txxra2e/meshable-candidate.zip to /admin. Compile-only; NOT approved for flashing.
+Single receipt only; repeat-build consistency NOT established.
+Private candidate files prepared. NOT authorized for flashing, boot or publication.
+Candidate SHA-256: 70558b2cd60cf5c5389e92c7bebaacc57c0fa8e23cd818b0135d126af834dbfe
+Upload /tmp/tmp9kpb8ave/meshable-candidate.zip to /admin. Compile-only; NOT approved for flashing.

@@ -231,3 +231,19 @@ Back: [pointer ledger](../../.uai/long-term-memory.uai).
 - [Shared-bus display admission](reports/display-bus-admission-proof.md#implemented-contract)
 
 - [Detached native panel transport](reports/native-panel-transport-proof.md#implemented-contract)
+
+- [Website redesign and deployment identity](reports/website-deployment-identity-proof.md#implemented-contract): prominent shared version, exact manifest, recorded simulator tour, linked manual sections, served HTTP version and asset checks.
+
+- [Public project root documentation and onboarding](reports/public-project-onboarding-proof.md#implemented-contract)
+
+- [Guided practice and served-content verification](reports/guided-practice-and-served-content-proof.md#implemented-contract)
+
+- [Offline field guide](reports/offline-field-guide-proof.md#implemented-contract)
+
+- [Deployment identity workstation](reports/deployment-identity-workstation-proof.md#implemented-contract)
+
+- [Reviewed queued-message return to draft](reports/queued-draft-return-proof.md#implemented-contract)
+
+- [Reviewed read-match inbox cleanup](reports/inbox-read-cleanup-proof.md#implemented-contract)
+
+- [Native build integration review and readiness workshop](reports/native-build-integration-review-proof.md#implemented-contract)

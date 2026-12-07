@@ -185,6 +185,17 @@ def check_simulator(executable):
                                   'Queued outbox | 0/1 | RAM only','Selected item gone; rotate to select')) or 'SIMULATED adapter accepted' in out:
         raise ValueError('Queue-only outbox cancellation scenario failed')
     print('Queued outbox browse, review/cancel and no-transmit scenario passed (synthetic only).')
+    correction=('networks\nmt\ncompose mt\nto p\ntext may depart\nreview\nconfirm\n'
+                'compose mc\nto q\ntext correct me\nreview\nconfirm\noutbox\ndismiss\nnext\n'
+                'receive mt peer during-review\ntick\nframe\nselect\nnext\ndismiss\nnext\nselect\nframe\n'
+                'text corrected\nreview\nframe\nquit\n')
+    out=run([executable],input=correction,capture_output=True,text=True).stdout
+    expected=('Return queued message to draft?', 'Runtime TX #1: submitted; not delivered',
+              'Queue changed; cancel and reopen', 'Rejected or not due', 'SIMULATED alert request Meshtastic accepted',
+              'Compose | MeshCore', 'correct me', 'Review before queueing | MeshCore', 'corrected')
+    if any(x not in out for x in expected) or out.count('SIMULATED adapter accepted')!=1 or out.count('Queued #')!=2 or out.count('Rejected or not due')!=1:
+        raise ValueError('Reviewed return-to-draft and live queue advance scenario failed')
+    print('Exact queued-to-draft review, stale ID rejection, continued RX and explicit new review passed.')
     browse = ('receive mt peer first\nreceive mc peer second\ninbox\nnext\n'
               'receive mt new third\nframe\ntype C\ntype O\ntype R\ntype E\nframe\nselect\nframe\nquit\n')
     out = run([executable], input=browse, capture_output=True, text=True).stdout
@@ -873,12 +884,13 @@ def main():
             check_simulator(binary(build, 'meshable_pager_simulator'))
             check_wire_inspector(binary(build, 'meshable_frame_inspector'))
             run([sys.executable, ROOT/'tools/check_manual_examples.py', binary(build, 'meshable_pager_simulator')])
+            run([sys.executable, ROOT/'tools/check_tour.py', binary(build, 'meshable_pager_simulator')])
             if args.profile == 'coverage':
                 run([sys.executable, ROOT/'tools/coverage_report.py', build])
                 run([sys.executable, ROOT/'tools/coverage_report.py', build, '--simulator'])
         run([sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-v'], ROOT/'backend')
         run([sys.executable, '-m', 'unittest', 'discover', '-s', 'tools', '-p', 'test_*.py', '-v'])
-        for script in ('check_installer.js', 'check_file.js', 'check_flash_plan.js', 'check_manual.js', 'check_support.js'):
+        for script in ('check_installer.js', 'check_file.js', 'check_flash_plan.js', 'check_manual.js', 'check_support.js', 'check_learn.js', 'check_deployment_check.js'):
             run(['node', ROOT/'backend/tests'/script])
         run([sys.executable, ROOT/'tools/verify_handoff.py'])
         if args.browser:
