@@ -2,7 +2,7 @@
 record: dualmesh.receiver-brief
 review_state: inspected; human review pending
 
-Source and diagnostic 0.1.92; portal 0.1.12. Follow [startup](startup-packet.uai), live intake and [memory hygiene](memory-maintenance.uai). Inspect current source and [progress](progress.uai), [architecture](architecture.uai), [constraints](constraints.uai) and task-relevant [durable evidence](long-term-memory.uai). G0 actual compilation and G1 board-specific safety/recovery open; earlier receipts cannot validate changed sources. No physical mount, formatting, flashing, publishing or deployment authority.
+Source and diagnostic 0.1.101; portal 0.1.101. Follow [startup](startup-packet.uai), live intake and [memory hygiene](memory-maintenance.uai). Inspect current source and [progress](progress.uai), [architecture](architecture.uai), [constraints](constraints.uai) and task-relevant [durable evidence](long-term-memory.uai). G0 actual compilation and G1 board-specific safety/recovery open; earlier receipts cannot validate changed sources. No physical mount, formatting, flashing, publishing or deployment authority.
 
 Both original corpora preserved; [research routing](../docs/long-term-memory/research/distributed-research-map.md#coverage-registry) and owning records guide task-specific review. Semantic review incomplete. All eight independent reports received; focused review routed, full adjudication pending. [Returned research integration](../docs/long-term-memory/research/returned-reports-integration.md#focused-owner-routes). [Next actions](next-actions.uai).
 

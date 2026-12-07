@@ -1,5 +1,6 @@
 #pragma once
 #include "app/presentation.hpp"
+#include "display/gated_panel.hpp"
 #include "storage/vfs_sd.hpp"
 #include "storage/session_access.hpp"
 #include "storage/storage_worker.hpp"
@@ -37,6 +38,33 @@ public:
     void service()noexcept override{++services;}
     void set_muted(bool)noexcept override{}
 };
+// Detached synthetic display sink; no panel/rail/SPI SDK calls.
+class ProbePanel final:public pager_display::PanelPort {
+public:
+    bool shown{};unsigned writes{};
+    bool visible(bool on) noexcept override{shown=on;return true;}
+    bool brightness(unsigned level) noexcept override{return level>=25&&level<=100;}
+    pager_display::PixelWrite write(std::size_t y,std::size_t height,const pager_display::Pixel* pixels) noexcept override{
+        using R=pager_display::PixelWrite;
+        if(!pixels||!height||height>pager_display::strip_rows||y>=pager_app::Frame::height||height>pager_app::Frame::height-y)return R::fault;
+        ++writes;return R::complete;
+    }
+};
+class ProbePanelClock final:public pager_display::PanelClock {
+public:
+    std::optional<std::uint64_t> micros() noexcept override{return now_++;}
+private:
+    std::uint64_t now_{};
+};
+template<class Tag> inline bool display_admission_probe(const pager_app::Frame& frame) noexcept {
+    static ProbePanel sink;static ProbePanelClock clock;static pager_bus::SpiGate gate;
+    static pager_display::GatedPanel port(sink,gate,clock,10);static pager_display::Presenter presenter(port);
+    gate.radio_pending(true);
+    if(frame.blank||!presenter.service(frame)||sink.writes||sink.shown)return false;
+    gate.radio_pending(false);
+    for(unsigned i=0;i<=presenter.full_refresh_writes;++i)if(!presenter.service(frame))return false;
+    return sink.shown&&sink.writes==presenter.full_refresh_writes&&!gate.busy()&&!gate.faulted();
+}
 // The complete graph is static: large workspace/inbox buffers must not consume
 // the app_main stack. One-shot synthetic verification; no real peripherals.
 template<class Sample>
@@ -61,7 +89,7 @@ inline bool run_with_clock(Sample sample) noexcept {
     const auto tick=timed_tick(initial);
     const auto presentation_time=sample();
     if(!presentation_time||!shell.observe_time(*presentation_time))return false;
-    const auto frame=make_frame(shell,controls,*presentation_time);
+    static Frame frame;render_frame(frame,shell,controls,*presentation_time);
     const bool ok=queued.error==Error::none&&tick.protocol==ServiceState::received&&tick.receive_error==Error::none&&
         tick.processed&&tick.outcome.id==queued.id&&tick.outcome.delivery==Delivery::submitted&&frame.blank&&
         controls.energy().messaging&&controls.energy().message_sound&&alert.requests==1&&alert.services==1&&workspace.history_size()==1;
@@ -70,7 +98,17 @@ inline bool run_with_clock(Sample sample) noexcept {
     controls.key(2,true,Action::select);controls.key(2,false,Action::select);
     const bool browsed=shell.open(Screen::inbox)&&shell.type('N')&&shell.inbox_matches()==1&&
         shell.enter_sender_scope()&&shell.sender_scope()&&shell.leave_sender_scope()&&shell.inbox_query()=="N"&&shell.reply_inbox()&&shell.draft_network()==Network::meshcore&&shell.destination()=="native-probe"&&messages.pending()==0;
-    shell.discard();
+    // The same compile-only graph exercises the reviewed paused-draft path.
+    auto tap=[&](Action action){const auto result=controls.key(9,true,action);controls.key(9,false,action);return result;};
+    const bool paused=tap(Action::back)==ActionResult::accepted&&shell.draft_paused();
+    render_frame(frame,shell,controls,*presentation_time);
+    const bool display_ok=display_admission_probe<Sample>(frame);
+    const bool resume_visible=!frame.blank&&std::string_view(frame.lines[12].data()).find("Resume MeshCore draft")!=std::string_view::npos;
+    const bool draft=paused&&resume_visible&&tap(Action::resume_draft)==ActionResult::accepted&&shell.destination()=="native-probe"&&shell.draft_network()==Network::meshcore&&
+        tap(Action::discard)==ActionResult::accepted&&controls.overlay()==Overlay::draft_discard_review&&controls.overlay_focus()==0&&
+        tap(Action::select)==ActionResult::accepted&&shell.draft_network()==Network::meshcore&&
+        tap(Action::discard)==ActionResult::accepted&&controls.rotate(true)==ActionResult::accepted&&tap(Action::confirm)==ActionResult::accepted&&
+        !shell.draft_network()&&messages.pending()==0;
     const bool contact=shell.open(Screen::contacts)&&shell.begin_contact_edit(0)&&shell.toggle_contact_network()&&
         shell.next_contact_field(true)&&shell.type('p')&&shell.next_contact_field(true)&&shell.type('L')&&
         controls.key(3,true,Action::confirm)==ActionResult::accepted&&workspace.contact_size()==1&&
@@ -110,7 +148,7 @@ inline bool run_with_clock(Sample sample) noexcept {
     const bool requested=controls.settings().request_save()&&storage.capture(controls)&&storage.dispatch(controls);
     const auto completion=storage.publish(controls);
     const bool storage_detached=requested&&completion&&completion->published&&!completion->verified&&controls.settings().status()==SettingsStatus::failed;
-    return storage_detached&&button&&messages.shutdown()==Error::none&&ok&&browsed&&contact&&independent&&suppressed&&retained&&no_replay&&queue_view&&clock_ok&&rotary;
+    return display_ok&&storage_detached&&button&&messages.shutdown()==Error::none&&ok&&browsed&&draft&&contact&&independent&&suppressed&&retained&&no_replay&&queue_view&&clock_ok&&rotary;
 }
 inline bool run_once() noexcept {
     std::uint64_t now=0;

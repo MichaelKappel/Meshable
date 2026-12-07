@@ -36,7 +36,7 @@ public:
             messages_.pending(dualmesh::Network::meshtastic), messages_.pending(dualmesh::Network::meshcore), inbox_.pending(), inbox_.rejected(), messages_.last_attempt(), inbox_.unread(dualmesh::Network::meshtastic), inbox_.unread(dualmesh::Network::meshcore)};
     }
     bool open(Screen screen) noexcept {
-        if (draft_network_ || (screen_==Screen::contact_edit || screen_==Screen::workspace_remove) || (screen != Screen::home && screen != Screen::networks &&
+        if ((draft_network_&&!draft_paused_) || (draft_paused_&&(screen==Screen::workspace||screen==Screen::history||screen==Screen::contacts||screen==Screen::sd_initialize)) || (screen_==Screen::contact_edit || screen_==Screen::workspace_remove) || (screen != Screen::home && screen != Screen::networks &&
             screen != Screen::inbox && screen != Screen::power && screen != Screen::diagnostics && screen != Screen::settings && screen != Screen::workspace && screen != Screen::history && screen != Screen::contacts && screen != Screen::sd_initialize && screen != Screen::outbox && screen != Screen::countdown)) return false;
         close_archive();set_screen(screen);
         outbox_selection_=0;outbox_review_=false;
@@ -76,13 +76,35 @@ public:
         draft_network_ = network; destination_ = {}; text_ = {}; field_ = Field::destination; set_screen(Screen::compose); return true;
     }
     std::optional<dualmesh::Network> draft_network() const noexcept { return draft_network_; }
+    bool draft_paused() const noexcept {return draft_paused_;}
+    bool pause_draft() noexcept {
+        if(!draft_network_||draft_paused_||screen_!=Screen::compose)return false;
+        draft_paused_=true;set_screen(Screen::home);return true;
+    }
+    bool resume_draft() noexcept {
+        if(!draft_network_||!draft_paused_||screen_!=Screen::home)return false;
+        draft_paused_=false;set_screen(Screen::compose);return true;
+    }
+    std::optional<std::uint64_t> review_draft_discard() const noexcept {
+        if(!draft_network_||!(screen_==Screen::compose||screen_==Screen::review||(screen_==Screen::home&&draft_paused_))||!navigation_current(navigation_revision_))return {};
+        return navigation_revision_;
+    }
+    bool draft_discard_current(std::uint64_t revision)const noexcept {
+        const auto current=review_draft_discard();return current&&*current==revision;
+    }
+    bool discard_reviewed_draft(std::uint64_t revision)noexcept {
+        if(!draft_discard_current(revision))return false;
+        discard();return true;
+    }
     std::string_view destination() const noexcept { return destination_.view(); }
     std::string_view text() const noexcept { return text_.view(); }
     bool set_destination(std::string_view text) noexcept {
-        return screen_ == Screen::compose && printable(text) && destination_.assign(text);
+        if(screen_!=Screen::compose||!printable(text)||!destination_.assign(text))return false;
+        change_navigation();return true;
     }
     bool set_text(std::string_view text) noexcept {
-        return screen_ == Screen::compose && printable(text) && text_.assign(text);
+        if(screen_!=Screen::compose||!printable(text)||!text_.assign(text))return false;
+        change_navigation();return true;
     }
     Field field() const noexcept { return field_; }
     bool focus(Field field) noexcept {
@@ -107,7 +129,9 @@ public:
             return false;
         }
         if (screen_!=Screen::compose) return false;
-        return field_ == Field::destination ? append(destination_, c) : append(text_, c);
+        const bool changed=field_ == Field::destination ? append(destination_, c) : append(text_, c);
+        if(changed)change_navigation();
+        return changed;
     }
     bool backspace() noexcept {
         if(auto* archive=archive_view())return archive->erase();
@@ -125,7 +149,9 @@ public:
             return false;
         }
         if (screen_ != Screen::compose) return false;
-        return field_ == Field::destination ? erase_last(destination_) : erase_last(text_);
+        const bool changed=field_ == Field::destination ? erase_last(destination_) : erase_last(text_);
+        if(changed)change_navigation();
+        return changed;
     }
     bool review() noexcept {
         if (screen_ != Screen::compose || !draft_network_ || destination().empty() || dualmesh::reserved_fixture_label(destination()) || text().empty()) return false;
@@ -269,7 +295,7 @@ public:
         if(!workspace_->recording())return ArchiveResult::disabled;
         return workspace_->add_history(history_kind(origin),n,sender,body)?ArchiveResult::retained:ArchiveResult::rejected;
     }
-    void discard() noexcept { close_archive();draft_network_.reset(); destination_ = {}; text_ = {}; set_screen(Screen::home); }
+    void discard() noexcept { close_archive();draft_network_.reset(); draft_paused_=false; destination_ = {}; text_ = {}; set_screen(Screen::home); }
     // Queue-only view. Copy-out access and stable IDs, no implicit activation.
     bool read_outbox(dualmesh::Message& message) const noexcept {
         return screen_==Screen::outbox&&messages_.find_queued(outbox_selection_,message);
@@ -446,7 +472,8 @@ public:
     pager_monitor::Poll poll_checked(pager_monitor::Millis now,Sample&& sample) noexcept { return power_.poll_checked(now,sample); }
     pager_monitor::View battery(pager_monitor::Millis now) noexcept { return power_.view(now); }
 private:
-    void set_screen(Screen value)noexcept{screen_=value;if(navigation_revision_!=UINT64_MAX)++navigation_revision_;}
+    void change_navigation()noexcept{if(navigation_revision_!=UINT64_MAX)++navigation_revision_;}
+    void set_screen(Screen value)noexcept{screen_=value;change_navigation();}
     std::uint64_t navigation_revision_{};
     static unsigned char fold(unsigned char c) noexcept { return c>='A'&&c<='Z'?static_cast<unsigned char>(c+('a'-'A')):c; }
     static bool contains(std::string_view value,std::string_view query) noexcept {
@@ -532,6 +559,7 @@ private:
     ContactEditError contact_error_{ContactEditError::none};
     Field field_{Field::destination};
     std::optional<dualmesh::Network> draft_network_;
+    bool draft_paused_{};
     dualmesh::FixedText<dualmesh::max_address> destination_;
     dualmesh::FixedText<dualmesh::max_text> text_;
 };

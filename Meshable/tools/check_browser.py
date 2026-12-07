@@ -49,8 +49,43 @@ with make_server('127.0.0.1', 0, create_app()) as server:
                     assert 'Checksum matches' in page.locator('#file-status').inner_text()
                     assert page.locator('button').count() == 0
                     assert not errors, errors
+                    page.goto(f'http://127.0.0.1:{server.server_port}/docs')
+                    assert page.locator('#manual-search').is_visible()
+                    for query in ('inbox', 'backup', 'SDK'):
+                        page.fill('#manual-query', query)
+                        assert page.locator('#manual-results').inner_text() == '1 of 5 chapters'
+                    page.fill('#manual-query', 'no-such-topic')
+                    assert page.locator('#manual-empty').is_visible()
+                    page.fill('#manual-query', '')
+                    assert page.locator('#manual-results').inner_text() == '5 of 5 chapters'
+                    page.get_by_role('link', name='Messages and networks').click()
+                    assert page.get_by_role('heading', name='Messages and networks', exact=True).is_visible()
+                    for route in ('/docs/storage', '/devices', '/support', '/terms', '/privacy'):
+                        page.goto(f'http://127.0.0.1:{server.server_port}' + route)
+                        assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+                    page.goto(f'http://127.0.0.1:{server.server_port}/status')
+                    assert page.locator('#cap-release').is_visible()
+                    assert 'Locked' in page.locator('#cap-release').inner_text()
+                    page.goto(f'http://127.0.0.1:{server.server_port}/support')
+                    assert page.locator('#report-controls').is_visible()
+                    assert page.locator('#report-generate').is_disabled()
+                    requests = []
+                    page.on('request', lambda request: requests.append(request.url))
+                    for field in ('env', 'steps', 'expected', 'actual'):
+                        page.fill('#report-' + field, 'synthetic ' + field)
+                    page.check('#report-review')
+                    page.click('#report-generate')
+                    assert 'synthetic steps' in page.locator('#report-output').input_value()
+                    page.fill('#report-actual', 'changed')
+                    assert not page.locator('#report-review').is_checked()
+                    assert page.locator('#report-output').input_value() == ''
+                    page.click('#report-clear')
+                    assert page.locator('#report-env').input_value() == ''
+                    assert not requests, requests
+                    assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+                    assert not errors, errors
                     page.close()
-                print('Chromium installer checks passed at desktop and mobile widths.')
+                print('Chromium installer, manual and support checks passed at desktop and mobile widths.')
             finally:
                 browser.close()
     finally:

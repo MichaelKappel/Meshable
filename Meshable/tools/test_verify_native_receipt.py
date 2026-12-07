@@ -3,7 +3,7 @@ import struct
 import tempfile
 import unittest
 from pathlib import Path
-from build_native_idf import SDK_COMMIT, SDK_VERSION, POLICY, TOOL_NAMES, check_outputs, digest, inventory
+from build_native_idf import SDK_COMMIT, SDK_VERSION, POLICY, TOOL_NAMES, check_outputs, digest, inventory, check_stack_reports
 from verify_native_receipt import verify_receipt
 
 class NativeReceiptTests(unittest.TestCase):
@@ -17,8 +17,10 @@ class NativeReceiptTests(unittest.TestCase):
             (build/'meshable_native_probe.elf').write_bytes(elf)
             from test_native_flash_plan import fixture
             fixture(build,config)
+            from test_native_repeat import synthetic_stack
+            synthetic_stack(build)
             log=base/'build.log';log.write_text('Synthetic format fixture, NOT compiler output\n')
-            obj={'schema':2,'classification':'compile-only; no physical approval','sdk_version':SDK_VERSION,'sdk_commit':SDK_COMMIT,'sdk_submodules':' '+'0'*40+' synthetic','target':'esp32s3','policy':POLICY,'sdk_tools_sha256':'a'*64,'tools':{n:{'sha256':'b'*64,'version':'ESP-IDF v'+SDK_VERSION if n=='idf' else 'synthetic tool'} for n in TOOL_NAMES},'sources':inventory(),'artifacts':check_outputs(build,config),'build_log_sha256':digest(log)}
+            obj={'schema':3,'classification':'compile-only; no physical approval','sdk_version':SDK_VERSION,'sdk_commit':SDK_COMMIT,'sdk_submodules':' '+'0'*40+' synthetic','target':'esp32s3','policy':POLICY,'sdk_tools_sha256':'a'*64,'tools':{n:{'sha256':'b'*64,'version':'ESP-IDF v'+SDK_VERSION if n=='idf' else 'synthetic tool'} for n in TOOL_NAMES},'sources':inventory(),'artifacts':check_outputs(build,config),'stack_usage':check_stack_reports(build),'build_log_sha256':digest(log)}
             r=base/'native-receipt.json';r.write_text(json.dumps(obj));self.assertEqual(verify_receipt(base),obj)
             for key,value in [('sources',{}),('target','esp32'),('sdk_submodules',''),('artifacts',{}),('schema',True)]:
                 r.write_text(json.dumps(dict(obj,**{key:value})))

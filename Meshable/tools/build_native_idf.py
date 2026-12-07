@@ -23,6 +23,10 @@ CACHE_TOOLS = {'cc':'CMAKE_C_COMPILER', 'cxx':'CMAKE_CXX_COMPILER',
                'ninja':'CMAKE_MAKE_PROGRAM', 'cmake':'CMAKE_COMMAND'}
 TOOL_NAMES = frozenset((*CACHE_TOOLS, 'python', 'idf'))
 MAP = 'meshable_native_probe.map'
+STACK_COMPONENT = 'esp-idf/main/CMakeFiles/__idf_main.dir'
+STACK_UNITS = frozenset(('main.cpp', 'messaging.cpp', 'inbox.cpp', 'wire_frame.cpp'))
+STACK_LIMIT = 4 * 1024 * 1024
+STACK_MODES = ('static', 'dynamic,bounded', 'dynamic')
 
 
 def digest(p):
@@ -58,7 +62,7 @@ def inventory():
     paths = [p for _, p in core_sources()] + list(board_sources())
     paths += [p for p in PROJECT.rglob('*') if p.is_file() and
               (p.suffix in ('.h','.cpp','.hpp','.txt','.cmake','.yml','.yaml','.csv') or p.name == 'sdkconfig.defaults')]
-    paths += [ROOT / p for p in ('tools/build_native_idf.py','tools/verify_native_receipt.py',
+    paths += [ROOT / p for p in ('CMakeLists.txt','tools/build_native_idf.py','tools/verify_native_receipt.py',
               'tools/compile_probe.py','tools/native_flash_plan.py','tools/prepare_native_candidate.py',
               'backend/app/domain/flash_validation.py','backend/app/domain/candidate_review.py')]
     for p in paths:
@@ -96,6 +100,68 @@ def check_outputs(build, config):
         artifacts[rel] = {'sha256': digest(p), 'bytes': p.stat().st_size}
     return artifacts
 
+
+def stack_report(data):
+    """Parse GCC -fstack-usage records; individual functions, not call chains."""
+    if not data or len(data) > STACK_LIMIT:
+        raise ValueError('Missing or oversized stack report')
+    counts = dict.fromkeys(STACK_MODES, 0)
+    maxima = dict.fromkeys(STACK_MODES, 0)
+    for line in data.decode('utf-8', errors='strict').splitlines():
+        fields = line.split('\t')
+        if (len(fields) != 3 or not fields[0].strip() or
+                not re.fullmatch(r'[0-9]{1,10}', fields[1]) or fields[2] not in counts):
+            raise ValueError('Malformed GCC stack-usage record')
+        size = int(fields[1]); mode = fields[2]
+        if size > 0xffffffff:
+            raise ValueError('Out-of-range GCC stack-usage record')
+        counts[mode] += 1
+        maxima[mode] = max(maxima[mode], size)
+    if not sum(counts.values()):
+        raise ValueError('Empty GCC stack-usage report')
+    return {'counts': counts, 'max_reported_bytes': maxima}
+
+
+def check_stack_reports(build):
+    """Require the four project component reports; ignore unrelated SDK units.
+
+    The configured GCC/CMake report layout must be observed on a real SDK host.
+    Reject uncertain, duplicate or unsafe paths, rather than guessing a report.
+    """
+    from native_flash_plan import regular
+    build = Path(build).resolve()
+    component = build / STACK_COMPONENT
+    if component.resolve() != component or not component.is_dir():
+        raise ValueError('Missing or unsafe native stack-report component')
+    result = {}
+    def fail_walk(error):
+        raise error
+    for directory, dirs, files in os.walk(component, followlinks=False, onerror=fail_walk):
+        if any((Path(directory)/d).is_symlink() for d in dirs):
+            raise ValueError('Unsafe stack-report directory')
+        for name in sorted(files):
+            if not name.endswith('.su'):
+                continue
+            # GCC derives the report from the object output name; support both
+            # common CMake conventions, never more than one report per unit.
+            unit = name[:-3]
+            if unit not in STACK_UNITS:
+                unit += '.cpp'
+            if unit not in STACK_UNITS or unit in result:
+                raise ValueError('Unexpected or duplicate component stack report')
+            rel = (Path(directory)/name).relative_to(build).as_posix()
+            data = regular(build, rel, STACK_LIMIT).read_bytes()
+            result[unit] = {'path': rel, 'bytes': len(data),
+                            'sha256': hashlib.sha256(data).hexdigest(), **stack_report(data)}
+    if set(result) != STACK_UNITS:
+        raise ValueError('Incomplete native component stack reports')
+    return result
+
+
+def stack_summary(reports):
+    # Fixed unit names and numeric values only; no function names or raw paths.
+    return {unit: {key: reports[unit][key] for key in ('counts', 'max_reported_bytes')}
+            for unit in sorted(STACK_UNITS)}
 
 def sdk_observation(sdk, env, log):
     def git(*args): return run(['git',*args], sdk, env, log)
@@ -207,10 +273,11 @@ def build_probe(out):
             raise ValueError('Source or SDK observation changed during build')
         if tools!=selected_tools(build/'CMakeCache.txt',idf,env,log):
             raise ValueError('Selected tool observation changed during build')
-        receipt={'schema':2,'classification':'compile-only; no physical approval',
+        receipt={'schema':3,'classification':'compile-only; no physical approval',
                  'sdk_version':SDK_VERSION,'sdk_commit':SDK_COMMIT,**observation,
                  'target':'esp32s3','policy':POLICY,'tools':tools,'sources':before,
-                 'artifacts':check_outputs(build,config),'build_log_sha256':digest(log)}
+                 'artifacts':check_outputs(build,config),'stack_usage':check_stack_reports(build),
+                 'build_log_sha256':digest(log)}
         with (out/'native-receipt.json').open('x') as f:
             json.dump(receipt,f,indent=2,sort_keys=True);f.write('\n')
     except Exception as exc:

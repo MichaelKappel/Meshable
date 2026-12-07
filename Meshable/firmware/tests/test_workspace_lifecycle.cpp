@@ -62,12 +62,12 @@ int main(){
     CHECK(tap(Action::save_draft)==A::accepted&&controls.rotate(true)==A::accepted&&tap(Action::confirm)==A::accepted);
     CHECK(shell.status().screen==Screen::compose&&shell.text()=="new draft"&&w.draft()->body.view()=="new draft"&&controls.workspace_save_requested()&&messages.pending()==0);
     CHECK(controls.workspace_saved(*controls.workspace_save_request(),false));CHECK(controls.workspace_changes_pending()&&w.draft()->body.view()=="new draft");
-    CHECK(tap(Action::discard)==A::accepted);
+    CHECK(tap(Action::discard)==A::accepted&&controls.rotate(true)==A::accepted&&tap(Action::confirm)==A::accepted);
     // Scope is exact network + peer; new reply is blank, never a replay.
     CHECK(shell.open(Screen::history)&&shell.type('A')&&shell.history_matches_count()==3);
     CHECK(tap(Action::confirm)==A::accepted&&shell.history_scope()&&shell.history_scope_network()==Network::meshcore&&shell.history_scope_peer()=="peer"&&shell.history_matches_count()==2);
     CHECK(tap(Action::select)==A::accepted&&shell.draft_network()==Network::meshcore&&shell.destination()=="peer"&&shell.text().empty()&&shell.field()==Field::body&&messages.pending()==0);
-    CHECK(tap(Action::discard)==A::accepted&&shell.open(Screen::history)&&controls.rotate(true)==A::accepted);
+    CHECK(tap(Action::discard)==A::accepted&&controls.rotate(true)==A::accepted&&tap(Action::confirm)==A::accepted&&shell.open(Screen::history)&&controls.rotate(true)==A::accepted);
     CHECK(shell.read_history()->kind==HistoryKind::queued&&tap(Action::select)==A::rejected);
     CHECK(tap(Action::confirm)==A::accepted&&tap(Action::back)==A::accepted&&!shell.history_scope());
     CHECK(w.append_history(HistoryKind::received,Network::meshcore,"extra","fresh"));CHECK(!shell.read_history()&&tap(Action::select)==A::rejected&&controls.rotate(true)==A::accepted&&shell.read_history());

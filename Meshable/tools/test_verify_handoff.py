@@ -28,11 +28,23 @@ class HandoffTests(unittest.TestCase):
             root = Path(temp)
             (root/'.uai').mkdir()
             (root/'backend/app/interfaces').mkdir(parents=True)
-            (root/'backend/app/interfaces/http.py').write_text('PREVIEW_VERSION = "0.1.8"\n')
+            (root/'backend/app/interfaces/http.py').write_text('SOURCE_VERSION = "0.1.21"\nPREVIEW_VERSION = SOURCE_VERSION\n')
             (root/'CMakeLists.txt').write_text('project(Meshable VERSION 0.1.21 LANGUAGES CXX)')
-            (root/'.uai/identity.uai').write_text('Source 0.1.20; portal 0.1.8')
+            (root/'.uai/identity.uai').write_text('Source 0.1.20; portal 0.1.21')
             with self.assertRaisesRegex(ValueError,'Stale active version in identity'):
                 verify_current_versions(root)
+
+    def test_website_version_mismatch_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root/'backend/app/interfaces').mkdir(parents=True)
+            (root/'CMakeLists.txt').write_text('project(Meshable VERSION 0.1.92 LANGUAGES CXX)')
+            http = root/'backend/app/interfaces/http.py'
+            for body in ('SOURCE_VERSION = "0.1.12"\nPREVIEW_VERSION = SOURCE_VERSION\n',
+                         'SOURCE_VERSION = "0.1.92"\nPREVIEW_VERSION = "0.1.12"\n'):
+                http.write_text(body)
+                with self.assertRaisesRegex(ValueError, 'Website and firmware version mismatch'):
+                    verify_current_versions(root)
 
     def test_version_transition(self):
         with tempfile.TemporaryDirectory() as temp:

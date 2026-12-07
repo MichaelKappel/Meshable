@@ -1,6 +1,7 @@
 #pragma once
 #include "../app/frame.hpp"
 #include <array>
+#include <algorithm>
 namespace meshable::pager_display {
 using Pixel=std::uint16_t;
 constexpr Pixel rgb(unsigned r,unsigned g,unsigned b) noexcept {return static_cast<Pixel>(((r&248)<<8)|((g&252)<<3)|(b>>3));}
@@ -17,59 +18,102 @@ inline constexpr std::array<std::array<std::uint8_t,7>,95> font=[]() constexpr {
 }();
 using Line=std::array<char,pager_app::Frame::cols+1>;
 using Tile=std::array<Pixel,pager_app::Frame::width*16>;
-inline void raster(const Line& line,std::size_t row,Tile& tile,bool focus) noexcept {
+// A four-scanline strip bounds RAM and synchronous port work. Full tile
+// remains a host convenience; both paths use the same coordinate renderer.
+constexpr std::size_t strip_rows=4;
+using Strip=std::array<Pixel,pager_app::Frame::width*strip_rows>;
+template<std::size_t N>
+inline void raster_rows(const Line& line,std::size_t row,std::array<Pixel,N>& pixels,
+                        std::size_t first,bool focus) noexcept {
+    constexpr auto width=pager_app::Frame::width;
+    static_assert(N%width==0 && N/width<=16);
+    constexpr auto height=N/width;
+    if(first>16-height){pixels.fill(background);return;}
     const auto text=std::string_view(line.data(),pager_app::Frame::cols);
     const bool saver=row==0 && text.find("ENERGY SAVER ON")!=std::string_view::npos;
-    tile.fill(row==0||focus?header:background);
+    pixels.fill(row==0||focus?header:background);
     const auto color=saver?amber:row==0||focus?accent:row>=11?muted:foreground;
-    // A trusted focused option has a leading textual marker in the host UI.
-    // The pixel UI replaces that marker with a solid 4px rail and border.
     const bool marker=focus&&line[0]=='>';
     for(std::size_t col=marker?1:0;col<pager_app::Frame::cols && line[col];++col){
         unsigned c=static_cast<unsigned char>(line[col]);if(c<32||c>126)c='?';
-        for(std::size_t y=0;y<7;++y)for(std::size_t x=0;x<5;++x)if(font[c-32][y]&(16u>>x)){
-            auto p=(y*2+1)*pager_app::Frame::width+col*8+x+1;tile[p]=color;tile[p+pager_app::Frame::width]=color;
+        for(std::size_t sy=0;sy<height;++sy){
+            const auto y=first+sy;
+            if(y<1||y>14)continue;
+            for(std::size_t x=0;x<5;++x)if(font[c-32][(y-1)/2]&(16u>>x))
+                pixels[sy*width+col*8+x+1]=color;
         }
     }
     if(focus){
-        constexpr auto width=pager_app::Frame::width;
-        // Non-color-only cue: edge rail plus top and bottom borders.
-        for(std::size_t y=0;y<16;++y)for(std::size_t x=0;x<width;++x)
-            if(y==0||y==15||x<4||x==width-1)tile[y*width+x]=accent;
+        for(std::size_t sy=0;sy<height;++sy)for(std::size_t x=0;x<width;++x)
+            if(first+sy==0||first+sy==15||x<4||x==width-1)pixels[sy*width+x]=accent;
     }
+}
+inline void raster(const Line& line,std::size_t row,Tile& tile,bool focus) noexcept {
+    raster_rows(line,row,tile,0,focus);
 }
 // One synchronous bounded strip per service call; port must consume/copy before return.
 // Light output is separate from panel RAM; no bus/rail assumptions or hardware attachment.
+enum class PixelWrite { complete, deferred, fault };
 class PanelPort {
 public:
     virtual ~PanelPort()=default;
     virtual bool visible(bool on) noexcept=0;
     // Stage level while hidden; must not turn on the backlight by itself.
     virtual bool brightness(unsigned percent) noexcept=0;
-    virtual bool write(std::size_t y,std::size_t height,const Pixel* pixels) noexcept=0;
+    // Deferred means no pixel effect and no retained ownership or pointer.
+    // Complete means synchronous consumption and release; fault is uncertain.
+    virtual PixelWrite write(std::size_t y,std::size_t height,const Pixel* pixels) noexcept=0;
 };
 class Presenter final {
 public:
     explicit Presenter(PanelPort& port) noexcept:port_(port){}
+    Presenter(const Presenter&)=delete;
+    Presenter& operator=(const Presenter&)=delete;
+    static constexpr std::size_t max_write_rows=strip_rows;
+    static constexpr std::size_t full_refresh_writes= (pager_app::Frame::rows*16+strip_rows-1)/strip_rows +
+        (pager_app::Frame::height-pager_app::Frame::rows*16+strip_rows-1)/strip_rows;
     bool service(const pager_app::Frame& frame) noexcept {
         if(fault_)return false;
         if(frame.brightness<25||frame.brightness>100)return fail();
-        if(!known_ || (frame.blank && visible_)){
-            if(!port_.visible(false))return fail();
-            known_=true;visible_=false;valid_.fill(false);bottom_=false;
+        if(!known_ || frame.blank){
+            if((!known_||visible_)&&!port_.visible(false))return fail();
+            known_=true;visible_=false;valid_.fill(false);bottom_rows_=0;partial_=false;offset_=0;cursor_=0;
             if(frame.blank)return true;
         }
-        if(frame.blank)return true;
-        // Clear the 14 remaining display rows, including on initial refresh.
-        if(!bottom_){tile_.fill(background);if(!port_.write(208,14,tile_.data()))return fail();bottom_=true;return true;}
-        for(std::size_t i=0;i<frame.rows;++i){
-            const auto row=(cursor_+i)%frame.rows;
-            if(valid_[row]&&cache_[row]==frame.lines[row]&&cached_focus_[row]==frame.focused[row])continue;
-            raster(frame.lines[row],row,tile_,frame.focused[row]);
-            if(!port_.write(row*16,16,tile_.data()))return fail();
-            valid_[row]=true;cache_[row]=frame.lines[row];cached_focus_[row]=frame.focused[row];cursor_=(row+1)%frame.rows;return true;
+        // Clear the 14 remaining display rows without a full-height tile.
+        constexpr auto bottom_start=pager_app::Frame::rows*16;
+        constexpr auto bottom_height=pager_app::Frame::height-bottom_start;
+        if(bottom_rows_<bottom_height){
+            strip_.fill(background);
+            const auto count=std::min(strip_rows,bottom_height-bottom_rows_);
+            const auto result=port_.write(bottom_start+bottom_rows_,count,strip_.data());
+            if(result==PixelWrite::deferred)return true;
+            if(result!=PixelWrite::complete)return fail();
+            bottom_rows_+=count;return true;
         }
-        if(level_!=frame.brightness){if(!port_.brightness(frame.brightness))return fail();level_=frame.brightness; }
+        // Finish a coherent captured text row, even if the caller's reusable
+        // frame changes between calls. Cache only after the last checked strip.
+        // The next scan notices newer content; blanking cancels immediately.
+        if(!partial_){
+            for(std::size_t i=0;i<frame.rows;++i){
+                const auto row=(cursor_+i)%frame.rows;
+                if(valid_[row]&&cache_[row]==frame.lines[row]&&cached_focus_[row]==frame.focused[row])continue;
+                row_=row;staged_=frame.lines[row];staged_focus_=frame.focused[row];offset_=0;partial_=true;break;
+            }
+        }
+        if(partial_){
+            raster_rows(staged_,row_,strip_,offset_,staged_focus_);
+            const auto result=port_.write(row_*16+offset_,strip_rows,strip_.data());
+            if(result==PixelWrite::deferred)return true;
+            if(result!=PixelWrite::complete)return fail();
+            offset_+=strip_rows;
+            if(offset_==16){
+                valid_[row_]=true;cache_[row_]=staged_;cached_focus_[row_]=staged_focus_;
+                cursor_=(row_+1)%frame.rows;partial_=false;
+            }
+            return true;
+        }
+        if(level_!=frame.brightness){if(!port_.brightness(frame.brightness))return fail();level_=frame.brightness;}
         if(!visible_){if(!port_.visible(true))return fail();visible_=true;}
         return true;
     }
@@ -77,7 +121,9 @@ public:
     bool visible()const noexcept{return visible_;}
 private:
     bool fail()noexcept{fault_=true;if(port_.visible(false))visible_=false;return false;}
-    PanelPort& port_; Tile tile_{}; std::array<Line,pager_app::Frame::rows> cache_{};
-    std::array<bool,pager_app::Frame::rows> valid_{},cached_focus_{};std::size_t cursor_{};unsigned level_{};bool known_{},visible_{},bottom_{},fault_{};
+    PanelPort& port_; Strip strip_{}; std::array<Line,pager_app::Frame::rows> cache_{};Line staged_{};
+    std::array<bool,pager_app::Frame::rows> valid_{},cached_focus_{};
+    std::size_t cursor_{},row_{},offset_{},bottom_rows_{};unsigned level_{};
+    bool known_{},visible_{},fault_{},partial_{},staged_focus_{};
 };
 }

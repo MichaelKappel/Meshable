@@ -123,3 +123,5 @@ Workspace shelf row: Select browse; Confirm review export. Cancel default, show 
 Diagnostic status must distinguish scheduled, awaiting fixture routing, matched fixture routing (not delivery), canceled/expired/rejected; raw reason is meaningful only for a matched fixture. Do not change normal outbox to delivered or create history/alert from routing. [Direct fixture and shared dispatch](../docs/long-term-memory/reports/direct-fixture-shared-dispatch-proof.md#implemented-contract).
 
 Home unread MT/MC counts and inbox explicit local triage, unread-only filter, exact selected message preview, Keep default, archive unaffected, empty-filter exit. Existing physical key map is unverified; no claim of full Hub or typography. [Inbox triage and reviewed local removal](../docs/long-term-memory/reports/inbox-triage-review-proof.md#implemented-contract).
+
+Home Resume row takes precedence over standard footer while draft paused; Keep-first preview, stale review cancellation and editor focus continuity. [Draft continuity](../docs/long-term-memory/reports/draft-continuity-proof.md#implemented-contract).

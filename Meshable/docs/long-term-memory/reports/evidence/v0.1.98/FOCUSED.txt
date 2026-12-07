@@ -1,0 +1,42 @@
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found OpenSSL: /usr/lib/x86_64-linux-gnu/libcrypto.so (found suitable version "3.5.7", minimum required is "3.0") found components: Crypto
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /mnt/data/mesh98-build/GCC-Release
+[1/13] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[2/13] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[3/13] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/wire_frame.cpp.o
+[4/13] Linking CXX static library libdualmesh_core.a
+[5/13] Building CXX object CMakeFiles/test_native_entry.dir/firmware/tests/test_native_entry.cpp.o
+[6/13] Building CXX object CMakeFiles/test_bringup.dir/firmware/tests/test_bringup.cpp.o
+[7/13] Linking CXX executable test_bringup
+[8/13] Building CXX object CMakeFiles/test_pager_io.dir/firmware/tests/test_pager_io.cpp.o
+[9/13] Linking CXX executable test_pager_io
+[10/13] Building CXX object CMakeFiles/test_native_probe.dir/firmware/tests/test_native_probe.cpp.o
+[11/13] Linking CXX executable test_native_probe
+[12/13] Building CXX object CMakeFiles/test_native_entry.dir/firmware/native-idf/main/main.cpp.o
+[13/13] Linking CXX executable test_native_entry
+Internal ctest changing into directory: /mnt/data/mesh98-build/GCC-Release
+Test project /mnt/data/mesh98-build/GCC-Release
+    Start 10: bringup_host_contract
+1/5 Test #10: bringup_host_contract ......................   Passed    0.00 sec
+    Start 19: pager_io_host_contract
+2/5 Test #19: pager_io_host_contract .....................   Passed    0.01 sec
+    Start 23: native_idf_portable_contract
+3/5 Test #23: native_idf_portable_contract ...............   Passed    0.00 sec
+    Start 24: native_entry_stub_contract
+4/5 Test #24: native_entry_stub_contract .................   Passed    0.00 sec
+    Start 25: native_entry_invalid_clock_stub_contract
+5/5 Test #25: native_entry_invalid_clock_stub_contract ...   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 5
+
+Total Test time (real) =   0.02 sec

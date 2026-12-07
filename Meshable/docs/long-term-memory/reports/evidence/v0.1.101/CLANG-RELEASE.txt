@@ -1,0 +1,278 @@
+Fresh CLANG-Release (/usr/local/swift/usr/bin/clang++, release)
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /mnt/data/mesh101-build/CLANG-Release
+[1/8] Building CXX object CMakeFiles/test_idf_keyboard.dir/firmware/tests/test_idf_keyboard.cpp.o
+[2/8] Linking CXX executable test_idf_keyboard
+[3/8] Building CXX object CMakeFiles/test_native_probe.dir/firmware/tests/test_native_probe.cpp.o
+[4/8] Linking CXX executable test_native_probe
+[5/8] Building CXX object CMakeFiles/test_pager_io.dir/firmware/tests/test_pager_io.cpp.o
+[6/8] Linking CXX executable test_pager_io
+[7/8] Building CXX object CMakeFiles/test_native_entry.dir/firmware/native-idf/main/main.cpp.o
+[8/8] Linking CXX executable test_native_entry
+Internal ctest changing into directory: /mnt/data/mesh101-build/CLANG-Release
+Test project /mnt/data/mesh101-build/CLANG-Release
+      Start 23: native_idf_portable_contract
+      Start 26: native_config_negative_stub_contract
+      Start 58: fixture_vault_codec_contract
+      Start 52: fixture_vault_integration
+ 1/59 Test #23: native_idf_portable_contract ....................   Passed    0.01 sec
+      Start 43: storage_record_mutation_contract
+ 2/59 Test #43: storage_record_mutation_contract ................   Passed    1.34 sec
+      Start  6: archive_shelf_integration
+ 3/59 Test  #6: archive_shelf_integration .......................   Passed    0.46 sec
+      Start 21: workspace_host_contract
+ 4/59 Test #21: workspace_host_contract .........................   Passed    0.54 sec
+      Start 49: mt_plaintext_data_contract
+ 5/59 Test #49: mt_plaintext_data_contract ......................   Passed    0.30 sec
+      Start 57: outgoing_id_file_integration
+ 6/59 Test #57: outgoing_id_file_integration ....................   Passed    0.26 sec
+      Start  3: storage_revalidation_integration
+ 7/59 Test  #3: storage_revalidation_integration ................   Passed    0.21 sec
+      Start 45: model_workspace_properties
+ 8/59 Test #45: model_workspace_properties ......................   Passed    0.19 sec
+      Start  7: storage_task_handoff_integration
+ 9/59 Test  #7: storage_task_handoff_integration ................   Passed    0.28 sec
+      Start 50: mt_pki_fixture_contract
+10/59 Test #50: mt_pki_fixture_contract .........................   Passed    0.12 sec
+      Start 51: pki_replay_file_integration
+11/59 Test #51: pki_replay_file_integration .....................   Passed    0.13 sec
+      Start 55: direct_fixture_session_integration
+12/59 Test #55: direct_fixture_session_integration ..............   Passed    0.10 sec
+      Start 37: mounted_vfs_fault_injection
+13/59 Test #37: mounted_vfs_fault_injection .....................   Passed    0.05 sec
+      Start 40: model_inbox_properties
+14/59 Test #40: model_inbox_properties ..........................   Passed    0.07 sec
+      Start  4: archive_task_integration
+15/59 Test  #4: archive_task_integration ........................   Passed    0.05 sec
+      Start 36: native_mounted_fat_stub_integration
+16/59 Test #36: native_mounted_fat_stub_integration .............   Passed    0.25 sec
+      Start  5: archive_seal_task_integration
+17/59 Test  #5: archive_seal_task_integration ...................   Passed    0.02 sec
+      Start 19: pager_io_host_contract
+18/59 Test #19: pager_io_host_contract ..........................   Passed    0.06 sec
+      Start 42: model_airtime_properties
+19/59 Test #42: model_airtime_properties ........................   Passed    0.02 sec
+      Start 56: fixture_dispatch_outcome_integration
+20/59 Test #56: fixture_dispatch_outcome_integration ............   Passed    0.02 sec
+      Start 48: wire_frame_contract
+21/59 Test #48: wire_frame_contract .............................   Passed    0.02 sec
+      Start 53: mc_group_fixture_contract
+22/59 Test #53: mc_group_fixture_contract .......................   Passed    0.04 sec
+      Start 18: quadrature_host_contract
+23/59 Test #18: quadrature_host_contract ........................   Passed    0.01 sec
+      Start  2: storage_worker_integration
+24/59 Test  #2: storage_worker_integration ......................   Passed    0.01 sec
+      Start 47: mounted_directory_integration
+25/59 Test #47: mounted_directory_integration ...................   Passed    0.01 sec
+      Start 54: fixture_scheduler_integration
+26/59 Test #54: fixture_scheduler_integration ...................   Passed    0.01 sec
+      Start  1: archive_browser_contract
+27/59 Test  #1: archive_browser_contract ........................   Passed    0.01 sec
+      Start 59: ingress_provenance_integration
+28/59 Test #59: ingress_provenance_integration ..................   Passed    0.01 sec
+      Start 17: button_debounce_host_contract
+29/59 Test #17: button_debounce_host_contract ...................   Passed    0.01 sec
+      Start 44: workspace_lifecycle_integration
+30/59 Test #44: workspace_lifecycle_integration .................   Passed    0.04 sec
+      Start 41: model_countdown_properties
+31/59 Test #41: model_countdown_properties ......................   Passed    0.01 sec
+      Start 15: pager_shell_host_contract
+32/59 Test #15: pager_shell_host_contract .......................   Passed    0.01 sec
+      Start 10: bringup_host_contract
+33/59 Test #10: bringup_host_contract ...........................   Passed    0.01 sec
+      Start 46: network_controls_integration
+34/59 Test #46: network_controls_integration ....................   Passed    0.01 sec
+      Start 14: wire_power_host_contract
+35/59 Test #14: wire_power_host_contract ........................   Passed    0.00 sec
+      Start 32: idf_sd_session_stub_contract
+36/59 Test #32: idf_sd_session_stub_contract ....................   Passed    0.00 sec
+      Start 12: fuel_gauge_host_contract
+37/59 Test #12: fuel_gauge_host_contract ........................   Passed    0.01 sec
+      Start 16: energy_runtime_host_contract
+38/59 Test #16: energy_runtime_host_contract ....................   Passed    0.00 sec
+      Start  8: messaging_contract
+39/59 Test  #8: messaging_contract ..............................   Passed    0.00 sec
+      Start 13: power_monitor_host_contract
+40/59 Test #13: power_monitor_host_contract .....................   Passed    0.00 sec
+      Start 11: charger_probe_host_contract
+41/59 Test #11: charger_probe_host_contract .....................   Passed    0.03 sec
+      Start 20: sd_settings_host_contract
+42/59 Test #20: sd_settings_host_contract .......................   Passed    0.01 sec
+      Start 38: idf_keyboard_stub_contract
+43/59 Test #38: idf_keyboard_stub_contract ......................   Passed    0.01 sec
+      Start  9: inbox_contract
+44/59 Test  #9: inbox_contract ..................................   Passed    0.01 sec
+      Start 28: idf_clock_stub_contract
+45/59 Test #28: idf_clock_stub_contract .........................   Passed    0.01 sec
+      Start 25: native_entry_invalid_clock_stub_contract
+46/59 Test #25: native_entry_invalid_clock_stub_contract ........   Passed    0.00 sec
+      Start 27: native_bus_media_host_contract
+47/59 Test #27: native_bus_media_host_contract ..................   Passed    0.01 sec
+      Start 22: sd_initialize_host_contract
+48/59 Test #22: sd_initialize_host_contract .....................   Passed    0.01 sec
+      Start 24: native_entry_stub_contract
+49/59 Test #24: native_entry_stub_contract ......................   Passed    0.00 sec
+      Start 34: idf_sd_detect_stub_contract
+50/59 Test #34: idf_sd_detect_stub_contract .....................   Passed    0.00 sec
+      Start 33: idf_offline_sd_board_stub_contract
+51/59 Test #33: idf_offline_sd_board_stub_contract ..............   Passed    0.01 sec
+      Start 39: regional_admission_synthetic_contract
+52/59 Test #39: regional_admission_synthetic_contract ...........   Passed    0.01 sec
+      Start 35: native_idf_prepared_sd_platform_stub_contract
+53/59 Test #35: native_idf_prepared_sd_platform_stub_contract ...   Passed    0.03 sec
+      Start 31: idf_raw_sd_stub_contract
+54/59 Test #31: idf_raw_sd_stub_contract ........................   Passed    0.00 sec
+      Start 30: idf_spi_stub_contract
+55/59 Test #30: idf_spi_stub_contract ...........................   Passed    0.01 sec
+      Start 29: idf_power_stub_contract
+56/59 Test #29: idf_power_stub_contract .........................   Passed    0.01 sec
+57/59 Test #52: fixture_vault_integration .......................   Passed    5.40 sec
+58/59 Test #58: fixture_vault_codec_contract ....................   Passed   10.64 sec
+59/59 Test #26: native_config_negative_stub_contract ............   Passed   11.64 sec
+
+100% tests passed, 0 tests failed out of 59
+
+Label Time Summary:
+host        =   1.62 sec*proc (5 tests)
+model       =   0.28 sec*proc (4 tests)
+mutation    =   1.34 sec*proc (1 test)
+
+Total Test time (real) =  11.65 sec
+Meshtastic [simulated] demo-channel: Hello Meshtastic
+MeshCore [simulated] demo-channel: Hello MeshCore
+[simulated incoming] demo-peer: Simulated reply
+No radio transmissions performed.
+Verified CTest inventory: 59 cases
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator
+Pager simulator end-to-end scenario passed (synthetic data only).
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator
+Screen-off/Energy Saver end-to-end scenario passed (synthetic data only).
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator
+Countdown, screen-off RX, separate tone and acknowledgment passed (synthetic only).
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator
+TX deferral, uncertainty, release lock, continued RX and explicit recovery passed (synthetic only).
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator
+Queued outbox browse, review/cancel and no-transmit scenario passed (synthetic only).
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator
+Cross-network inbox browsing, filter and reply-to-draft scenario passed (synthetic data only).
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator
+Sender scope and read-only loaded archive filtering scenarios passed.
+Mounted state ownership: second process and backup denied while live; stopped-owner backup passed.
+Mounted state pathname replacement: live RX, unsaved RAM, unavailable UI and no redirected writes passed.
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-state-rilcau7y
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-state-rilcau7y
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-state-rilcau7y
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-state-rilcau7y
+SD-surrogate separate-process save/restore and recovery passed.
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-storage-worker-w4o47ku8
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-storage-worker-w4o47ku8
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-storage-worker-w4o47ku8
+Storage worker interleaving/restart and unsupported intact schema guards passed.
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-k5ggz49k
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-k5ggz49k
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-k5ggz49k
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-k5ggz49k
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-k5ggz49k
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-k5ggz49k
+Storage task handoff, media exclusion, screen-off service and restart passed.
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-ywatevkq
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-ywatevkq
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-ywatevkq
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-ywatevkq
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-ywatevkq
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-ywatevkq
+Exact baseline recheck, stale load/recheck rejection, threaded and menu paths, explicit save/restart passed.
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-recheck-conflict-81spcqqw/state
+Real-file changed same-generation tentative reload refused without overwriting either RAM or disk.
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-workspace-uoavid85
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-workspace-uoavid85
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-workspace-uoavid85
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-workspace-uoavid85
+Workspace separate-process persistence, no replay, and recovery passed.
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-restored-qzob62yh
+Offline backup and restore followed by application recovery passed.
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator
+SD initialization offer and explicit confirmation scenario passed (no media changes).
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator
+Native workspace navigation and native initialization review scenarios passed.
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-contact-29swqkh5
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-contact-29swqkh5
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-contact-29swqkh5
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-contact-29swqkh5
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-contact-29swqkh5
+Standalone contact create/rename, explicit persistence and no-transmit scenarios passed.
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-workspace-lifecycle-57tijvby
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-workspace-lifecycle-57tijvby
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-workspace-lifecycle-57tijvby
+Workspace lifecycle removal, draft replacement and restart/no-replay scenarios passed.
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator
+Network transition review, control center, mute and editor preservation scenario passed.
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator
+Public PKI fixture ingress, screen-off runtime, archive, alert, replay, and switch discard passed; no TX.
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-replay-ladvh9g_/state
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-replay-ladvh9g_/state
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-replay-ladvh9g_/state
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-replay-ladvh9g_/restored
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-replay-ladvh9g_/state
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-replay-ladvh9g_/state
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-replay-ladvh9g_/state
+Persistent public fixture ledger: explicit setup, restart, backup/restore, and torn-state rejection passed.
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-vault-xf6wk5xs/state
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-vault-xf6wk5xs/state
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-vault-xf6wk5xs/state
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-vault-xf6wk5xs/restored
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-vault-xf6wk5xs/state
+Public encrypted vault: explicit setup, staged edits, restart, lock, network/sleep gating, backup/restore and torn record rejection passed.
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator
+Public MeshCore group: active-network receive, replay, screen-off timed local loopback, archive, expiry and transition cancellation passed; no RF.
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-direct-7r6ny4rc
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-direct-7r6ny4rc
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator
+Checked local fixture sinks: retained charge, rejected and uncertain outcomes, no false match or second group publication passed.
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-outid-u509m5ws
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-outid-u509m5ws
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-outid-u509m5ws
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-outid-restored-8x775xn4
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-outid-u509m5ws
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-sink-custody-nvjonsfh
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-sink-custody-nvjonsfh
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-outid-exclusion-1uf2h72t
+Public MT outgoing reservations: explicit init, independent Python digest, cancel/exit/restart, exact backup/restore and torn rejection passed.
+Public MT direct outgoing, exact admitted bytes, early/wrong/duplicate/late routing, lifecycle cancellation and persistent receive replay passed; no RF or delivery.
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-origin-97akhd6b
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-origin-97akhd6b
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-origin-97akhd6b
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-origin-restored-8g6kw542
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-origin-97akhd6b
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-origin-97akhd6b
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-origin-97akhd6b
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-shelf-restored-l4glp0a5
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-origin-97akhd6b
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-origin-97akhd6b
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-origin-97akhd6b
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-origin-97akhd6b
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-seal-task-_sqzuulg
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-seal-task-_sqzuulg
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-seal-task-_sqzuulg
++ /mnt/data/mesh101-build/CLANG-Release/meshable_pager_simulator --state-dir /tmp/meshable-seal-task-_sqzuulg
+Archive seal task: cancel-first review, stale predispatch, history-only owned snapshot, threaded completion and exit/restart passed.
+Typed dual-protocol provenance: v1/v2 persistence, restart, exact backup and no-reply/no-replay passed.
+Offline immutable archive shelf: verified history-only seal, separate reviewed clear, paged search, restart/backup and torn rejection passed.
+Archive snapshot: capability menu, exact scope/filter, read-only navigation, sleep/network/media closure and corrupt capture rejection passed.
+Archive task: shared ticketed capture, held/automatic modes, away/back and sleep discard, media exclusion and exit drain passed.
++ /mnt/data/mesh101-build/CLANG-Release/meshable_frame_inspector mc 0945aabbccddeeff0011223344
++ /mnt/data/mesh101-build/CLANG-Release/meshable_frame_inspector mt 78563412efcdab9004030201bb123456aa
++ /mnt/data/mesh101-build/CLANG-Release/meshable_frame_inspector mt-data 0801120548656c6c6f3d04030201488001
++ /mnt/data/mesh101-build/CLANG-Release/meshable_frame_inspector mt-routing 0805120218003504030201
+compose: published commands and expected observations passed
+inbox: published commands and expected observations passed
+paused draft: published commands and expected observations passed
+saver: published commands and expected observations passed
+workspace: published commands and expected observations passed
+Offline wire, text and routing fixture inspector passed; no RF or message publication.

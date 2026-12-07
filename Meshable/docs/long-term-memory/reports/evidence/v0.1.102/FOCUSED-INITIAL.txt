@@ -1,0 +1,31 @@
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found OpenSSL: /usr/lib/x86_64-linux-gnu/libcrypto.so (found suitable version "3.5.7", minimum required is "3.0") found components: Crypto
+-- Configuring done (0.3s)
+-- Generating done (0.0s)
+-- Build files have been written to: /mnt/data/mesh102-build/focused
+[1/9] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[2/9] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[3/9] Building CXX object CMakeFiles/test_idf_spi.dir/firmware/tests/test_idf_spi.cpp.o
+FAILED: CMakeFiles/test_idf_spi.dir/firmware/tests/test_idf_spi.cpp.o 
+/usr/bin/c++  -I/mnt/data/mesh102-work/Meshable/firmware/tests/idf_stub -I/mnt/data/mesh102-work/Meshable/firmware/boards/lilygo/tlora-pager-lr1121 -O3 -DNDEBUG -std=c++17 -Wall -Wextra -Wpedantic -Werror -MD -MT CMakeFiles/test_idf_spi.dir/firmware/tests/test_idf_spi.cpp.o -MF CMakeFiles/test_idf_spi.dir/firmware/tests/test_idf_spi.cpp.o.d -o CMakeFiles/test_idf_spi.dir/firmware/tests/test_idf_spi.cpp.o -c /mnt/data/mesh102-work/Meshable/firmware/tests/test_idf_spi.cpp
+In file included from /mnt/data/mesh102-work/Meshable/firmware/boards/lilygo/tlora-pager-lr1121/display/../app/controller.hpp:2,
+                 from /mnt/data/mesh102-work/Meshable/firmware/boards/lilygo/tlora-pager-lr1121/display/../app/frame.hpp:2,
+                 from /mnt/data/mesh102-work/Meshable/firmware/boards/lilygo/tlora-pager-lr1121/display/raster.hpp:2,
+                 from /mnt/data/mesh102-work/Meshable/firmware/tests/../native-idf/main/idf_panel.hpp:3,
+                 from /mnt/data/mesh102-work/Meshable/firmware/tests/test_idf_spi.cpp:2:
+/mnt/data/mesh102-work/Meshable/firmware/boards/lilygo/tlora-pager-lr1121/display/../app/shell.hpp:2:10: fatal error: DualMeshCore.h: No such file or directory
+    2 | #include <DualMeshCore.h>
+      |          ^~~~~~~~~~~~~~~~
+compilation terminated.
+[4/9] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/wire_frame.cpp.o
+[5/9] Building CXX object CMakeFiles/test_native_entry.dir/firmware/tests/test_native_entry.cpp.o
+[6/9] Building CXX object CMakeFiles/test_native_entry.dir/firmware/native-idf/main/main.cpp.o
+ninja: build stopped: subcommand failed.

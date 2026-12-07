@@ -212,3 +212,5 @@ Public-fixture offline FAT candidate only, no formatting/trim/remount, no actual
 No native sector writes during mount, scan, readback, revalidation or close; explicit one-shot replacement only, still public offline fixture authority. [Native journal write-window and non-truncating replacement](../docs/long-term-memory/reports/native-journal-write-window-proof.md#implemented-contract).
 
 Inbox removal requires explicit review of exact local ID with Keep default; read/unread and filter are RAM-only, no secure erase, no network read receipt or auto-eviction. Screen-off/input fault cancels review; valid RX still independent. [Inbox triage and reviewed local removal](../docs/long-term-memory/reports/inbox-triage-review-proof.md#implemented-contract).
+
+Paused draft retains original network and blocks new composer, reply and saved-draft/SD workspace; resume requires new send review, discard is explicit and never removes saved copies. [Draft continuity](../docs/long-term-memory/reports/draft-continuity-proof.md#implemented-contract).

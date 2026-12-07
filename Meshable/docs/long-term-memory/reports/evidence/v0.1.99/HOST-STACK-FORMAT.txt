@@ -1,0 +1,60 @@
+g++ (Debian 14.2.0-19) 14.2.0
+inbox.cpp.obj
+inbox.cpp.su
+main.cpp.obj
+main.cpp.su
+messaging.cpp.obj
+messaging.cpp.su
+wire_frame.cpp.obj
+wire_frame.cpp.su
+{
+  "inbox.cpp": {
+    "counts": {
+      "dynamic": 0,
+      "dynamic,bounded": 0,
+      "static": 9
+    },
+    "max_reported_bytes": {
+      "dynamic": 0,
+      "dynamic,bounded": 0,
+      "static": 336
+    }
+  },
+  "main.cpp": {
+    "counts": {
+      "dynamic": 0,
+      "dynamic,bounded": 10,
+      "static": 195
+    },
+    "max_reported_bytes": {
+      "dynamic": 0,
+      "dynamic,bounded": 2400,
+      "static": 1136
+    }
+  },
+  "messaging.cpp": {
+    "counts": {
+      "dynamic": 0,
+      "dynamic,bounded": 0,
+      "static": 15
+    },
+    "max_reported_bytes": {
+      "dynamic": 0,
+      "dynamic,bounded": 0,
+      "static": 352
+    }
+  },
+  "wire_frame.cpp": {
+    "counts": {
+      "dynamic": 0,
+      "dynamic,bounded": 0,
+      "static": 16
+    },
+    "max_reported_bytes": {
+      "dynamic": 0,
+      "dynamic,bounded": 0,
+      "static": 368
+    }
+  }
+}
+Host GCC format and parser only; not target or call-chain evidence

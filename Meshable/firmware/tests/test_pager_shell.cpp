@@ -115,7 +115,7 @@ int main() {
     CHECK(tap(7,Action::confirm)==ActionResult::rejected);
     CHECK(tap(7,Action::character,'x')==ActionResult::accepted&&tap(7,Action::select)==ActionResult::accepted);
     CHECK(app.status().screen==Screen::review&&tap(7,Action::select)==ActionResult::rejected&&fresh.pending()==1);
-    CHECK(tap(7,Action::discard)==ActionResult::accepted);
+    CHECK(tap(7,Action::discard)==ActionResult::accepted&&controls.rotate(true)==ActionResult::accepted&&tap(7,Action::confirm)==ActionResult::accepted);
     CHECK(app.open(Screen::inbox)&&controls.rotate(true)==ActionResult::accepted);
     CHECK(other.remove(selected,incoming)); // stale UI identity must not delete a different message
     CHECK(tap(7,Action::dismiss)==ActionResult::rejected&&other.pending()==2);
@@ -216,6 +216,34 @@ int main() {
     CHECK(!app.read_outbox(pending)&&!app.outbox_cancel_armed()&&fresh.active_network()==Network::meshtastic);
     CHECK(tap(7,Action::back)==ActionResult::accepted&&app.status().screen==Screen::networks);
     CHECK(controls.rotate(false)==ActionResult::accepted&&controls.rotate(false)==ActionResult::accepted&&tap(7,Action::select)==ActionResult::accepted&&app.status().screen==Screen::outbox);
+    CHECK(fresh.shutdown()==Error::none);
+    // One RAM draft may pause across inbox/network navigation, with no overwrite,
+    // no implicit queue, and fresh review required on resume.
+    CHECK(app.compose(Network::meshcore)&&app.set_destination("draft-peer")&&app.set_text("preserved text")&&app.focus(Field::body));
+    CHECK(tap(7,Action::back)==ActionResult::accepted&&app.draft_paused()&&app.status().screen==Screen::home);
+    auto paused_frame=make_frame(app,controls,0);
+    CHECK(paused_frame.focused[12]&&std::string_view(paused_frame.lines[12].data()).find("Resume MeshCore draft")!=std::string_view::npos);
+    CHECK(!app.compose(Network::meshtastic)&&!app.open(Screen::workspace)&&!app.set_text("overwrite")&&app.confirm().error==Error::invalid);
+    CHECK(app.open(Screen::inbox)&&other.receive(Network::meshtastic,"paused-peer","during draft")==Error::none);
+    CHECK(controls.rotate(true)==ActionResult::accepted&&tap(7,Action::select)==ActionResult::rejected&&app.draft_paused());
+    CHECK(app.open(Screen::networks)&&app.select(Network::meshtastic)==Error::none&&app.open(Screen::home));
+    CHECK(tap(7,Action::resume_draft)==ActionResult::accepted&&!app.draft_paused()&&app.status().screen==Screen::compose);
+    CHECK(app.draft_network()==Network::meshcore&&app.destination()=="draft-peer"&&app.text()=="preserved text"&&app.field()==Field::body&&fresh.pending()==0);
+    CHECK(tap(7,Action::discard)==ActionResult::accepted&&controls.overlay()==Overlay::draft_discard_review&&controls.draft_discard_current());
+    auto discard_frame=make_frame(app,controls,0);CHECK(discard_frame.focused[9]&&!discard_frame.focused[10]);
+    CHECK(tap(7,Action::confirm)==ActionResult::rejected&&tap(7,Action::select)==ActionResult::accepted&&app.text()=="preserved text");
+    CHECK(tap(7,Action::discard)==ActionResult::accepted&&controls.rotate(true)==ActionResult::accepted&&app.set_text("changed after review"));
+    CHECK(!controls.draft_discard_current()&&tap(7,Action::confirm)==ActionResult::rejected&&app.text()=="changed after review");
+    CHECK(tap(7,Action::discard)==ActionResult::accepted&&controls.rotate(true)==ActionResult::accepted);
+    controls.sleep();CHECK(tap(7,Action::confirm)==ActionResult::consumed&&app.text()=="changed after review");
+    CHECK(tap(7,Action::discard)==ActionResult::accepted&&controls.rotate(true)==ActionResult::accepted);
+    controls.input_fault();CHECK(tap(7,Action::confirm)==ActionResult::consumed&&controls.recover_input(true)&&app.draft_network());
+    CHECK(app.review()&&tap(7,Action::back)==ActionResult::accepted&&app.status().screen==Screen::compose);
+    CHECK(tap(7,Action::back)==ActionResult::accepted&&app.draft_paused()&&tap(7,Action::select)==ActionResult::accepted&&!app.draft_paused());
+    CHECK(app.review()&&app.confirm().error==Error::none&&fresh.pending(Network::meshcore)==1&&!app.draft_network());
+    CHECK(app.compose(Network::meshtastic)&&app.set_text("unsent")&&tap(7,Action::back)==ActionResult::accepted);
+    CHECK(tap(7,Action::discard)==ActionResult::accepted&&controls.rotate(true)==ActionResult::accepted&&tap(7,Action::confirm)==ActionResult::accepted);
+    CHECK(!app.draft_network()&&!app.draft_paused()&&fresh.pending(Network::meshcore)==1&&fresh.active_network()==Network::meshtastic);
     CHECK(fresh.shutdown()==Error::none);
     return EXIT_SUCCESS;
 }

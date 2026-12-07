@@ -2,7 +2,7 @@
 record: dualmesh.long-term-memory
 review_state: inspected; human review pending
 
-Pointer ledger only. Durable target: [docs index](../docs/long-term-memory/index.md). Current ledger: Meshable OS 0.1.92 development handoff; stable legacy record IDs retained; remote commit message observed; local archive not tied to verified remote tree. Recompute hashes after reviewing changed bodies. Prior reports retained as historical evidence.
+Pointer ledger only. Durable target: [docs index](../docs/long-term-memory/index.md). Current ledger: Meshable OS 0.1.101 development handoff; stable legacy record IDs retained; remote commit message observed; local archive not tied to verified remote tree. Recompute hashes after reviewing changed bodies. Prior reports retained as historical evidence.
 
 stable_id: dualmesh.distribution
 path: docs/long-term-memory/decisions/distribution.md
@@ -408,7 +408,7 @@ supersedes: none
 
 stable_id: dualmesh.pager-io-integration
 path: docs/long-term-memory/architecture/pager-io-integration.md
-sha256: ac409ba696741059a983c6245cdd4b19b8aa879cef6527aa95db966171e56b7e
+sha256: 42253ff75d937fa74c39feb933a59e35cea544ef1f46acd4ee57b70034c68993
 label: [pager-io-integration](../docs/long-term-memory/architecture/pager-io-integration.md#implemented-host-contract)
 routing_summary: Active protocol service and integrated RGB565, PCM and input evidence
 authority: inspected source and local tests; vendor references for candidate constraints
@@ -640,7 +640,7 @@ supersedes: current status only; original evidence preserved
 
 stable_id: dualmesh.section-coverage-ledger
 path: docs/long-term-memory/research/section-coverage-ledger.md
-sha256: 7cb83cf89db36e4ba67c6a4d828bf6eabeb3ec56a50f6373955f51d2bc5d3bb4
+sha256: 96fd905dfb783246a60c397254c9911b982e40374473055ef86ff1b5e986305a
 label: [section-coverage-ledger](../docs/long-term-memory/research/section-coverage-ledger.md#section-registry)
 routing_summary: Section inventory, focused dispositions and pending semantic review
 authority: owner instructions or inspected local evidence as identified in document
@@ -734,7 +734,7 @@ supersedes: current status only; prior evidence retained
 
 stable_id: dualmesh.execution-log-inventory
 path: docs/long-term-memory/reports/evidence/README.md
-sha256: bffab9b54bfabce18fa070f97591e4bba0caa87dffebe660f27221d5d4354412
+sha256: 0dae1cac99a8b7c8c454864eeaabefbc99d847e587416ba433b3b378bebfc79d
 label: [Exact historical execution logs](../docs/long-term-memory/reports/evidence/README.md#exact-log-inventory)
 routing_summary: Byte-preserved prior and current pre-package execution logs; fresh extraction log resides in outer handoff until next round
 authority: verified incoming manifests and actual current executions
@@ -1377,4 +1377,72 @@ label: [Inbox triage and reviewed local removal](../docs/long-term-memory/report
 routing_summary: Explicit volatile unread state and counts, unread-only view, Keep-first exact-ID message actions
 authority: inspected source and local host execution
 truth_boundary: no target, physical, persistent unread, network receipt or archive deletion proof
+review_status: human review pending
+
+
+stable_id: dualmesh.public-native-build-route-proof
+path: docs/long-term-memory/reports/public-native-build-route-proof.md
+sha256: e0e7433925545998ab2377a8c0a7a6f02d86421da91192efb4be97e950e9ca5d
+label: [Public native build route](../docs/long-term-memory/reports/public-native-build-route-proof.md#implemented-contract)
+routing_summary: Manual-only root workflow, allowlisted repeat-build summary and contributor route
+authority: inspected source and local tests
+truth_boundary: proposed unexecuted hosted route; no SDK or physical proof
+review_status: human review pending
+
+
+stable_id: dualmesh.public-source-review-proof
+path: docs/long-term-memory/reports/public-source-review-proof.md
+sha256: c73cde2c4f6d8e6d038458452494af11f80cf949860ed40f75898a808a6cebed
+label: [Public source review candidate](../docs/long-term-memory/reports/public-source-review-proof.md#implemented-contract)
+routing_summary: Selected source review export, independent host verification and public history review requirement
+authority: inspected source and local execution
+truth_boundary: no rights clearance, genuine SDK or physical evidence
+review_status: human review pending
+
+
+stable_id: dualmesh.draft-continuity-proof
+path: docs/long-term-memory/reports/draft-continuity-proof.md
+sha256: 9a3377a731394ac0cd335e234ec37e8e904a6fbb93f661558155ebe12d4597ac
+label: [Draft continuity and reviewed discard](../docs/long-term-memory/reports/draft-continuity-proof.md#implemented-contract)
+routing_summary: One paused RAM editor, reviewed discard, preserved network and synchronized executable manual
+authority: inspected source and local host execution
+truth_boundary: no native or physical support, durable draft change or real RF
+review_status: human review pending
+
+stable_id: dualmesh.native-resource-budget-proof
+path: docs/long-term-memory/reports/native-resource-budget-proof.md
+sha256: ce5ced284e5e1149fcad8476442861ada1b9b76497a5aa4fe593e231030ec288
+label: [Native resource budget proof](../docs/long-term-memory/reports/native-resource-budget-proof.md#implemented-contract)
+routing_summary: Caller-owned frame reuse and separated diagnostic lifetimes, host compiler measurements, target evidence required
+authority: inspected source and local host execution
+truth_boundary: no target stack, physical or production proof
+review_status: human review pending
+
+stable_id: dualmesh.native-stack-receipt-proof
+path: docs/long-term-memory/reports/native-stack-receipt-proof.md
+sha256: d725d79e9a2f48312836c0f1cce9247770c97204007ef8b9e164721dc7a91659
+label: [Receipt-bound native stack reports](../docs/long-term-memory/reports/native-stack-receipt-proof.md#implemented-contract)
+routing_summary: Exact compiler report custody through receipt, repeat, candidate and numeric public summary
+authority: inspected source, real host compiler format and synthetic receipt tests
+truth_boundary: no genuine native SDK or target stack, physical or release approval
+review_status: human review pending
+
+
+stable_id: dualmesh.display-strip-proof
+path: docs/long-term-memory/reports/display-strip-proof.md
+sha256: f00bc0a9073a68938b62e88453c652a3f7ba6431706fb7d6fde94a83e3054cf8
+label: [Bounded logical display strip presentation](../docs/long-term-memory/reports/display-strip-proof.md#implemented-contract)
+routing_summary: Smaller synchronous strip, captured row and cache commit, hidden refresh and sleep/fault isolation, host raster equivalence
+authority: inspected source and actual host execution
+truth_boundary: no target, physical panel, DMA or timing proof
+review_status: human review pending
+
+
+stable_id: dualmesh.display-bus-admission-proof
+path: docs/long-term-memory/reports/display-bus-admission-proof.md
+sha256: 179c5e934ed09fe0dd1bf654f52dada87bae8bb1c82ca5fae096506b2c712d19
+label: [Shared-bus display admission](../docs/long-term-memory/reports/display-bus-admission-proof.md#implemented-contract)
+routing_summary: Tri-state pixel writes and checked dispatcher gate with deferred refresh and runtime continuity
+authority: inspected implementation and host test execution
+truth_boundary: no native SDK, physical ownership, target deadlines or release proof
 review_status: human review pending

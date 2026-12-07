@@ -1,0 +1,3 @@
+Auxiliary verification command checked complete archive 2231 members, 2230 hashes and website parity 47, but incorrectly tried SHA256SUMS.txt inside the selected review archive. Exact final exception:
+KeyError: "There is no item named 'SHA256SUMS.txt' in the archive"
+Correct filename is REVIEW-SHA256SUMS.txt. Subsequent exact review check: 283 members, 282 hashes passed. Fresh complete staging 2231 entries and handoff passed. This is a packaging verification invocation error, not an archive defect.

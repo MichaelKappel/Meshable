@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import re
 import sys
-from build_native_idf import SDK_COMMIT, SDK_VERSION, POLICY, TOOL_NAMES, MAP, check_outputs, digest, inventory
+from build_native_idf import SDK_COMMIT, SDK_VERSION, POLICY, TOOL_NAMES, MAP, check_outputs, digest, inventory, check_stack_reports, stack_summary
 from native_flash_plan import regular, inspect, FILES
 
 
@@ -27,9 +27,9 @@ def verify_receipt(directory):
     receipt=regular(base,'native-receipt.json',2*1024*1024)
     obj=json.loads(receipt.read_text(),object_pairs_hook=unique_object)
     keys={'schema','classification','sdk_version','sdk_commit','sdk_submodules','sdk_tools_sha256',
-          'target','policy','tools','sources','artifacts','build_log_sha256'}
-    if not isinstance(obj,dict) or set(obj)!=keys or type(obj['schema']) is not int or obj['schema']!=2:
-        raise ValueError('Unexpected native receipt schema; use a matching historical reader for schema 1')
+          'target','policy','tools','sources','artifacts','stack_usage','build_log_sha256'}
+    if not isinstance(obj,dict) or set(obj)!=keys or type(obj['schema']) is not int or obj['schema']!=3:
+        raise ValueError('Unexpected native receipt schema; use a matching historical reader for schemas 1 and 2')
     if (obj['classification'],obj['sdk_version'],obj['sdk_commit'],obj['target'])!=('compile-only; no physical approval',SDK_VERSION,SDK_COMMIT,'esp32s3'):
         raise ValueError('Native receipt target, SDK or classification mismatch')
     subs=obj['sdk_submodules']
@@ -52,6 +52,9 @@ def verify_receipt(directory):
     artifacts=obj['artifacts']
     if not isinstance(artifacts,dict) or any(not isinstance(v,dict) or type(v.get('bytes')) is not int for v in artifacts.values()) or artifacts!=expected:
         raise ValueError('Native artifact hash, size or configuration mismatch')
+    # Canonical JSON equality rejects boolean/float substitutions for integers.
+    if json.dumps(obj['stack_usage'],sort_keys=True)!=json.dumps(check_stack_reports(base/'build'),sort_keys=True):
+        raise ValueError('Native stack report hash, inventory or parsed values mismatch')
     if obj['build_log_sha256']!=digest(regular(base,'build.log',64*1024*1024)):
         raise ValueError('Native build log hash mismatch')
     return obj
@@ -75,6 +78,7 @@ def compare_receipts(first,second):
             'matching_required_artifacts':required,'elf_identical':left['artifacts']['meshable_native_probe.elf']==right['artifacts']['meshable_native_probe.elf'],
             'map_identical':left['artifacts'][MAP]==right['artifacts'][MAP],
             'flasher_json_identical':left['artifacts']['flasher_args.json']==right['artifacts']['flasher_args.json'],
+            'stack_summary_identical':stack_summary(left['stack_usage'])==stack_summary(right['stack_usage']),
             'receipt_sha256':[digest(a/'native-receipt.json'),digest(b/'native-receipt.json')]}
 
 

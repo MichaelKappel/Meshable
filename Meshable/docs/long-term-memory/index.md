@@ -215,3 +215,17 @@ Back: [pointer ledger](../../.uai/long-term-memory.uai).
 - [Native SDK preflight, repeat recovery and candidate custody](reports/native-preflight-and-candidate-custody-proof.md#implemented-contract)
 
 - [Inbox triage and reviewed local removal](reports/inbox-triage-review-proof.md#implemented-contract)
+
+- [Public native build route](reports/public-native-build-route-proof.md#implemented-contract)
+
+- [Public source review candidate](reports/public-source-review-proof.md#implemented-contract)
+
+- [Draft continuity and reviewed discard](reports/draft-continuity-proof.md#implemented-contract)
+
+- [Native diagnostic resource budget and shared presentation scratch](reports/native-resource-budget-proof.md#implemented-contract)
+
+- [Receipt-bound native stack reports](reports/native-stack-receipt-proof.md#implemented-contract)
+
+- [Bounded logical display strip presentation](reports/display-strip-proof.md#implemented-contract)
+
+- [Shared-bus display admission](reports/display-bus-admission-proof.md#implemented-contract)

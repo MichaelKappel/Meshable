@@ -55,16 +55,18 @@ def verify_current_versions(root):
     require(match is not None, 'Missing canonical CMake project version')
     version = match.group(1)
     version_pattern = r'(?<![\d.])\d+\.\d+\.\d+(?![\d.])'
-    portal_match = re.search(r'^PREVIEW_VERSION = "([0-9.]+)"$', (root/'backend/app/interfaces/http.py').read_text(), re.M)
-    require(portal_match is not None, 'Missing portal version')
-    portal_version = portal_match.group(1)
+    http = (root/'backend/app/interfaces/http.py').read_text()
+    source_match = re.findall(r'^SOURCE_VERSION = "([0-9.]+)"$', http, re.M)
+    portal_assignments = re.findall(r'^PREVIEW_VERSION\s*=\s*(.+)$', http, re.M)
+    require(source_match == [version] and portal_assignments == ['SOURCE_VERSION'],
+            'Website and firmware version mismatch: expected shared version ' + version)
     for name in ('identity','world-context','progress','receiver-brief','agent-pickup','next-recursive-prompt'):
         content = (root/'.uai'/f'{name}.uai').read_text()
-        # Portal version and SDK version are independent of source handoff.
-        versions = set(re.findall(version_pattern,content)) - {portal_version, '3.3.0', '5.5.6'}
-        require(version in content and versions == ({version} - {portal_version, '3.3.0', '5.5.6'}), f'Stale active version in {name}: {versions}; expected {version}')
+        # Only SDK versions are independent of the shared project version.
+        versions = set(re.findall(version_pattern,content)) - {'3.3.0', '5.5.6'}
+        require(version in content and versions == ({version} - {'3.3.0', '5.5.6'}), f'Stale active version in {name}: {versions}; expected {version}')
     for path, marker in [('README.md',f'v{version} development handoff'),
-                         ('tools/package.py',f'meshable-os-v{version}-uaix.zip'),
+                         ('tools/package.py','meshable-os-v{source}-uaix.zip'),
                          ('tools/compile_probe.py',f'version={version}'),
                          ('firmware/boards/lilygo/tlora-pager-lr1121/bringup/bringup.ino',f'MESHABLE BRINGUP {version}')]:
         require(marker in (root/path).read_text(), f'Stale version in {path}')

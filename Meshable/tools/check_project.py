@@ -433,7 +433,7 @@ def check_simulator(executable):
         raise ValueError('SD initialization confirmation scenario failed')
     print('SD initialization offer and explicit confirmation scenario passed (no media changes).')
     commands=('archive-on\nreceive mc peer archive-ui\ncontact mt peer Field team\ncontact mc peer Other network\n'
-              'workspace\nselect\nframe\nback\nnext\nselect\nnext\nframe\nselect\ntext reply-draft\ndraft-save-key\ndiscard\n'
+              'workspace\nselect\nframe\nback\nnext\nselect\nnext\nframe\nselect\ntext reply-draft\ndraft-save-key\ndiscard\nnext\nconfirm\n'
               'home\nnext\nnext\nnext\nnext\nnext\nnext\nnext\nselect\nframe\nquit\n')
     out=run([executable],input=commands,capture_output=True,text=True).stdout
     expected=['History | archived', 'archive-ui', 'Contacts | network-qualified', 'Other network', 'Draft MeshCore to peer', 'Workspace not saved; RAM data retained']
@@ -463,12 +463,12 @@ def check_simulator(executable):
     with tempfile.TemporaryDirectory(prefix='meshable-workspace-lifecycle-') as state:
         args=[executable,'--state-dir',state]
         seed=('archive-on\nreceive mc peer old-history\ncontact mc peer Core\ncontact mt peer Tastic\n'
-              'compose mc\nto peer\ntext old-draft\ndraft-save\ndiscard\nworkspace-save\nquit\n')
+              'compose mc\nto peer\ntext old-draft\ndraft-save\ndiscard\nnext\nconfirm\nworkspace-save\nquit\n')
         out=run(args,input=seed,capture_output=True,text=True).stdout
         if 'Workspace saved and read back' not in out: raise ValueError('Workspace lifecycle seed failed')
         actions=('contacts-view\ndismiss\nframe\nconfirm\nselect\ndismiss\nnext\nconfirm\n'
                  'history-view\nconfirm\nselect\ntext fresh-draft\ndraft-save\nframe\nselect\n'
-                 'draft-save\nnext\nconfirm\ndiscard\n'
+                 'draft-save\nnext\nconfirm\ndiscard\nnext\nconfirm\n'
                  'history-clear\nframe\nnext\nconfirm\ndraft-clear\nnext\nconfirm\nworkspace-save\nquit\n')
         out=run(args,input=actions,capture_output=True,text=True).stdout
         expected=['Remove local RAM data | Not secure erase','Cancel (safe)','Replace existing saved draft?',
@@ -872,12 +872,13 @@ def main():
             run([binary(build, 'dualmesh_simulator')])
             check_simulator(binary(build, 'meshable_pager_simulator'))
             check_wire_inspector(binary(build, 'meshable_frame_inspector'))
+            run([sys.executable, ROOT/'tools/check_manual_examples.py', binary(build, 'meshable_pager_simulator')])
             if args.profile == 'coverage':
                 run([sys.executable, ROOT/'tools/coverage_report.py', build])
                 run([sys.executable, ROOT/'tools/coverage_report.py', build, '--simulator'])
         run([sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-v'], ROOT/'backend')
         run([sys.executable, '-m', 'unittest', 'discover', '-s', 'tools', '-p', 'test_*.py', '-v'])
-        for script in ('check_installer.js', 'check_file.js', 'check_flash_plan.js'):
+        for script in ('check_installer.js', 'check_file.js', 'check_flash_plan.js', 'check_manual.js', 'check_support.js'):
             run(['node', ROOT/'backend/tests'/script])
         run([sys.executable, ROOT/'tools/verify_handoff.py'])
         if args.browser:

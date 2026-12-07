@@ -1,0 +1,8 @@
+test_allowlist_and_optional_differences (test_public_native_summary.PublicNativeSummaryTests.test_allowlist_and_optional_differences) ... ok
+test_manual_only_root_recipe (test_public_native_summary.PublicNativeSummaryTests.test_manual_only_root_recipe) ... ok
+test_rejects_changed_build_and_same_directory (test_public_native_summary.PublicNativeSummaryTests.test_rejects_changed_build_and_same_directory) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.079s
+
+OK

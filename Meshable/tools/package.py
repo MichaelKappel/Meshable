@@ -79,6 +79,8 @@ def write_github_update(path, version):
     entries = [(p, 'Meshable/' + name.removeprefix('meshable-os/'))
                for p, name in source_files()]
     entries += [(p, 'Meshable-Web/' + name) for p, name in web_files()]
+    # GitHub only discovers workflows at the repository root. Manual-only, no automatic run.
+    entries.append((ROOT/'tools/public-native-workflow.txt', '.github/workflows/meshable-native-compile.yml'))
     names = [name for _, name in entries]
     if len(set(names)) != len(names) or not all(
         any(name.startswith(prefix) for name in names)
@@ -98,7 +100,7 @@ def write_github_update(path, version):
 Public project development handoff, not a firmware release. Extract once. `Meshable/` is the complete
 OS repository including hidden memory, integrated backend and evidence;
 `Meshable-Web/` is the deployable website exported from the integrated backend. No nested archives.
-Verify SHA256SUMS.txt from the extracted root. Both trees belong to the same public GitHub repository. Preserve .git and unrelated work. Review private data and redistribution rights before publishing changes. Review diff and test locally.
+Verify SHA256SUMS.txt from the extracted root. Both trees belong to the same public GitHub repository. Preserve .git and unrelated work. Review private data and redistribution rights before publishing changes. Review diff and test locally. The root .github workflow is a manual-dispatch compile-only proposal; owner review and authorization required before running. No binary uploads.
 Never automatically publish, deploy, flash, format or transmit RF.
 Read Meshable/AGENTS.md and Meshable/HANDOFF-PROMPT.md for continuity.
 See the durable proof and execution logs for the current verification status.
@@ -131,8 +133,8 @@ def main():
     verify()
     source = re.search(r'project\(Meshable VERSION ([0-9.]+) LANGUAGES CXX\)', (ROOT/'CMakeLists.txt').read_text()).group(1)
     http = (ROOT/'backend/app/interfaces/http.py').read_text()
-    if f'SOURCE_VERSION = "{source}"' not in http:
-        raise ValueError('Website documented source version does not match CMake')
+    if f'SOURCE_VERSION = "{source}"' not in http or 'PREVIEW_VERSION = SOURCE_VERSION' not in http:
+        raise ValueError('Website version does not match CMake')
     output = args.output.resolve()
     if output.is_relative_to(ROOT):
         raise ValueError('Package into a directory outside the source root')
@@ -142,7 +144,7 @@ def main():
         name = f'Meshable-GitHub-v{version}-Complete-Update.zip'
         print(f'{write_github_update(output/name, version)}  {name}')
         return
-    artifacts = [('meshable-os-v0.1.92-uaix.zip', source_files()), ('meshable-web-v0.1.12-preview.zip', web_files())]
+    artifacts = [(f'meshable-os-v{source}-uaix.zip', source_files()), (f'meshable-web-v{source}-preview.zip', web_files())]
     checksums = []
     for name, files in artifacts:
         digest = write_zip(output/name, files)

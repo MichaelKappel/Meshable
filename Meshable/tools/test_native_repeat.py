@@ -11,22 +11,30 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
-from build_native_idf import SDK_COMMIT, SDK_VERSION, POLICY, TOOL_NAMES, MAP, check_outputs, digest, inventory, run, build_probe, selected_tools, preflight_only
+from build_native_idf import SDK_COMMIT, SDK_VERSION, POLICY, TOOL_NAMES, MAP, check_outputs, digest, inventory, run, build_probe, selected_tools, preflight_only, check_stack_reports, STACK_COMPONENT, STACK_UNITS
 from verify_native_receipt import verify_receipt, compare_receipts
 from prepare_native_candidate import prepare
 from test_native_flash_plan import fixture
+
+
+def synthetic_stack(build):
+    component=build/STACK_COMPONENT
+    component.mkdir(parents=True)
+    for unit in STACK_UNITS:
+        (component/(unit+'.su')).write_text('/private/synthetic.cpp:1:1:fixture\t48\tstatic\n')
 
 
 def synthetic(base):
     base.mkdir(exist_ok=True); b=base/'build';b.mkdir();c=base/'sdkconfig'
     c.write_text('CONFIG_IDF_TARGET="esp32s3"\nCONFIG_SPIRAM=y\nCONFIG_SPIRAM_MODE_QUAD=y\nCONFIG_ESPTOOLPY_FLASHSIZE_16MB=y\nCONFIG_APP_REPRODUCIBLE_BUILD=y\nCONFIG_FATFS_LFN_HEAP=y\nCONFIG_FATFS_MAX_LFN=64\nCONFIG_FATFS_VOLUME_COUNT=1\n')
     fixture(b,c)
+    synthetic_stack(b)
     elf=bytearray(52);elf[:6]=b'\x7fELF\x01\x01';struct.pack_into('<H',elf,18,94);(b/'meshable_native_probe.elf').write_bytes(elf)
     log=base/'build.log';log.write_text('Synthetic fixture; NOT compiler evidence\n')
-    obj={'schema':2,'classification':'compile-only; no physical approval','sdk_version':SDK_VERSION,'sdk_commit':SDK_COMMIT,
+    obj={'schema':3,'classification':'compile-only; no physical approval','sdk_version':SDK_VERSION,'sdk_commit':SDK_COMMIT,
          'sdk_submodules':' '+'0'*40+' synthetic','sdk_tools_sha256':'a'*64,'target':'esp32s3','policy':POLICY,
          'tools':{n:{'sha256':'b'*64,'version':'ESP-IDF v'+SDK_VERSION if n=='idf' else 'synthetic tool'} for n in TOOL_NAMES},
-         'sources':inventory(),'artifacts':check_outputs(b,c),'build_log_sha256':digest(log)}
+         'sources':inventory(),'artifacts':check_outputs(b,c),'stack_usage':check_stack_reports(b),'build_log_sha256':digest(log)}
     write(base,obj);return obj
 
 
@@ -63,7 +71,7 @@ class NativeRepeatTests(unittest.TestCase):
     def test_schema_and_map_tamper(self):
         with tempfile.TemporaryDirectory() as d:
             a=Path(d)/'first';obj=synthetic(a)
-            for key,value in [('schema',1),('policy',{}),('tools',{}),('sdk_tools_sha256','bad')]:
+            for key,value in [('schema',1),('schema',2),('policy',{}),('tools',{}),('sdk_tools_sha256','bad')]:
                 write(a,dict(obj,**{key:value}))
                 with self.assertRaises(ValueError):verify_receipt(a)
             write(a,obj); m=a/'build'/MAP;m.write_text('tampered')

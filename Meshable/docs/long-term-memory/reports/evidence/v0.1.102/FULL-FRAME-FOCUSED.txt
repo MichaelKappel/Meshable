@@ -1,0 +1,10 @@
+[1/2] Building CXX object CMakeFiles/test_idf_spi.dir/firmware/tests/test_idf_spi.cpp.o
+[2/2] Linking CXX executable test_idf_spi
+Internal ctest changing into directory: /mnt/data/mesh102-build/focused
+Test project /mnt/data/mesh102-build/focused
+    Start 30: idf_spi_stub_contract
+1/1 Test #30: idf_spi_stub_contract ............   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.00 sec

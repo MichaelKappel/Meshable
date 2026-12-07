@@ -27,20 +27,25 @@
 // Explicitly instantiate both native VFS adapters for actual compiler checking.
 template class meshable::pager_storage::VfsJournalSlots<meshable::pager_storage::SlotIo,meshable::pager_storage::Record>;
 template class meshable::pager_storage::VfsJournalSlots<meshable::pager_storage::WorkspaceSlots,meshable::pager_storage::WorkspaceRecord>;
+namespace {
+// One-shot detached checks have nonoverlapping lifetimes. No SDK calls, no
+// attached handle, no allocation of a full raw sector/session graph on the
+// application stack at the same time as the portable probe.
+bool detached_interfaces() noexcept {
+    {static meshable::native_sd::IdfMountedFat fat;if(fat.mount_public(1,"/meshable")||fat.close())return false;}
+    {meshable::native_input::IdfKeyboard keyboard;if(keyboard.poll()!=meshable::native_input::IdfKeyboard::Result::detached)return false;}
+    {meshable::native_sd::IdfPreparedSdPlatform platform;if(platform.claim(1))return false;}
+    {meshable::native_sd::IdfSdDetect detect;if(detect.sample()!=meshable::native_sd::IdfSdDetect::Presence::unknown)return false;}
+    {meshable::native_sd::IdfOfflineSdBoard board;if(board.reserve(1))return false;}
+    {meshable::native_sd::IdfSdSession session;if(session.acquire(1))return false;}
+    {meshable::native_sd::IdfRawReader raw;meshable::pager_storage::Sector512 scratch{};if(raw.read_sector(0,scratch))return false;}
+    {static meshable::pager_bus::IdfSpi spi;if(spi.poll(0,nullptr,0)!=meshable::pager_bus::IdfSpi::Result::rejected)return false;}
+    {meshable::pager_bus::IdfPower detached;std::uint8_t value{};if(detached.read(meshable::pager_power::identity_register,value))return false;}
+    return true;
+}
+}
 extern "C" void app_main(){
     meshable::native_time::IdfClock clock;
-    meshable::pager_bus::IdfPower detached;
-    meshable::native_input::IdfKeyboard keyboard;
-    std::uint8_t value{};
-    static meshable::pager_bus::IdfSpi spi;
-    const bool spi_detached=spi.poll(0,nullptr,0)==meshable::pager_bus::IdfSpi::Result::rejected;
-    meshable::native_sd::IdfRawReader raw;
-    meshable::native_sd::IdfSdSession session;
-    static meshable::native_sd::IdfMountedFat fat;
-    meshable::native_sd::IdfOfflineSdBoard board;
-    meshable::native_sd::IdfSdDetect detect;
-    meshable::native_sd::IdfPreparedSdPlatform platform;
-    meshable::pager_storage::Sector512 scratch{};
-    const bool ok=!fat.mount_public(1,"/meshable")&&!fat.close()&&keyboard.poll()==meshable::native_input::IdfKeyboard::Result::detached&&!platform.claim(1)&&detect.sample()==meshable::native_sd::IdfSdDetect::Presence::unknown&&!board.reserve(1)&&!session.acquire(1)&&!raw.read_sector(0,scratch)&&spi_detached&&!detached.read(meshable::pager_power::identity_register,value)&&meshable::native_probe::run_with_clock([&]{return clock.sample();});
+    const bool ok=detached_interfaces()&&meshable::native_probe::run_with_clock([&]{return clock.sample();});
     ESP_LOGI("meshable", "COMPILE-ONLY synthetic self-test %s; RF and board I/O disabled",ok?"PASS":"FAIL");
 }

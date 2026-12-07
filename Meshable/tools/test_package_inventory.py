@@ -44,6 +44,7 @@ class SourceInventoryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td); source=root/'memory.uai'; web=root/'index.html'
             source.write_bytes(b'memory'); web.write_bytes(b'website')
+            (root/'tools').mkdir(); (root/'tools/public-native-workflow.txt').write_text('manual-only workflow')
             out=root/'out.zip'
             with patch.object(package,'ROOT',root), patch.object(package,'source_files',return_value=[(source,'meshable-os/.uai/memory.uai')]), patch.object(package,'web_files',return_value=[(web,'index.html')]):
                 package.write_github_update(out,'0.1.51')
@@ -52,7 +53,7 @@ class SourceInventoryTests(unittest.TestCase):
                 self.assertEqual(out.read_bytes(),before)
             with ZipFile(out) as archive:
                 self.assertIsNone(archive.testzip())
-                self.assertEqual(set(archive.namelist()),{'Meshable/.uai/memory.uai','Meshable-Web/index.html','START-HERE.md','SHA256SUMS.txt'})
+                self.assertEqual(set(archive.namelist()),{'Meshable/.uai/memory.uai','Meshable-Web/index.html','.github/workflows/meshable-native-compile.yml','START-HERE.md','SHA256SUMS.txt'})
                 manifest={line.split('  ',1)[1]:line.split('  ',1)[0] for line in archive.read('SHA256SUMS.txt').decode().splitlines()}
                 self.assertEqual(set(manifest),set(archive.namelist())-{'SHA256SUMS.txt'})
                 for name,digest in manifest.items():
@@ -62,6 +63,7 @@ class SourceInventoryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td); source=root/'archive.txt'; web=root/'index.html'
             source.write_bytes(b'PK\x03\x04nested'); web.write_bytes(b'website')
+            (root/'tools').mkdir(); (root/'tools/public-native-workflow.txt').write_text('manual-only workflow')
             with patch.object(package,'ROOT',root), patch.object(package,'source_files',return_value=[(source,'meshable-os/docs/archive.txt')]), patch.object(package,'web_files',return_value=[(web,'index.html')]):
                 with self.assertRaisesRegex(ValueError,'Nested ZIP'):
                     package.write_github_update(root/'out.zip','0.1.51')

@@ -187,3 +187,5 @@ In-flight media replacement, FatFs internal allocation/assertion, SDK blocking, 
 Write window is temporal, not sector ACL. Same-size hostile replacement, physical continuity, power-cut and actual FatFs behavior unverified. [Native journal write-window and non-truncating replacement](../docs/long-term-memory/reports/native-journal-write-window-proof.md#implemented-contract).
 
 Local candidate consistency is not adversarial filesystem protection or authenticated tool custody; partial failed staging is not a candidate. Preflight is not target build evidence. [Native SDK preflight and candidate custody](../docs/long-term-memory/reports/native-preflight-and-candidate-custody-proof.md#implemented-contract)
+
+Static storage tradeoff and actual target stack/heap and DMA placement unresolved. [Native resource budget proof](../docs/long-term-memory/reports/native-resource-budget-proof.md#implemented-contract)

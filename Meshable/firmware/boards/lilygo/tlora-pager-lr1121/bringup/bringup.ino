@@ -75,9 +75,16 @@ public:
     bool shown{}; unsigned writes{};
     bool brightness(unsigned percent) noexcept override {return percent>=25&&percent<=100;}
     bool visible(bool on) noexcept override {shown=on;return true;}
-    bool write(std::size_t y,std::size_t height,const meshable::pager_display::Pixel*) noexcept override {
-        ++writes;return y+height<=222;
+    meshable::pager_display::PixelWrite write(std::size_t y,std::size_t height,const meshable::pager_display::Pixel*) noexcept override {
+        using R=meshable::pager_display::PixelWrite;
+        ++writes;return height&&height<=meshable::pager_display::Presenter::max_write_rows&&y+height<=222?R::complete:R::fault;
     }
+};
+class DiagnosticPanelClock final:public meshable::pager_display::PanelClock {
+public:
+    std::optional<std::uint64_t> micros() noexcept override{return now_++;}
+private:
+    std::uint64_t now_{};
 };
 bool core_self_test() {
     using namespace dualmesh;
@@ -106,7 +113,7 @@ bool core_self_test() {
     static meshable::pager_app::Workspace workspace;
     workspace.set_recording(true);
     static meshable::pager_app::Shell shell(service, inbox, monitor, &workspace);
-    meshable::pager_app::Controller controls(shell);
+    static meshable::pager_app::Controller controls(shell);
     using namespace meshable::pager_app;
     using namespace meshable::pager_monitor;
     controls.sleep();
@@ -121,17 +128,24 @@ bool core_self_test() {
         shell.select(Network::meshtastic) == Error::none && service.pump(out) &&
         shell.open(Screen::power) && shell.poll(0) == Poll::sampling && shell.poll(0) == Poll::sampled &&
         shell.battery(0).gauge_state == State::failed && !shell.battery(0).battery && !ports.attached();
-    DiagnosticPcm pcm;
-    meshable::pager_audio::PcmAlert tone(pcm);
-    AlertQueue alert(tone);
-    Runtime runtime(shell, controls, service, inbox, alert);
+    static DiagnosticPcm pcm;
+    static meshable::pager_audio::PcmAlert tone(pcm);
+    static AlertQueue alert(tone);
+    static Runtime runtime(shell, controls, service, inbox, alert);
     controls.key(2,true,Action::toggle_saver); controls.key(2,false,Action::toggle_saver);
-    const auto frame = make_frame(shell,controls,0);
+    static Frame frame;render_frame(frame,shell,controls,0);
+    const bool saver_visible=std::string_view(frame.lines[0].data()).find("ENERGY SAVER ON") != std::string_view::npos;
     static DiagnosticPanel panel;
-    static meshable::pager_display::Presenter presenter(panel);
-    for(unsigned i=0;i<16;++i)if(!presenter.service(frame))return false;
-    if(!panel.shown || panel.writes!=14)return false;
-    PresentationLoop loop(runtime,shell,controls,presenter,tone);
+    static meshable::pager_bus::SpiGate display_gate;
+    static DiagnosticPanelClock display_clock;
+    static meshable::pager_display::GatedPanel gated_panel(panel,display_gate,display_clock,10);
+    static meshable::pager_display::Presenter presenter(gated_panel);
+    display_gate.radio_pending(true);
+    if(!presenter.service(frame)||panel.writes||panel.shown)return false;
+    display_gate.radio_pending(false);
+    for(unsigned i=0;i<=meshable::pager_display::Presenter::full_refresh_writes;++i)if(!presenter.service(frame))return false;
+    if(!panel.shown || panel.writes!=meshable::pager_display::Presenter::full_refresh_writes)return false;
+    static PresentationLoop loop(runtime,shell,controls,presenter,tone,frame);
     // A detached slot owner: no mounted filesystem or storage I/O.
     class DetachedSlots final:public meshable::pager_storage::SlotIo {
         meshable::pager_storage::SlotState read(unsigned,meshable::pager_storage::Record&) noexcept override{return meshable::pager_storage::SlotState::unavailable;}
@@ -143,10 +157,10 @@ bool core_self_test() {
     mt.synthetic_receive=true;
     const auto result = loop.tick(1000);
     const auto tick = result.runtime;
+    render_frame(frame,shell,controls,1000);
     const bool energy_ok = controls.energy().mode == EnergyMode::saver && !controls.awake() &&
         controls.energy().messaging && controls.energy().message_sound &&
-        std::string_view(frame.lines[0].data()).find("ENERGY SAVER ON") != std::string_view::npos &&
-        make_frame(shell,controls,1000).blank && queued.error == Error::none && tick.processed &&
+        saver_visible && frame.blank && queued.error == Error::none && tick.processed &&
         tick.outcome.id == queued.id && tick.protocol == ServiceState::received && tick.receive_error == Error::none &&
         pcm.requests == 1 && result.panel_ok && !panel.shown && alert.active() && inbox.pop(incoming) && incoming.text.view() == "alert";
     for(unsigned i=0;i<27;++i)loop.tick(1001+i);
@@ -156,7 +170,8 @@ bool core_self_test() {
     const bool workspace_ok=meshable::pager_storage::encode_workspace(workspace,1,record)&&meshable::pager_storage::decode_workspace(record,decoded)&&decoded.history_size()==2&&
         decoded.history(0)->kind==HistoryKind::queued&&decoded.history(1)->kind==HistoryKind::received;
     controls.key(3,true,Action::select);controls.key(3,false,Action::select); // wake only
-    const bool history_ok=shell.open(Screen::history)&&std::string_view(make_frame(shell,controls,1030).lines[7].data())=="reviewed";
+    const bool opened_history=shell.open(Screen::history);render_frame(frame,shell,controls,1030);
+    const bool history_ok=opened_history&&std::string_view(frame.lines[7].data())=="reviewed";
     return history_ok && workspace_ok && audio_ok && passed && stopped == Error::none && woke_without_action && ui_ok && energy_ok && service.shutdown() == Error::none;
 }
 }
@@ -171,8 +186,8 @@ void loop() {
     if (now - last_heartbeat >= heartbeat_ms) {
         last_heartbeat = now;
         Serial.println(core_ok ?
-            "MESHABLE BRINGUP 0.1.75 | INTEGRATION SELF-TEST PASS | RF DISABLED" :
-            "MESHABLE BRINGUP 0.1.75 | INTEGRATION SELF-TEST FAIL | RF DISABLED");
+            "MESHABLE BRINGUP 0.1.101 | INTEGRATION SELF-TEST PASS | RF DISABLED" :
+            "MESHABLE BRINGUP 0.1.101 | INTEGRATION SELF-TEST FAIL | RF DISABLED");
     }
     delay(1); // Yield to the embedded runtime; no serial input is consumed.
 }

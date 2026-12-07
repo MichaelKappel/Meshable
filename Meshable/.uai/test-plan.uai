@@ -190,3 +190,11 @@ Retain 18 VFS fault scenarios, including six post-scan surprises, and native cal
 Require preflight absence/observed-tool tests, complete-repeat verification and failure tests, coherent staged plan and source receipt drift denials; no synthetic target proof. [Native SDK preflight and candidate custody](../docs/long-term-memory/reports/native-preflight-and-candidate-custody-proof.md#implemented-contract)
 
 Inbox triage tests: wrapped-ring exact read state/counts; randomized model, cancel-first review, stale selected ID/state/navigation, wake/input fault, unread filter and empty exit, separate archive and no TX. [Inbox triage and reviewed local removal](../docs/long-term-memory/reports/inbox-triage-review-proof.md#implemented-contract).
+
+Portal regression includes registry/API parity, linked contributor tasks and local support composer; fifth JS suite checks review invalidation, bounds, hostile literal text and clear. Browser smoke covers support on both widths.
+
+Current publication-boundary milestone: [Public source review candidate](../docs/long-term-memory/reports/public-source-review-proof.md#implemented-contract). Separate selected buildable source and website from archival handoff; inspect existing public history and rights independently. No hosted execution or target proof.
+
+Retain exact native entry and Arduino doubles, frame reuse/blank/focus tests and full host regression. [Native resource budget proof](../docs/long-term-memory/reports/native-resource-budget-proof.md#implemented-contract)
+
+Current display resource milestone: [Bounded logical display strip presentation](../docs/long-term-memory/reports/display-strip-proof.md#implemented-contract). Four-scanline strip, captured row and hidden refresh, sleep cancellation and fault isolation; host only, target transport and timing remain open.

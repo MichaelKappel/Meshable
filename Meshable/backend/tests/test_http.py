@@ -50,8 +50,8 @@ class PortalTests(unittest.TestCase):
     def test_portal_version(self):
         status, headers, body = self.request('/api/v1/status')
         self.assertEqual(status, '200 OK')
-        self.assertEqual(json.loads(body), {'portal_version': '0.1.12', 'kind': 'development-preview', 'documented_source_version': '0.1.92'})
-        self.assertIn(b'v0.1.12 installer preview', self.request('/install')[2])
+        self.assertEqual(json.loads(body), {'portal_version': '0.1.101', 'kind': 'development-preview', 'documented_source_version': '0.1.101'})
+        self.assertIn(b'v0.1.101 installer preview', self.request('/install')[2])
         self.assertEqual(headers['Cache-Control'], 'no-store')
         self.assertEqual(self.request('/api/v1/status', 'POST')[0], '405 Method Not Allowed')
 
@@ -96,7 +96,7 @@ class PortalTests(unittest.TestCase):
                 self.assertEqual(status, '200 OK')
                 self.assertIn(heading, body)
                 self.assertNotIn(b'<!-- SOURCE_VERSION -->', body)
-                self.assertIn(b'source 0.1.92', body)
+                self.assertIn(b'source 0.1.101', body)
                 self.assertIn(b'/terms', body)
                 self.assertIn(b'/privacy', body)
                 self.assertIn('serial=()', headers['Permissions-Policy'])
@@ -104,3 +104,35 @@ class PortalTests(unittest.TestCase):
         self.assertIn(b'https://github.com/MichaelKappel/Meshable/issues/1', self.request('/contribute')[2])
         self.assertIn(b'DRAFT FOR OPERATOR REVIEW', self.request('/terms')[2])
         self.assertIn(b'DRAFT FOR OPERATOR REVIEW', self.request('/privacy')[2])
+
+    def test_display_strip_evidence_truth_boundary(self):
+        for path, text in (('/docs/controls', b'four-scanline strips'),
+                           ('/status', b'four-scanline logical display refresh'),
+                           ('/api/v1/capabilities', b'four-scanline bounded pixel updates')):
+            status, _, body = self.request(path)
+            self.assertEqual(status, '200 OK')
+            self.assertIn(text, body)
+        self.assertIn(b'Physical refresh latency', self.request('/docs/controls')[2])
+        self.assertIn(b'"flashing_enabled": false', self.request('/api/v1/releases')[2])
+
+    def test_display_admission_truth_boundary(self):
+        for path, text in (('/docs/controls', b'a pixel strip is deferred'),
+                           ('/status', b'shared-bus display deferral'),
+                           ('/api/v1/capabilities', b'shared-bus deferral'),
+                           ('/docs/developer', b'Light controls must be independent of SPI')):
+            status, _, body = self.request(path)
+            self.assertEqual(status, '200 OK')
+            self.assertIn(text, body)
+        self.assertIn(b'"flashing_enabled": false', self.request('/api/v1/releases')[2])
+
+    def test_native_stack_evidence_truth_boundary(self):
+        for path, text in (('/docs/developer', b'schema 3 native receipt'),
+                           ('/support', b'Native receipt rejects a stack report'),
+                           ('/status', b'native receipt now requires and verifies')):
+            status, _, body = self.request(path)
+            self.assertEqual(status, '200 OK')
+            self.assertIn(text, body)
+        _, _, body = self.request('/api/v1/capabilities')
+        self.assertIn(b'receipt-bound stack report checks', body)
+        self.assertIn(b'no genuine target build receipt', body)
+        self.assertIn(b'"flashing_enabled": false', self.request('/api/v1/releases')[2])

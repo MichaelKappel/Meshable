@@ -226,3 +226,11 @@ The mounted journal claim is read-only by default; one exact replacement permiss
 Native preparation retains the existing receipt/schema and private candidate parser. It revalidates receipt/layout through staging and local promotion, including explicit single-receipt mode. Trusted private filesystem custody remains necessary. [Native SDK preflight and candidate custody](../docs/long-term-memory/reports/native-preflight-and-candidate-custody-proof.md#implemented-contract)
 
 Inbox pending remains retained count; unread is explicit local volatile state per network. Mark/dismiss review binds selected ID, navigation epoch, unread and filter; unread-only filtering composes with query and exact decoded sender scope; no archive/schema or RF read receipt. [Inbox triage and reviewed local removal](../docs/long-term-memory/reports/inbox-triage-review-proof.md#implemented-contract).
+
+Diagnostic frame ownership remains single-owner; caller reuses one Frame and clears content before presentation. [Native resource budget proof](../docs/long-term-memory/reports/native-resource-budget-proof.md#implemented-contract)
+
+Current build evidence: [Receipt-bound native stack reports](../docs/long-term-memory/reports/native-stack-receipt-proof.md#implemented-contract). Schema 3 requires raw component reports; numeric public summary is diagnostic, not a target stack budget. Genuine SDK execution remains blocked.
+
+Current display resource milestone: [Bounded logical display strip presentation](../docs/long-term-memory/reports/display-strip-proof.md#implemented-contract). Four-scanline strip, captured row and hidden refresh, sleep cancellation and fault isolation; host only, target transport and timing remain open.
+
+Current shared-bus display milestone: [Shared-bus display admission](../docs/long-term-memory/reports/display-bus-admission-proof.md#implemented-contract). Deferred strips preserve captured rows and runtime continuity; clock/release faults inhibit grants. No physical or native SDK proof.

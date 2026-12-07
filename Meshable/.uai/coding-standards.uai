@@ -143,3 +143,5 @@ No default success callback; require noexcept checked outcome, consume before in
 Bind both journal slot paths to exact owner namespace before file access; logical claim and raw reservation are distinct. Never infer physical custody from a CID observation or automatically clean up uncertain hardware. [Native mounted FAT owner candidate](../docs/long-term-memory/reports/native-mounted-fat-owner-proof.md#implemented-contract).
 
 VFS replacements require current positive observation, exclusive create when missing, non-truncating existing open and exact size check. No automatic repair; deny on uncertainty. [Native journal write-window and non-truncating replacement](../docs/long-term-memory/reports/native-journal-write-window-proof.md#implemented-contract).
+
+Apply R03-BOUNDS with caller-owned scratch and nonoverlapping lifetimes; host per-function stack measurements are not target call-chain budgets. [Native resource budget proof](../docs/long-term-memory/reports/native-resource-budget-proof.md#implemented-contract)

@@ -1,4 +1,5 @@
 #include "../boards/lilygo/tlora-pager-lr1121/app/presentation.hpp"
+#include "../boards/lilygo/tlora-pager-lr1121/display/gated_panel.hpp"
 #include "../boards/lilygo/tlora-pager-lr1121/audio/pcm_alert.hpp"
 #include "../boards/lilygo/tlora-pager-lr1121/input/key_events.hpp"
 #include <algorithm>
@@ -31,10 +32,15 @@ public:bool read(std::uint8_t,std::uint8_t&)noexcept override{return false;} boo
 };
 class Panel final:public pager_display::PanelPort{
 public:
-    std::array<pager_display::Pixel,480*222> pixels{}; unsigned writes{},lights{}; bool shown{},fail{};
+    std::array<pager_display::Pixel,480*222> pixels{}; unsigned writes{},lights{}; bool shown{},fail{},defer{},write_fail{};
     bool brightness(unsigned percent) noexcept override {return percent>=25&&percent<=100;}
     bool visible(bool on)noexcept override{++lights;if(fail)return false;shown=on;return true;}
-    bool write(std::size_t y,std::size_t h,const pager_display::Pixel* p)noexcept override{++writes;if(fail||y+h>222)return false;std::copy_n(p,h*480,pixels.begin()+y*480);return true;}
+    pager_display::PixelWrite write(std::size_t y,std::size_t h,const pager_display::Pixel* p)noexcept override{using R=pager_display::PixelWrite;if(defer)return R::deferred;++writes;if(fail||write_fail||!h||h>pager_display::Presenter::max_write_rows||y+h>222)return R::fault;std::copy_n(p,h*480,pixels.begin()+y*480);return R::complete;}
+};
+class Clock final:public pager_display::PanelClock{
+public:
+    std::uint64_t now{},step{1}; unsigned calls{},missing_at{};
+    std::optional<std::uint64_t> micros() noexcept override{if(++calls==missing_at)return {};const auto v=now;now+=step;return v;}
 };
 class Audio final:public pager_audio::PcmPort{
 public:
@@ -45,12 +51,93 @@ public:
     bool abort()noexcept override{++aborts;return !abort_fail;}
 };
 int main(int argc,char** argv){
-    static Panel panel;static pager_display::Presenter presenter(panel);
+    static Panel panel;static Clock panel_clock;static pager_bus::SpiGate panel_gate;
+    static pager_display::GatedPanel panel_port(panel,panel_gate,panel_clock,10);static pager_display::Presenter presenter(panel_port);
     Frame frame{};frame.put(0,"meshable. | ENERGY SAVER ON | MeshCore");frame.put(1,"Battery 64% | MT:0 MC:0 Inbox:1");frame.put(3,"> Networks",true);frame.put(4,"  Compose Meshtastic");frame.put(5,"  Compose MeshCore");frame.put(6,"  Inbox");frame.put(7,"  Power");frame.put(8,"  Diagnostics");frame.put(9,"  Energy Saver: ON (select to disable)");frame.put(11,"Saver shortcut: toggle | Screen off: shortcut");frame.put(12,"Messaging + message alerts independent of display");
-    CHECK(presenter.service(frame)&&!panel.shown);for(unsigned i=0;i<15;++i)CHECK(presenter.service(frame));CHECK(panel.shown&&panel.writes==14);CHECK(std::count(panel.pixels.begin(),panel.pixels.end(),pager_display::amber)>0);CHECK(panel.pixels.back()==pager_display::background);
+    CHECK(presenter.service(frame)&&!panel.shown);for(unsigned i=0;i<pager_display::Presenter::full_refresh_writes;++i)CHECK(presenter.service(frame));CHECK(panel.shown&&panel.writes==pager_display::Presenter::full_refresh_writes);CHECK(std::count(panel.pixels.begin(),panel.pixels.end(),pager_display::amber)>0);CHECK(panel.pixels.back()==pager_display::background);
     if(argc==2){std::ofstream file(argv[1],std::ios::binary);file<<"P6\n480 222\n255\n";for(auto p:panel.pixels){char rgb[3]={static_cast<char>(((p>>11)&31)*255/31),static_cast<char>(((p>>5)&63)*255/63),static_cast<char>((p&31)*255/31)};file.write(rgb,3);}CHECK(file.good());}
-    const auto writes=panel.writes;CHECK(presenter.service(frame)&&panel.writes==writes);frame.put(1,"Battery unknown");CHECK(presenter.service(frame)&&panel.writes==writes+1);frame.blank=true;CHECK(presenter.service(frame)&&!panel.shown);CHECK(presenter.service(frame)&&panel.writes==writes+1);frame.blank=false;for(unsigned i=0;i<16;++i)CHECK(presenter.service(frame));CHECK(panel.shown);
+    const auto writes=panel.writes;CHECK(presenter.service(frame)&&panel.writes==writes);frame.put(1,"Battery unknown");CHECK(presenter.service(frame)&&panel.writes==writes+1);frame.blank=true;CHECK(presenter.service(frame)&&!panel.shown);CHECK(presenter.service(frame)&&panel.writes==writes+1);frame.blank=false;for(unsigned i=0;i<=pager_display::Presenter::full_refresh_writes;++i)CHECK(presenter.service(frame));CHECK(panel.shown);
     for(unsigned c=33;c<=126;++c){pager_display::Tile tile{};Frame f{};char ch=static_cast<char>(c);f.put(2,std::string_view(&ch,1));pager_display::raster(f.lines[2],2,tile,f.focused[2]);CHECK(std::count(tile.begin(),tile.end(),pager_display::foreground)>0);}
+    // Chunk equality across glyphs, styles and focus, including replacement glyphs.
+    for(unsigned c=1;c<=255;++c)for(std::size_t row:{0u,2u,12u})for(bool focused:{false,true}){
+        pager_display::Line line{};line[0]='>';line[1]=static_cast<char>(c);
+        pager_display::Tile whole{};pager_display::Strip part{};
+        pager_display::raster(line,row,whole,focused);
+        for(std::size_t y=0;y<16;y+=pager_display::strip_rows){
+            pager_display::raster_rows(line,row,part,y,focused);
+            CHECK(std::equal(part.begin(),part.end(),whole.begin()+y*480));
+        }
+    }
+    // Preserve one coherent captured row across changes, abort partial work on sleep.
+    {
+        static Panel partial_panel;pager_display::Presenter p(partial_panel);Frame f{};
+        f.put(2,"Old text",true);
+        for(unsigned i=0;i<=p.full_refresh_writes;++i)CHECK(p.service(f));
+        CHECK(partial_panel.shown);
+        f.put(2,"Captured text",true);const auto captured=f.lines[2];
+        CHECK(p.service(f));f.put(2,"New text",false);
+        for(unsigned i=0;i<3;++i)CHECK(p.service(f));
+        pager_display::Tile expected{};pager_display::raster(captured,2,expected,true);
+        CHECK(std::equal(expected.begin(),expected.end(),partial_panel.pixels.begin()+2*16*480));
+        for(unsigned i=0;i<4;++i)CHECK(p.service(f));
+        pager_display::raster(f.lines[2],2,expected,false);
+        CHECK(std::equal(expected.begin(),expected.end(),partial_panel.pixels.begin()+2*16*480));
+        f.put(2,"Interrupted",true);CHECK(p.service(f));const auto before=partial_panel.writes;
+        f.blank=true;CHECK(p.service(f)&&!partial_panel.shown&&partial_panel.writes==before);
+        CHECK(p.service(f)&&partial_panel.writes==before);
+        f.blank=false;f.put(2,"Wake",false);
+        for(unsigned i=0;i<p.full_refresh_writes;++i){CHECK(p.service(f)&&!partial_panel.shown);}
+        CHECK(p.service(f)&&partial_panel.shown);
+        pager_display::raster(f.lines[2],2,expected,false);
+        CHECK(std::equal(expected.begin(),expected.end(),partial_panel.pixels.begin()+2*16*480));
+    }
+    // Shared-bus admission: contention is a retry, not a permanent panel fault.
+    {
+        using namespace pager_bus;using namespace pager_display;
+        static Panel sink;Clock clock;SpiGate gate;GatedPanel gated(sink,gate,clock,10);Presenter p(gated);Frame f{};
+        f.put(2,"Old text",true);
+        gate.radio_pending(true);
+        for(unsigned i=0;i<80;++i)CHECK(p.service(f)&&!p.fault()&&!sink.shown&&sink.writes==0);
+        gate.radio_pending(false);CHECK(gate.reserve_sd(1));
+        CHECK(p.service(f)&&sink.writes==0&&!p.fault());CHECK(gate.release_sd(1));
+        CHECK(p.service(f)&&sink.writes==1);sink.defer=true;
+        CHECK(p.service(f)&&sink.writes==1&&!gate.busy());sink.defer=false;
+        for(unsigned i=1;i<p.full_refresh_writes;++i)CHECK(p.service(f));
+        CHECK(p.service(f)&&sink.shown&&sink.writes==p.full_refresh_writes);
+        f.put(2,"Captured text",true);CHECK(p.service(f));const auto captured=f.lines[2];
+        gate.radio_pending(true);f.put(2,"Later text",false);auto before=sink.writes;
+        for(unsigned i=0;i<10;++i)CHECK(p.service(f)&&sink.writes==before);
+        gate.radio_pending(false);for(unsigned i=0;i<3;++i)CHECK(p.service(f));
+        Tile expected{};raster(captured,2,expected,true);
+        CHECK(std::equal(expected.begin(),expected.end(),sink.pixels.begin()+2*16*480));
+        CHECK(p.service(f));gate.radio_pending(true);before=sink.writes;
+        f.blank=true;CHECK(p.service(f)&&!sink.shown&&sink.writes==before);
+        gate.radio_pending(false);f.blank=false;for(unsigned i=0;i<=p.full_refresh_writes;++i)CHECK(p.service(f));
+        CHECK(sink.shown&&!p.fault());raster(f.lines[2],2,expected,false);
+        CHECK(std::equal(expected.begin(),expected.end(),sink.pixels.begin()+2*16*480));
+    }
+    // Bad clocks, overdue synchronous writes and uncertain release fail closed.
+    for(unsigned mode=0;mode<5;++mode){
+        using namespace pager_bus;using namespace pager_display;
+        static Panel sink;sink.fail=false;sink.defer=false;sink.write_fail=false;sink.writes=0;Clock clock;SpiGate gate;
+        GatedPanel gated(sink,gate,clock,10);Presenter p(gated);Frame f{};
+        if(mode==0)clock.missing_at=1;
+        if(mode==1)clock.missing_at=2;
+        if(mode==2)clock.step=11;
+        if(mode==3){CHECK(gate.observe(1));clock.now=0;}
+        if(mode==4)sink.write_fail=true;
+        CHECK(!p.service(f)&&p.fault()&&gate.faulted());
+        const auto count=sink.writes;CHECK(!p.service(f)&&sink.writes==count);
+        if(mode==1||mode==4)CHECK(gate.busy());
+        else CHECK(!gate.busy());
+    }
+    // Mid-refresh fault latches; no further writes or light-on.
+    {
+        static Panel failed;pager_display::Presenter p(failed);Frame f{};
+        CHECK(p.service(f)&&!failed.shown);failed.fail=true;
+        CHECK(!p.service(f)&&p.fault()&&!failed.shown);const auto count=failed.writes;
+        CHECK(!p.service(f)&&failed.writes==count);
+    }
     // Untrusted text cannot gain focus styling; same text with changed semantic
     // focus invalidates the cached strip and receives a geometric cue.
     {Frame f{};pager_display::Tile tile{};f.put(3,"> spoof");
@@ -73,7 +160,29 @@ int main(int argc,char** argv){
      CHECK(f.wrap(13,1,""));CHECK(!f.wrap(0,0,"x"));}
     {Frame f{};const char bytes[]={'a','\0','\n',static_cast<char>(0xff),'b'};
      CHECK(f.wrap(7,3,std::string_view(bytes,sizeof(bytes))));CHECK(std::string_view(f.lines[7].data())=="a???b");}
-    {auto count=panel.writes;frame.put(3,"> Networks",false);CHECK(presenter.service(frame)&&panel.writes==count+1&&panel.pixels[3*16*480]==pager_display::background);frame.put(3,"> Networks",true);CHECK(presenter.service(frame)&&panel.writes==count+2&&panel.pixels[3*16*480]==pager_display::accent);}
+    {auto count=panel.writes;frame.put(3,"> Networks",false);for(unsigned i=0;i<4;++i)CHECK(presenter.service(frame));CHECK(panel.writes==count+4&&panel.pixels[3*16*480]==pager_display::background);frame.put(3,"> Networks",true);for(unsigned i=0;i<4;++i)CHECK(presenter.service(frame));CHECK(panel.writes==count+8&&panel.pixels[3*16*480]==pager_display::accent);}
+    // The actual in-place renderer must clear all stale text and focus on reuse,
+    // including the blank fast path, short fields and a later unrelated screen.
+    {
+        Adapter a(Network::meshtastic),b(Network::meshcore);MessagingService m(a,b);Inbox in;
+        Power p;pager_monitor::Monitor mon(p,p);Shell sh(m,in,mon);Controller ctl(sh);
+        Frame reused{},independent{};
+        for(std::size_t r=0;r<Frame::rows;++r)reused.put(r,std::string(Frame::cols,'Z'),true);
+        CHECK(sh.compose(Network::meshcore)&&sh.set_destination("peer")&&sh.set_text(std::string(max_text,'X'))&&sh.review());
+        render_frame(reused,sh,ctl,0);const auto fresh=make_frame(sh,ctl,0);
+        CHECK(reused.lines==fresh.lines&&reused.focused==fresh.focused&&reused.brightness==fresh.brightness&&!reused.blank);
+        CHECK(std::string_view(reused.lines[9].data())==std::string(40,'X'));
+        CHECK(sh.edit()&&sh.set_text("short")&&sh.review());render_frame(reused,sh,ctl,0);
+        CHECK(std::string_view(reused.lines[7].data())=="short"&&reused.lines[8][0]==0&&reused.lines[9][0]==0);
+        ctl.sleep();render_frame(reused,sh,ctl,0);
+        CHECK(reused.blank);for(const auto& line:reused.lines)for(char c:line)CHECK(c==0);
+        for(bool f:reused.focused)CHECK(!f);
+        independent.put(12,"independent scratch",true);
+        ctl.key(5,true,Action::select);ctl.key(5,false,Action::select);sh.discard();
+        render_frame(reused,sh,ctl,0);
+        CHECK(!reused.blank&&std::string_view(independent.lines[12].data())=="independent scratch"&&independent.focused[12]);
+        const auto home=make_frame(sh,ctl,0);CHECK(reused.lines==home.lines&&reused.focused==home.focused);
+    }
     // Last attempt is global volatile history, never the selected pending item.
     for(auto n:{Network::meshtastic,Network::meshcore}){
         Adapter a(Network::meshtastic),b(Network::meshcore);MessagingService m(a,b);Inbox in;
@@ -105,7 +214,7 @@ int main(int argc,char** argv){
         CHECK(std::string_view(f.lines[12].data())=="Last attempt #5: uncertain; not retried");
         ctl.sleep();f=render();CHECK(f.blank&&f.lines[12][0]==0);
     }
-    Adapter mt(Network::meshtastic),mc(Network::meshcore);MessagingService messages(mt,mc);Inbox inbox;Power power;pager_monitor::Monitor monitor(power,power);Shell shell(messages,inbox,monitor);Controller controls(shell);Audio audio;pager_audio::PcmAlert tone(audio);AlertQueue alert(tone);Runtime runtime(shell,controls,messages,inbox,alert);PresentationLoop loop(runtime,shell,controls,presenter,tone);
+    Adapter mt(Network::meshtastic),mc(Network::meshcore);MessagingService messages(mt,mc);Inbox inbox;Power power;pager_monitor::Monitor monitor(power,power);Shell shell(messages,inbox,monitor);Controller controls(shell);Audio audio;pager_audio::PcmAlert tone(audio);AlertQueue alert(tone);Runtime runtime(shell,controls,messages,inbox,alert);PresentationLoop loop(runtime,shell,controls,presenter,tone,frame);
     for(auto n:{Network::meshtastic,Network::meshcore}){
         auto& adapter=n==Network::meshtastic?mt:mc;auto& other=n==Network::meshtastic?mc:mt;
         CHECK(messages.activate(n)==Error::none);controls.key(1,true,Action::toggle_saver);controls.key(1,false,Action::toggle_saver);controls.sleep();adapter.next=ServiceState::received;const auto count=other.calls;const auto queued=messages.enqueue(n,"peer","out");CHECK(queued.error==Error::none);
@@ -123,9 +232,11 @@ int main(int argc,char** argv){
         if(!screen)controls.sleep();
         CHECK(controls.energy().screen==screen&&controls.energy().mode==mode);
         active.next=ServiceState::received;auto inactive_calls=inactive.calls;auto starts=audio.starts;
+        panel_gate.radio_pending(true);const auto writes_before=panel.writes;
         const auto step=loop.tick(2500);CHECK(step.runtime.protocol==ServiceState::received&&step.runtime.receive_error==Error::none&&audio.starts==starts+1);
         for(unsigned i=0;i<100;++i)loop.tick(2500);
         CHECK(inactive.calls==inactive_calls&&audio.samples==3200&&!alert.active()&&controls.awake()==screen);
+        CHECK(panel.writes==writes_before&&!presenter.fault());panel_gate.radio_pending(false);
         IncomingMessage rx{};CHECK(inbox.pop(rx)&&rx.network==n);
     }
     for(unsigned i=0;i<inbox_capacity;++i)CHECK(inbox.receive(Network::meshcore,"peer","full")==Error::none);
