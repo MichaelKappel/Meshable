@@ -11,12 +11,13 @@ concurrency:
 jobs:
   privacy:
     runs-on: ubuntu-24.04
-    timeout-minutes: 2
+    timeout-minutes: 5
     steps:
-      - name: Require private repository
-        env:
-          PRIVATE_REPO: ${{ github.event.repository.private }}
-        run: test "$PRIVATE_REPO" = true
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate public root and publication exclusions
+        run: python3 tools/package.py --check-public-root
   regression:
     needs: privacy
     runs-on: ubuntu-24.04
@@ -67,15 +68,15 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Build and re-extract complete private archive
+      - name: Build and re-extract single-root review archive
         run: |
           python3 tools/package.py --output "$RUNNER_TEMP/meshable-packages"
           cd "$RUNNER_TEMP/meshable-packages"
           sha256sum -c SHA256SUMS.txt
-          set -- meshable-os-v*-uaix.zip
+          set -- Meshable-v*-GitHub-Root-Review.zip
           test "$#" -eq 1
           python3 -m zipfile -e "$1" extracted
-          cd extracted/meshable-os
+          cd extracted
           cmp HANDOFF-PROMPT.md .uai/next-recursive-prompt.uai
           python3 tools/check_project.py
   storage-fuzz:

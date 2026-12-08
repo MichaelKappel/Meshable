@@ -1,4 +1,4 @@
-# Canonical template; exported to repository-root .github/workflows by package.py.
+# Single-root public workflow. Legacy selected-source template remains separate.
 # Manual dispatch only. Owner must review and authorize running public CI.
 name: Meshable native compile-only (public evidence)
 on:
@@ -19,11 +19,13 @@ jobs:
     defaults:
       run:
         shell: bash
-        working-directory: Meshable
+        working-directory: .
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Validate public root before SDK acquisition
+        run: python3 tools/package.py --check-public-root
       - name: Acquire exact upstream SDK on disposable runner
         run: |
           umask 077

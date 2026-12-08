@@ -83,3 +83,22 @@ class HandoffTests(unittest.TestCase):
 
     def test_repository_handoff(self):
         verify()
+
+    def test_private_original_visibility_modes(self):
+        from verify_handoff import PRIVATE_ORIGINAL, verify_private_original
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp); path = root/PRIVATE_ORIGINAL
+            path.parent.mkdir(parents=True)
+            verify_private_original(root)
+            with self.assertRaisesRegex(ValueError, 'missing or changed'):
+                verify_private_original(root, archival=True)
+            body = b'synthetic archival source'
+            path.write_bytes(body)
+            with self.assertRaisesRegex(ValueError, 'must be absent'):
+                verify_private_original(root)
+            with patch('verify_handoff.PRIVATE_ORIGINAL_SHA256', hashlib.sha256(body).hexdigest()):
+                verify_private_original(root, archival=True)
+                path.write_bytes(body+b'changed')
+                with self.assertRaisesRegex(ValueError, 'missing or changed'):
+                    verify_private_original(root, archival=True)

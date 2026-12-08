@@ -631,7 +631,7 @@ stable_id: dualmesh.owner-continuity-protocol
 path: docs/long-term-memory/research/owner-continuity-protocol.md
 sha256: 0e4bc8ac70a4ac496653eca5c9160761c33974868ef9e53c76d90194b2e4674b
 label: [owner-continuity-protocol](../docs/long-term-memory/research/owner-continuity-protocol.md#1-mandatory-startup-and-authority)
-routing_summary: Owner procedural requirements, prior baseline historical
+routing_summary: Owner procedural requirements, prior baseline historical; private-only and dual-root packaging clauses superseded by current decisions and operations
 authority: owner instructions or inspected local evidence as identified in document
 truth_boundary: no target or physical approval; incomplete semantic audit
 review_status: human review pending
@@ -961,7 +961,7 @@ stable_id: dualmesh.automated-verification-proof
 path: docs/long-term-memory/reports/automated-verification-proof.md
 sha256: 8846679d9524d2d3c3acc9fe4465350a7b56e9a59a8adc9de992a1464917c41d
 label: [Automated verification proof](../docs/long-term-memory/reports/automated-verification-proof.md#implemented-contract)
-routing_summary: Host compiler and sanitizer profiles, model tests, private CI and coverage
+routing_summary: Host compiler and sanitizer profiles, model tests, historical private CI and coverage; current public-root CI repair pending
 authority: local tests and inspected workflow files
 truth_boundary: hosted workflows unrun; no embedded or physical proof
 review_status: human review pending
@@ -1227,7 +1227,7 @@ review_status: human review pending
 
 stable_id: dualmesh.invention-and-recursive-engineering
 path: docs/long-term-memory/research/invention-and-recursive-engineering.md
-sha256: 1c1a9255bc465382a9495b844c54f0dbfaf0229af9c76d2818950569ff2f58a6
+sha256: 277ea7d316c76b4a55283c135904f3ea50e7b3836d6b316d504bdf89d34c3627
 label: [Invention and recursive engineering](../docs/long-term-memory/research/invention-and-recursive-engineering.md#operating-practice)
 routing_summary: Owner-supplied creative methodology; reframe problems, compare alternatives, seek leverage, test experiments and preserve traveling workshop continuity
 authority: owner request to integrate methodological guidance

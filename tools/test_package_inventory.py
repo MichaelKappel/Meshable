@@ -25,10 +25,12 @@ class SourceInventoryTests(unittest.TestCase):
             root=Path(td); path=root/"docs/long-term-memory/research"; path.mkdir(parents=True)
             (path/"creative-method-source.pdf").write_bytes(b"reviewed PDF")
             with patch.object(package,"ROOT",root):
-                self.assertEqual(len(list(package.source_files())),1)
+                with self.assertRaisesRegex(ValueError,"Private original"):
+                    list(package.source_files())
+                self.assertEqual(len(list(package.source_files(archival=True))),1)
                 (path/"other.pdf").write_bytes(b"unreviewed PDF")
                 with self.assertRaisesRegex(ValueError,"Unclassified source file"):
-                    list(package.source_files())
+                    list(package.source_files(archival=True))
 
     def test_symlink_rejected(self):
         with tempfile.TemporaryDirectory() as td:
@@ -49,34 +51,47 @@ class SourceInventoryTests(unittest.TestCase):
                     list(package.source_files())
 
     def test_flat_github_update_exact_inventory(self):
-        import hashlib
         from zipfile import ZipFile
         with tempfile.TemporaryDirectory() as td:
             root=Path(td); source=root/'memory.uai'; web=root/'index.html'
             source.write_bytes(b'memory'); web.write_bytes(b'website')
-            (root/'tools').mkdir(); (root/'tools/public-native-workflow.txt').write_text('manual-only workflow')
             out=root/'out.zip'
-            with patch.object(package,'ROOT',root), patch.object(package,'source_files',return_value=[(source,'meshable-os/.uai/memory.uai')]), patch.object(package,'web_files',return_value=[(web,'index.html')]), patch.object(package,'project_documents',return_value={'README.md':b'# Meshable 0.1.51','CONTRIBUTING.md':b'[Read](README.md)','SECURITY.md':b'# Security'}):
-                package.write_github_update(out,'0.1.51')
+            entries=[(source,'.uai/memory.uai'),(web,'backend/index.html')]
+            with patch.object(package,'ROOT',root), patch.object(package,'public_root_entries',return_value=entries):
+                package.write_github_update(out,'0.1.112')
                 before=out.read_bytes()
-                package.write_github_update(out,'0.1.51')
+                package.write_github_update(out,'0.1.112')
                 self.assertEqual(out.read_bytes(),before)
             with ZipFile(out) as archive:
                 self.assertIsNone(archive.testzip())
-                self.assertEqual(set(archive.namelist()),{'Meshable/.uai/memory.uai','Meshable-Web/index.html','.github/workflows/meshable-native-compile.yml','START-HERE.md','SHA256SUMS.txt','README.md','CONTRIBUTING.md','SECURITY.md'})
-                manifest={line.split('  ',1)[1]:line.split('  ',1)[0] for line in archive.read('SHA256SUMS.txt').decode().splitlines()}
-                self.assertEqual(set(manifest),set(archive.namelist())-{'SHA256SUMS.txt'})
-                for name,digest in manifest.items():
-                    self.assertEqual(hashlib.sha256(archive.read(name)).hexdigest(),digest)
+                self.assertEqual(set(archive.namelist()),{'.uai/memory.uai','backend/index.html'})
+                self.assertEqual(archive.read('.uai/memory.uai'),b'memory')
 
-    def test_flat_github_update_rejects_nested_zip(self):
+    def test_public_root_admission_and_rejections(self):
         with tempfile.TemporaryDirectory() as td:
-            root=Path(td); source=root/'archive.txt'; web=root/'index.html'
-            source.write_bytes(b'PK\x03\x04nested'); web.write_bytes(b'website')
-            (root/'tools').mkdir(); (root/'tools/public-native-workflow.txt').write_text('manual-only workflow')
-            with patch.object(package,'ROOT',root), patch.object(package,'source_files',return_value=[(source,'meshable-os/docs/archive.txt')]), patch.object(package,'web_files',return_value=[(web,'index.html')]):
-                with self.assertRaisesRegex(ValueError,'Nested ZIP'):
-                    package.write_github_update(root/'out.zip','0.1.51')
+            root=Path(td)
+            required=['AGENTS.md','README.md','CMakeLists.txt','HANDOFF-PROMPT.md',
+                '.uai/index.uai','.uai/totem.uai','.uai/taboo.uai','.uai/talisman.uai',
+                'backend/DEPLOYMENT-ID.txt','docs/long-term-memory/index.md']
+            def put(name,data):
+                p=root/name; p.parent.mkdir(parents=True,exist_ok=True); p.write_bytes(data); return p
+            for name in required: put(name,b'synthetic')
+            with patch.object(package,'ROOT',root):
+                self.assertEqual(len(package.public_root_entries()),len(required))
+                for name,data,error in [
+                    ('.uai/deployment-local.uai',b'private','Restricted path'),
+                    ('docs/archive.txt',b'PK\x03\x04nested','Nested ZIP'),
+                    ('docs/credential.txt',b'gh' + b'p_' + b'a'*36,'Potential credential'),
+                    ('agent-file-handoff/Content/new.md',b'pending','Unprocessed intake'),
+                    ('docs/long-term-memory/research/creative-method-source.pdf',b'private','Private original'),
+                    ('Meshable/README.md',b'old tree','Unclassified'),
+                    ('docs/Long-Term-Memory/a.md',b'collision','Case-colliding'),
+                ]:
+                    p=put(name,data)
+                    with self.assertRaisesRegex(ValueError,error): package.public_root_entries()
+                    p.unlink()
+                (root/'AGENTS.md').unlink()
+                with self.assertRaisesRegex(ValueError,'Missing required'): package.public_root_entries()
 
     def test_only_reviewed_native_config_script_allowed(self):
         with tempfile.TemporaryDirectory() as td:

@@ -1,4 +1,4 @@
-"""Create separate private source and deployable website archives; no publishing."""
+"""Create a single-root review candidate and separate website ZIP; no publishing."""
 import argparse
 import hashlib
 from pathlib import Path
@@ -10,7 +10,7 @@ SOURCE_FIXED = {'AGENTS.md', 'README.md', '.gitignore', '.gitattributes', 'CMake
                 'LICENSE', 'LICENSING.md', 'TRADEMARKS.md', 'CONTRIBUTING.md', 'GOVERNANCE.md',
                 'SECURITY.md', 'COMPATIBILITY.md', 'THIRD_PARTY_NOTICES.md', 'CODE_OF_CONDUCT.md',
                 'GITHUB-IMPORT.md', 'HANDOFF-PROMPT.md', 'docs/long-term-memory/research/creative-method-source.pdf', '.github/workflows/ci.yml',
-                '.github/workflows/embedded.yml', 'firmware/tests/check_native_config.cmake'}
+                '.github/workflows/embedded.yml', '.github/workflows/meshable-native-compile.yml', 'firmware/tests/check_native_config.cmake'}
 SOURCE_DIRS = {'firmware', 'simulator', 'backend', 'docs', '.uai', 'tools', 'agent-file-handoff'}
 SOURCE_SUFFIXES = {'.md', '.uai', '.human', '.cpp', '.hpp', '.py', '.txt', '.css', '.html', '.js', '.ino', '.h'}
 WEB_FIXED = {'START-HERE.md', 'DEPLOY.md', 'passenger_wsgi.py', 'requirements.txt', 'run.py', 'setup_admin.py', 'review_candidate.py', 'verify_deployment.py', 'DEPLOYMENT-ID.txt'}
@@ -29,14 +29,20 @@ def check_file(path):
     return data
 
 
-def source_files():
+PRIVATE_SOURCE = "docs/long-term-memory/research/creative-method-source.pdf"
+
+def source_files(*, archival=False):
     for p in ROOT.rglob('*'):
         if p.is_symlink():
             raise ValueError(f'Unexpected symlink in source: {p.relative_to(ROOT)}')
-        if not p.is_file():
+        if p.is_dir():
             continue
+        if not p.is_file():
+            raise ValueError(f'Nonregular source entry: {p.relative_to(ROOT)}')
         rel = p.relative_to(ROOT)
-        if any(x in {'__pycache__', '.venv', '.git', '.pio', 'build', 'exports'} for x in rel.parts):
+        if rel.as_posix().casefold() == PRIVATE_SOURCE and not archival:
+            raise ValueError('Private original excluded from public root')
+        if any(x in {'__pycache__', '.venv', '.git', '.pio', 'build', 'exports', '.pytest_cache'} for x in rel.parts):
             continue
         if rel.as_posix() in SOURCE_FIXED or rel.as_posix() in {'backend/' + name for name in BRAND_ASSETS} or (rel.parts[0] in SOURCE_DIRS and (p.suffix in SOURCE_SUFFIXES or p.name == '.gitkeep' or rel.as_posix() == 'firmware/native-idf/sdkconfig.defaults')):
             # Only inert placeholders may be exported from active intake.
@@ -107,57 +113,57 @@ def verify_project_documents(payload, version):
                 raise ValueError('Missing root documentation destination: ' + target)
 
 
-def write_github_update(path, version):
-    """One flat private import archive, with no nested archives or Git metadata."""
-    entries = [(p, 'Meshable/' + name.removeprefix('meshable-os/'))
-               for p, name in source_files()]
-    entries += [(p, 'Meshable-Web/' + name) for p, name in web_files()]
-    # GitHub only discovers workflows at the repository root. Manual-only, no automatic run.
-    entries.append((ROOT/'tools/public-native-workflow.txt', '.github/workflows/meshable-native-compile.yml'))
+def public_root_entries(*, tracked=False):
+    """Screen the complete root, not the intentionally narrower source review."""
+    entries = [(p, name.removeprefix('meshable-os/')) for p, name in source_files()]
     names = [name for _, name in entries]
-    if len(set(names)) != len(names) or not all(
-        any(name.startswith(prefix) for name in names)
-        for prefix in ('Meshable/', 'Meshable-Web/')
-    ):
-        raise ValueError('Duplicate entries or missing independent repository tree')
-    payload = {}
-    for p, name in entries:
-        if Path(name).suffix.lower() in {'.zip', '.tar', '.gz', '.7z', '.rar', '.xz', '.bz2'}:
-            raise ValueError('Nested archive prohibited: ' + name)
-        data = check_file(p)
+    seen = {}
+    for name in names:
+        parts = name.split('/')
+        if any(not part or part in {'.', '..'} or '\\' in part or ':' in part for part in parts):
+            raise ValueError('Unsafe root entry')
+        for index in range(1, len(parts)+1):
+            prefix = '/'.join(parts[:index])
+            key = prefix.casefold()
+            if key in seen and seen[key] != prefix:
+                raise ValueError('Case-colliding root entries')
+            seen[key] = prefix
+    if len(set(names)) != len(names):
+        raise ValueError('Duplicate root entries')
+    required = {'AGENTS.md', 'README.md', 'CMakeLists.txt', 'HANDOFF-PROMPT.md',
+                '.uai/index.uai', '.uai/totem.uai', '.uai/taboo.uai', '.uai/talisman.uai',
+                'backend/DEPLOYMENT-ID.txt', 'docs/long-term-memory/index.md'}
+    if not required <= set(names):
+        raise ValueError('Missing required public-root files')
+    for path, name in entries:
+        rel = Path(name)
+        # Do not admit runtime configuration merely because it uses an allowed suffix.
+        if (rel.parts[0] in {'Meshable', 'Meshable-Web', 'private', 'logs', 'sdk', 'backups'}
+                or name.casefold() == '.uai/deployment-local.uai'
+                or any(part.lower().startswith('.env') or part.lower() in {'credentials.json', 'admin.json', 'secrets.json', '.htaccess'} for part in rel.parts)
+                or rel.name.lower().endswith(('.pem', '.key', '.p12', '.pfx', '.log'))):
+            raise ValueError('Restricted path in public root: ' + name)
+        data = check_file(path)
         if data.startswith((b'PK\x03\x04', b'PK\x05\x06', b'PK\x07\x08')):
             raise ValueError('Nested ZIP content prohibited: ' + name)
-        payload[name] = data
-    payload.update(project_documents(version))
-    verify_project_documents(payload, version)
-    payload['START-HERE.md'] = f"""# Meshable GitHub update — {version}
+    if tracked:
+        import subprocess
+        raw = subprocess.check_output(['git', 'ls-files', '-z'], cwd=ROOT)
+        tracked_names = {item.decode('utf-8') for item in raw.split(b'\0') if item}
+        if tracked_names != set(names):
+            raise ValueError('Tracked paths differ from admitted public inventory')
+    return entries
 
-Public project development handoff, not a firmware release. Extract once. `Meshable/` is the complete
-OS repository including hidden memory, integrated backend and evidence;
-`Meshable-Web/` is the deployable website exported from the integrated backend. No nested archives.
-Verify SHA256SUMS.txt from the extracted root. Both trees belong to the same public GitHub repository. Preserve .git and unrelated work. Review private data and redistribution rights before publishing changes. Review diff and test locally. The root .github workflow is a manual-dispatch compile-only proposal; owner review and authorization required before running. No binary uploads.
-Never automatically publish, deploy, flash, format or transmit RF.
-README.md is the public project entry; CONTRIBUTING.md and SECURITY.md guide community participation.
-Read Meshable/AGENTS.md and Meshable/HANDOFF-PROMPT.md for continuity.
-See the durable proof and execution logs for the current verification status.
-""".encode('utf-8')
-    payload['SHA256SUMS.txt'] = ''.join(
-        f'{hashlib.sha256(data).hexdigest()}  {name}\n'
-        for name, data in sorted(payload.items())
-    ).encode('utf-8')
-    with ZipFile(path, 'w', ZIP_DEFLATED) as archive:
-        for name, data in sorted(payload.items()):
-            info = ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
-            info.compress_type = ZIP_DEFLATED
-            info.external_attr = 0o100644 << 16
-            archive.writestr(info, data)
+
+def write_github_update(path, version):
+    """Root-level archive of actual files, not generated duplicate source trees."""
+    entries = public_root_entries()
+    digest = write_zip(path, entries)
     with ZipFile(path) as archive:
-        if archive.testzip() is not None or archive.namelist() != sorted(payload):
-            raise ValueError('Flat archive integrity or inventory mismatch')
-        for name, data in payload.items():
-            if archive.read(name) != data:
-                raise ValueError('Flat archive byte mismatch: ' + name)
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+        for source, name in entries:
+            if archive.read(name) != source.read_bytes():
+                raise ValueError('Root archive byte mismatch: ' + name)
+    return digest
 
 
 def verify_website_identity(version):
@@ -194,28 +200,27 @@ def verify_website_archive(path, expected, prefix='', exact=False):
 def main():
     from verify_handoff import verify
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output', required=True, type=Path)
-    parser.add_argument('--github-update', action='store_true', help='One flat private GitHub import ZIP; no nested archives')
+    parser.add_argument('--output', type=Path)
+    parser.add_argument('--github-update', action='store_true', help='Root review ZIP only')
+    parser.add_argument('--check-public-root', action='store_true', help='Check tracked inventory and content; no export')
     args = parser.parse_args()
+    if args.check_public_root:
+        count = len(public_root_entries(tracked=True))
     verify()
     source = re.search(r'project\(Meshable VERSION ([0-9.]+) LANGUAGES CXX\)', (ROOT/'CMakeLists.txt').read_text()).group(1)
-    http = (ROOT/'backend/app/interfaces/http.py').read_text()
-    if f'SOURCE_VERSION = "{source}"' not in http or 'PREVIEW_VERSION = SOURCE_VERSION' not in http:
-        raise ValueError('Website version does not match CMake')
     website = verify_website_identity(source)
+    if args.check_public_root:
+        print(f'Public-root inventory/content screening passed: {count} files; not rights clearance or a secret audit.')
+        return
+    if args.output is None:
+        parser.error('--output required for export')
     output = args.output.resolve()
     if output.is_relative_to(ROOT):
         raise ValueError('Package into a directory outside the source root')
     output.mkdir(parents=True, exist_ok=True)
-    if args.github_update:
-        version = re.search(r'project\(Meshable VERSION ([0-9.]+) LANGUAGES CXX\)', (ROOT/'CMakeLists.txt').read_text()).group(1)
-        name = f'Meshable-GitHub-v{version}-Complete-Update.zip'
-        digest = write_github_update(output/name, version)
-        verify_website_archive(output/name, website, 'Meshable-Web/')
-        print(f'{digest}  {name}')
-        return
-    artifacts = [(f'meshable-os-v{source}-uaix.zip', source_files()), (f'meshable-web-v{source}-preview.zip', web_files())]
-    checksums = []
+    name = f'Meshable-v{source}-GitHub-Root-Review.zip'
+    checksums = [f'{write_github_update(output/name, source)}  {name}']
+    artifacts = [] if args.github_update else [(f'meshable-web-v{source}-preview.zip', web_files())]
     for name, files in artifacts:
         digest = write_zip(output/name, files)
         if name == f'meshable-web-v{source}-preview.zip':

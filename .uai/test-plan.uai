@@ -144,7 +144,7 @@ Required network_controls_integration tests Cancel-first, lifecycle ABA, fault s
 Retain mounted_directory_integration (lifetime claim, restart, directory replacement, links, sibling inhibition), live cross-process simulator and backup contention and media-loss UI/RX scenarios; new backup tests check hard links and busy source/destination. Preserve prior 35 tests and 63 tooling cases. [Mounted host persistence workflow](../docs/long-term-memory/reports/mounted-directory-workflow-proof.md#implemented-contract)
 
 
-Required wire_frame_contract plus offline inspector integration and two-protocol four-intent admission checks. Independent metadata oracle, length boundaries, failed output preservation and fuzz binary/hex parse plus exact-byte serialization. Preserve 39 CTest cases; add seeded wire fuzz 20,000 runs in private CI only. [Wire envelope and admission foundation](../docs/long-term-memory/reports/wire-envelope-proof.md#implemented-contract).
+Required wire_frame_contract plus offline inspector integration and two-protocol four-intent admission checks. Independent metadata oracle, length boundaries, failed output preservation and fuzz binary/hex parse plus exact-byte serialization. Preserve 39 CTest cases; add seeded wire fuzz 20,000 runs in authorized CI using synthetic public fixtures only; no private inputs or outputs. [Wire envelope and admission foundation](../docs/long-term-memory/reports/wire-envelope-proof.md#implemented-contract).
 
 New mandatory mt_plaintext_data_contract covers 120,790 text length/metadata combinations, 256 routing reason values, Unicode and malformed inputs. Preserve all 40 tests; both wire and storage fuzzers with synthetic text/routing seeds, optional independent 140-fixture oracle. [Meshtastic plaintext Data milestone](../docs/long-term-memory/reports/mt-plaintext-data-proof.md#implemented-contract).
 
@@ -206,3 +206,5 @@ Website: verify expected deployable inventory and archive bytes, project version
 Current queue correction milestone: [Reviewed return to RAM draft](../docs/long-term-memory/reports/queued-draft-return-proof.md#implemented-contract). Exact ID/navigation revision, single editor, Keep-first; no queue freeze, retraction, automatic send/save or archive mutation. Native SDK/physical gates remain open. Website manual, support and fourth recorded lesson synchronized.
 
 Current inbox capacity milestone: [Reviewed read-match cleanup](../docs/long-term-memory/reports/inbox-read-cleanup-proof.md#implemented-contract). Single-owner exact bounded ID set, Keep-first review, preserve unread and out-of-scope records, no archive/TX/missed-counter mutation, no physical keymap. Seven manual workflows, six tour and twenty lesson checkpoints. Actual SDK/physical gates remain open.
+
+Current publication policy supersedes historical private-only recommendations in the retained research routes above: see [operations](operations.uai#current-hosting-and-repository-operations).

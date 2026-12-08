@@ -54,7 +54,7 @@ def verify_current_versions(root):
     match = re.search(r'project\(Meshable VERSION ([0-9]+\.[0-9]+\.[0-9]+) LANGUAGES CXX\)', cmake)
     require(match is not None, 'Missing canonical CMake project version')
     version = match.group(1)
-    version_pattern = r'(?<![\d.])\d+\.\d+\.\d+(?![\d.])'
+    version_pattern = r'(?<![\d.])\d+\.\d+\.\d+(?!\d|\.\d)'
     http = (root/'backend/app/interfaces/http.py').read_text()
     source_match = re.findall(r'^SOURCE_VERSION = "([0-9.]+)"$', http, re.M)
     portal_assignments = re.findall(r'^PREVIEW_VERSION\s*=\s*(.+)$', http, re.M)
@@ -66,7 +66,7 @@ def verify_current_versions(root):
         versions = set(re.findall(version_pattern,content)) - {'3.3.0', '5.5.6'}
         require(version in content and versions == ({version} - {'3.3.0', '5.5.6'}), f'Stale active version in {name}: {versions}; expected {version}')
     for path, marker in [('README.md',f'v{version} development handoff'),
-                         ('tools/package.py','meshable-os-v{source}-uaix.zip'),
+                         ('tools/package.py','Meshable-v{source}-GitHub-Root-Review.zip'),
                          ('tools/compile_probe.py',f'version={version}'),
                          ('firmware/boards/lilygo/tlora-pager-lr1121/bringup/bringup.ino',f'MESHABLE BRINGUP {version}')]:
         require(marker in (root/path).read_text(), f'Stale version in {path}')
@@ -90,13 +90,25 @@ def verify_execution_logs(root):
     return len(seen)
 
 
-def verify():
+PRIVATE_ORIGINAL = Path("docs/long-term-memory/research/creative-method-source.pdf")
+PRIVATE_ORIGINAL_SHA256 = "9ca404a37e05fefd588e715d9bcf6371d00a4c9dba725c59d499bb10b4b417e5"
+
+
+def verify_private_original(root, *, archival=False):
+    path = root / PRIVATE_ORIGINAL
+    if archival:
+        require(path.is_file() and not path.is_symlink() and path.resolve().is_relative_to(root.resolve())
+                and hashlib.sha256(path.read_bytes()).hexdigest() == PRIVATE_ORIGINAL_SHA256,
+                "Owner-supplied creative methodology source missing or changed")
+    else:
+        require(not path.exists() and not path.is_symlink(),
+                "Private creative methodology source must be absent from public root")
+
+
+def verify(*, archival=False):
     verify_current_versions(ROOT)
     log_count=verify_execution_logs(ROOT)
-    creative_source = ROOT/"docs/long-term-memory/research/creative-method-source.pdf"
-    require(creative_source.is_file() and not creative_source.is_symlink() and
-            hashlib.sha256(creative_source.read_bytes()).hexdigest() == "9ca404a37e05fefd588e715d9bcf6371d00a4c9dba725c59d499bb10b4b417e5",
-            "Owner-supplied creative methodology source changed")
+    verify_private_original(ROOT, archival=archival)
     memory = ROOT / '.uai'
     require((ROOT/'HANDOFF-PROMPT.md').read_bytes() == (memory/'next-recursive-prompt.uai').read_bytes(),
             'Standalone and embedded recursive prompts differ')
@@ -164,8 +176,12 @@ def verify():
         require({p.name for p in bucket.iterdir()} <= {'.gitkeep'}, f'Unprocessed intake: {bucket}')
         for p in bucket.iterdir():
             require(p.is_file() and not p.is_symlink() and p.stat().st_size == 0, f'Non-inert placeholder: {p}')
-    print(f'Handoff checks passed: {len(actual)} active records, {links} local links, {len(pointers)} checksummed durable pointers; 8 original engineering reports and {len(hardware_originals)} hardware originals ({hardware_figures} inline PNGs, {hardware_sections} spans, {hardware_focused} focused); {topic_count} research topics in {owner_count} owning records; {section_count} inventoried research spans, {focused_count} non-triage dispositions; {log_count} exact execution logs; 8 returned originals ({returned_figures} inline figures, {returned_spans} spans, {returned_routes} routes); structural checks only; intake placeholder-only.')
+    mode = 'Private archival' if archival else 'Public root (private original intentionally absent)'
+    print(f'{mode}: handoff checks passed: {len(actual)} active records, {links} local links, {len(pointers)} checksummed durable pointers; 8 original engineering reports and {len(hardware_originals)} hardware originals ({hardware_figures} inline PNGs, {hardware_sections} spans, {hardware_focused} focused); {topic_count} research topics in {owner_count} owning records; {section_count} inventoried research spans, {focused_count} non-triage dispositions; {log_count} exact execution logs; 8 returned originals ({returned_figures} inline figures, {returned_spans} spans, {returned_routes} routes); structural checks only; intake placeholder-only.')
 
 
 if __name__ == '__main__':
-    verify()
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--archival', action='store_true', help='Require exact private original; never a public check')
+    verify(archival=parser.parse_args().archival)
