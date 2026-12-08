@@ -12,7 +12,7 @@ from app.tour_captures import CAPTURES, LESSON_CAPTURES
 from app.handbook import render as render_handbook, POLICY as HANDBOOK_POLICY
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE_VERSION = "0.1.112"
+SOURCE_VERSION = "0.1.113"
 PREVIEW_VERSION = SOURCE_VERSION
 MANUAL_CHAPTERS = (
     ('getting-started', 'Getting started', 'Build and run the simulator, understand versions and choose a safe starting point.'),
@@ -143,6 +143,10 @@ class Portal:
     def __call__(self, environ, start_response):
         path = environ.get('PATH_INFO', '/')
         method = environ.get('REQUEST_METHOD', 'GET')
+        # Accept one trailing slash only for known public pages. Apache may
+        # add it when the project root has a physical docs/ directory.
+        if path.endswith('/') and path != '/' and path[:-1] in PAGE_ROUTES:
+            path = path[:-1]
         status = '200 OK'
         headers = list(HEADERS)
         content_type = 'application/json; charset=utf-8'

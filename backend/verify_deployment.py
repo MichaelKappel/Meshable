@@ -6,7 +6,8 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urljoin
+from urllib.error import HTTPError
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 from app.deployment import MANIFEST, manifest, verify
 from app import create_app
@@ -29,8 +30,23 @@ def check_live(expected, url):
     opener = build_opener(NoRedirect())
     def get(path):
         # A build-specific query and no-cache request help expose stale proxies.
-        with opener.open(Request(origin + path + '?build=' + build_id,
-                                 headers={'Cache-Control': 'no-cache', 'Accept-Encoding': 'identity'}), timeout=12) as response:
+        url = origin + path + '?build=' + build_id
+        headers = {'Cache-Control': 'no-cache', 'Accept-Encoding': 'identity'}
+        def request(target):
+            return opener.open(Request(target, headers=headers), timeout=12)
+        try:
+            response = request(url)
+        except HTTPError as exc:
+            # Only accept the exact same-origin, same-query directory-slash
+            # redirect on a known page. Never follow arbitrary redirects.
+            allowed = origin + path + '/?build=' + build_id
+            target = urljoin(url, exc.headers.get('Location', ''))
+            if (path == '/' or path not in PAGE_ROUTES or
+                    exc.code not in (301, 302, 307, 308) or target != allowed):
+                raise
+            exc.close()
+            response = request(allowed)
+        with response:
             if response.status != 200 or response.headers.get('X-Meshable-Version') != version or response.headers.get('X-Meshable-Build') != build_id:
                 raise ValueError('Served version/build header mismatch: ' + path)
             body = response.read(2_000_001)
@@ -52,6 +68,8 @@ def check_live(expected, url):
             raise ValueError('Rendered page identity mismatch: ' + path)
         if html != local.page(path).encode('utf-8'):
             raise ValueError('Served page bytes differ: ' + path)
+        if path != '/' and get(path + '/') != html:
+            raise ValueError('Served slash alias bytes differ: ' + path)
     for name, digest in expected['files'].items():
         if name.startswith('app/static/'):
             if hashlib.sha256(get('/' + name.removeprefix('app/'))).hexdigest() != digest:

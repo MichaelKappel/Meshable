@@ -251,3 +251,5 @@ Back: [pointer ledger](../../.uai/long-term-memory.uai).
 - [Owner-supplied branding and compact embedded mark](reports/owner-brand-assets-proof.md#implemented-contract)
 
 - [Transparent brand compositing](reports/transparent-brand-compositing-proof.md#implemented-contract)
+
+- [Public page routing and deployment verification](reports/public-route-alias-proof.md#validation)

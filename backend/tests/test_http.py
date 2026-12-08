@@ -62,8 +62,8 @@ class PortalTests(unittest.TestCase):
     def test_portal_version(self):
         status, headers, body = self.request('/api/v1/status')
         self.assertEqual(status, '200 OK')
-        self.assertEqual(json.loads(body), {'portal_version': '0.1.112', 'kind': 'development-preview', 'documented_source_version': '0.1.112'})
-        self.assertIn(b'Meshable OS v0.1.112', self.request('/install')[2])
+        self.assertEqual(json.loads(body), {'portal_version': '0.1.113', 'kind': 'development-preview', 'documented_source_version': '0.1.113'})
+        self.assertIn(b'Meshable OS v0.1.113', self.request('/install')[2])
         self.assertEqual(headers['Cache-Control'], 'no-store')
         self.assertEqual(self.request('/api/v1/status', 'POST')[0], '405 Method Not Allowed')
 
@@ -72,6 +72,22 @@ class PortalTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual(self.request(path)[0], '200 OK')
         self.assertEqual(self.request('/static/site.css')[1]['Content-Type'], 'text/css; charset=utf-8')
+
+    def test_public_page_slash_aliases(self):
+        from app.interfaces.http import PAGE_ROUTES
+        for path in sorted(PAGE_ROUTES - {'/'}):
+            with self.subTest(path=path):
+                self.assertEqual(self.request(path), self.request(path + '/'))
+                self.assertEqual(self.request(path, 'HEAD'), self.request(path + '/', 'HEAD'))
+                self.assertEqual(self.request(path + '/', 'POST')[0], '405 Method Not Allowed')
+
+    def test_slash_alias_does_not_expand_file_or_api_access(self):
+        for path in ('/docs//', '/docs/long-term-memory/', '/docs/../',
+                     '/tools/', '/tools/package.py/', '/.uai/', '/static/site.css/',
+                     '/api/v1/status/', '/health/live/', '/Docs/'):
+            with self.subTest(path=path):
+                self.assertEqual(self.request(path)[0], '404 Not Found')
+                self.assertEqual(self.request(path, 'HEAD')[2], b'')
 
     def test_unknown_and_write_requests(self):
         self.assertEqual(self.request('/.env')[0], '404 Not Found')
@@ -134,7 +150,7 @@ class PortalTests(unittest.TestCase):
                 self.assertEqual(status, '200 OK')
                 self.assertIn(heading, body)
                 self.assertNotIn(b'<!-- SOURCE_VERSION -->', body)
-                self.assertIn(b'Meshable OS v0.1.112', body)
+                self.assertIn(b'Meshable OS v0.1.113', body)
                 self.assertIn(b'/terms', body)
                 self.assertIn(b'/privacy', body)
                 self.assertIn('serial=()', headers['Permissions-Policy'])

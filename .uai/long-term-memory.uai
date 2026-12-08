@@ -2,7 +2,7 @@
 record: dualmesh.long-term-memory
 review_state: inspected; human review pending
 
-Pointer ledger only. Durable target: [docs index](../docs/long-term-memory/index.md). Current ledger: Meshable OS 0.1.112 development handoff; stable legacy record IDs retained; remote commit message observed; local archive not tied to verified remote tree. Recompute hashes after reviewing changed bodies. Prior reports retained as historical evidence.
+Pointer ledger only. Durable target: [docs index](../docs/long-term-memory/index.md). Current ledger: Meshable OS 0.1.113 development handoff; stable legacy record IDs retained; remote commit message observed; local archive not tied to verified remote tree. Recompute hashes after reviewing changed bodies. Prior reports retained as historical evidence.
 
 stable_id: dualmesh.distribution
 path: docs/long-term-memory/decisions/distribution.md
@@ -1553,3 +1553,13 @@ routing_summary: transparent PNG web assets and compact RGB565 transparent foote
 authority: owner correction and host tests
 truth_boundary: no native target, physical operation or live deployment evidence
 review_status: human review pending
+
+stable_id: dualmesh.public-route-alias-proof
+path: docs/long-term-memory/reports/public-route-alias-proof.md
+sha256: a422d5c94ec848ccf9fe8025dda8a7449ecdbee72c38c2f33df6fdde89c5ff35
+label: [Public page route and deployment verification](../docs/long-term-memory/reports/public-route-alias-proof.md#validation)
+routing_summary: Known public page slash aliases and exact served verification; separate hosting access boundary
+truth_boundary: local WSGI and loopback only; no hosting or native target proof
+review_status: pending human review
+source_identity: Meshable 0.1.113 local handoff
+supersedes: predecessor route matching only; prior evidence retained

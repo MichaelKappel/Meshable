@@ -1,0 +1,31 @@
+# Meshable v0.1.112 — Additional host verification
+
+Date: 2026-12-07 (America/Chicago). Scope: local test-only continuation of the repaired public single-root project. No source or memory files changed; no deployment, remote mutation, workflow dispatch, hardware access, or native compilation.
+
+## Source binding
+
+- Archive: `Meshable-v0.1.112-GitHub-Root-Review.zip`
+- SHA-256: `a564ace5a26db1b5d3274bd4d871b5e40ea56eca9e1c5fb025d7ae01e817cfa1`
+- ZIP CRC passed; 2,531 regular ZIP entries matched their local working-copy bytes exactly.
+- Toolchain: clang version 17.0.0 (https://github.com/swiftlang/llvm-project.git 10999b6d034fe318f3d56c83bddb6572593a8bb0)
+- CMake Release; both storage and wire fuzz targets enabled. Host-only, not ESP-IDF target build.
+
+## Fresh results
+
+| Check | Result |
+|---|---|
+| Full Clang Release CTest | 59/59 passed |
+| Native-boundary SDK-double/host subset | 16/16 passed (included in the 59) |
+| Storage fuzz (libFuzzer + ASan + UBSan) | 20,000 runs completed, seed 1701, max length 96, timeout 5 s, RSS limit 512 MB |
+| Wire fuzz (libFuzzer + ASan + UBSan) | 20,000 runs completed, seed 1701, max length 256, timeout 5 s, RSS limit 512 MB |
+| Pager simulator integration and wire inspector | Passed |
+| Published manual workflows | 7/7 passed |
+| Tour screen captures and lesson checkpoints | 6 + 20 matched |
+
+Native-boundary cases include entry/negative configuration, clock, power, SPI, raw SD, session/board/detect/prepared platform, mounted FAT, VFS fault injection and keyboard. All are host or SDK-double evidence.
+
+## Limits and next action
+
+The live GitHub main revision was still `53c147c07be1ea193efa18277dffa361e2cbed2e75b2714308596a0a4e747950` when queried; its earlier verification workflow failed. The repaired archive has not been pushed by this agent. Other compiler/instrumentation profiles, browser tests, target SDK build and physical acceptance were not run in this round. The two fuzzers do not establish exhaustive correctness. Provider permission and hosting access controls remain unverified. G0/G1 remain open and the installer remains locked. Publish the reviewed local repair through an authorized owner action, check actual CI, then use the manually approved public native compile-only workflow or a vetted private SDK host. No new project ZIP or version bump is necessary for these test-only observations.
+
+This standalone report is proposed evidence for the next owner-reviewed memory maintenance, not a claim that durable project memory has already been updated.

@@ -18,7 +18,7 @@ No compiled, approved Meshable firmware or browser serial transport is included.
 
 ## Spaceship / cPanel
 
-Read DEPLOY.md. Upload only this website ZIP to the private Python application directory; never upload the complete firmware/UAIX source handoff to the web root. Keep the previous deployment for rollback. No hosting changes were performed on your behalf.
+Read DEPLOY.md. Upload this website ZIP to the configured Passenger application directory (`backend/` for the unified project). Never put private material in a served document root. See DEPLOY.md for route and access verification. Keep the previous deployment for rollback. No hosting changes were performed on your behalf.
 
 ## Private firmware admin
 

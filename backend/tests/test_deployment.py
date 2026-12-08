@@ -77,6 +77,36 @@ class DeploymentTests(unittest.TestCase):
         with serving(create_app()) as origin, redirect_stdout(io.StringIO()):
             check_live(self.expected, origin)
 
+    def test_live_http_accepts_directory_slash_redirect(self):
+        app = create_app()
+        def wrapped(env, start):
+            if env['PATH_INFO'] == '/docs':
+                start('301 Moved Permanently', [('Location', '/docs/?' + env['QUERY_STRING']), ('Content-Length', '0')])
+                return [b'']
+            return app(env, start)
+        with serving(wrapped) as origin, redirect_stdout(io.StringIO()):
+            check_live(self.expected, origin)
+
+    def test_live_http_rejects_other_redirect(self):
+        from urllib.error import HTTPError
+        app = create_app()
+        def wrapped(env, start):
+            if env['PATH_INFO'] == '/docs':
+                start('302 Found', [('Location', '/support?' + env['QUERY_STRING']), ('Content-Length', '0')])
+                return [b'']
+            return app(env, start)
+        with serving(wrapped) as origin, self.assertRaises(HTTPError):
+            check_live(self.expected, origin)
+
+    def test_live_http_rejects_broken_slash_alias(self):
+        app = create_app()
+        def wrapped(env, start):
+            if env['PATH_INFO'] == '/docs/':
+                env = dict(env, PATH_INFO='/support')
+            return app(env, start)
+        with serving(wrapped) as origin, self.assertRaisesRegex(ValueError, 'slash alias bytes differ'):
+            check_live(self.expected, origin)
+
     def test_live_http_rejects_old_worker_or_stale_asset(self):
         app = create_app()
         def middleware(path, mode):
