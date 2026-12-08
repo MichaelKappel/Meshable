@@ -1,0 +1,276 @@
++ cmake -S /tmp/m37/fresh/meshable-os -B /tmp/meshable-check-44q_615a/build -DCMAKE_BUILD_TYPE=Release
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.2s)
+-- Generating done (0.1s)
+-- Build files have been written to: /tmp/meshable-check-44q_615a/build
++ cmake --build /tmp/meshable-check-44q_615a/build --config Release --parallel 2
+[  4%] Building CXX object CMakeFiles/test_charger_probe.dir/firmware/tests/test_charger_probe.cpp.o
+[  4%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[  6%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[  8%] Linking CXX executable test_charger_probe
+[ 10%] Linking CXX static library libdualmesh_core.a
+[ 10%] Built target dualmesh_core
+[ 12%] Building CXX object CMakeFiles/test_fuel_gauge.dir/firmware/tests/test_fuel_gauge.cpp.o
+[ 12%] Built target test_charger_probe
+[ 14%] Building CXX object CMakeFiles/test_power_monitor.dir/firmware/tests/test_power_monitor.cpp.o
+[ 16%] Linking CXX executable test_fuel_gauge
+[ 16%] Built target test_fuel_gauge
+[ 18%] Building CXX object CMakeFiles/test_wire_power.dir/firmware/tests/test_wire_power.cpp.o
+[ 20%] Linking CXX executable test_power_monitor
+[ 20%] Built target test_power_monitor
+[ 22%] Building CXX object CMakeFiles/test_pager_shell.dir/firmware/tests/test_pager_shell.cpp.o
+[ 24%] Linking CXX executable test_wire_power
+[ 24%] Built target test_wire_power
+[ 26%] Building CXX object CMakeFiles/test_energy_runtime.dir/firmware/tests/test_energy_runtime.cpp.o
+[ 28%] Linking CXX executable test_pager_shell
+[ 28%] Built target test_pager_shell
+[ 32%] Linking CXX executable test_energy_runtime
+[ 32%] Building CXX object CMakeFiles/test_pager_io.dir/firmware/tests/test_pager_io.cpp.o
+[ 32%] Built target test_energy_runtime
+[ 34%] Building CXX object CMakeFiles/test_sd_settings.dir/firmware/tests/test_sd_settings.cpp.o
+[ 36%] Linking CXX executable test_sd_settings
+[ 36%] Built target test_sd_settings
+[ 38%] Building CXX object CMakeFiles/test_workspace.dir/firmware/tests/test_workspace.cpp.o
+[ 40%] Linking CXX executable test_pager_io
+[ 40%] Built target test_pager_io
+[ 42%] Building CXX object CMakeFiles/test_sd_initialize.dir/firmware/tests/test_sd_initialize.cpp.o
+[ 44%] Linking CXX executable test_sd_initialize
+[ 44%] Built target test_sd_initialize
+[ 46%] Building CXX object CMakeFiles/test_native_probe.dir/firmware/tests/test_native_probe.cpp.o
+[ 48%] Linking CXX executable test_workspace
+[ 48%] Built target test_workspace
+[ 51%] Building CXX object CMakeFiles/test_native_bus_media.dir/firmware/tests/test_native_bus_media.cpp.o
+[ 53%] Linking CXX executable test_native_bus_media
+[ 53%] Built target test_native_bus_media
+[ 55%] Building CXX object CMakeFiles/test_idf_spi.dir/firmware/tests/test_idf_spi.cpp.o
+[ 57%] Linking CXX executable test_idf_spi
+[ 57%] Built target test_idf_spi
+[ 59%] Building CXX object CMakeFiles/test_idf_raw_sd.dir/firmware/tests/test_idf_raw_sd.cpp.o
+[ 61%] Linking CXX executable test_idf_raw_sd
+[ 61%] Built target test_idf_raw_sd
+[ 63%] Building CXX object CMakeFiles/test_idf_sd_session.dir/firmware/tests/test_idf_sd_session.cpp.o
+[ 65%] Linking CXX executable test_native_probe
+[ 65%] Built target test_native_probe
+[ 67%] Building CXX object CMakeFiles/test_idf_offline_sd_board.dir/firmware/tests/test_idf_offline_sd_board.cpp.o
+[ 69%] Linking CXX executable test_idf_sd_session
+[ 69%] Built target test_idf_sd_session
+[ 71%] Building CXX object CMakeFiles/test_idf_sd_detect.dir/firmware/tests/test_idf_sd_detect.cpp.o
+[ 73%] Linking CXX executable test_idf_sd_detect
+[ 73%] Built target test_idf_sd_detect
+[ 75%] Building CXX object CMakeFiles/test_idf_prepared_sd_platform.dir/firmware/tests/test_idf_prepared_sd_platform.cpp.o
+[ 77%] Linking CXX executable test_idf_offline_sd_board
+[ 77%] Built target test_idf_offline_sd_board
+[ 79%] Building CXX object CMakeFiles/dualmesh_simulator.dir/simulator/main.cpp.o
+[ 81%] Linking CXX executable dualmesh_simulator
+[ 81%] Built target dualmesh_simulator
+[ 83%] Building CXX object CMakeFiles/meshable_pager_simulator.dir/simulator/pager.cpp.o
+[ 85%] Linking CXX executable test_idf_prepared_sd_platform
+[ 85%] Built target test_idf_prepared_sd_platform
+[ 87%] Building CXX object CMakeFiles/test_messaging.dir/firmware/tests/test_messaging.cpp.o
+[ 89%] Linking CXX executable test_messaging
+[ 89%] Built target test_messaging
+[ 91%] Building CXX object CMakeFiles/test_inbox.dir/firmware/tests/test_inbox.cpp.o
+[ 93%] Linking CXX executable test_inbox
+[ 93%] Built target test_inbox
+[ 95%] Building CXX object CMakeFiles/test_bringup.dir/firmware/tests/test_bringup.cpp.o
+[ 97%] Linking CXX executable meshable_pager_simulator
+[ 97%] Built target meshable_pager_simulator
+[100%] Linking CXX executable test_bringup
+[100%] Built target test_bringup
++ ctest --test-dir /tmp/meshable-check-44q_615a/build -C Release --output-on-failure
+Internal ctest changing into directory: /tmp/meshable-check-44q_615a/build
+Test project /tmp/meshable-check-44q_615a/build
+      Start  1: messaging_contract
+ 1/21 Test  #1: messaging_contract ..............................   Passed    0.00 sec
+      Start  2: inbox_contract
+ 2/21 Test  #2: inbox_contract ..................................   Passed    0.00 sec
+      Start  3: bringup_host_contract
+ 3/21 Test  #3: bringup_host_contract ...........................   Passed    0.00 sec
+      Start  4: charger_probe_host_contract
+ 4/21 Test  #4: charger_probe_host_contract .....................   Passed    0.00 sec
+      Start  5: fuel_gauge_host_contract
+ 5/21 Test  #5: fuel_gauge_host_contract ........................   Passed    0.00 sec
+      Start  6: power_monitor_host_contract
+ 6/21 Test  #6: power_monitor_host_contract .....................   Passed    0.00 sec
+      Start  7: wire_power_host_contract
+ 7/21 Test  #7: wire_power_host_contract ........................   Passed    0.00 sec
+      Start  8: pager_shell_host_contract
+ 8/21 Test  #8: pager_shell_host_contract .......................   Passed    0.00 sec
+      Start  9: energy_runtime_host_contract
+ 9/21 Test  #9: energy_runtime_host_contract ....................   Passed    0.00 sec
+      Start 10: pager_io_host_contract
+10/21 Test #10: pager_io_host_contract ..........................   Passed    0.00 sec
+      Start 11: sd_settings_host_contract
+11/21 Test #11: sd_settings_host_contract .......................   Passed    0.00 sec
+      Start 12: workspace_host_contract
+12/21 Test #12: workspace_host_contract .........................   Passed    0.18 sec
+      Start 13: sd_initialize_host_contract
+13/21 Test #13: sd_initialize_host_contract .....................   Passed    0.00 sec
+      Start 14: native_idf_portable_contract
+14/21 Test #14: native_idf_portable_contract ....................   Passed    0.00 sec
+      Start 15: native_bus_media_host_contract
+15/21 Test #15: native_bus_media_host_contract ..................   Passed    0.00 sec
+      Start 16: idf_spi_stub_contract
+16/21 Test #16: idf_spi_stub_contract ...........................   Passed    0.00 sec
+      Start 17: idf_raw_sd_stub_contract
+17/21 Test #17: idf_raw_sd_stub_contract ........................   Passed    0.00 sec
+      Start 18: idf_sd_session_stub_contract
+18/21 Test #18: idf_sd_session_stub_contract ....................   Passed    0.00 sec
+      Start 19: idf_offline_sd_board_stub_contract
+19/21 Test #19: idf_offline_sd_board_stub_contract ..............   Passed    0.00 sec
+      Start 20: idf_sd_detect_stub_contract
+20/21 Test #20: idf_sd_detect_stub_contract .....................   Passed    0.00 sec
+      Start 21: native_idf_prepared_sd_platform_stub_contract
+21/21 Test #21: native_idf_prepared_sd_platform_stub_contract ...   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 21
+
+Total Test time (real) =   0.22 sec
++ /tmp/meshable-check-44q_615a/build/dualmesh_simulator
+Meshtastic [simulated] demo-channel: Hello Meshtastic
+MeshCore [simulated] demo-channel: Hello MeshCore
+[simulated incoming] demo-peer: Simulated reply
+No radio transmissions performed.
++ /tmp/meshable-check-44q_615a/build/meshable_pager_simulator
+Pager simulator end-to-end scenario passed (synthetic data only).
++ /tmp/meshable-check-44q_615a/build/meshable_pager_simulator
+Screen-off/Energy Saver end-to-end scenario passed (synthetic data only).
++ /tmp/meshable-check-44q_615a/build/meshable_pager_simulator
+TX deferral, uncertainty, release lock, continued RX and explicit recovery passed (synthetic only).
++ /tmp/meshable-check-44q_615a/build/meshable_pager_simulator
+Queued outbox browse, review/cancel and no-transmit scenario passed (synthetic only).
++ /tmp/meshable-check-44q_615a/build/meshable_pager_simulator
+Cross-network inbox browsing, filter and reply-to-draft scenario passed (synthetic data only).
++ /tmp/meshable-check-44q_615a/build/meshable_pager_simulator
++ /tmp/meshable-check-44q_615a/build/meshable_pager_simulator
+Sender scope and read-only loaded archive filtering scenarios passed.
++ /tmp/meshable-check-44q_615a/build/meshable_pager_simulator --state-dir /tmp/meshable-state-j8ss60my
++ /tmp/meshable-check-44q_615a/build/meshable_pager_simulator --state-dir /tmp/meshable-state-j8ss60my
++ /tmp/meshable-check-44q_615a/build/meshable_pager_simulator --state-dir /tmp/meshable-state-j8ss60my
++ /tmp/meshable-check-44q_615a/build/meshable_pager_simulator --state-dir /tmp/meshable-state-j8ss60my
+SD-surrogate separate-process save/restore and recovery passed.
++ /tmp/meshable-check-44q_615a/build/meshable_pager_simulator --state-dir /tmp/meshable-workspace-d965nucr
++ /tmp/meshable-check-44q_615a/build/meshable_pager_simulator --state-dir /tmp/meshable-workspace-d965nucr
++ /tmp/meshable-check-44q_615a/build/meshable_pager_simulator --state-dir /tmp/meshable-workspace-d965nucr
++ /tmp/meshable-check-44q_615a/build/meshable_pager_simulator --state-dir /tmp/meshable-workspace-d965nucr
+Workspace separate-process persistence, no replay, and recovery passed.
++ /tmp/meshable-check-44q_615a/build/meshable_pager_simulator --state-dir /tmp/meshable-restored-wj19z43w
+Offline backup and restore followed by application recovery passed.
++ /tmp/meshable-check-44q_615a/build/meshable_pager_simulator
+SD initialization offer and explicit confirmation scenario passed (no media changes).
++ /tmp/meshable-check-44q_615a/build/meshable_pager_simulator
++ /tmp/meshable-check-44q_615a/build/meshable_pager_simulator
+Native workspace navigation and native initialization review scenarios passed.
++ /tmp/meshable-check-44q_615a/build/meshable_pager_simulator --state-dir /tmp/meshable-contact-1611zoou
++ /tmp/meshable-check-44q_615a/build/meshable_pager_simulator --state-dir /tmp/meshable-contact-1611zoou
++ /tmp/meshable-check-44q_615a/build/meshable_pager_simulator --state-dir /tmp/meshable-contact-1611zoou
++ /tmp/meshable-check-44q_615a/build/meshable_pager_simulator --state-dir /tmp/meshable-contact-1611zoou
++ /tmp/meshable-check-44q_615a/build/meshable_pager_simulator --state-dir /tmp/meshable-contact-1611zoou
+Standalone contact create/rename, explicit persistence and no-transmit scenarios passed.
++ /opt/pyvenv/bin/python -m unittest discover -s tests -v
+test_auth_private_paths_and_tls (test_admin.AdminTests.test_auth_private_paths_and_tls) ... ok
+test_duplicate_or_compressed_zip_refused (test_admin.AdminTests.test_duplicate_or_compressed_zip_refused) ... ok
+test_exact_zip_import (test_admin.AdminTests.test_exact_zip_import) ... ok
+test_inspect_and_revalidate_corrupt_storage (test_admin.AdminTests.test_inspect_and_revalidate_corrupt_storage) ... ok
+test_invalid_and_cross_origin (test_admin.AdminTests.test_invalid_and_cross_origin) ... ok
+test_signed_review_exact_binding_and_no_promotion (test_admin.AdminTests.test_signed_review_exact_binding_and_no_promotion) ... ok
+test_storage_limit_and_stale_lock (test_admin.AdminTests.test_storage_limit_and_stale_lock) ... ok
+test_store_and_download_never_promote (test_admin.AdminTests.test_store_and_download_never_promote) ... ok
+test_first_device (test_catalog.CatalogTests.test_first_device) ... ok
+test_devices (test_http.PortalTests.test_devices) ... ok
+test_escape (test_http.PortalTests.test_escape) ... ok
+test_head (test_http.PortalTests.test_head) ... ok
+test_health_and_routes (test_http.PortalTests.test_health_and_routes) ... ok
+test_home (test_http.PortalTests.test_home) ... ok
+test_meshable_public_brand (test_http.PortalTests.test_meshable_public_brand) ... ok
+test_portal_version (test_http.PortalTests.test_portal_version) ... ok
+test_releases_locked (test_http.PortalTests.test_releases_locked) ... ok
+test_unknown_and_write_requests (test_http.PortalTests.test_unknown_and_write_requests) ... ok
+test_complete_private_preflight (test_installer.InstallerTests.test_complete_private_preflight) ... ok
+test_dedicated_installer (test_installer.InstallerTests.test_dedicated_installer) ... ok
+test_local_file_check (test_installer.InstallerTests.test_local_file_check) ... ok
+test_official_release_first (test_installer.InstallerTests.test_official_release_first) ... ok
+test_readiness_is_not_install_approval (test_installer.InstallerTests.test_readiness_is_not_install_approval) ... ok
+test_recovery_and_releases (test_installer.InstallerTests.test_recovery_and_releases) ... ok
+test_script_allowlist (test_installer.InstallerTests.test_script_allowlist) ... ok
+test_passenger_import_from_foreign_working_directory (test_startup.StartupTests.test_passenger_import_from_foreign_working_directory) ... ok
+test_private_paths_not_served (test_startup.StartupTests.test_private_paths_not_served) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 7.131s
+
+OK
++ /opt/pyvenv/bin/python -m unittest discover -s tools -p test_*.py -v
+test_backup_restore_exact_bytes (test_backup_state.BackupTests.test_backup_restore_exact_bytes) ... ok
+test_nonempty_destination_and_oversized_source (test_backup_state.BackupTests.test_nonempty_destination_and_oversized_source) ... ok
+test_symlink_rejected (test_backup_state.BackupTests.test_symlink_rejected) ... ok
+test_tampered_backup_rejected_before_restore (test_backup_state.BackupTests.test_tampered_backup_rejected_before_restore) ... ok
+test_unexpected_backup_file_rejected (test_backup_state.BackupTests.test_unexpected_backup_file_rejected) ... ok
+test_unknown_path_manifest_rejected (test_backup_state.BackupTests.test_unknown_path_manifest_rejected) ... ok
+test_inventory (test_build_native_idf.NativeBuildTests.test_inventory) ... ok
+test_wrong_target_or_architecture (test_build_native_idf.NativeBuildTests.test_wrong_target_or_architecture) ... ok
+test_empty_simulator_transcript_rejected (test_check_project.CheckProjectTests.test_empty_simulator_transcript_rejected) ... ok
+test_missing_binary (test_check_project.CheckProjectTests.test_missing_binary) ... ok
+test_refuse_evidence_without_embedded (test_check_project.CheckProjectTests.test_refuse_evidence_without_embedded) ... ok
+test_refuse_overwrite (test_check_project.CheckProjectTests.test_refuse_overwrite) ... ok
+test_application_cli_requires_distinct_receipt_and_new_file (test_compile_probe.CompileProbeTests.test_application_cli_requires_distinct_receipt_and_new_file) ... ok
+test_compile_failure_propagates (test_compile_probe.CompileProbeTests.test_compile_failure_propagates) ... ok
+test_exact_compile_only_command (test_compile_probe.CompileProbeTests.test_exact_compile_only_command) ... ok
+test_missing_cli (test_compile_probe.CompileProbeTests.test_missing_cli) ... ok
+test_receipt_no_overwrite (test_compile_probe.CompileProbeTests.test_receipt_no_overwrite) ... ok
+test_receipt_written_only_after_success (test_compile_probe.CompileProbeTests.test_receipt_written_only_after_success) ... ok
+test_reject_bad_output (test_compile_probe.CompileProbeTests.test_reject_bad_output) ... ok
+test_retain_application_matches_receipt (test_compile_probe.CompileProbeTests.test_retain_application_matches_receipt) ... ok
+test_wrong_core_stops_before_compile (test_compile_probe.CompileProbeTests.test_wrong_core_stops_before_compile) ... ok
+test_extra_flags_and_overlapping_sectors (test_native_flash_plan.FlashPlanTests.test_extra_flags_and_overlapping_sectors) ... ok
+test_layout_and_tampering (test_native_flash_plan.FlashPlanTests.test_layout_and_tampering) ... ok
+test_no_silent_omission (test_package_inventory.SourceInventoryTests.test_no_silent_omission) ... ok
+test_symlink_rejected (test_package_inventory.SourceInventoryTests.test_symlink_rejected) ... ok
+test_changed_and_extra_original_rejected (test_research_originals.ResearchOriginalTests.test_changed_and_extra_original_rejected) ... ok
+test_exact_originals_and_packager (test_research_originals.ResearchOriginalTests.test_exact_originals_and_packager) ... ok
+test_exception_is_digest_and_path_bound (test_research_originals.ResearchOriginalTests.test_exception_is_digest_and_path_bound) ... ok
+test_complete (test_research_routes.ResearchRoutesTests.test_complete) ... ok
+test_reject_removed_duplicate_wrong_report_or_disposition (test_research_routes.ResearchRoutesTests.test_reject_removed_duplicate_wrong_report_or_disposition) ... ok
+test_complete_inventory (test_research_sections.SectionTests.test_complete_inventory) ... ok
+test_invalid_rows (test_research_sections.SectionTests.test_invalid_rows) ... ok
+test_bounded_json_and_duplicate_keys (test_verify_compile_receipt.VerifyReceiptTests.test_bounded_json_and_duplicate_keys) ... ok
+test_cli_reports_limits_and_rejects_without_echo (test_verify_compile_receipt.VerifyReceiptTests.test_cli_reports_limits_and_rejects_without_echo) ... ok
+test_matching_receipt (test_verify_compile_receipt.VerifyReceiptTests.test_matching_receipt) ... ok
+test_optional_binary (test_verify_compile_receipt.VerifyReceiptTests.test_optional_binary) ... ok
+test_stale_missing_and_extra_sources (test_verify_compile_receipt.VerifyReceiptTests.test_stale_missing_and_extra_sources) ... ok
+test_wrong_metadata (test_verify_compile_receipt.VerifyReceiptTests.test_wrong_metadata) ... ok
+test_execution_log_integrity (test_verify_handoff.HandoffTests.test_execution_log_integrity) ... ok
+test_heading_whitespace_and_emphasis (test_verify_handoff.HandoffTests.test_heading_whitespace_and_emphasis) ... ok
+test_report_prefix_integrity (test_verify_handoff.HandoffTests.test_report_prefix_integrity) ... ok
+test_repository_handoff (test_verify_handoff.HandoffTests.test_repository_handoff) ... ok
+test_stale_current_version_rejected (test_verify_handoff.HandoffTests.test_stale_current_version_rejected) ... ok
+test_consistency_only_fixture_and_tampering (test_verify_native_receipt.NativeReceiptTests.test_consistency_only_fixture_and_tampering) ... ok
+
+----------------------------------------------------------------------
+Ran 44 tests in 4.358s
+
+OK
+Handoff checks passed: 34 active records, 2194 local links, 69 checksummed durable pointers; 8 exact-byte research originals; 79 research topics in 10 owning records; 357 inventoried research spans, 137 non-triage dispositions; 89 exact execution logs; structural checks only; intake placeholder-only.
+Private candidate files prepared. NOT authorized for flashing, boot or publication.
+Private candidate files prepared. NOT authorized for flashing, boot or publication.
+Candidate SHA-256: 70558b2cd60cf5c5389e92c7bebaacc57c0fa8e23cd818b0135d126af834dbfe
+Upload /tmp/tmpu00yn6fn/meshable-candidate.zip to /admin. Compile-only; NOT approved for flashing.
+Private candidate files prepared. NOT authorized for flashing, boot or publication.
+Candidate SHA-256: 70558b2cd60cf5c5389e92c7bebaacc57c0fa8e23cd818b0135d126af834dbfe
+Upload /tmp/tmp6c6i2ugb/meshable-candidate.zip to /admin. Compile-only; NOT approved for flashing.
++ node /tmp/m37/fresh/meshable-os/backend/tests/check_installer.js
+Installer checks passed: two browser capability scenarios, locked API, network/HTTP failures, unexpected states, stale request cancellation and retry.
++ node /tmp/m37/fresh/meshable-os/backend/tests/check_file.js
+Local file checks passed: known SHA-256, match, mismatch, invalid reference, size limits, read error, stale selection, insecure context.
++ node /tmp/m37/fresh/meshable-os/backend/tests/check_flash_plan.js
+Private flash plan: valid synthetic files, mutation, bounds, overlap, missing, duplicate and hash mismatch checks passed. No hardware or release proof.
++ /opt/pyvenv/bin/python /tmp/m37/fresh/meshable-os/tools/verify_handoff.py
+Handoff checks passed: 34 active records, 2194 local links, 69 checksummed durable pointers; 8 exact-byte research originals; 79 research topics in 10 owning records; 357 inventoried research spans, 137 non-triage dispositions; 89 exact execution logs; structural checks only; intake placeholder-only.
+NOT RUN: full browser test (use --browser where available).
+NOT RUN: actual ESP32 compilation (use --embedded on an SDK host).
+Requested checks passed. No hardware safety or release approval implied.

@@ -1,0 +1,1 @@
+74 public synthetic PKI vectors checked/generated; no firmware capture or real credentials

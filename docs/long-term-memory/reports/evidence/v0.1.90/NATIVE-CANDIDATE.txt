@@ -1,0 +1,2 @@
+Candidate preparation failed: Missing, unsafe or oversized build file: native-receipt.json
+exit=1

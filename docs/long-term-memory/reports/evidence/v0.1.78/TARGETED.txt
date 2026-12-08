@@ -1,0 +1,41 @@
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found OpenSSL: /usr/lib/x86_64-linux-gnu/libcrypto.so (found suitable version "3.5.7", minimum required is "3.0") found components: Crypto
+-- Configuring done (0.3s)
+-- Generating done (0.1s)
+-- Build files have been written to: /tmp/mesh78.ltHn/target
+[ 20%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[ 20%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[ 40%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/wire_frame.cpp.o
+[ 60%] Linking CXX static library libdualmesh_core.a
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_storage_worker.dir/firmware/tests/test_storage_worker.cpp.o
+[100%] Linking CXX executable test_storage_worker
+[100%] Built target test_storage_worker
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_sd_settings.dir/firmware/tests/test_sd_settings.cpp.o
+[100%] Linking CXX executable test_sd_settings
+[100%] Built target test_sd_settings
+[ 33%] Built target dualmesh_core
+[ 44%] Building CXX object CMakeFiles/meshable_host_pki_fixture.dir/simulator/mc_group_fixture.cpp.o
+[ 66%] Building CXX object CMakeFiles/meshable_host_pki_fixture.dir/simulator/mt_pki_fixture.cpp.o
+[ 66%] Building CXX object CMakeFiles/meshable_host_pki_fixture.dir/simulator/fixture_vault.cpp.o
+[ 77%] Linking CXX static library libmeshable_host_pki_fixture.a
+[ 77%] Built target meshable_host_pki_fixture
+[ 88%] Building CXX object CMakeFiles/meshable_pager_simulator.dir/simulator/pager.cpp.o
+[100%] Linking CXX executable meshable_pager_simulator
+[100%] Built target meshable_pager_simulator
+Internal ctest changing into directory: /tmp/mesh78.ltHn/target
+Test project /tmp/mesh78.ltHn/target
+    Start  1: storage_worker_integration
+1/2 Test  #1: storage_worker_integration .......   Passed    0.01 sec
+    Start 14: sd_settings_host_contract
+2/2 Test #14: sd_settings_host_contract ........   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.02 sec

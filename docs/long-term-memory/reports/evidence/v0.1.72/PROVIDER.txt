@@ -1,0 +1,6 @@
+PKI provider headers: OpenSSL 3.5.7 9 Jun 2026 | loaded: OpenSSL 3.5.5 27 Jan 2026 | version mismatch | public fixtures only; production disabled
+3.5.7
+libssl-dev:amd64	3.5.7-1~deb13u2
+libssl3t64:amd64	3.5.7-1~deb13u2
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x00007f6e0c3d8000)
+817bad46d13343da6b96045a0629d2d675f21f5d5aacf5546ab9d424fb601e2c  /lib/x86_64-linux-gnu/libcrypto.so.3

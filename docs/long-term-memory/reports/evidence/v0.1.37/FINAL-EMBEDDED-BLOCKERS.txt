@@ -1,0 +1,6 @@
+Native compile failed or blocked: ESP-IDF is not installed/exported (IDF_PATH and idf.py required)
+native_exit=1
+BLOCKED: arduino-cli not installed; see the board guide.
+arduino_exit=2
+Candidate preparation failed: ESP-IDF is not installed/exported (IDF_PATH and idf.py required)
+prepare_exit=1

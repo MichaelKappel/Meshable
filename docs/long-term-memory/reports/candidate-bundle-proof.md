@@ -1,0 +1,11 @@
+# One-file private candidate workflow
+
+[Durable ledger](../../../.uai/long-term-memory.uai)
+
+## Implemented contracts
+
+Source 0.1.36, portal 0.1.11. The [build-host preparation tool](../../../tools/prepare_native_candidate.py) orchestrates pinned native build, existing receipt verification and stage; optional existing evidence must be separate from new private output, checked against current inventory. POSIX work directory mode 700; deterministic ZIP_STORED four-member bundle; validated before creation, fsync and no-overwrite hard link. No build receipt/log, credentials, private memory or signing key in candidate. A compile-only plan and image headers are consistency checks, not provenance or physical approval. The old four-file form remains. Authenticated same-origin `/admin/api/bundles` accepts a bounded exact ZIP, revalidates it, retains original bytes and SHA-256, enforces shared eight-bundle quota and no-overwrite creation. No release or USB permission. ZIP validation now rejects incomplete EOCD/comment and trailing data, multidisk/ZIP64 directory layout; comments are permitted when complete. Existing signed review binds exact bytes, so offline review may precede import. No production key or actual target image. See [admin deployment](../../../backend/DEPLOY.md#prepared-zip-intake) and [SDK instructions](../../../firmware/native-idf/README.md#one-file-private-admin-handoff).
+
+## Validation
+
+Synthetic receipt fixture tests deterministic preparation, nonempty output rejection, receipt and artifact tamper rejection. WSGI tests cover authenticated import, origin, truncated bundle rejection, exact hash and byte-preserving download, public catalog lock. Initial test found Python ZIP parser accepted truncated comment; stricter check corrected it. Prior four-file upload, stored revalidation and actual ephemeral Ed25519 tests retained. Local compiler attempts failed before target invocation: missing SDK/CLI, GitHub DNS failure. New preparation command also stopped without candidate. No actual host deployment, USB or physical test. See [exact logs](evidence/README.md#exact-log-inventory). Source version changes only for firmware; no new physical implementation. Full semantic review of originals/active records remains incomplete.

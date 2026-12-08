@@ -1,0 +1,76 @@
+test_backup_restore_exact_bytes (test_backup_state.BackupTests.test_backup_restore_exact_bytes) ... ok
+test_nonempty_destination_and_oversized_source (test_backup_state.BackupTests.test_nonempty_destination_and_oversized_source) ... ok
+test_symlink_rejected (test_backup_state.BackupTests.test_symlink_rejected) ... ok
+test_tampered_backup_rejected_before_restore (test_backup_state.BackupTests.test_tampered_backup_rejected_before_restore) ... ok
+test_unexpected_backup_file_rejected (test_backup_state.BackupTests.test_unexpected_backup_file_rejected) ... ok
+test_unknown_path_manifest_rejected (test_backup_state.BackupTests.test_unknown_path_manifest_rejected) ... ok
+test_inventory (test_build_native_idf.NativeBuildTests.test_inventory) ... ok
+test_wrong_target_or_architecture (test_build_native_idf.NativeBuildTests.test_wrong_target_or_architecture) ... ok
+test_empty_duplicate_and_disabled_ctest_rejected (test_check_project.CheckProjectTests.test_empty_duplicate_and_disabled_ctest_rejected) ... ok
+test_empty_simulator_transcript_rejected (test_check_project.CheckProjectTests.test_empty_simulator_transcript_rejected) ... ok
+test_missing_binary (test_check_project.CheckProjectTests.test_missing_binary) ... ok
+test_missing_required_ctest_rejected (test_check_project.CheckProjectTests.test_missing_required_ctest_rejected) ... ok
+test_refuse_evidence_without_embedded (test_check_project.CheckProjectTests.test_refuse_evidence_without_embedded) ... ok
+test_refuse_overwrite (test_check_project.CheckProjectTests.test_refuse_overwrite) ... ok
+test_application_cli_requires_distinct_receipt_and_new_file (test_compile_probe.CompileProbeTests.test_application_cli_requires_distinct_receipt_and_new_file) ... ok
+test_compile_failure_propagates (test_compile_probe.CompileProbeTests.test_compile_failure_propagates) ... ok
+test_exact_compile_only_command (test_compile_probe.CompileProbeTests.test_exact_compile_only_command) ... ok
+test_missing_cli (test_compile_probe.CompileProbeTests.test_missing_cli) ... ok
+test_receipt_no_overwrite (test_compile_probe.CompileProbeTests.test_receipt_no_overwrite) ... ok
+test_receipt_written_only_after_success (test_compile_probe.CompileProbeTests.test_receipt_written_only_after_success) ... ok
+test_reject_bad_output (test_compile_probe.CompileProbeTests.test_reject_bad_output) ... ok
+test_retain_application_matches_receipt (test_compile_probe.CompileProbeTests.test_retain_application_matches_receipt) ... ok
+test_wrong_core_stops_before_compile (test_compile_probe.CompileProbeTests.test_wrong_core_stops_before_compile) ... ok
+test_empty_notes_rejected (test_coverage_report.CoverageReportTests.test_empty_notes_rejected) ... ok
+test_merge_headers_and_exclude_test_code (test_coverage_report.CoverageReportTests.test_merge_headers_and_exclude_test_code) ... ok
+test_focused_routes_cannot_disappear_or_move (test_hardware_research.HardwareResearchTests.test_focused_routes_cannot_disappear_or_move) ... ok
+test_h10_focused_integrity (test_hardware_research.HardwareResearchTests.test_h10_focused_integrity) ... ok
+test_intake_and_packager (test_hardware_research.HardwareResearchTests.test_intake_and_packager) ... ok
+test_missing_and_changed_original_and_ledger (test_hardware_research.HardwareResearchTests.test_missing_and_changed_original_and_ledger) ... ok
+test_extra_flags_and_overlapping_sectors (test_native_flash_plan.FlashPlanTests.test_extra_flags_and_overlapping_sectors) ... ok
+test_layout_and_tampering (test_native_flash_plan.FlashPlanTests.test_layout_and_tampering) ... ok
+test_flat_github_update_exact_inventory (test_package_inventory.SourceInventoryTests.test_flat_github_update_exact_inventory) ... ok
+test_flat_github_update_rejects_nested_zip (test_package_inventory.SourceInventoryTests.test_flat_github_update_rejects_nested_zip) ... ok
+test_no_silent_omission (test_package_inventory.SourceInventoryTests.test_no_silent_omission) ... ok
+test_symlink_rejected (test_package_inventory.SourceInventoryTests.test_symlink_rejected) ... ok
+test_workflow_allowlist (test_package_inventory.SourceInventoryTests.test_workflow_allowlist) ... ok
+test_changed_and_extra_original_rejected (test_research_originals.ResearchOriginalTests.test_changed_and_extra_original_rejected) ... ok
+test_exact_originals_and_packager (test_research_originals.ResearchOriginalTests.test_exact_originals_and_packager) ... ok
+test_exception_is_digest_and_path_bound (test_research_originals.ResearchOriginalTests.test_exception_is_digest_and_path_bound) ... ok
+test_complete (test_research_routes.ResearchRoutesTests.test_complete) ... ok
+test_reject_removed_duplicate_wrong_report_or_disposition (test_research_routes.ResearchRoutesTests.test_reject_removed_duplicate_wrong_report_or_disposition) ... ok
+test_complete_inventory (test_research_sections.SectionTests.test_complete_inventory) ... ok
+test_focused_memory_routes (test_research_sections.SectionTests.test_focused_memory_routes) ... ok
+test_invalid_rows (test_research_sections.SectionTests.test_invalid_rows) ... ok
+test_duplicate_owner (test_returned_research.ReturnedResearchTests.test_duplicate_owner) ... ok
+test_exact_inventory (test_returned_research.ReturnedResearchTests.test_exact_inventory) ... ok
+test_missing_original (test_returned_research.ReturnedResearchTests.test_missing_original) ... ok
+test_missing_owner (test_returned_research.ReturnedResearchTests.test_missing_owner) ... ok
+test_modified_original (test_returned_research.ReturnedResearchTests.test_modified_original) ... ok
+test_stale_span (test_returned_research.ReturnedResearchTests.test_stale_span) ... ok
+test_bounded_json_and_duplicate_keys (test_verify_compile_receipt.VerifyReceiptTests.test_bounded_json_and_duplicate_keys) ... ok
+test_cli_reports_limits_and_rejects_without_echo (test_verify_compile_receipt.VerifyReceiptTests.test_cli_reports_limits_and_rejects_without_echo) ... ok
+test_matching_receipt (test_verify_compile_receipt.VerifyReceiptTests.test_matching_receipt) ... ok
+test_optional_binary (test_verify_compile_receipt.VerifyReceiptTests.test_optional_binary) ... ok
+test_stale_missing_and_extra_sources (test_verify_compile_receipt.VerifyReceiptTests.test_stale_missing_and_extra_sources) ... ok
+test_wrong_metadata (test_verify_compile_receipt.VerifyReceiptTests.test_wrong_metadata) ... ok
+test_execution_log_integrity (test_verify_handoff.HandoffTests.test_execution_log_integrity) ... ok
+test_heading_whitespace_and_emphasis (test_verify_handoff.HandoffTests.test_heading_whitespace_and_emphasis) ... ok
+test_report_prefix_integrity (test_verify_handoff.HandoffTests.test_report_prefix_integrity) ... ok
+test_repository_handoff (test_verify_handoff.HandoffTests.test_repository_handoff) ... ok
+test_stale_current_version_rejected (test_verify_handoff.HandoffTests.test_stale_current_version_rejected) ... ok
+test_consistency_only_fixture_and_tampering (test_verify_native_receipt.NativeReceiptTests.test_consistency_only_fixture_and_tampering) ... ok
+
+----------------------------------------------------------------------
+Ran 62 tests in 6.565s
+
+OK
+Verified CTest inventory: 32 cases
+Handoff checks passed: 34 active records, 4387 local links, 94 checksummed durable pointers; 8 original engineering reports and 10 hardware originals (73 inline PNGs, 405 spans, 55 focused); 79 research topics in 10 owning records; 357 inventoried research spans, 154 non-triage dispositions; 449 exact execution logs; 8 returned originals (44 inline figures, 285 spans, 32 routes); structural checks only; intake placeholder-only.
+Private candidate files prepared. NOT authorized for flashing, boot or publication.
+Private candidate files prepared. NOT authorized for flashing, boot or publication.
+Candidate SHA-256: 70558b2cd60cf5c5389e92c7bebaacc57c0fa8e23cd818b0135d126af834dbfe
+Upload /tmp/tmp7zc93rpl/meshable-candidate.zip to /admin. Compile-only; NOT approved for flashing.
+Private candidate files prepared. NOT authorized for flashing, boot or publication.
+Candidate SHA-256: 70558b2cd60cf5c5389e92c7bebaacc57c0fa8e23cd818b0135d126af834dbfe
+Upload /tmp/tmpjrj0c53d/meshable-candidate.zip to /admin. Compile-only; NOT approved for flashing.

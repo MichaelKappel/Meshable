@@ -1,0 +1,2 @@
+# Durable project memory
+Start at [index](index.md). Hot state and startup instructions are in [AGENTS](../../AGENTS.md) and the [pointer ledger](../../.uai/long-term-memory.uai). Store reviewed reports, decisions, research, architecture and implementation history here, not in startup memory. Each durable record links back to the ledger. No secrets; dated evidence may live here. Review status and supersession are explicit.

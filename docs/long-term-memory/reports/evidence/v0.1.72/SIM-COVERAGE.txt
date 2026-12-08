@@ -1,0 +1,8 @@
+   24/24    100.00% simulator/frame_inspector.cpp
+   23/25     92.00% simulator/main.cpp
+   43/45     95.56% simulator/mounted_state.hpp
+   84/87     96.55% simulator/mt_pki_fixture.cpp
+    4/4     100.00% simulator/mt_pki_fixture.hpp
+  212/217    97.70% simulator/pager.cpp
+   53/53    100.00% simulator/pki_replay_file.hpp
+HOST SIMULATOR LINE COVERAGE: 443/455 (97.36%); compiled lines only, not branch or target coverage

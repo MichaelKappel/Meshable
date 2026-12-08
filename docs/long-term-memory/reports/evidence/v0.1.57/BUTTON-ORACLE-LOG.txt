@@ -1,0 +1,1 @@
+Button debounce: 196608 independent oracle comparisons; revision, clock, bounce and release cases passed

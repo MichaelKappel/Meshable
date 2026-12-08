@@ -1,0 +1,46 @@
+<section class="page-head"><p class="eyebrow">USER MANUAL / <!-- SOURCE_VERSION --></p><p><a href="/docs">Manual index</a> / Messages and networks</p><h1>Messages and networks</h1><p class="intro">Compose, review, queue, browse unread messages and manage network selection.</p></section><div class="notice"><strong>Host simulator only</strong><p>No approved firmware, physical operation or RF testing. Use synthetic data.</p></div><div class="manual-layout"><aside class="panel manual-nav"><h2>Manual chapters</h2><!-- MANUAL_NAV --></aside><article class="panel prose"><p><a href="/learn#lesson-draft">Guided draft lesson</a> · <a href="/learn#lesson-inbox">Guided inbox lesson</a></p><h2 id="compose">Compose and review</h2><p>Start a fresh simulator. Select the simulated Meshtastic network, create a draft, review the destination and text, then confirm.</p><pre>networks
+mt
+compose mt
+to peer
+text Hello
+review
+confirm
+pump</pre><p>Queued and attempted are not delivered. Review before confirming; use <code>edit</code> to revise a reviewed draft. The queue is bounded and RAM-only. Use <code>outbox</code> to inspect attempts; use the displayed review controls to cancel a selected queued message.</p><h2 id="inbox">Inbox and unread</h2><pre>receive mt peer hello
+receive mc other hi
+inbox
+dismiss</pre><p>These are synthetic already-decoded messages. The inbox holds up to 16 entries. New arrivals are unread; MT and MC unread counts are separate. Dismiss opens a Keep-first review, not immediate deletion. Use <code>next</code> to move through choices and <code>select</code> or <code>confirm</code> to apply the displayed choice. Mark read/unread, switch unread-only or remove the exact selected message. Back cancels. Use the review to return to all messages even if unread-only has no matches. Removal does not delete saved archive copies. No network receipt is sent; unread state is volatile.</p><h2 id="pause-draft">Pause, resume and discard drafts</h2><p>Back from the editor pauses one unsent draft in RAM and returns home. Back from review first returns to editing. You can read the inbox, use network controls, inspect the outbox, settings, power and timer while paused. Return home and select the Resume draft row (or type <code>resume</code> in the simulator). A second composer, reply or saved-draft workspace is unavailable until the paused draft is resumed or discarded. Resume preserves network, destination, message and editor focus; review again before queueing. It does not activate a radio, save to SD or transmit.</p><pre>compose mc
+to peer
+text Keep this draft
+back
+receive mt other Incoming while paused
+inbox
+back
+resume
+frame
+discard
+frame
+select
+frame</pre><p>Discard opens a Keep-first review. Select Keep or Back to cancel. Move to Discard RAM draft, then Select or Confirm to remove the current unsent draft. Screen-off or input fault cancels review. Existing queued items and saved copies are unaffected. Paused drafts are volatile; use the separate reviewed save-draft workflow when persistence is needed.</p><h2 id="edit-queued">Correct a queued message</h2><p>Open Outbox and browse to an item that is still queued. Dismiss opens a Keep-first return-to-draft review, showing the exact queue ID, network, destination and body. Select Keep or Back to leave it alone. Choose Move to RAM draft to remove only that still-queued item and reopen its original content for editing. The old ID is not reused; review and explicitly confirm again to create a new queue item. A paused or active draft blocks this action. The review does not freeze the queue: if the item has already left, the action is rejected. It cannot retract submitted or uncertain work, does not send a replacement, and does not delete archive or saved-draft copies. Screen-off and input fault cancel the review.</p><p><a href="/learn#lesson-edit-queued">Practice correcting a queued message →</a></p><pre>compose mc
+to demo-peer
+text Correct this
+review
+confirm
+outbox
+dismiss
+frame
+next
+select
+frame
+text Corrected message
+review
+frame</pre><h2 id="read-cleanup">Free inbox space safely</h2><p>The 16-entry inbox never evicts a message to admit a new one. Mark a message read using its Dismiss review. On the inbox screen, <code>discard</code> opens a separate Keep-first review of all already-read messages matching the current text query and exact sender/network/origin scope. The review shows the count and scope; choose Remove reviewed read matches only if that scope is intended. Newly arrived unread entries stay; a changed read set or navigation cancels authority. Unread-only mode cannot offer cleanup. This frees RAM inbox slots, not SD or archive space. It does not clear the missed counter, send receipts or restore rejected arrivals. Back, sleep and input faults cancel.</p><p><a href="/learn#lesson-cleanup">Practice the reviewed inbox cleanup</a>.</p><pre>receive mc peer old message
+receive mt other unread arrival
+inbox
+dismiss
+next
+select
+discard
+frame
+next
+confirm
+frame</pre><h2 id="message-states">Understand message states</h2><div class="table-scroll" tabindex="0" role="region" aria-label="Message states"><table><thead><tr><th scope="col">State</th><th scope="col">Meaning</th><th scope="col">Next action</th></tr></thead><tbody><tr><th scope="row">Draft</th><td>Unsent text in RAM.</td><td>Review, pause, or discard after confirmation.</td></tr><tr><th scope="row">Queued</th><td>Accepted locally for a later simulated attempt.</td><td>Inspect Outbox; do not assume delivery.</td></tr><tr><th scope="row">Submitted</th><td>A synthetic adapter accepted an attempt.</td><td>No acknowledgement of RF or peer delivery.</td></tr><tr><th scope="row">Unread</th><td>Local inbox flag only.</td><td>Review exact message actions; no read receipt.</td></tr></tbody></table></div><p>See the actual recorded <a href="/tour#tour-review">review</a>, <a href="/tour#tour-inbox">inbox</a> and <a href="/tour#tour-draft">paused draft</a> screens.</p><h2 id="switch">Network switching</h2><p><code>networks</code> opens the network menu; <code>mt</code>, <code>mc</code> and <code>offline</code> request simulated transitions. A single radio cannot simultaneously receive on both networks. No bridge, real RF, authenticated peers or native interoperability is available in this preview.</p><p><a href="/docs">All chapters</a> · <a href="/support">Troubleshooting</a></p></article></div>

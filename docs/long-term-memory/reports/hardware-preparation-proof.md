@@ -1,0 +1,10 @@
+# Hardware preparation preview 0.1.2
+## Validation
+Baseline v0.1.1 source archive inspected with AGENTS.md, startup records and both placeholder-only intake buckets. No nested AGENTS or Git metadata. Baseline: 13 Python tests, one CTest suite, Node installer script and handoff checks passed. No raw credentials accessed. Operator reported previous site working; current live version unverified.
+
+Current local checks: GCC 14.2/CMake 3.31 native build; two CTest suites passed (messaging and USB diagnostic host stub); simulator printed simulated messages only. Python 3.13.5 unittest: 14 passed. Node 22.16: installer checklist and local SHA-256 checks passed (known abc digest, reference validation, size limits, read error, stale selection, insecure context). Chromium/Playwright attempted but navigation blocked by administrator policy for both loopback and intercepted test origin; no browser layout or USB validation. No Arduino CLI, PlatformIO or ESP32 compiler; no actual embedded build, radio access, firmware artifact or hardware test. Manufacturer links reviewed, not pinned source. No live deployment, publication, database or credentials involved.
+
+Implementation: USB-only sketch and host stub test; CMake new test target; local checksum UI/script, recovery links, Python and Node tests; browser smoke test updated; board guide, deploy and architecture docs, UAIX records and packaging suffixes updated. Original messaging source, simulator and all protected anchors preserved. No source removed. Distribution source ZIP private; web ZIP excludes tests and .uai, includes local script. Handoff and archive extraction checks are performed by packaging and distribution verification; see checksums with packages.
+
+## Next action
+Compile the diagnostic using Arduino Verify (not Upload), record output and exact toolchain, verify recovery and physical board revision. Follow [board guide](../../../firmware/boards/lilygo/tlora-pager-lr1121/README.md). Website can be updated separately with operator approval. Back to [ledger](../../../.uai/long-term-memory.uai).

@@ -1,0 +1,7 @@
+Read-only connected GitHub observations:
+MichaelKappel/Meshable visibility public; default main; Meshable/CMakeLists.txt project version 0.1.89; recruitment issue #1 open.
+Repository-root .github/workflows: contents API 404. Meshable/.github/workflows: ci.yml and embedded.yml.
+Repository Actions workflow collection fetch rejected by connector endpoint policy; no inference about historical runs.
+Espressif official GitHub refs/tags/v5.5.6: annotated tag 28871d80f730e6976c9bdc9c4cbff1c916e905a9; tag object target commit 880a203ae603d08a94d06aa01e0d6761958e5e9e; API verification reports verified true, reason valid. Not independent local signature or installed SDK verification.
+Local git ls-remote https://github.com/espressif/esp-idf.git refs/tags/v5.5.6 failed: Could not resolve host: github.com.
+No remote mutation, dispatch, download or deployment.

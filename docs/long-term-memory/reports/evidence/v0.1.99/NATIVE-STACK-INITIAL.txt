@@ -1,0 +1,12 @@
+test_malformed_records_rejected (test_native_stack.NativeStackTests.test_malformed_records_rejected) ... ok
+test_missing_duplicate_extra_and_symlink (test_native_stack.NativeStackTests.test_missing_duplicate_extra_and_symlink) ... ok
+test_modes_and_zero (test_native_stack.NativeStackTests.test_modes_and_zero) ... ok
+test_receipt_tampering_and_type_mismatch (test_native_stack.NativeStackTests.test_receipt_tampering_and_type_mismatch) ... ok
+test_repeat_and_public_allowlist (test_native_stack.NativeStackTests.test_repeat_and_public_allowlist) ... ok
+test_stage_rejects_missing_report_before_output (test_native_stack.NativeStackTests.test_stage_rejects_missing_report_before_output) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.092s
+
+OK
+Single receipt only; repeat-build consistency NOT established.

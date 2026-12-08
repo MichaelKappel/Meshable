@@ -1,0 +1,22 @@
+Verified CTest inventory: 59 cases
+Required CTest inventory passed
++ /mnt/data/mesh94-build/meshable_pager_simulator
+Pager simulator end-to-end scenario passed (synthetic data only).
++ /mnt/data/mesh94-build/meshable_pager_simulator
+Screen-off/Energy Saver end-to-end scenario passed (synthetic data only).
++ /mnt/data/mesh94-build/meshable_pager_simulator
+Countdown, screen-off RX, separate tone and acknowledgment passed (synthetic only).
++ /mnt/data/mesh94-build/meshable_pager_simulator
+TX deferral, uncertainty, release lock, continued RX and explicit recovery passed (synthetic only).
++ /mnt/data/mesh94-build/meshable_pager_simulator
+Queued outbox browse, review/cancel and no-transmit scenario passed (synthetic only).
++ /mnt/data/mesh94-build/meshable_pager_simulator
+Cross-network inbox browsing, filter and reply-to-draft scenario passed (synthetic data only).
++ /mnt/data/mesh94-build/meshable_pager_simulator
++ /mnt/data/mesh94-build/meshable_pager_simulator
+Sender scope and read-only loaded archive filtering scenarios passed.
+Traceback (most recent call last):
+  File "<stdin>", line 9, in <module>
+  File "/mnt/data/mesh94-work/Meshable/tools/check_project.py", line 207, in check_simulator
+    from backup_state import backup, directory_claim
+ModuleNotFoundError: No module named 'backup_state'

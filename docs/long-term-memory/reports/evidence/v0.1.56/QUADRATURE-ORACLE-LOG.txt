@@ -1,0 +1,2 @@
+Quadrature oracle comparisons: 917504; revision/invalid/recovery cases passed
+EXIT=0

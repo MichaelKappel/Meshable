@@ -1,0 +1,96 @@
+test_auth_private_paths_and_tls (test_admin.AdminTests.test_auth_private_paths_and_tls) ... ok
+test_duplicate_or_compressed_zip_refused (test_admin.AdminTests.test_duplicate_or_compressed_zip_refused) ... ok
+test_exact_zip_import (test_admin.AdminTests.test_exact_zip_import) ... ok
+test_inspect_and_revalidate_corrupt_storage (test_admin.AdminTests.test_inspect_and_revalidate_corrupt_storage) ... ok
+test_invalid_and_cross_origin (test_admin.AdminTests.test_invalid_and_cross_origin) ... ok
+test_signed_review_exact_binding_and_no_promotion (test_admin.AdminTests.test_signed_review_exact_binding_and_no_promotion) ... ok
+test_storage_limit_and_stale_lock (test_admin.AdminTests.test_storage_limit_and_stale_lock) ... ok
+test_store_and_download_never_promote (test_admin.AdminTests.test_store_and_download_never_promote) ... ok
+test_first_device (test_catalog.CatalogTests.test_first_device) ... ok
+test_devices (test_http.PortalTests.test_devices) ... ok
+test_escape (test_http.PortalTests.test_escape) ... ok
+test_head (test_http.PortalTests.test_head) ... ok
+test_health_and_routes (test_http.PortalTests.test_health_and_routes) ... ok
+test_home (test_http.PortalTests.test_home) ... ok
+test_meshable_public_brand (test_http.PortalTests.test_meshable_public_brand) ... ok
+test_portal_version (test_http.PortalTests.test_portal_version) ... ok
+test_releases_locked (test_http.PortalTests.test_releases_locked) ... ok
+test_unknown_and_write_requests (test_http.PortalTests.test_unknown_and_write_requests) ... ok
+test_complete_private_preflight (test_installer.InstallerTests.test_complete_private_preflight) ... ok
+test_dedicated_installer (test_installer.InstallerTests.test_dedicated_installer) ... ok
+test_local_file_check (test_installer.InstallerTests.test_local_file_check) ... ok
+test_official_release_first (test_installer.InstallerTests.test_official_release_first) ... ok
+test_readiness_is_not_install_approval (test_installer.InstallerTests.test_readiness_is_not_install_approval) ... ok
+test_recovery_and_releases (test_installer.InstallerTests.test_recovery_and_releases) ... ok
+test_script_allowlist (test_installer.InstallerTests.test_script_allowlist) ... ok
+test_passenger_import_from_foreign_working_directory (test_startup.StartupTests.test_passenger_import_from_foreign_working_directory) ... ok
+test_private_paths_not_served (test_startup.StartupTests.test_private_paths_not_served) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 6.871s
+
+OK
+test_backup_restore_exact_bytes (test_backup_state.BackupTests.test_backup_restore_exact_bytes) ... ok
+test_nonempty_destination_and_oversized_source (test_backup_state.BackupTests.test_nonempty_destination_and_oversized_source) ... ok
+test_symlink_rejected (test_backup_state.BackupTests.test_symlink_rejected) ... ok
+test_tampered_backup_rejected_before_restore (test_backup_state.BackupTests.test_tampered_backup_rejected_before_restore) ... ok
+test_unexpected_backup_file_rejected (test_backup_state.BackupTests.test_unexpected_backup_file_rejected) ... ok
+test_unknown_path_manifest_rejected (test_backup_state.BackupTests.test_unknown_path_manifest_rejected) ... ok
+test_inventory (test_build_native_idf.NativeBuildTests.test_inventory) ... ok
+test_wrong_target_or_architecture (test_build_native_idf.NativeBuildTests.test_wrong_target_or_architecture) ... ok
+test_empty_simulator_transcript_rejected (test_check_project.CheckProjectTests.test_empty_simulator_transcript_rejected) ... ok
+test_missing_binary (test_check_project.CheckProjectTests.test_missing_binary) ... ok
+test_refuse_evidence_without_embedded (test_check_project.CheckProjectTests.test_refuse_evidence_without_embedded) ... ok
+test_refuse_overwrite (test_check_project.CheckProjectTests.test_refuse_overwrite) ... ok
+test_application_cli_requires_distinct_receipt_and_new_file (test_compile_probe.CompileProbeTests.test_application_cli_requires_distinct_receipt_and_new_file) ... ok
+test_compile_failure_propagates (test_compile_probe.CompileProbeTests.test_compile_failure_propagates) ... ok
+test_exact_compile_only_command (test_compile_probe.CompileProbeTests.test_exact_compile_only_command) ... ok
+test_missing_cli (test_compile_probe.CompileProbeTests.test_missing_cli) ... ok
+test_receipt_no_overwrite (test_compile_probe.CompileProbeTests.test_receipt_no_overwrite) ... ok
+test_receipt_written_only_after_success (test_compile_probe.CompileProbeTests.test_receipt_written_only_after_success) ... ok
+test_reject_bad_output (test_compile_probe.CompileProbeTests.test_reject_bad_output) ... ok
+test_retain_application_matches_receipt (test_compile_probe.CompileProbeTests.test_retain_application_matches_receipt) ... ok
+test_wrong_core_stops_before_compile (test_compile_probe.CompileProbeTests.test_wrong_core_stops_before_compile) ... ok
+test_intake_and_packager (test_hardware_research.HardwareResearchTests.test_intake_and_packager) ... ok
+test_missing_and_changed_original_and_ledger (test_hardware_research.HardwareResearchTests.test_missing_and_changed_original_and_ledger) ... ok
+test_extra_flags_and_overlapping_sectors (test_native_flash_plan.FlashPlanTests.test_extra_flags_and_overlapping_sectors) ... ok
+test_layout_and_tampering (test_native_flash_plan.FlashPlanTests.test_layout_and_tampering) ... ok
+test_no_silent_omission (test_package_inventory.SourceInventoryTests.test_no_silent_omission) ... ok
+test_symlink_rejected (test_package_inventory.SourceInventoryTests.test_symlink_rejected) ... ok
+test_changed_and_extra_original_rejected (test_research_originals.ResearchOriginalTests.test_changed_and_extra_original_rejected) ... ok
+test_exact_originals_and_packager (test_research_originals.ResearchOriginalTests.test_exact_originals_and_packager) ... ok
+test_exception_is_digest_and_path_bound (test_research_originals.ResearchOriginalTests.test_exception_is_digest_and_path_bound) ... ok
+test_complete (test_research_routes.ResearchRoutesTests.test_complete) ... ok
+test_reject_removed_duplicate_wrong_report_or_disposition (test_research_routes.ResearchRoutesTests.test_reject_removed_duplicate_wrong_report_or_disposition) ... ok
+test_complete_inventory (test_research_sections.SectionTests.test_complete_inventory) ... ok
+test_invalid_rows (test_research_sections.SectionTests.test_invalid_rows) ... ok
+test_bounded_json_and_duplicate_keys (test_verify_compile_receipt.VerifyReceiptTests.test_bounded_json_and_duplicate_keys) ... ok
+test_cli_reports_limits_and_rejects_without_echo (test_verify_compile_receipt.VerifyReceiptTests.test_cli_reports_limits_and_rejects_without_echo) ... ok
+test_matching_receipt (test_verify_compile_receipt.VerifyReceiptTests.test_matching_receipt) ... ok
+test_optional_binary (test_verify_compile_receipt.VerifyReceiptTests.test_optional_binary) ... ok
+test_stale_missing_and_extra_sources (test_verify_compile_receipt.VerifyReceiptTests.test_stale_missing_and_extra_sources) ... ok
+test_wrong_metadata (test_verify_compile_receipt.VerifyReceiptTests.test_wrong_metadata) ... ok
+test_execution_log_integrity (test_verify_handoff.HandoffTests.test_execution_log_integrity) ... ok
+test_heading_whitespace_and_emphasis (test_verify_handoff.HandoffTests.test_heading_whitespace_and_emphasis) ... ok
+test_report_prefix_integrity (test_verify_handoff.HandoffTests.test_report_prefix_integrity) ... ok
+test_repository_handoff (test_verify_handoff.HandoffTests.test_repository_handoff) ... ok
+test_stale_current_version_rejected (test_verify_handoff.HandoffTests.test_stale_current_version_rejected) ... ok
+test_consistency_only_fixture_and_tampering (test_verify_native_receipt.NativeReceiptTests.test_consistency_only_fixture_and_tampering) ... ok
+
+----------------------------------------------------------------------
+Ran 46 tests in 5.870s
+
+OK
+Handoff checks passed: 34 active records, 3129 local links, 76 checksummed durable pointers; 8 original engineering reports and 9 hardware originals (67 inline PNGs, 387 spans, 19 focused); 79 research topics in 10 owning records; 357 inventoried research spans, 144 non-triage dispositions; 141 exact execution logs; structural checks only; intake placeholder-only.
+Private candidate files prepared. NOT authorized for flashing, boot or publication.
+Private candidate files prepared. NOT authorized for flashing, boot or publication.
+Candidate SHA-256: 70558b2cd60cf5c5389e92c7bebaacc57c0fa8e23cd818b0135d126af834dbfe
+Upload /tmp/tmp4wn_su7z/meshable-candidate.zip to /admin. Compile-only; NOT approved for flashing.
+Private candidate files prepared. NOT authorized for flashing, boot or publication.
+Candidate SHA-256: 70558b2cd60cf5c5389e92c7bebaacc57c0fa8e23cd818b0135d126af834dbfe
+Upload /tmp/tmpcr192cbt/meshable-candidate.zip to /admin. Compile-only; NOT approved for flashing.
+Installer checks passed: two browser capability scenarios, locked API, network/HTTP failures, unexpected states, stale request cancellation and retry.
+Local file checks passed: known SHA-256, match, mismatch, invalid reference, size limits, read error, stale selection, insecure context.
+Private flash plan: valid synthetic files, mutation, bounds, overlap, missing, duplicate and hash mismatch checks passed. No hardware or release proof.
+Handoff checks passed: 34 active records, 3129 local links, 76 checksummed durable pointers; 8 original engineering reports and 9 hardware originals (67 inline PNGs, 387 spans, 19 focused); 79 research topics in 10 owning records; 357 inventoried research spans, 144 non-triage dispositions; 141 exact execution logs; structural checks only; intake placeholder-only.
+fresh Python, JavaScript and handoff exit=0

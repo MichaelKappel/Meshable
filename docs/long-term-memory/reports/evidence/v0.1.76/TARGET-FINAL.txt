@@ -1,0 +1,82 @@
+[ 66%] Built target dualmesh_core
+[ 83%] Building CXX object CMakeFiles/test_ingress_provenance.dir/firmware/tests/test_ingress_provenance.cpp.o
+[100%] Linking CXX executable test_ingress_provenance
+[100%] Built target test_ingress_provenance
+[ 40%] Built target dualmesh_core
+[ 80%] Built target meshable_host_pki_fixture
+[ 90%] Building CXX object CMakeFiles/meshable_pager_simulator.dir/simulator/pager.cpp.o
+[100%] Linking CXX executable meshable_pager_simulator
+[100%] Built target meshable_pager_simulator
+Ingress provenance: 6144 combinations, v1/v2 journal, screen-off RX, reply isolation, fault boundary passed
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator
+Pager simulator end-to-end scenario passed (synthetic data only).
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator
+Screen-off/Energy Saver end-to-end scenario passed (synthetic data only).
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator
+Countdown, screen-off RX, separate tone and acknowledgment passed (synthetic only).
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator
+TX deferral, uncertainty, release lock, continued RX and explicit recovery passed (synthetic only).
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator
+Queued outbox browse, review/cancel and no-transmit scenario passed (synthetic only).
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator
+Cross-network inbox browsing, filter and reply-to-draft scenario passed (synthetic data only).
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator
+Sender scope and read-only loaded archive filtering scenarios passed.
+Mounted state ownership: second process and backup denied while live; stopped-owner backup passed.
+Mounted state pathname replacement: live RX, unsaved RAM, unavailable UI and no redirected writes passed.
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator --state-dir /tmp/meshable-state-c6r5_eo3
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator --state-dir /tmp/meshable-state-c6r5_eo3
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator --state-dir /tmp/meshable-state-c6r5_eo3
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator --state-dir /tmp/meshable-state-c6r5_eo3
+SD-surrogate separate-process save/restore and recovery passed.
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator --state-dir /tmp/meshable-workspace-68nblh6w
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator --state-dir /tmp/meshable-workspace-68nblh6w
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator --state-dir /tmp/meshable-workspace-68nblh6w
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator --state-dir /tmp/meshable-workspace-68nblh6w
+Workspace separate-process persistence, no replay, and recovery passed.
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator --state-dir /tmp/meshable-restored-j21wx1aw
+Offline backup and restore followed by application recovery passed.
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator
+SD initialization offer and explicit confirmation scenario passed (no media changes).
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator
+Native workspace navigation and native initialization review scenarios passed.
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator --state-dir /tmp/meshable-contact-k_3kqi15
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator --state-dir /tmp/meshable-contact-k_3kqi15
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator --state-dir /tmp/meshable-contact-k_3kqi15
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator --state-dir /tmp/meshable-contact-k_3kqi15
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator --state-dir /tmp/meshable-contact-k_3kqi15
+Standalone contact create/rename, explicit persistence and no-transmit scenarios passed.
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator --state-dir /tmp/meshable-workspace-lifecycle-_seb9njh
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator --state-dir /tmp/meshable-workspace-lifecycle-_seb9njh
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator --state-dir /tmp/meshable-workspace-lifecycle-_seb9njh
+Workspace lifecycle removal, draft replacement and restart/no-replay scenarios passed.
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator
+Network transition review, control center, mute and editor preservation scenario passed.
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator
+Public PKI fixture ingress, screen-off runtime, archive, alert, replay, and switch discard passed; no TX.
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator --state-dir /tmp/meshable-replay-ufdqn_sq/state
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator --state-dir /tmp/meshable-replay-ufdqn_sq/state
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator --state-dir /tmp/meshable-replay-ufdqn_sq/state
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator --state-dir /tmp/meshable-replay-ufdqn_sq/restored
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator --state-dir /tmp/meshable-replay-ufdqn_sq/state
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator --state-dir /tmp/meshable-replay-ufdqn_sq/state
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator --state-dir /tmp/meshable-replay-ufdqn_sq/state
+Persistent public fixture ledger: explicit setup, restart, backup/restore, and torn-state rejection passed.
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator --state-dir /tmp/meshable-vault-pzmu38fc/state
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator --state-dir /tmp/meshable-vault-pzmu38fc/state
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator --state-dir /tmp/meshable-vault-pzmu38fc/state
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator --state-dir /tmp/meshable-vault-pzmu38fc/restored
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator --state-dir /tmp/meshable-vault-pzmu38fc/state
+Public encrypted vault: explicit setup, staged edits, restart, lock, network/sleep gating, backup/restore and torn record rejection passed.
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator
+Public MeshCore group: active-network receive, replay, screen-off timed local loopback, archive, expiry and transition cancellation passed; no RF.
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator --state-dir /tmp/meshable-origin-xotakdiy
++ /tmp/mesh76.iVmn/target/meshable_pager_simulator --state-dir /tmp/meshable-origin-xotakdiy
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+  File "/tmp/mesh76.iVmn/Meshable/tools/check_project.py", line 482, in check_simulator
+    if any(x not in out for x in ('Public PKI test','No reply','Workspace saved and read back')) or b.read_bytes()[3]!=2 or 'Queued #' in out:raise ValueError('Typed archive save or live reply isolation failed')
+                                                                                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Typed archive save or live reply isolation failed

@@ -1,0 +1,38 @@
+Incoming ZIP CRC passed; 998 top-level SHA256SUMS.txt entries passed before editing.
+Meshable/docs/github-import/handoff-evidence/SHA256SUMS.txt
+MISSING HISTORICAL: Meshable/docs/github-import/handoff-evidence/AGENTS.md
+MISSING HISTORICAL: Meshable/docs/github-import/handoff-evidence/DISTRIBUTED-RESEARCH-MAP.MD
+MISSING HISTORICAL: Meshable/docs/github-import/handoff-evidence/HANDOFF-PROMPT.md
+MISSING HISTORICAL: Meshable/docs/github-import/handoff-evidence/HARDWARE-ORIGINALS-MANIFEST.MD
+MISSING HISTORICAL: Meshable/docs/github-import/handoff-evidence/HARDWARE-SECTION-LEDGER.MD
+MISSING HISTORICAL: Meshable/docs/github-import/handoff-evidence/MEMORY-INDEX.uai
+MISSING HISTORICAL: Meshable/docs/github-import/handoff-evidence/ORIGINALS-MANIFEST.MD
+MISSING HISTORICAL: Meshable/docs/github-import/handoff-evidence/REGIONAL-ADMISSION-PROOF.md
+MISSING HISTORICAL: Meshable/docs/github-import/handoff-evidence/SECTION-COVERAGE-LEDGER.MD
+MISSING HISTORICAL: Meshable/docs/github-import/handoff-evidence/START-HERE.md
+MISSING HISTORICAL: Meshable/docs/github-import/handoff-evidence/STARTUP-PACKET.uai
+MISSING HISTORICAL: Meshable/docs/github-import/handoff-evidence/VERIFICATION.md
+MISSING HISTORICAL: Meshable/docs/github-import/handoff-evidence/meshable-os-v0.1.45-uaix.zip
+MISSING HISTORICAL: Meshable/docs/github-import/handoff-evidence/meshable-web-v0.1.11-preview.zip
+matched 17; unavailable 14; mismatch 0
+Meshable/docs/github-import/v050-outer-handoff/SHA256SUMS.txt
+MISSING HISTORICAL: Meshable/docs/github-import/v050-outer-handoff/AGENTS.md
+MISSING HISTORICAL: Meshable/docs/github-import/v050-outer-handoff/AUTOMATED-VERIFICATION-PROOF.md
+MISSING HISTORICAL: Meshable/docs/github-import/v050-outer-handoff/DISTRIBUTED-RESEARCH-MAP.MD
+MISSING HISTORICAL: Meshable/docs/github-import/v050-outer-handoff/HANDOFF-PROMPT.md
+MISSING HISTORICAL: Meshable/docs/github-import/v050-outer-handoff/HARDWARE-ORIGINALS-MANIFEST.MD
+MISSING HISTORICAL: Meshable/docs/github-import/v050-outer-handoff/HARDWARE-SECTION-LEDGER.MD
+MISSING HISTORICAL: Meshable/docs/github-import/v050-outer-handoff/MEMORY-INDEX.uai
+MISSING HISTORICAL: Meshable/docs/github-import/v050-outer-handoff/ORIGINALS-MANIFEST.MD
+MISSING HISTORICAL: Meshable/docs/github-import/v050-outer-handoff/SECTION-COVERAGE-LEDGER.MD
+MISSING HISTORICAL: Meshable/docs/github-import/v050-outer-handoff/START-HERE.md
+MISSING HISTORICAL: Meshable/docs/github-import/v050-outer-handoff/STARTUP-PACKET.uai
+MISSING HISTORICAL: Meshable/docs/github-import/v050-outer-handoff/STORAGE-MUTATION-PROOF.md
+MISSING HISTORICAL: Meshable/docs/github-import/v050-outer-handoff/VERIFICATION.md
+MISSING HISTORICAL: Meshable/docs/github-import/v050-outer-handoff/meshable-os-v0.1.50-uaix.zip
+MISSING HISTORICAL: Meshable/docs/github-import/v050-outer-handoff/meshable-web-v0.1.11-preview.zip
+matched 23; unavailable 15; mismatch 0
+Protected anchor byte-identical: totem
+Protected anchor byte-identical: taboo
+Protected anchor byte-identical: talisman
+Standalone website, backend, all R/H/N original bodies and two earlier reports byte-identical to incoming archive.

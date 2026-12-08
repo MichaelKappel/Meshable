@@ -1,0 +1,30 @@
+from PIL import Image
+from pathlib import Path
+from hashlib import sha256
+import numpy as np
+r=Path('/mnt/data/mesh112-brand-work/Meshable'); out=Path('/mnt/data/mesh112-brand-output'); static=r/'backend/app/static'
+# Use the already generated transparent asset, no background guessing. Color-normalize the dark rails
+# to the light rails of the supplied hero for contrast against the dark site/app.
+p=Path('/mnt/data/vibrant_symmetric_mesh_network_icon.png'); im=Image.open(p).convert('RGBA'); a=np.array(im); assert a[:,:,3].min()==0 and a[:,:,3].max()==255
+# Reject isolated nearly transparent speckles when bounding; preserve antialiased edges.
+ys,xs=np.where(a[:,:,3]>=128); box=(int(xs.min()),int(ys.min()),int(xs.max()+1),int(ys.max()+1)); print('source',sha256(p.read_bytes()).hexdigest(),'bounds',box)
+# Alpha remains unchanged. Only neutral dark foreground is remapped to high contrast neutral.
+dark=(a[:,:,:3].max(2)<100)&((a[:,:,:3].max(2)-a[:,:,:3].min(2))<30)&(a[:,:,3]>0); a[dark,:3]=[224,235,240]
+# Clear invisible RGB for more compact PNG. Do not introduce a matte.
+a[a[:,:,3]==0,:3]=0
+crop=Image.fromarray(a).crop(box); side=max(crop.size)+24; square=Image.new('RGBA',(side,side)); square.paste(crop,((side-crop.width)//2,(side-crop.height)//2))
+for n,name in [(96,'meshable-logo.png'),(32,'favicon-32.png'),(16,'favicon-16.png')]:
+ img=square.resize((n,n),Image.Resampling.LANCZOS);img.save(static/name,optimize=True); assert img.getpixel((0,0))[3]==0;print(name,(static/name).stat().st_size,sha256((static/name).read_bytes()).hexdigest())
+# Keep existing exact 13x13 geometry and index map from v111, replace matte index with transparent sentinel.
+# The former black rails take the high contrast light neutral of the hero. No alpha buffer.
+h=r/'firmware/boards/lilygo/tlora-pager-lr1121/display/brand_mark.hpp';s=h.read_text().replace('quantized to six RGB565 colors.','quantized to five RGB565 foreground colors plus a transparent index.').replace('0xffdf,0x1082','0x0000,0xe75e').replace('constexpr std::uint16_t pixel(std::size_t x,std::size_t y) noexcept {','constexpr std::uint8_t index(std::size_t x,std::size_t y) noexcept {').replace('return palette[(indices[i/2]>>(i%2?0:4))&0x0f];','return (indices[i/2]>>(i%2?0:4))&0x0f;').replace('\n}\n}', '\n}\nconstexpr std::uint16_t pixel(std::size_t x,std::size_t y,std::uint16_t under) noexcept {\n    const auto code=index(x,y);\n    return code==0?under:palette[code];\n}\n}')
+h.write_text(s)
+import re
+pal=[int(x,16) for x in re.findall(r'0x([0-9a-f]+)',s.split('palette=')[1].split('};')[0])];packed=[int(x,16) for x in re.findall(r'0x([0-9a-f]+)',s.split('indices=')[1].split('};')[0])];idx=[(v>>shift)&15 for v in packed for shift in (4,0)][:169];bg=((11&248)<<8)|((17&252)<<3)|(23>>3); fnv=2166136261
+for v in [pal[k] if k else bg for k in idx]:
+ for b in [v>>8,v&255]:fnv=((fnv^b)*16777619)&0xffffffff
+print('transparent cells',idx.count(0),'FNV',hex(fnv),'data bytes',len(packed)+2*len(pal))
+preview=Image.new('RGBA',(13,13));preview.putdata([(((pal[k]>>11)&31)*255//31,((pal[k]>>5)&63)*255//63,(pal[k]&31)*255//31,255 if k else 0) for k in idx]);preview.resize((260,260),Image.Resampling.NEAREST).save(out/'Meshable-Embedded-Logo-Preview.png')
+# full web logo preview, exact optimized asset
+(out/'Meshable-Transparent-Logo.png').write_bytes((static/'meshable-logo.png').read_bytes())
+(r/'firmware/tests/test_pager_io.cpp').write_text((r/'firmware/tests/test_pager_io.cpp').read_text().replace('0x0f057205u',f'0x{fnv:08x}u').replace('checksum=(checksum^(value>>8))','const auto lx=x-pager_display::brand_x;\n            if(pager_display::brand::index(lx,y)==0) CHECK(value==pager_display::background);\n            checksum=(checksum^(value>>8))').replace('CHECK(pager_display::brand::asset_bytes==97);','CHECK(pager_display::brand::asset_bytes==97);\n     CHECK(pager_display::brand::pixel(0,0,0x1234)==0x1234);\n     CHECK(pager_display::brand::pixel(6,0,0x1234)!=0x1234);'))

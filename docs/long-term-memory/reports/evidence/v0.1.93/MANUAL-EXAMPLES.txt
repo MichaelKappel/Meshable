@@ -1,0 +1,4 @@
+compose: published commands and expected observations passed
+inbox: published commands and expected observations passed
+saver: published commands and expected observations passed
+workspace: published commands and expected observations passed

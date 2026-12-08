@@ -1,0 +1,41 @@
+# startup-packet
+record: dualmesh.startup-packet
+review_state: inspected; human review pending
+
+Read AGENTS.md, then exact order in [index](index.uai), all hot records and protected anchors; scan both intake buckets and inspect actual source, tests, tools and authority. Current state: [progress](progress.uai); current evidence: [Power completion proof](../docs/long-term-memory/reports/power-completion-proof.md#implemented-contract). Product compass: [Totem](totem.uai); SD-first and initialization requirements: [constraints](constraints.uai). G0 embedded compile and G1 safe board bootstrap are blockers; no flash/boot, format or deployment. Retrieve relevant durable sections via [ledger](long-term-memory.uai), not old reports as current truth. Work scope: [next actions](next-actions.uai), [recursive prompt](next-recursive-prompt.uai).
+
+Both original corpora are preserved; retrieve relevant sections through [research routing](../docs/long-term-memory/research/distributed-research-map.md#coverage-registry) and owning typed records. Semantic review remains incomplete.
+
+Research coverage is distributed, not a single summary: [coverage registry](../docs/long-term-memory/research/distributed-research-map.md#coverage-registry); maintain owning records and direct source links on every round.
+
+Owner completion protocol active: [Owner continuity protocol](../docs/long-term-memory/research/owner-continuity-protocol.md#1-mandatory-startup-and-authority); [Section ledger](../docs/long-term-memory/research/section-coverage-ledger.md#section-registry) (357 spans; 154 focused, remaining semantic review open). Do not treat counts as comprehension.
+
+New hardware intake H01–H10: [exact manifest](../docs/long-term-memory/research/hardware-originals-manifest.md#exact-byte-inventory) and [section ledger](../docs/long-term-memory/research/hardware-section-ledger.md#section-registry). Consult these before board, radio, power or portability work. The eight-report corpus remains unchanged; all new non-Pager targets research-only.
+
+Before board/power/input/installation work, follow [focused hardware routes](../docs/long-term-memory/research/distributed-research-map.md#focused-hardware-memory-routes) to the typed owner and exact original. Do not skip unreviewed relevant spans.
+
+Follow [focused engineering section routes](../docs/long-term-memory/research/distributed-research-map.md#focused-engineering-section-routes) as well as curated routes; inspect original spans and qualification fields.
+
+Prior H10 regional admission evidence: [regional admission proof](../docs/long-term-memory/reports/regional-admission-proof.md#implemented-contracts). Synthetic host contract only; unresolved national rules, exact RF hardware, pinned protocol behavior and physical acceptance remain TX blockers.
+
+Read current synthetic airtime contract and retained historical regional research evidence before RF or profile changes. [Current airtime-window proof](../docs/long-term-memory/reports/airtime-window-proof.md#implemented-contract).
+
+Mandatory automated verification: [Automated verification proof](../docs/long-term-memory/reports/automated-verification-proof.md#implemented-contract). Run required test inventory, full regression and all applicable profiles, preserve exact failures and skipped gates.
+
+Current storage continuity and fuzzing: read the exact new proof before journal or parser work; retain all mandatory automated verification profiles. [Storage mutation proof](../docs/long-term-memory/reports/storage-mutation-proof.md#implemented-contract)
+
+Current lifecycle safety evidence and flat GitHub packaging requirement. [Messaging lifecycle proof](../docs/long-term-memory/reports/messaging-lifecycle-proof.md#implemented-contract).
+
+Current audio release safety evidence; read before audio/notification integration. [Audio release proof](../docs/long-term-memory/reports/audio-release-proof.md#implemented-contract).
+
+Current checked native local clock and missing-time isolation; read before timer, power, wake or RF clock work. [Native clock proof](../docs/long-term-memory/reports/native-clock-proof.md#implemented-contract)
+
+Current bounded power observation, mandatory service ordering and SDK-stub verification: read before power, scheduling or I2C work. [Bounded power sampling proof](../docs/long-term-memory/reports/bounded-power-poll-proof.md#implemented-contract)
+
+Current native checked pre/post-I/O observations and late-result discard. [Power completion proof](../docs/long-term-memory/reports/power-completion-proof.md#implemented-contract)
+
+Read current rotary decoder proof before input or GPIO work; actual physical binding remains unverified. [Rotary quadrature proof](../docs/long-term-memory/reports/rotary-quadrature-proof.md#implemented-contract)
+
+Read current raw pushbutton debounce evidence before input or clock integration. [Rotary pushbutton debounce proof](../docs/long-term-memory/reports/button-debounce-proof.md#implemented-contract)
+
+Review checked rotary continuity before GPIO/input integration. [Rotary continuity proof](../docs/long-term-memory/reports/rotary-continuity-proof.md#implemented-contract)

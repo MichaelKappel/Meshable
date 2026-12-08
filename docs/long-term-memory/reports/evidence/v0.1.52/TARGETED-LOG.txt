@@ -1,0 +1,30 @@
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/mesh52.MSNx/target
+[ 20%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[ 40%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[ 60%] Linking CXX static library libdualmesh_core.a
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_pager_io.dir/firmware/tests/test_pager_io.cpp.o
+/tmp/mesh52.MSNx/Meshable/firmware/tests/test_pager_io.cpp: In function 'int main(int, char**)':
+/tmp/mesh52.MSNx/Meshable/firmware/tests/test_pager_io.cpp:138:9: error: this 'for' clause does not guard... [-Werror=misleading-indentation]
+  138 |         for(unsigned i=0;i<20;++i)q.service();CHECK(a.starts==1&&a.aborts==1&&q.failures()==1);
+      |         ^~~
+/tmp/mesh52.MSNx/Meshable/firmware/tests/test_pager_io.cpp:9:18: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'for'
+    9 | #define CHECK(x) do{if(!(x)){std::cerr<<"Failed line "<<__LINE__<<": " #x "\n";return EXIT_FAILURE;}}while(false)
+      |                  ^~
+/tmp/mesh52.MSNx/Meshable/firmware/tests/test_pager_io.cpp:138:47: note: in expansion of macro 'CHECK'
+  138 |         for(unsigned i=0;i<20;++i)q.service();CHECK(a.starts==1&&a.aborts==1&&q.failures()==1);
+      |                                               ^~~~~
+cc1plus: all warnings being treated as errors
+gmake[3]: *** [CMakeFiles/test_pager_io.dir/build.make:79: CMakeFiles/test_pager_io.dir/firmware/tests/test_pager_io.cpp.o] Error 1
+gmake[2]: *** [CMakeFiles/Makefile2:1479: CMakeFiles/test_pager_io.dir/all] Error 2
+gmake[1]: *** [CMakeFiles/Makefile2:1486: CMakeFiles/test_pager_io.dir/rule] Error 2
+gmake: *** [Makefile:654: test_pager_io] Error 2
+EXIT=2

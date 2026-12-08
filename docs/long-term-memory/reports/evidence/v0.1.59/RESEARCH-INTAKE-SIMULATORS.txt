@@ -1,0 +1,270 @@
+release
+Meshtastic [simulated] demo-channel: Hello Meshtastic
+MeshCore [simulated] demo-channel: Hello MeshCore
+[simulated incoming] demo-peer: Simulated reply
+No radio transmissions performed.
+Verified CTest inventory: 32 cases
++ /tmp/meshable-private.oJg1fX/b-release/meshable_pager_simulator
+Pager simulator end-to-end scenario passed (synthetic data only).
++ /tmp/meshable-private.oJg1fX/b-release/meshable_pager_simulator
+Screen-off/Energy Saver end-to-end scenario passed (synthetic data only).
++ /tmp/meshable-private.oJg1fX/b-release/meshable_pager_simulator
+Countdown, screen-off RX, separate tone and acknowledgment passed (synthetic only).
++ /tmp/meshable-private.oJg1fX/b-release/meshable_pager_simulator
+TX deferral, uncertainty, release lock, continued RX and explicit recovery passed (synthetic only).
++ /tmp/meshable-private.oJg1fX/b-release/meshable_pager_simulator
+Queued outbox browse, review/cancel and no-transmit scenario passed (synthetic only).
++ /tmp/meshable-private.oJg1fX/b-release/meshable_pager_simulator
+Cross-network inbox browsing, filter and reply-to-draft scenario passed (synthetic data only).
++ /tmp/meshable-private.oJg1fX/b-release/meshable_pager_simulator
++ /tmp/meshable-private.oJg1fX/b-release/meshable_pager_simulator
+Sender scope and read-only loaded archive filtering scenarios passed.
++ /tmp/meshable-private.oJg1fX/b-release/meshable_pager_simulator --state-dir /tmp/meshable-state-m3xaqo64
++ /tmp/meshable-private.oJg1fX/b-release/meshable_pager_simulator --state-dir /tmp/meshable-state-m3xaqo64
++ /tmp/meshable-private.oJg1fX/b-release/meshable_pager_simulator --state-dir /tmp/meshable-state-m3xaqo64
++ /tmp/meshable-private.oJg1fX/b-release/meshable_pager_simulator --state-dir /tmp/meshable-state-m3xaqo64
+SD-surrogate separate-process save/restore and recovery passed.
++ /tmp/meshable-private.oJg1fX/b-release/meshable_pager_simulator --state-dir /tmp/meshable-workspace-52qk3rwt
++ /tmp/meshable-private.oJg1fX/b-release/meshable_pager_simulator --state-dir /tmp/meshable-workspace-52qk3rwt
++ /tmp/meshable-private.oJg1fX/b-release/meshable_pager_simulator --state-dir /tmp/meshable-workspace-52qk3rwt
++ /tmp/meshable-private.oJg1fX/b-release/meshable_pager_simulator --state-dir /tmp/meshable-workspace-52qk3rwt
+Workspace separate-process persistence, no replay, and recovery passed.
++ /tmp/meshable-private.oJg1fX/b-release/meshable_pager_simulator --state-dir /tmp/meshable-restored-eap3rvua
+Offline backup and restore followed by application recovery passed.
++ /tmp/meshable-private.oJg1fX/b-release/meshable_pager_simulator
+SD initialization offer and explicit confirmation scenario passed (no media changes).
++ /tmp/meshable-private.oJg1fX/b-release/meshable_pager_simulator
++ /tmp/meshable-private.oJg1fX/b-release/meshable_pager_simulator
+Native workspace navigation and native initialization review scenarios passed.
++ /tmp/meshable-private.oJg1fX/b-release/meshable_pager_simulator --state-dir /tmp/meshable-contact-8sdcp17f
++ /tmp/meshable-private.oJg1fX/b-release/meshable_pager_simulator --state-dir /tmp/meshable-contact-8sdcp17f
++ /tmp/meshable-private.oJg1fX/b-release/meshable_pager_simulator --state-dir /tmp/meshable-contact-8sdcp17f
++ /tmp/meshable-private.oJg1fX/b-release/meshable_pager_simulator --state-dir /tmp/meshable-contact-8sdcp17f
++ /tmp/meshable-private.oJg1fX/b-release/meshable_pager_simulator --state-dir /tmp/meshable-contact-8sdcp17f
+Standalone contact create/rename, explicit persistence and no-transmit scenarios passed.
+clang
+Meshtastic [simulated] demo-channel: Hello Meshtastic
+MeshCore [simulated] demo-channel: Hello MeshCore
+[simulated incoming] demo-peer: Simulated reply
+No radio transmissions performed.
+Verified CTest inventory: 32 cases
++ /tmp/meshable-private.oJg1fX/b-clang/meshable_pager_simulator
+Pager simulator end-to-end scenario passed (synthetic data only).
++ /tmp/meshable-private.oJg1fX/b-clang/meshable_pager_simulator
+Screen-off/Energy Saver end-to-end scenario passed (synthetic data only).
++ /tmp/meshable-private.oJg1fX/b-clang/meshable_pager_simulator
+Countdown, screen-off RX, separate tone and acknowledgment passed (synthetic only).
++ /tmp/meshable-private.oJg1fX/b-clang/meshable_pager_simulator
+TX deferral, uncertainty, release lock, continued RX and explicit recovery passed (synthetic only).
++ /tmp/meshable-private.oJg1fX/b-clang/meshable_pager_simulator
+Queued outbox browse, review/cancel and no-transmit scenario passed (synthetic only).
++ /tmp/meshable-private.oJg1fX/b-clang/meshable_pager_simulator
+Cross-network inbox browsing, filter and reply-to-draft scenario passed (synthetic data only).
++ /tmp/meshable-private.oJg1fX/b-clang/meshable_pager_simulator
++ /tmp/meshable-private.oJg1fX/b-clang/meshable_pager_simulator
+Sender scope and read-only loaded archive filtering scenarios passed.
++ /tmp/meshable-private.oJg1fX/b-clang/meshable_pager_simulator --state-dir /tmp/meshable-state-81dc2hco
++ /tmp/meshable-private.oJg1fX/b-clang/meshable_pager_simulator --state-dir /tmp/meshable-state-81dc2hco
++ /tmp/meshable-private.oJg1fX/b-clang/meshable_pager_simulator --state-dir /tmp/meshable-state-81dc2hco
++ /tmp/meshable-private.oJg1fX/b-clang/meshable_pager_simulator --state-dir /tmp/meshable-state-81dc2hco
+SD-surrogate separate-process save/restore and recovery passed.
++ /tmp/meshable-private.oJg1fX/b-clang/meshable_pager_simulator --state-dir /tmp/meshable-workspace-u0u2buqg
++ /tmp/meshable-private.oJg1fX/b-clang/meshable_pager_simulator --state-dir /tmp/meshable-workspace-u0u2buqg
++ /tmp/meshable-private.oJg1fX/b-clang/meshable_pager_simulator --state-dir /tmp/meshable-workspace-u0u2buqg
++ /tmp/meshable-private.oJg1fX/b-clang/meshable_pager_simulator --state-dir /tmp/meshable-workspace-u0u2buqg
+Workspace separate-process persistence, no replay, and recovery passed.
++ /tmp/meshable-private.oJg1fX/b-clang/meshable_pager_simulator --state-dir /tmp/meshable-restored-ei36xrio
+Offline backup and restore followed by application recovery passed.
++ /tmp/meshable-private.oJg1fX/b-clang/meshable_pager_simulator
+SD initialization offer and explicit confirmation scenario passed (no media changes).
++ /tmp/meshable-private.oJg1fX/b-clang/meshable_pager_simulator
++ /tmp/meshable-private.oJg1fX/b-clang/meshable_pager_simulator
+Native workspace navigation and native initialization review scenarios passed.
++ /tmp/meshable-private.oJg1fX/b-clang/meshable_pager_simulator --state-dir /tmp/meshable-contact-yorw88jb
++ /tmp/meshable-private.oJg1fX/b-clang/meshable_pager_simulator --state-dir /tmp/meshable-contact-yorw88jb
++ /tmp/meshable-private.oJg1fX/b-clang/meshable_pager_simulator --state-dir /tmp/meshable-contact-yorw88jb
++ /tmp/meshable-private.oJg1fX/b-clang/meshable_pager_simulator --state-dir /tmp/meshable-contact-yorw88jb
++ /tmp/meshable-private.oJg1fX/b-clang/meshable_pager_simulator --state-dir /tmp/meshable-contact-yorw88jb
+Standalone contact create/rename, explicit persistence and no-transmit scenarios passed.
+ubsan
+Meshtastic [simulated] demo-channel: Hello Meshtastic
+MeshCore [simulated] demo-channel: Hello MeshCore
+[simulated incoming] demo-peer: Simulated reply
+No radio transmissions performed.
+Verified CTest inventory: 32 cases
++ /tmp/meshable-private.oJg1fX/b-ubsan/meshable_pager_simulator
+Pager simulator end-to-end scenario passed (synthetic data only).
++ /tmp/meshable-private.oJg1fX/b-ubsan/meshable_pager_simulator
+Screen-off/Energy Saver end-to-end scenario passed (synthetic data only).
++ /tmp/meshable-private.oJg1fX/b-ubsan/meshable_pager_simulator
+Countdown, screen-off RX, separate tone and acknowledgment passed (synthetic only).
++ /tmp/meshable-private.oJg1fX/b-ubsan/meshable_pager_simulator
+TX deferral, uncertainty, release lock, continued RX and explicit recovery passed (synthetic only).
++ /tmp/meshable-private.oJg1fX/b-ubsan/meshable_pager_simulator
+Queued outbox browse, review/cancel and no-transmit scenario passed (synthetic only).
++ /tmp/meshable-private.oJg1fX/b-ubsan/meshable_pager_simulator
+Cross-network inbox browsing, filter and reply-to-draft scenario passed (synthetic data only).
++ /tmp/meshable-private.oJg1fX/b-ubsan/meshable_pager_simulator
++ /tmp/meshable-private.oJg1fX/b-ubsan/meshable_pager_simulator
+Sender scope and read-only loaded archive filtering scenarios passed.
++ /tmp/meshable-private.oJg1fX/b-ubsan/meshable_pager_simulator --state-dir /tmp/meshable-state-_u74cuf3
++ /tmp/meshable-private.oJg1fX/b-ubsan/meshable_pager_simulator --state-dir /tmp/meshable-state-_u74cuf3
++ /tmp/meshable-private.oJg1fX/b-ubsan/meshable_pager_simulator --state-dir /tmp/meshable-state-_u74cuf3
++ /tmp/meshable-private.oJg1fX/b-ubsan/meshable_pager_simulator --state-dir /tmp/meshable-state-_u74cuf3
+SD-surrogate separate-process save/restore and recovery passed.
++ /tmp/meshable-private.oJg1fX/b-ubsan/meshable_pager_simulator --state-dir /tmp/meshable-workspace-aglgaxoc
++ /tmp/meshable-private.oJg1fX/b-ubsan/meshable_pager_simulator --state-dir /tmp/meshable-workspace-aglgaxoc
++ /tmp/meshable-private.oJg1fX/b-ubsan/meshable_pager_simulator --state-dir /tmp/meshable-workspace-aglgaxoc
++ /tmp/meshable-private.oJg1fX/b-ubsan/meshable_pager_simulator --state-dir /tmp/meshable-workspace-aglgaxoc
+Workspace separate-process persistence, no replay, and recovery passed.
++ /tmp/meshable-private.oJg1fX/b-ubsan/meshable_pager_simulator --state-dir /tmp/meshable-restored-073ex_kb
+Offline backup and restore followed by application recovery passed.
++ /tmp/meshable-private.oJg1fX/b-ubsan/meshable_pager_simulator
+SD initialization offer and explicit confirmation scenario passed (no media changes).
++ /tmp/meshable-private.oJg1fX/b-ubsan/meshable_pager_simulator
++ /tmp/meshable-private.oJg1fX/b-ubsan/meshable_pager_simulator
+Native workspace navigation and native initialization review scenarios passed.
++ /tmp/meshable-private.oJg1fX/b-ubsan/meshable_pager_simulator --state-dir /tmp/meshable-contact-vm8tg2w7
++ /tmp/meshable-private.oJg1fX/b-ubsan/meshable_pager_simulator --state-dir /tmp/meshable-contact-vm8tg2w7
++ /tmp/meshable-private.oJg1fX/b-ubsan/meshable_pager_simulator --state-dir /tmp/meshable-contact-vm8tg2w7
++ /tmp/meshable-private.oJg1fX/b-ubsan/meshable_pager_simulator --state-dir /tmp/meshable-contact-vm8tg2w7
++ /tmp/meshable-private.oJg1fX/b-ubsan/meshable_pager_simulator --state-dir /tmp/meshable-contact-vm8tg2w7
+Standalone contact create/rename, explicit persistence and no-transmit scenarios passed.
+asan
+Meshtastic [simulated] demo-channel: Hello Meshtastic
+MeshCore [simulated] demo-channel: Hello MeshCore
+[simulated incoming] demo-peer: Simulated reply
+No radio transmissions performed.
+Verified CTest inventory: 32 cases
++ /tmp/meshable-private.oJg1fX/b-asan/meshable_pager_simulator
+Pager simulator end-to-end scenario passed (synthetic data only).
++ /tmp/meshable-private.oJg1fX/b-asan/meshable_pager_simulator
+Screen-off/Energy Saver end-to-end scenario passed (synthetic data only).
++ /tmp/meshable-private.oJg1fX/b-asan/meshable_pager_simulator
+Countdown, screen-off RX, separate tone and acknowledgment passed (synthetic only).
++ /tmp/meshable-private.oJg1fX/b-asan/meshable_pager_simulator
+TX deferral, uncertainty, release lock, continued RX and explicit recovery passed (synthetic only).
++ /tmp/meshable-private.oJg1fX/b-asan/meshable_pager_simulator
+Queued outbox browse, review/cancel and no-transmit scenario passed (synthetic only).
++ /tmp/meshable-private.oJg1fX/b-asan/meshable_pager_simulator
+Cross-network inbox browsing, filter and reply-to-draft scenario passed (synthetic data only).
++ /tmp/meshable-private.oJg1fX/b-asan/meshable_pager_simulator
++ /tmp/meshable-private.oJg1fX/b-asan/meshable_pager_simulator
+Sender scope and read-only loaded archive filtering scenarios passed.
++ /tmp/meshable-private.oJg1fX/b-asan/meshable_pager_simulator --state-dir /tmp/meshable-state-yfaqnu6q
++ /tmp/meshable-private.oJg1fX/b-asan/meshable_pager_simulator --state-dir /tmp/meshable-state-yfaqnu6q
++ /tmp/meshable-private.oJg1fX/b-asan/meshable_pager_simulator --state-dir /tmp/meshable-state-yfaqnu6q
++ /tmp/meshable-private.oJg1fX/b-asan/meshable_pager_simulator --state-dir /tmp/meshable-state-yfaqnu6q
+SD-surrogate separate-process save/restore and recovery passed.
++ /tmp/meshable-private.oJg1fX/b-asan/meshable_pager_simulator --state-dir /tmp/meshable-workspace-9x4m7l9f
++ /tmp/meshable-private.oJg1fX/b-asan/meshable_pager_simulator --state-dir /tmp/meshable-workspace-9x4m7l9f
++ /tmp/meshable-private.oJg1fX/b-asan/meshable_pager_simulator --state-dir /tmp/meshable-workspace-9x4m7l9f
++ /tmp/meshable-private.oJg1fX/b-asan/meshable_pager_simulator --state-dir /tmp/meshable-workspace-9x4m7l9f
+Workspace separate-process persistence, no replay, and recovery passed.
++ /tmp/meshable-private.oJg1fX/b-asan/meshable_pager_simulator --state-dir /tmp/meshable-restored-ujxxj36e
+Offline backup and restore followed by application recovery passed.
++ /tmp/meshable-private.oJg1fX/b-asan/meshable_pager_simulator
+SD initialization offer and explicit confirmation scenario passed (no media changes).
++ /tmp/meshable-private.oJg1fX/b-asan/meshable_pager_simulator
++ /tmp/meshable-private.oJg1fX/b-asan/meshable_pager_simulator
+Native workspace navigation and native initialization review scenarios passed.
++ /tmp/meshable-private.oJg1fX/b-asan/meshable_pager_simulator --state-dir /tmp/meshable-contact-a0q28vq6
++ /tmp/meshable-private.oJg1fX/b-asan/meshable_pager_simulator --state-dir /tmp/meshable-contact-a0q28vq6
++ /tmp/meshable-private.oJg1fX/b-asan/meshable_pager_simulator --state-dir /tmp/meshable-contact-a0q28vq6
++ /tmp/meshable-private.oJg1fX/b-asan/meshable_pager_simulator --state-dir /tmp/meshable-contact-a0q28vq6
++ /tmp/meshable-private.oJg1fX/b-asan/meshable_pager_simulator --state-dir /tmp/meshable-contact-a0q28vq6
+Standalone contact create/rename, explicit persistence and no-transmit scenarios passed.
+coverage
+Meshtastic [simulated] demo-channel: Hello Meshtastic
+MeshCore [simulated] demo-channel: Hello MeshCore
+[simulated incoming] demo-peer: Simulated reply
+No radio transmissions performed.
+Verified CTest inventory: 32 cases
++ /tmp/meshable-private.oJg1fX/b-coverage/meshable_pager_simulator
+Pager simulator end-to-end scenario passed (synthetic data only).
++ /tmp/meshable-private.oJg1fX/b-coverage/meshable_pager_simulator
+Screen-off/Energy Saver end-to-end scenario passed (synthetic data only).
++ /tmp/meshable-private.oJg1fX/b-coverage/meshable_pager_simulator
+Countdown, screen-off RX, separate tone and acknowledgment passed (synthetic only).
++ /tmp/meshable-private.oJg1fX/b-coverage/meshable_pager_simulator
+TX deferral, uncertainty, release lock, continued RX and explicit recovery passed (synthetic only).
++ /tmp/meshable-private.oJg1fX/b-coverage/meshable_pager_simulator
+Queued outbox browse, review/cancel and no-transmit scenario passed (synthetic only).
++ /tmp/meshable-private.oJg1fX/b-coverage/meshable_pager_simulator
+Cross-network inbox browsing, filter and reply-to-draft scenario passed (synthetic data only).
++ /tmp/meshable-private.oJg1fX/b-coverage/meshable_pager_simulator
++ /tmp/meshable-private.oJg1fX/b-coverage/meshable_pager_simulator
+Sender scope and read-only loaded archive filtering scenarios passed.
++ /tmp/meshable-private.oJg1fX/b-coverage/meshable_pager_simulator --state-dir /tmp/meshable-state-p1nwienw
++ /tmp/meshable-private.oJg1fX/b-coverage/meshable_pager_simulator --state-dir /tmp/meshable-state-p1nwienw
++ /tmp/meshable-private.oJg1fX/b-coverage/meshable_pager_simulator --state-dir /tmp/meshable-state-p1nwienw
++ /tmp/meshable-private.oJg1fX/b-coverage/meshable_pager_simulator --state-dir /tmp/meshable-state-p1nwienw
+SD-surrogate separate-process save/restore and recovery passed.
++ /tmp/meshable-private.oJg1fX/b-coverage/meshable_pager_simulator --state-dir /tmp/meshable-workspace-u0rfanln
++ /tmp/meshable-private.oJg1fX/b-coverage/meshable_pager_simulator --state-dir /tmp/meshable-workspace-u0rfanln
++ /tmp/meshable-private.oJg1fX/b-coverage/meshable_pager_simulator --state-dir /tmp/meshable-workspace-u0rfanln
++ /tmp/meshable-private.oJg1fX/b-coverage/meshable_pager_simulator --state-dir /tmp/meshable-workspace-u0rfanln
+Workspace separate-process persistence, no replay, and recovery passed.
++ /tmp/meshable-private.oJg1fX/b-coverage/meshable_pager_simulator --state-dir /tmp/meshable-restored-klif6bpq
+Offline backup and restore followed by application recovery passed.
++ /tmp/meshable-private.oJg1fX/b-coverage/meshable_pager_simulator
+SD initialization offer and explicit confirmation scenario passed (no media changes).
++ /tmp/meshable-private.oJg1fX/b-coverage/meshable_pager_simulator
++ /tmp/meshable-private.oJg1fX/b-coverage/meshable_pager_simulator
+Native workspace navigation and native initialization review scenarios passed.
++ /tmp/meshable-private.oJg1fX/b-coverage/meshable_pager_simulator --state-dir /tmp/meshable-contact-m79hxtwl
++ /tmp/meshable-private.oJg1fX/b-coverage/meshable_pager_simulator --state-dir /tmp/meshable-contact-m79hxtwl
++ /tmp/meshable-private.oJg1fX/b-coverage/meshable_pager_simulator --state-dir /tmp/meshable-contact-m79hxtwl
++ /tmp/meshable-private.oJg1fX/b-coverage/meshable_pager_simulator --state-dir /tmp/meshable-contact-m79hxtwl
++ /tmp/meshable-private.oJg1fX/b-coverage/meshable_pager_simulator --state-dir /tmp/meshable-contact-m79hxtwl
+Standalone contact create/rename, explicit persistence and no-transmit scenarios passed.
+   35/36     97.22% firmware/boards/lilygo/tlora-pager-lr1121/app/alert_queue.hpp
+  149/161    92.55% firmware/boards/lilygo/tlora-pager-lr1121/app/controller.hpp
+   32/32    100.00% firmware/boards/lilygo/tlora-pager-lr1121/app/countdown.hpp
+   10/10    100.00% firmware/boards/lilygo/tlora-pager-lr1121/app/energy.hpp
+  123/155    79.35% firmware/boards/lilygo/tlora-pager-lr1121/app/frame.hpp
+   16/16    100.00% firmware/boards/lilygo/tlora-pager-lr1121/app/input_gate.hpp
+   35/37     94.59% firmware/boards/lilygo/tlora-pager-lr1121/app/preferences.hpp
+    8/8     100.00% firmware/boards/lilygo/tlora-pager-lr1121/app/presentation.hpp
+   43/44     97.73% firmware/boards/lilygo/tlora-pager-lr1121/app/runtime.hpp
+  255/263    96.96% firmware/boards/lilygo/tlora-pager-lr1121/app/shell.hpp
+   31/31    100.00% firmware/boards/lilygo/tlora-pager-lr1121/app/workspace.hpp
+   43/43    100.00% firmware/boards/lilygo/tlora-pager-lr1121/audio/pcm_alert.hpp
+   98/100    98.00% firmware/boards/lilygo/tlora-pager-lr1121/bringup/bringup.ino
+    2/2     100.00% firmware/boards/lilygo/tlora-pager-lr1121/bus/pager_pins.hpp
+   28/28    100.00% firmware/boards/lilygo/tlora-pager-lr1121/bus/spi_gate.hpp
+   32/32    100.00% firmware/boards/lilygo/tlora-pager-lr1121/bus/wire_power.hpp
+   36/36    100.00% firmware/boards/lilygo/tlora-pager-lr1121/display/raster.hpp
+   21/21    100.00% firmware/boards/lilygo/tlora-pager-lr1121/input/button_debounce.hpp
+   46/47     97.87% firmware/boards/lilygo/tlora-pager-lr1121/input/key_events.hpp
+   21/21    100.00% firmware/boards/lilygo/tlora-pager-lr1121/input/quadrature.hpp
+   28/28    100.00% firmware/boards/lilygo/tlora-pager-lr1121/power/charger_probe.hpp
+   35/35    100.00% firmware/boards/lilygo/tlora-pager-lr1121/power/fuel_gauge.hpp
+   54/54    100.00% firmware/boards/lilygo/tlora-pager-lr1121/power/power_monitor.hpp
+   33/33    100.00% firmware/boards/lilygo/tlora-pager-lr1121/storage/arduino_sd.hpp
+   40/40    100.00% firmware/boards/lilygo/tlora-pager-lr1121/storage/card_layout.hpp
+   32/32    100.00% firmware/boards/lilygo/tlora-pager-lr1121/storage/exfat_inspect.hpp
+   35/35    100.00% firmware/boards/lilygo/tlora-pager-lr1121/storage/fat32_inspect.hpp
+    1/1     100.00% firmware/boards/lilygo/tlora-pager-lr1121/storage/media_access.hpp
+   16/16    100.00% firmware/boards/lilygo/tlora-pager-lr1121/storage/sd_initialize.hpp
+   69/69    100.00% firmware/boards/lilygo/tlora-pager-lr1121/storage/sd_settings.hpp
+   76/76    100.00% firmware/boards/lilygo/tlora-pager-lr1121/storage/sd_workspace.hpp
+   24/24    100.00% firmware/boards/lilygo/tlora-pager-lr1121/storage/session_access.hpp
+   42/42    100.00% firmware/boards/lilygo/tlora-pager-lr1121/storage/vfs_sd.hpp
+    2/2     100.00% firmware/core/include/dualmesh/inbox.hpp
+   13/13    100.00% firmware/core/include/dualmesh/lora_airtime.hpp
+   17/19     89.47% firmware/core/include/dualmesh/messaging.hpp
+   58/58    100.00% firmware/core/include/dualmesh/regional_admission.hpp
+   41/41    100.00% firmware/core/src/inbox.cpp
+   91/92     98.91% firmware/core/src/messaging.cpp
+    7/7     100.00% firmware/native-idf/main/idf_clock.hpp
+   53/54     98.15% firmware/native-idf/main/idf_keyboard.hpp
+   41/41    100.00% firmware/native-idf/main/idf_offline_sd_board.hpp
+   16/16    100.00% firmware/native-idf/main/idf_power.hpp
+   38/38    100.00% firmware/native-idf/main/idf_prepared_sd_platform.hpp
+   13/13    100.00% firmware/native-idf/main/idf_raw_sd.hpp
+   14/14    100.00% firmware/native-idf/main/idf_sd_detect.hpp
+   78/78    100.00% firmware/native-idf/main/idf_sd_session.hpp
+   21/21    100.00% firmware/native-idf/main/idf_spi.hpp
+   79/80     98.75% firmware/native-idf/main/native_probe.hpp
+HOST PRODUCTION LINE COVERAGE: 2131/2195 (97.08%); compiled lines only, not branch or target coverage

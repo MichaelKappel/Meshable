@@ -1,0 +1,20 @@
+[0/1] Re-running CMake...
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /mnt/data/mesh102-build/focused
+[1/5] Linking CXX static library libdualmesh_core.a
+[2/5] Linking CXX executable test_native_entry
+[3/5] Building CXX object CMakeFiles/test_idf_spi.dir/firmware/tests/test_idf_spi.cpp.o
+[4/5] Linking CXX executable test_idf_spi
+Internal ctest changing into directory: /mnt/data/mesh102-build/focused
+Test project /mnt/data/mesh102-build/focused
+    Start 24: native_entry_stub_contract
+1/3 Test #24: native_entry_stub_contract .................   Passed    0.00 sec
+    Start 25: native_entry_invalid_clock_stub_contract
+2/3 Test #25: native_entry_invalid_clock_stub_contract ...   Passed    0.00 sec
+    Start 30: idf_spi_stub_contract
+3/3 Test #30: idf_spi_stub_contract ......................   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 3
+
+Total Test time (real) =   0.01 sec

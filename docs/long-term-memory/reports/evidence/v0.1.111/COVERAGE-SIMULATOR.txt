@@ -1,0 +1,16 @@
+   77/77    100.00% simulator/archive_shelf.hpp
+   76/78     97.44% simulator/direct_fixture_session.hpp
+   42/42    100.00% simulator/fixture_scheduler.hpp
+   37/37    100.00% simulator/fixture_vault.cpp
+    1/1     100.00% simulator/fixture_vault.hpp
+   63/63    100.00% simulator/fixture_vault_file.hpp
+   24/24    100.00% simulator/frame_inspector.cpp
+   23/25     92.00% simulator/main.cpp
+   57/58     98.28% simulator/mc_group_fixture.cpp
+    1/1     100.00% simulator/mc_group_fixture.hpp
+   69/72     95.83% simulator/mounted_state.hpp
+  108/111    97.30% simulator/mt_pki_fixture.cpp
+    9/9     100.00% simulator/mt_pki_fixture.hpp
+  415/422    98.34% simulator/pager.cpp
+   55/55    100.00% simulator/pki_replay_file.hpp
+HOST SIMULATOR LINE COVERAGE: 1057/1075 (98.33%); compiled lines only, not branch or target coverage

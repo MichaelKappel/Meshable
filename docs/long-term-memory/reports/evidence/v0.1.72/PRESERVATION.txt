@@ -1,0 +1,6 @@
+Meshable/backend/ 39 byte-identical
+Meshable-Web/ 31 byte-identical
+Meshable/docs/research-reports/ 8 byte-identical
+All incoming long-term-memory files except active evidence index byte-identical; three protected anchors unchanged.
+docs/github-import/v050-outer-handoff/SHA256SUMS.txt matched, missing, mismatch [23, 15, 0]
+docs/github-import/handoff-evidence/SHA256SUMS.txt matched, missing, mismatch [17, 14, 0]

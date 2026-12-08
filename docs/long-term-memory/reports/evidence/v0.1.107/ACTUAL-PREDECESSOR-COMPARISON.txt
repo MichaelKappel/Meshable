@@ -1,0 +1,18 @@
+Actual predecessor manifest vs current identity: {
+  code: 'version',
+  expectedVersion: '0.1.106',
+  expectedBuild: '5ea61cd4142d353890130474787da786b0e0200bc9f083d8c0089d757cff1138',
+  observedVersion: '0.1.107',
+  observedBuild: '2a5e65c3da05459e2c951b6a533a732c41622b8bf06a750f96e345cd6a74b206',
+  packageMatch: true,
+  count: 55
+}
+Actual current manifest vs current identity: {
+  code: 'match',
+  expectedVersion: '0.1.107',
+  expectedBuild: '2a5e65c3da05459e2c951b6a533a732c41622b8bf06a750f96e345cd6a74b206',
+  observedVersion: '0.1.107',
+  observedBuild: '2a5e65c3da05459e2c951b6a533a732c41622b8bf06a750f96e345cd6a74b206',
+  packageMatch: true,
+  count: 57
+}

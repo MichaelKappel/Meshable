@@ -1,0 +1,6 @@
+Native compile failed or blocked: ESP-IDF is not installed/exported (IDF_PATH and idf.py required)
+native_exit=1
+BLOCKED: arduino-cli not installed; see the board guide.
+arduino_exit=2
+fatal: unable to access 'https://github.com/espressif/esp-idf.git/': Could not resolve host: github.com
+git_exit=128

@@ -1,0 +1,25 @@
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/m38/target
+[ 50%] Building CXX object CMakeFiles/test_native_bus_media.dir/firmware/tests/test_native_bus_media.cpp.o
+[100%] Linking CXX executable test_native_bus_media
+[100%] Built target test_native_bus_media
+[ 50%] Building CXX object CMakeFiles/test_idf_sd_session.dir/firmware/tests/test_idf_sd_session.cpp.o
+[100%] Linking CXX executable test_idf_sd_session
+[100%] Built target test_idf_sd_session
+Internal ctest changing into directory: /tmp/m38/target
+Test project /tmp/m38/target
+    Start 15: native_bus_media_host_contract
+1/2 Test #15: native_bus_media_host_contract ...   Passed    0.00 sec
+    Start 18: idf_sd_session_stub_contract
+2/2 Test #18: idf_sd_session_stub_contract .....   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.00 sec

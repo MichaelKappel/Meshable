@@ -1,0 +1,65 @@
+-- Configuring done (0.0s)
+-- Generating done (0.1s)
+-- Build files have been written to: /tmp/mesh24/ubsan
+[  7%] Built target dualmesh_core
+[ 12%] Built target test_fuel_gauge
+[ 17%] Built target test_power_monitor
+[ 21%] Built target test_charger_probe
+[ 31%] Built target test_energy_runtime
+[ 31%] Built target test_wire_power
+[ 36%] Built target test_pager_shell
+[ 41%] Built target test_pager_io
+[ 46%] Built target test_sd_initialize
+[ 51%] Built target test_workspace
+[ 56%] Built target test_sd_settings
+[ 60%] Built target test_native_probe
+[ 65%] Built target test_idf_spi
+[ 70%] Built target test_native_bus_media
+[ 75%] Built target test_idf_raw_sd
+[ 80%] Built target dualmesh_simulator
+[ 85%] Built target meshable_pager_simulator
+[ 90%] Built target test_messaging
+[ 95%] Built target test_inbox
+[ 97%] Building CXX object CMakeFiles/test_bringup.dir/firmware/tests/test_bringup.cpp.o
+[100%] Linking CXX executable test_bringup
+[100%] Built target test_bringup
+Internal ctest changing into directory: /tmp/mesh24/ubsan
+Test project /tmp/mesh24/ubsan
+      Start  1: messaging_contract
+ 1/17 Test  #1: messaging_contract ...............   Passed    0.00 sec
+      Start  2: inbox_contract
+ 2/17 Test  #2: inbox_contract ...................   Passed    0.00 sec
+      Start  3: bringup_host_contract
+ 3/17 Test  #3: bringup_host_contract ............   Passed    0.00 sec
+      Start  4: charger_probe_host_contract
+ 4/17 Test  #4: charger_probe_host_contract ......   Passed    0.00 sec
+      Start  5: fuel_gauge_host_contract
+ 5/17 Test  #5: fuel_gauge_host_contract .........   Passed    0.00 sec
+      Start  6: power_monitor_host_contract
+ 6/17 Test  #6: power_monitor_host_contract ......   Passed    0.00 sec
+      Start  7: wire_power_host_contract
+ 7/17 Test  #7: wire_power_host_contract .........   Passed    0.00 sec
+      Start  8: pager_shell_host_contract
+ 8/17 Test  #8: pager_shell_host_contract ........   Passed    0.00 sec
+      Start  9: energy_runtime_host_contract
+ 9/17 Test  #9: energy_runtime_host_contract .....   Passed    0.00 sec
+      Start 10: pager_io_host_contract
+10/17 Test #10: pager_io_host_contract ...........   Passed    0.02 sec
+      Start 11: sd_settings_host_contract
+11/17 Test #11: sd_settings_host_contract ........   Passed    0.00 sec
+      Start 12: workspace_host_contract
+12/17 Test #12: workspace_host_contract ..........   Passed    0.78 sec
+      Start 13: sd_initialize_host_contract
+13/17 Test #13: sd_initialize_host_contract ......   Passed    0.00 sec
+      Start 14: native_idf_portable_contract
+14/17 Test #14: native_idf_portable_contract .....   Passed    0.01 sec
+      Start 15: native_bus_media_host_contract
+15/17 Test #15: native_bus_media_host_contract ...   Passed    0.00 sec
+      Start 16: idf_spi_stub_contract
+16/17 Test #16: idf_spi_stub_contract ............   Passed    0.00 sec
+      Start 17: idf_raw_sd_stub_contract
+17/17 Test #17: idf_raw_sd_stub_contract .........   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 17
+
+Total Test time (real) =   0.85 sec

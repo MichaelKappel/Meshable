@@ -1,0 +1,1 @@
+Parsed workflow YAML using BaseLoader; manual trigger/read-only permissions; both shell blocks pass bash -n. Not GitHub Actions execution.

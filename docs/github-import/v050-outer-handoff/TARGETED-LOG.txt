@@ -1,0 +1,45 @@
+-- The CXX compiler identification is Clang 17.0.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/local/swift/usr/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.3s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/mesh50.5cZI/fuzzbuild
+[ 20%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[ 40%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[ 60%] Linking CXX static library libdualmesh_core.a
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_record_mutations.dir/firmware/tests/test_record_mutations.cpp.o
+[100%] Linking CXX executable test_record_mutations
+[100%] Built target test_record_mutations
+[ 50%] Building CXX object CMakeFiles/fuzz_storage_records.dir/firmware/tests/test_record_mutations.cpp.o
+[100%] Linking CXX executable fuzz_storage_records
+/usr/bin/ld: error in /usr/local/swift/usr/lib/clang/17/lib/linux/libclang_rt.fuzzer-x86_64.a(fuzzer.o)(.eh_frame); no .eh_frame_hdr table will be created
+[100%] Built target fuzz_storage_records
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_sd_settings.dir/firmware/tests/test_sd_settings.cpp.o
+[100%] Linking CXX executable test_sd_settings
+[100%] Built target test_sd_settings
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_workspace.dir/firmware/tests/test_workspace.cpp.o
+[100%] Linking CXX executable test_workspace
+[100%] Built target test_workspace
+Internal ctest changing into directory: /tmp/mesh50.5cZI/fuzzbuild
+Test project /tmp/mesh50.5cZI/fuzzbuild
+    Start 11: sd_settings_host_contract
+1/3 Test #11: sd_settings_host_contract ..........   Passed    0.00 sec
+    Start 12: workspace_host_contract
+2/3 Test #12: workspace_host_contract ............   Passed    0.15 sec
+    Start 28: storage_record_mutation_contract
+3/3 Test #28: storage_record_mutation_contract ...   Passed    0.51 sec
+
+100% tests passed, 0 tests failed out of 3
+
+Label Time Summary:
+host        =   0.51 sec*proc (1 test)
+mutation    =   0.51 sec*proc (1 test)
+
+Total Test time (real) =   0.67 sec
+EXIT=0

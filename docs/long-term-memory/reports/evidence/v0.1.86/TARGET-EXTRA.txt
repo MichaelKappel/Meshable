@@ -1,0 +1,6 @@
+[ 37%] Built target dualmesh_core
+[ 87%] Built target meshable_host_pki_fixture
+[ 87%] Building CXX object CMakeFiles/test_outgoing_id_file.dir/firmware/tests/test_outgoing_id_file.cpp.o
+[100%] Linking CXX executable test_outgoing_id_file
+[100%] Built target test_outgoing_id_file
+Outgoing public fixture IDs: separate domains, 80 byte mutations, strict order, pre-schedule reservation, restart, 64-entry exhaustion, stale baseline, short write and replacement passed

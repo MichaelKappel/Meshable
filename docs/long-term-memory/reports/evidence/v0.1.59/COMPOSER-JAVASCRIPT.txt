@@ -1,0 +1,4 @@
+Installer checks passed: two browser capability scenarios, locked API, network/HTTP failures, unexpected states, stale request cancellation and retry.
+Local file checks passed: known SHA-256, match, mismatch, invalid reference, size limits, read error, stale selection, insecure context.
+Private flash plan: valid synthetic files, mutation, bounds, overlap, missing, duplicate and hash mismatch checks passed. No hardware or release proof.
+exit=0

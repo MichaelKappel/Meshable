@@ -1,0 +1,2 @@
+Raster/PCM/adapter service integration passed
+EXIT=0

@@ -1,0 +1,28 @@
+# Meshable OS v0.1.45 verification
+
+Private source candidate, not a production release. Website v0.1.11 unchanged. The incoming 3-entry continuation manifest and 21-entry baseline manifest passed, 24 checks total; duplicate source/web archives matched, baseline embedded and standalone prompts identical. Archive CRCs passed. Final source has 480 members, all 456 baseline members retained; 183 original/protected/prior-evidence files compared byte-identical, including 17 baseline original reports, two earlier user reports, protected Totem/Taboo/Talisman, and prior exact logs. H10 added byte-exact (592789 bytes, SHA-256 983368846626533c18efdaed64691de20af75cf99971e12df81f60a3c56f49dc). Combined 18 originals, 103 inline PNGs, 762 heading-owned spans. Six H10 images decoded and visually inspected; all 18 H10 spans have focused claim routes, but remaining claims pending. Full semantic ingestion, prior corpus figure audit, all primary sources, curated-topic audit and dedicated requirements extraction incomplete. Some H10 contextual routes have unassigned implementation because no corresponding implementation yet; evidence note provides dispositions and next requirements. R01–R08 unchanged 153/357 focused, 79 curated + 90 supplemental routes; H01–H10 55/405 focused, 224 total enforced routes, retaining 206 baseline. See exact ledgers.
+
+## Execution outcomes
+
+| Check | Actual result |
+|---|---|
+| Incoming manifests | 24/24 entries matched |
+| Initial native attempt | exit 1, nonexistent required evidence directory; retry exit 1, missing ESP-IDF export/idf.py |
+| Initial Arduino | exit 1 evidence dir missing; consolidated retry interrupted during tooling; direct diagnostic exit 2 arduino-cli missing |
+| Initial C++ Release and UBSan | 24/24 each; before later airtime/uncertain callback additions |
+| Targeted final regional test | 1/1 pass, exit 0 |
+| Final consolidated regression | 24/24 C++ Release, 27/27 portal, 49/49 tooling, simulator and JS checks passed, exit 0 |
+| Final UBSan | 24/24, exit 0 |
+| Final native | exit 1, ESP-IDF missing; no compiler execution |
+| Final Arduino direct | exit 2, arduino-cli missing; no compiler execution |
+| Final package verifier | 34 active records, 3688 local links, 79 checksummed durable pointers, 178 exact execution logs; pass |
+| Fresh-extraction consolidated | 24/24 Release, 27/27 portal, 49/49 tooling, simulator/JS/handoff passed; exit 0 |
+| Separate website | 31 members CRC and exact bytes verified against source; ZIP byte-identical to baseline |
+| ASan / TSan / full browser | not run |
+| Physical acceptance, actual RF, device-specific certification, secure identity, flash/deploy | not run / not authorized / not established |
+
+Exact logs in this outer archive and source evidence inventory. Interrupted logs are retained without invented exit status. Current final package and fresh logs are outer-only to avoid circular reference, ingest next round. The host tooling suite creates temporary synthetic candidate fixtures; these are not authentic firmware and no binaries from them are packaged. No hardware actions. Native TX admission is logical and synthetic; real emission and regulatory rules are not implemented. Existing portal remains locked.
+
+## Source changes
+
+Default-denied adapter admission and volatile epoch at messaging submit boundary; stale and unset authorization terminal failures, uncertainty callback and checked stop; synthetic regional gate with bounded IDs/frequency/evidence/power/access/budget, separate classical LoRa SF7–12 airtime model with tested examples. Existing non-RF mock adapters explicitly declare synthetic admission. No native profile UI, storage, RF/ACK/relay implementation. H10 routes span architecture, constraints, decisions, stack, style, operations, coding standards, risk register, open questions and test plan; inventory/hash/coverage/startup/intake/progress updated. Primary evidence, assumptions, conflicts, figure reviews and open items in REGIONAL-ADMISSION-PROOF.md. No new supported targets or operational rule table.

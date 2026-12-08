@@ -1,0 +1,2 @@
+Public direct outgoing 4 fixed vectors, 162 lengths, 256 byte values, exact admission and response lifecycle passed
+Exact owned frame, all four synthetic labels, one-shot charge, no retry, stale/cancel/expiry/rollback passed

@@ -1,0 +1,33 @@
+docs/github-import/v050-outer-handoff/SHA256SUMS.txt
+MISSING docs/github-import/v050-outer-handoff/AGENTS.md
+MISSING docs/github-import/v050-outer-handoff/AUTOMATED-VERIFICATION-PROOF.md
+MISSING docs/github-import/v050-outer-handoff/DISTRIBUTED-RESEARCH-MAP.MD
+MISSING docs/github-import/v050-outer-handoff/HANDOFF-PROMPT.md
+MISSING docs/github-import/v050-outer-handoff/HARDWARE-ORIGINALS-MANIFEST.MD
+MISSING docs/github-import/v050-outer-handoff/HARDWARE-SECTION-LEDGER.MD
+MISSING docs/github-import/v050-outer-handoff/MEMORY-INDEX.uai
+MISSING docs/github-import/v050-outer-handoff/ORIGINALS-MANIFEST.MD
+MISSING docs/github-import/v050-outer-handoff/SECTION-COVERAGE-LEDGER.MD
+MISSING docs/github-import/v050-outer-handoff/START-HERE.md
+MISSING docs/github-import/v050-outer-handoff/STARTUP-PACKET.uai
+MISSING docs/github-import/v050-outer-handoff/STORAGE-MUTATION-PROOF.md
+MISSING docs/github-import/v050-outer-handoff/VERIFICATION.md
+MISSING docs/github-import/v050-outer-handoff/meshable-os-v0.1.50-uaix.zip
+MISSING docs/github-import/v050-outer-handoff/meshable-web-v0.1.11-preview.zip
+23 present matched; 15 missing; 0 mismatched
+docs/github-import/handoff-evidence/SHA256SUMS.txt
+MISSING docs/github-import/handoff-evidence/AGENTS.md
+MISSING docs/github-import/handoff-evidence/DISTRIBUTED-RESEARCH-MAP.MD
+MISSING docs/github-import/handoff-evidence/HANDOFF-PROMPT.md
+MISSING docs/github-import/handoff-evidence/HARDWARE-ORIGINALS-MANIFEST.MD
+MISSING docs/github-import/handoff-evidence/HARDWARE-SECTION-LEDGER.MD
+MISSING docs/github-import/handoff-evidence/MEMORY-INDEX.uai
+MISSING docs/github-import/handoff-evidence/ORIGINALS-MANIFEST.MD
+MISSING docs/github-import/handoff-evidence/REGIONAL-ADMISSION-PROOF.md
+MISSING docs/github-import/handoff-evidence/SECTION-COVERAGE-LEDGER.MD
+MISSING docs/github-import/handoff-evidence/START-HERE.md
+MISSING docs/github-import/handoff-evidence/STARTUP-PACKET.uai
+MISSING docs/github-import/handoff-evidence/VERIFICATION.md
+MISSING docs/github-import/handoff-evidence/meshable-os-v0.1.45-uaix.zip
+MISSING docs/github-import/handoff-evidence/meshable-web-v0.1.11-preview.zip
+17 present matched; 14 missing; 0 mismatched

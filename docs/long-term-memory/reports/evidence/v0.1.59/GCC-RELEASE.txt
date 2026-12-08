@@ -1,0 +1,50 @@
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/g++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.4s)
+-- Generating done (0.1s)
+-- Build files have been written to: /tmp/mesh59-gcc-release
+[  1%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[  2%] Building CXX object CMakeFiles/test_charger_probe.dir/firmware/tests/test_charger_probe.cpp.o
+[  4%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[  5%] Linking CXX executable test_charger_probe
+[  5%] Built target test_charger_probe
+[  7%] Building CXX object CMakeFiles/test_fuel_gauge.dir/firmware/tests/test_fuel_gauge.cpp.o
+[  8%] Linking CXX static library libdualmesh_core.a
+[  8%] Built target dualmesh_core
+[ 10%] Building CXX object CMakeFiles/test_power_monitor.dir/firmware/tests/test_power_monitor.cpp.o
+[ 11%] Linking CXX executable test_fuel_gauge
+[ 13%] Linking CXX executable test_power_monitor
+[ 13%] Built target test_fuel_gauge
+[ 14%] Building CXX object CMakeFiles/test_wire_power.dir/firmware/tests/test_wire_power.cpp.o
+[ 14%] Built target test_power_monitor
+[ 16%] Building CXX object CMakeFiles/test_pager_shell.dir/firmware/tests/test_pager_shell.cpp.o
+[ 17%] Linking CXX executable test_wire_power
+[ 17%] Built target test_wire_power
+[ 19%] Building CXX object CMakeFiles/test_energy_runtime.dir/firmware/tests/test_energy_runtime.cpp.o
+[ 20%] Linking CXX executable test_pager_shell
+[ 20%] Built target test_pager_shell
+[ 22%] Building CXX object CMakeFiles/test_button_debounce.dir/firmware/tests/test_button_debounce.cpp.o
+[ 23%] Linking CXX executable test_energy_runtime
+[ 23%] Built target test_energy_runtime
+[ 25%] Building CXX object CMakeFiles/test_quadrature.dir/firmware/tests/test_quadrature.cpp.o
+[ 26%] Linking CXX executable test_button_debounce
+[ 26%] Built target test_button_debounce
+[ 28%] Building CXX object CMakeFiles/test_pager_io.dir/firmware/tests/test_pager_io.cpp.o
+[ 29%] Linking CXX executable test_quadrature
+[ 29%] Built target test_quadrature
+[ 31%] Building CXX object CMakeFiles/test_sd_settings.dir/firmware/tests/test_sd_settings.cpp.o
+[ 32%] Linking CXX executable test_sd_settings
+[ 32%] Built target test_sd_settings
+[ 34%] Building CXX object CMakeFiles/test_workspace.dir/firmware/tests/test_workspace.cpp.o
+gmake[2]: *** wait: No child processes.  Stop.
+gmake[2]: *** Waiting for unfinished jobs....
+gmake[2]: *** wait: No child processes.  Stop.
+gmake[1]: *** [CMakeFiles/Makefile2:1555: CMakeFiles/test_pager_io.dir/all] Error 2
+gmake: *** [Makefile:101: all] Terminated
+gmake[2]: *** wait: No child processes.  Stop.
+gmake[2]: *** Waiting for unfinished jobs....
+gmake[2]: *** wait: No child processes.  Stop.

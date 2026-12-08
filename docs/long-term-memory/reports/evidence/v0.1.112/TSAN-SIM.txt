@@ -1,0 +1,124 @@
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator
+Pager simulator end-to-end scenario passed (synthetic data only).
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator
+Screen-off/Energy Saver end-to-end scenario passed (synthetic data only).
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator
+Countdown, screen-off RX, separate tone and acknowledgment passed (synthetic only).
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator
+TX deferral, uncertainty, release lock, continued RX and explicit recovery passed (synthetic only).
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator
+Queued outbox browse, review/cancel and no-transmit scenario passed (synthetic only).
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator
+Exact queued-to-draft review, stale ID rejection, continued RX and explicit new review passed.
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator
+Cross-network inbox browsing, filter and reply-to-draft scenario passed (synthetic data only).
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator
+Sender scope and read-only loaded archive filtering scenarios passed.
+Mounted state ownership: second process and backup denied while live; stopped-owner backup passed.
+Mounted state pathname replacement: live RX, unsaved RAM, unavailable UI and no redirected writes passed.
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-state-r98_g1ug
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-state-r98_g1ug
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-state-r98_g1ug
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-state-r98_g1ug
+SD-surrogate separate-process save/restore and recovery passed.
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-storage-worker-ufw7fqxe
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-storage-worker-ufw7fqxe
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-storage-worker-ufw7fqxe
+Storage worker interleaving/restart and unsupported intact schema guards passed.
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-8wl9fsj8
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-8wl9fsj8
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-8wl9fsj8
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-8wl9fsj8
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-8wl9fsj8
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-8wl9fsj8
+Storage task handoff, media exclusion, screen-off service and restart passed.
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-418abl7g
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-418abl7g
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-418abl7g
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-418abl7g
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-418abl7g
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-418abl7g
+Exact baseline recheck, stale load/recheck rejection, threaded and menu paths, explicit save/restart passed.
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-recheck-conflict-b3wjo9i6/state
+Real-file changed same-generation tentative reload refused without overwriting either RAM or disk.
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-workspace-yk8ghf93
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-workspace-yk8ghf93
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-workspace-yk8ghf93
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-workspace-yk8ghf93
+Workspace separate-process persistence, no replay, and recovery passed.
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-restored-5vw4vrm8
+Offline backup and restore followed by application recovery passed.
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator
+SD initialization offer and explicit confirmation scenario passed (no media changes).
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator
+Native workspace navigation and native initialization review scenarios passed.
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-contact-4oe03hs6
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-contact-4oe03hs6
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-contact-4oe03hs6
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-contact-4oe03hs6
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-contact-4oe03hs6
+Standalone contact create/rename, explicit persistence and no-transmit scenarios passed.
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-workspace-lifecycle-vgh4ejka
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-workspace-lifecycle-vgh4ejka
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-workspace-lifecycle-vgh4ejka
+Workspace lifecycle removal, draft replacement and restart/no-replay scenarios passed.
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator
+Network transition review, control center, mute and editor preservation scenario passed.
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator
+Public PKI fixture ingress, screen-off runtime, archive, alert, replay, and switch discard passed; no TX.
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-replay-4mc7n9az/state
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-replay-4mc7n9az/state
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-replay-4mc7n9az/state
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-replay-4mc7n9az/restored
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-replay-4mc7n9az/state
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-replay-4mc7n9az/state
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-replay-4mc7n9az/state
+Persistent public fixture ledger: explicit setup, restart, backup/restore, and torn-state rejection passed.
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-vault-kfov9kfz/state
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-vault-kfov9kfz/state
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-vault-kfov9kfz/state
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-vault-kfov9kfz/restored
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-vault-kfov9kfz/state
+Public encrypted vault: explicit setup, staged edits, restart, lock, network/sleep gating, backup/restore and torn record rejection passed.
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator
+Public MeshCore group: active-network receive, replay, screen-off timed local loopback, archive, expiry and transition cancellation passed; no RF.
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-direct-vb9xvezn
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-direct-vb9xvezn
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator
+Checked local fixture sinks: retained charge, rejected and uncertain outcomes, no false match or second group publication passed.
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-outid-_cotjn5d
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-outid-_cotjn5d
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-outid-_cotjn5d
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-outid-restored-j68m5w2s
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-outid-_cotjn5d
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-sink-custody-ti_1w0fb
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-sink-custody-ti_1w0fb
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-outid-exclusion-iyr1xta4
+Public MT outgoing reservations: explicit init, independent Python digest, cancel/exit/restart, exact backup/restore and torn rejection passed.
+Public MT direct outgoing, exact admitted bytes, early/wrong/duplicate/late routing, lifecycle cancellation and persistent receive replay passed; no RF or delivery.
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-origin-v6y649s_
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-origin-v6y649s_
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-origin-v6y649s_
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-origin-restored-t5oxxvf1
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-origin-v6y649s_
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-origin-v6y649s_
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-origin-v6y649s_
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-shelf-restored-mb7vrxrl
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-origin-v6y649s_
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-origin-v6y649s_
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-origin-v6y649s_
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-origin-v6y649s_
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-seal-task-_tt80w2l
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-seal-task-_tt80w2l
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-seal-task-_tt80w2l
++ /mnt/data/mesh112-brand-tsan/meshable_pager_simulator --state-dir /tmp/meshable-seal-task-_tt80w2l
+Archive seal task: cancel-first review, stale predispatch, history-only owned snapshot, threaded completion and exit/restart passed.
+Typed dual-protocol provenance: v1/v2 persistence, restart, exact backup and no-reply/no-replay passed.
+Offline immutable archive shelf: verified history-only seal, separate reviewed clear, paged search, restart/backup and torn rejection passed.
+Archive snapshot: capability menu, exact scope/filter, read-only navigation, sleep/network/media closure and corrupt capture rejection passed.
+Archive task: shared ticketed capture, held/automatic modes, away/back and sleep discard, media exclusion and exit drain passed.

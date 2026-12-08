@@ -1,0 +1,99 @@
+Meshable Pager application simulator; no device access or RF.
+Commands: home, timer, control-center, networks, mt, mc, offline, compose mt|mc, to ADDRESS, text MESSAGE, focus to|text, type CHAR, backspace, review, edit, confirm, discard, inbox, dismiss, receive mt|mc SENDER TEXT, pki-fixture HEX (Linux public test identity only), mc-group-fixture HEX, mc-group-schedule DELAY_MS TIMESTAMP NAME: TEXT, mc-group-status, mc-group-cancel (public local loopback only), mt-direct-schedule DELAY_MS ID TEXT, mt-direct-status, mt-direct-cancel (public local fixture only), pki-provider, vault-status, vault-init INITIALIZE PUBLIC VAULT, vault-open PUBLIC FIXTURE, vault-edit mt|mc NUMBER, vault-save, vault-lock [DISCARD PUBLIC EDITS], pki-ledger-status, pki-ledger-init INITIALIZE PUBLIC FIXTURE, power, diagnostics, poll, advance MS, pump, gauge-fail, charger-fail, outbox, stop-fail mt|mc, tx-busy mt|mc, tx-uncertain mt|mc, saver, screen-off, wake, tick, frame, alert-fail, settings, next, select, back, save, reload, settings-recheck, workspace-recheck, storage-hold, storage-step, storage-run, storage-status, storage-launch, storage-join, storage-task-on, storage-task-off, archive-on, archive-off, archive-seal SEAL HISTORY, archive-browse, archive-find all|mt|mc PAGE [QUERY], history, contact mt|mc PEER LABEL, contacts, draft-save, draft-open, draft-clear, workspace, history-view, contacts-view, draft-save-key, workspace-save, workspace-status, history-clear, sd-demo unsupported|unformatted|error|corrupt|ready|absent, sd-review, sd-cancel, sd-confirm ERASE SD, quit
+
+meshable. [SIMULATION] HOME | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] NETWORKS | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] NETWORKS | Meshtastic | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0
+Public MT direct fixture scheduled; no RF or delivery promise
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] NETWORKS | Meshtastic | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0
+Public MT direct fixture admitted | request 1 | 33 bytes; no RF
+Public MT encoded fixture: 8877665544332211010000000b00000051a148f19fe225001c7809bc8504030201
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] NETWORKS | Meshtastic | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] NETWORKS | Meshtastic | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] NETWORKS | MeshCore | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0
+Public MC local loopback scheduled; no RF or delivery promise
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] NETWORKS | MeshCore | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0
+Public MC local loopback canceled or rejected
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] NETWORKS | MeshCore | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] NETWORKS | MeshCore | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] NETWORKS | MeshCore | Battery unknown
+Queued MT:0 MC:0 | Inbox pending:0
+Public MC local loopback scheduled; no RF or delivery promise
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] NETWORKS | MeshCore | Battery unknown
+Queued MT:0 MC:0 | Inbox pending:0
+Public MC local loopback admitted #3 | 37 bytes; no RF
+MC group fixture: accepted public group (sender unverified)
+SIMULATED tone start MeshCore accepted
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] NETWORKS | MeshCore | Battery unknown
+Queued MT:0 MC:0 | Inbox pending:1
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] NETWORKS | MeshCore | Battery unknown
+Queued MT:0 MC:0 | Inbox pending:1
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] NETWORKS | Meshtastic | Battery unknown
+Queued MT:0 MC:0 | Inbox pending:1
+Public MT direct fixture scheduled; no RF or delivery promise
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] NETWORKS | Meshtastic | Battery unknown
+Queued MT:0 MC:0 | Inbox pending:1
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] NETWORKS | Meshtastic | Battery unknown
+Queued MT:0 MC:0 | Inbox pending:1
+MT direct fixture: rejected | request 2 | reason 0 | no RF or delivery
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] NETWORKS | Meshtastic | Battery unknown
+Queued MT:0 MC:0 | Inbox pending:1
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] NETWORKS | Meshtastic | Battery unknown
+Queued MT:0 MC:0 | Inbox pending:1
+Public MT direct fixture scheduled; no RF or delivery promise
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] NETWORKS | Meshtastic | Battery unknown
+Queued MT:0 MC:0 | Inbox pending:1
+Public MT direct fixture admitted | request 3 | 33 bytes; no RF
+Public MT encoded fixture: 8877665544332211030000000b000000406fec9f3e04592cea90e900c204030201
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] NETWORKS | Meshtastic | Battery unknown
+Queued MT:0 MC:0 | Inbox pending:1

@@ -1,0 +1,27 @@
+Meshable Pager application simulator; no device access or RF.
+Commands: home, timer, control-center, networks, mt, mc, offline, compose mt|mc, to ADDRESS, text MESSAGE, focus to|text, type CHAR, backspace, review, edit, confirm, discard, inbox, dismiss, receive mt|mc SENDER TEXT, pki-fixture HEX (Linux public test identity only), pki-provider, vault-status, vault-init INITIALIZE PUBLIC VAULT, vault-open PUBLIC FIXTURE, vault-edit mt|mc NUMBER, vault-save, vault-lock [DISCARD PUBLIC EDITS], pki-ledger-status, pki-ledger-init INITIALIZE PUBLIC FIXTURE, power, diagnostics, poll, advance MS, pump, gauge-fail, charger-fail, outbox, stop-fail mt|mc, tx-busy mt|mc, tx-uncertain mt|mc, saver, screen-off, wake, tick, frame, alert-fail, settings, next, select, back, save, reload, archive-on, archive-off, history, contact mt|mc PEER LABEL, contacts, draft-save, draft-open, draft-clear, workspace, history-view, contacts-view, draft-save-key, workspace-save, workspace-status, history-clear, sd-demo unsupported|unformatted|error|corrupt|ready|absent, sd-review, sd-cancel, sd-confirm ERASE SD, quit
+
+meshable. [SIMULATION] HOME | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] HOME | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] HOME | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] HOME | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] HOME | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] HOME | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0
+Verified public vault slots: 2 generation 2 no production trust or rollback protection
+Public vault fixed vector verified; local API oracle, not independent underlying crypto

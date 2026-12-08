@@ -1,0 +1,99 @@
+#pragma once
+#include "driver/i2c_master.h"
+#include "input/key_events.hpp"
+#include <array>
+namespace meshable::native_input {
+// Detached TCA8418 poller. Single serialized owner, synchronous I2C handle
+// (no asynchronous callbacks), verified configuration/map, clean initial FIFO
+// and independently verified all-released state required. No GPIO/rail/reset
+// or register-data writes. Reading KEY_EVENT_A consumes an event. Not an IRQ
+// handler; K_INT is deliberately not acknowledged. Use a separate bounded
+// input worker, not the mandatory RF/audio service path.
+class IdfKeyboard final {
+public:
+    enum class Result { detached, pending, idle, delivered, fault };
+    IdfKeyboard()=default;
+    IdfKeyboard(const IdfKeyboard&)=delete;
+    IdfKeyboard& operator=(const IdfKeyboard&)=delete;
+    bool attach(i2c_master_dev_handle_t handle,pager_input::Events& events,bool verified_prepared)noexcept{
+        if(state_!=State::detached||!handle||!verified_prepared||events.fault())return false;
+        handle_=handle;events_=&events;state_=State::config;revision_=events.revision();return true;
+    }
+    // Power/reset, lost ownership or bus uncertainty must invalidate this
+    // instance. Reconstruct only after reviewed physical recovery; no replay.
+    void invalidate()noexcept{if(state_!=State::detached&&state_!=State::fault){state_=State::fault;events_->invalidate();}}
+    Result poll()noexcept{
+        if(state_==State::detached)return Result::detached;
+        if(state_==State::fault)return Result::fault;
+        if(events_->fault())return fail();
+        // Normal sleep/encoder actions between completed batches are allowed.
+        // A change during capture invalidates the staged history.
+        if(state_==State::config&&initialized_)revision_=events_->revision();
+        if(events_->revision()!=revision_){
+            // No event has been admitted to an empty observation. Restart
+            // the observation after ordinary navigation/sleep rather than
+            // quarantine a quiescent keyboard at every idle transition.
+            if(initialized_&&(state_==State::status||state_==State::count||
+                ((state_==State::verify_config||state_==State::verify_status)&&count_==0))){
+                state_=State::config;revision_=events_->revision();return Result::pending;
+            }
+            return fail();
+        }
+        std::uint8_t value{};
+        switch(state_){
+        case State::config:
+            if(!read(0x01,value)||!overflow_config(value))return fail();
+            state_=State::status;break;
+        case State::status:
+            if(!read(0x02,value)||!key_only(value))return fail();
+            state_=State::count;break;
+        case State::count:
+            if(!read(0x03,value)||(value&0xf0u)||(value&0x0fu)>buffer_.size())return fail();
+            count_=value&0x0fu;used_=0;staged_held_=held_;
+            // Never deliver pre-attach or unverified startup input.
+            if(!initialized_&&count_)return fail();
+            state_=count_?State::event:State::verify_config;break;
+        case State::event: {
+            if(!read(0x04,value))return fail();
+            const unsigned code=value&0x7fu;const bool pressed=(value&0x80u)!=0;
+            if(!code||code>std::tuple_size<pager_input::KeyMap>::value)return fail();
+            const auto bit=std::uint64_t{1}<<(code-1);
+            // A lost/duplicate edge makes the captured history uncertain.
+            if(pressed==((staged_held_&bit)!=0))return fail();
+            if(pressed)staged_held_|=bit;else staged_held_&=~bit;
+            buffer_[used_++]=value;
+            if(used_==count_)state_=State::verify_config;
+            break;
+        }
+        case State::verify_config:
+            if(!read(0x01,value)||!overflow_config(value))return fail();
+            state_=State::verify_status;break;
+        case State::verify_status:
+            if(!read(0x02,value)||!key_only(value)||events_->revision()!=revision_||events_->fault())return fail();
+            // No UI action until every captured byte and both status/config
+            // observations have passed. Later FIFO events belong to next poll.
+            initialized_=true;held_=staged_held_;
+            for(std::size_t i=0;i<count_;++i)events_->keyboard(buffer_[i]);
+            revision_=events_->revision();state_=State::config;
+            return count_?Result::delivered:Result::idle;
+        default:return fail();
+        }
+        return Result::pending;
+    }
+private:
+    enum class State { detached,config,status,count,event,verify_config,verify_status,fault };
+    // SCPS215G section 8.6.4: both OVR_FLOW_M and OVR_FLOW_IEN
+    // are required for overflow detection. Never clear the overflow flag here.
+    static bool overflow_config(std::uint8_t value)noexcept{return (value&0x28u)==0x28u;}
+    // Only key interrupt allowed. CAD erratum may produce false positive:
+    // quarantine rather than interpret it as an action or clear it.
+    static bool key_only(std::uint8_t value)noexcept{return (value&0xfeu)==0;}
+    bool read(std::uint8_t reg,std::uint8_t& value)noexcept{
+        return i2c_master_transmit_receive(handle_,&reg,1,&value,1,20)==ESP_OK;
+    }
+    Result fail()noexcept{invalidate();return Result::fault;}
+    State state_{State::detached};i2c_master_dev_handle_t handle_{};pager_input::Events* events_{};
+    bool initialized_{};std::uint64_t revision_{},held_{},staged_held_{};
+    std::array<std::uint8_t,10> buffer_{};std::size_t count_{},used_{};
+};
+}

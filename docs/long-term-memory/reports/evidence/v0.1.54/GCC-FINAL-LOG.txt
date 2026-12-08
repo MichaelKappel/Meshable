@@ -1,0 +1,116 @@
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/mesh54.vMPs3V/gcc
+[  3%] Built target test_wire_power
+[  6%] Built target test_fuel_gauge
+[ 11%] Built target dualmesh_core
+[ 14%] Built target test_power_monitor
+[ 17%] Built target test_sd_initialize
+[ 20%] Built target test_charger_probe
+[ 23%] Built target test_native_bus_media
+[ 26%] Built target test_idf_clock
+[ 28%] Building CXX object CMakeFiles/test_idf_power.dir/firmware/tests/test_idf_power.cpp.o
+[ 31%] Built target test_idf_raw_sd
+[ 34%] Built target test_idf_spi
+[ 38%] Built target test_idf_offline_sd_board
+[ 39%] Building CXX object CMakeFiles/test_idf_sd_detect.dir/firmware/tests/test_idf_sd_detect.cpp.o
+[ 42%] Built target test_idf_sd_session
+[ 44%] Building CXX object CMakeFiles/test_idf_prepared_sd_platform.dir/firmware/tests/test_idf_prepared_sd_platform.cpp.o
+[ 46%] Building CXX object CMakeFiles/test_idf_keyboard.dir/firmware/tests/test_idf_keyboard.cpp.o
+[ 49%] Built target test_vfs_faults
+[ 52%] Built target test_regional_admission
+[ 55%] Built target test_model_properties
+[ 58%] Built target dualmesh_simulator
+[ 61%] Built target test_record_mutations
+[ 65%] Built target meshable_pager_simulator
+[ 68%] Built target test_messaging
+[ 71%] Built target test_inbox
+[ 74%] Built target test_pager_shell
+[ 76%] Building CXX object CMakeFiles/test_bringup.dir/firmware/tests/test_bringup.cpp.o
+[ 79%] Built target test_energy_runtime
+[ 82%] Built target test_pager_io
+[ 85%] Built target test_sd_settings
+[ 87%] Linking CXX executable test_idf_sd_detect
+[ 90%] Built target test_workspace
+[ 92%] Linking CXX executable test_idf_power
+[ 95%] Built target test_native_probe
+[ 95%] Built target test_idf_sd_detect
+[ 95%] Built target test_idf_power
+[ 96%] Linking CXX executable test_idf_prepared_sd_platform
+[ 96%] Built target test_idf_prepared_sd_platform
+[ 98%] Linking CXX executable test_idf_keyboard
+[ 98%] Built target test_idf_keyboard
+[100%] Linking CXX executable test_bringup
+[100%] Built target test_bringup
+Internal ctest changing into directory: /tmp/mesh54.vMPs3V/gcc
+Test project /tmp/mesh54.vMPs3V/gcc
+      Start  1: messaging_contract
+ 1/30 Test  #1: messaging_contract ..............................   Passed    0.00 sec
+      Start  2: inbox_contract
+ 2/30 Test  #2: inbox_contract ..................................   Passed    0.00 sec
+      Start  3: bringup_host_contract
+ 3/30 Test  #3: bringup_host_contract ...........................   Passed    0.00 sec
+      Start  4: charger_probe_host_contract
+ 4/30 Test  #4: charger_probe_host_contract .....................   Passed    0.00 sec
+      Start  5: fuel_gauge_host_contract
+ 5/30 Test  #5: fuel_gauge_host_contract ........................   Passed    0.00 sec
+      Start  6: power_monitor_host_contract
+ 6/30 Test  #6: power_monitor_host_contract .....................   Passed    0.00 sec
+      Start  7: wire_power_host_contract
+ 7/30 Test  #7: wire_power_host_contract ........................   Passed    0.00 sec
+      Start  8: pager_shell_host_contract
+ 8/30 Test  #8: pager_shell_host_contract .......................   Passed    0.00 sec
+      Start  9: energy_runtime_host_contract
+ 9/30 Test  #9: energy_runtime_host_contract ....................   Passed    0.00 sec
+      Start 10: pager_io_host_contract
+10/30 Test #10: pager_io_host_contract ..........................   Passed    0.00 sec
+      Start 11: sd_settings_host_contract
+11/30 Test #11: sd_settings_host_contract .......................   Passed    0.00 sec
+      Start 12: workspace_host_contract
+12/30 Test #12: workspace_host_contract .........................   Passed    0.17 sec
+      Start 13: sd_initialize_host_contract
+13/30 Test #13: sd_initialize_host_contract .....................   Passed    0.00 sec
+      Start 14: native_idf_portable_contract
+14/30 Test #14: native_idf_portable_contract ....................   Passed    0.00 sec
+      Start 15: native_bus_media_host_contract
+15/30 Test #15: native_bus_media_host_contract ..................   Passed    0.00 sec
+      Start 16: idf_clock_stub_contract
+16/30 Test #16: idf_clock_stub_contract .........................   Passed    0.00 sec
+      Start 17: idf_power_stub_contract
+17/30 Test #17: idf_power_stub_contract .........................   Passed    0.00 sec
+      Start 18: idf_spi_stub_contract
+18/30 Test #18: idf_spi_stub_contract ...........................   Passed    0.00 sec
+      Start 19: idf_raw_sd_stub_contract
+19/30 Test #19: idf_raw_sd_stub_contract ........................   Passed    0.00 sec
+      Start 20: idf_sd_session_stub_contract
+20/30 Test #20: idf_sd_session_stub_contract ....................   Passed    0.00 sec
+      Start 21: idf_offline_sd_board_stub_contract
+21/30 Test #21: idf_offline_sd_board_stub_contract ..............   Passed    0.00 sec
+      Start 22: idf_sd_detect_stub_contract
+22/30 Test #22: idf_sd_detect_stub_contract .....................   Passed    0.00 sec
+      Start 23: native_idf_prepared_sd_platform_stub_contract
+23/30 Test #23: native_idf_prepared_sd_platform_stub_contract ...   Passed    0.00 sec
+      Start 24: mounted_vfs_fault_injection
+24/30 Test #24: mounted_vfs_fault_injection .....................   Passed    0.02 sec
+      Start 25: idf_keyboard_stub_contract
+25/30 Test #25: idf_keyboard_stub_contract ......................   Passed    0.00 sec
+      Start 26: regional_admission_synthetic_contract
+26/30 Test #26: regional_admission_synthetic_contract ...........   Passed    0.00 sec
+      Start 27: model_inbox_properties
+27/30 Test #27: model_inbox_properties ..........................   Passed    0.03 sec
+      Start 28: model_countdown_properties
+28/30 Test #28: model_countdown_properties ......................   Passed    0.00 sec
+      Start 29: model_airtime_properties
+29/30 Test #29: model_airtime_properties ........................   Passed    0.00 sec
+      Start 30: storage_record_mutation_contract
+30/30 Test #30: storage_record_mutation_contract ................   Passed    0.49 sec
+
+100% tests passed, 0 tests failed out of 30
+
+Label Time Summary:
+host        =   0.52 sec*proc (4 tests)
+model       =   0.03 sec*proc (3 tests)
+mutation    =   0.49 sec*proc (1 test)
+
+Total Test time (real) =   0.77 sec
+EXIT=0

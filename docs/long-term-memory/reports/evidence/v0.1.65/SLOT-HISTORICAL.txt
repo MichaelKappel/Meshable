@@ -1,0 +1,33 @@
+docs/github-import/v050-outer-handoff/SHA256SUMS.txt
+missing: AGENTS.md
+missing: AUTOMATED-VERIFICATION-PROOF.md
+missing: DISTRIBUTED-RESEARCH-MAP.MD
+missing: HANDOFF-PROMPT.md
+missing: HARDWARE-ORIGINALS-MANIFEST.MD
+missing: HARDWARE-SECTION-LEDGER.MD
+missing: MEMORY-INDEX.uai
+missing: ORIGINALS-MANIFEST.MD
+missing: SECTION-COVERAGE-LEDGER.MD
+missing: START-HERE.md
+missing: STARTUP-PACKET.uai
+missing: STORAGE-MUTATION-PROOF.md
+missing: VERIFICATION.md
+missing: meshable-os-v0.1.50-uaix.zip
+missing: meshable-web-v0.1.11-preview.zip
+matched,missing,mismatch [23, 15, 0]
+docs/github-import/handoff-evidence/SHA256SUMS.txt
+missing: AGENTS.md
+missing: DISTRIBUTED-RESEARCH-MAP.MD
+missing: HANDOFF-PROMPT.md
+missing: HARDWARE-ORIGINALS-MANIFEST.MD
+missing: HARDWARE-SECTION-LEDGER.MD
+missing: MEMORY-INDEX.uai
+missing: ORIGINALS-MANIFEST.MD
+missing: REGIONAL-ADMISSION-PROOF.md
+missing: SECTION-COVERAGE-LEDGER.MD
+missing: START-HERE.md
+missing: STARTUP-PACKET.uai
+missing: VERIFICATION.md
+missing: meshable-os-v0.1.45-uaix.zip
+missing: meshable-web-v0.1.11-preview.zip
+matched,missing,mismatch [17, 14, 0]

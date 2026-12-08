@@ -1,0 +1,387 @@
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/g++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found OpenSSL: /usr/lib/x86_64-linux-gnu/libcrypto.so (found suitable version "3.5.7", minimum required is "3.0") found components: Crypto
+-- Configuring done (1.4s)
+-- Generating done (0.1s)
+-- Build files have been written to: /tmp/mesh80.cO7Auy/build-GCC
+[  0%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[  1%] Building CXX object CMakeFiles/test_charger_probe.dir/firmware/tests/test_charger_probe.cpp.o
+[  2%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[  3%] Linking CXX executable test_charger_probe
+[  3%] Built target test_charger_probe
+[  4%] Building CXX object CMakeFiles/test_fuel_gauge.dir/firmware/tests/test_fuel_gauge.cpp.o
+[  5%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/wire_frame.cpp.o
+[  6%] Linking CXX executable test_fuel_gauge
+[  6%] Built target test_fuel_gauge
+[  7%] Building CXX object CMakeFiles/test_power_monitor.dir/firmware/tests/test_power_monitor.cpp.o
+[  8%] Linking CXX static library libdualmesh_core.a
+[  8%] Built target dualmesh_core
+[  9%] Building CXX object CMakeFiles/test_wire_power.dir/firmware/tests/test_wire_power.cpp.o
+[ 10%] Linking CXX executable test_wire_power
+[ 10%] Built target test_wire_power
+[ 11%] Building CXX object CMakeFiles/test_pager_shell.dir/firmware/tests/test_pager_shell.cpp.o
+[ 12%] Linking CXX executable test_power_monitor
+[ 12%] Built target test_power_monitor
+[ 13%] Building CXX object CMakeFiles/test_energy_runtime.dir/firmware/tests/test_energy_runtime.cpp.o
+[ 14%] Linking CXX executable test_pager_shell
+[ 14%] Built target test_pager_shell
+[ 15%] Building CXX object CMakeFiles/test_button_debounce.dir/firmware/tests/test_button_debounce.cpp.o
+[ 16%] Linking CXX executable test_button_debounce
+[ 16%] Built target test_button_debounce
+[ 17%] Building CXX object CMakeFiles/test_quadrature.dir/firmware/tests/test_quadrature.cpp.o
+[ 18%] Linking CXX executable test_quadrature
+[ 19%] Linking CXX executable test_energy_runtime
+[ 19%] Built target test_quadrature
+[ 19%] Built target test_energy_runtime
+[ 20%] Building CXX object CMakeFiles/test_pager_io.dir/firmware/tests/test_pager_io.cpp.o
+[ 21%] Building CXX object CMakeFiles/test_sd_settings.dir/firmware/tests/test_sd_settings.cpp.o
+[ 22%] Linking CXX executable test_sd_settings
+[ 22%] Built target test_sd_settings
+[ 23%] Building CXX object CMakeFiles/test_workspace.dir/firmware/tests/test_workspace.cpp.o
+[ 24%] Linking CXX executable test_pager_io
+[ 24%] Built target test_pager_io
+[ 25%] Building CXX object CMakeFiles/test_sd_initialize.dir/firmware/tests/test_sd_initialize.cpp.o
+[ 26%] Linking CXX executable test_sd_initialize
+[ 26%] Built target test_sd_initialize
+[ 27%] Building CXX object CMakeFiles/test_native_probe.dir/firmware/tests/test_native_probe.cpp.o
+[ 28%] Linking CXX executable test_workspace
+[ 28%] Built target test_workspace
+[ 29%] Building CXX object CMakeFiles/test_native_entry.dir/firmware/tests/test_native_entry.cpp.o
+[ 30%] Building CXX object CMakeFiles/test_native_entry.dir/firmware/native-idf/main/main.cpp.o
+[ 31%] Linking CXX executable test_native_probe
+[ 31%] Built target test_native_probe
+[ 32%] Building CXX object CMakeFiles/test_native_bus_media.dir/firmware/tests/test_native_bus_media.cpp.o
+[ 33%] Linking CXX executable test_native_bus_media
+[ 33%] Built target test_native_bus_media
+[ 34%] Building CXX object CMakeFiles/test_idf_clock.dir/firmware/tests/test_idf_clock.cpp.o
+[ 35%] Linking CXX executable test_idf_clock
+[ 35%] Built target test_idf_clock
+[ 35%] Building CXX object CMakeFiles/test_idf_power.dir/firmware/tests/test_idf_power.cpp.o
+[ 36%] Linking CXX executable test_idf_power
+[ 37%] Linking CXX executable test_native_entry
+[ 37%] Built target test_idf_power
+[ 38%] Building CXX object CMakeFiles/test_idf_spi.dir/firmware/tests/test_idf_spi.cpp.o
+[ 38%] Built target test_native_entry
+[ 39%] Building CXX object CMakeFiles/test_idf_raw_sd.dir/firmware/tests/test_idf_raw_sd.cpp.o
+[ 40%] Linking CXX executable test_idf_spi
+[ 40%] Built target test_idf_spi
+[ 41%] Building CXX object CMakeFiles/test_idf_sd_session.dir/firmware/tests/test_idf_sd_session.cpp.o
+[ 42%] Linking CXX executable test_idf_raw_sd
+[ 42%] Built target test_idf_raw_sd
+[ 43%] Building CXX object CMakeFiles/test_idf_offline_sd_board.dir/firmware/tests/test_idf_offline_sd_board.cpp.o
+[ 44%] Linking CXX executable test_idf_sd_session
+[ 44%] Built target test_idf_sd_session
+[ 45%] Building CXX object CMakeFiles/test_idf_sd_detect.dir/firmware/tests/test_idf_sd_detect.cpp.o
+[ 46%] Linking CXX executable test_idf_offline_sd_board
+[ 47%] Linking CXX executable test_idf_sd_detect
+[ 47%] Built target test_idf_offline_sd_board
+[ 48%] Building CXX object CMakeFiles/test_idf_prepared_sd_platform.dir/firmware/tests/test_idf_prepared_sd_platform.cpp.o
+[ 48%] Built target test_idf_sd_detect
+[ 49%] Building CXX object CMakeFiles/test_vfs_faults.dir/firmware/tests/test_vfs_faults.cpp.o
+[ 50%] Linking CXX executable test_idf_prepared_sd_platform
+[ 50%] Built target test_idf_prepared_sd_platform
+[ 51%] Building CXX object CMakeFiles/test_idf_keyboard.dir/firmware/tests/test_idf_keyboard.cpp.o
+[ 52%] Linking CXX executable test_vfs_faults
+[ 52%] Built target test_vfs_faults
+[ 53%] Building CXX object CMakeFiles/test_regional_admission.dir/firmware/tests/test_regional_admission.cpp.o
+[ 54%] Linking CXX executable test_regional_admission
+[ 54%] Built target test_regional_admission
+[ 55%] Building CXX object CMakeFiles/test_model_properties.dir/firmware/tests/test_model_properties.cpp.o
+[ 56%] Linking CXX executable test_idf_keyboard
+[ 56%] Built target test_idf_keyboard
+[ 57%] Building CXX object CMakeFiles/test_record_mutations.dir/firmware/tests/test_record_mutations.cpp.o
+[ 57%] Linking CXX executable test_record_mutations
+[ 57%] Built target test_record_mutations
+[ 58%] Linking CXX executable test_model_properties
+[ 59%] Building CXX object CMakeFiles/test_workspace_lifecycle.dir/firmware/tests/test_workspace_lifecycle.cpp.o
+[ 59%] Built target test_model_properties
+[ 60%] Building CXX object CMakeFiles/test_workspace_model.dir/firmware/tests/test_workspace_model.cpp.o
+[ 61%] Linking CXX executable test_workspace_model
+[ 61%] Built target test_workspace_model
+[ 62%] Building CXX object CMakeFiles/test_network_controls.dir/firmware/tests/test_network_controls.cpp.o
+[ 63%] Linking CXX executable test_workspace_lifecycle
+[ 63%] Built target test_workspace_lifecycle
+[ 64%] Building CXX object CMakeFiles/test_mounted_directory.dir/firmware/tests/test_mounted_directory.cpp.o
+[ 64%] Linking CXX executable test_network_controls
+[ 64%] Built target test_network_controls
+[ 65%] Building CXX object CMakeFiles/meshable_frame_inspector.dir/simulator/frame_inspector.cpp.o
+[ 66%] Linking CXX executable meshable_frame_inspector
+[ 66%] Built target meshable_frame_inspector
+[ 67%] Building CXX object CMakeFiles/test_wire_frame.dir/firmware/tests/test_wire_frame.cpp.o
+[ 68%] Linking CXX executable test_wire_frame
+[ 68%] Built target test_wire_frame
+[ 68%] Building CXX object CMakeFiles/test_mt_data.dir/firmware/tests/test_mt_data.cpp.o
+[ 69%] Linking CXX executable test_mt_data
+[ 69%] Built target test_mt_data
+[ 70%] Building CXX object CMakeFiles/test_ingress_provenance.dir/firmware/tests/test_ingress_provenance.cpp.o
+[ 71%] Linking CXX executable test_mounted_directory
+[ 71%] Built target test_mounted_directory
+[ 72%] Building CXX object CMakeFiles/dualmesh_simulator.dir/simulator/main.cpp.o
+[ 73%] Linking CXX executable dualmesh_simulator
+[ 73%] Built target dualmesh_simulator
+[ 74%] Building CXX object CMakeFiles/meshable_host_pki_fixture.dir/simulator/mt_pki_fixture.cpp.o
+[ 75%] Building CXX object CMakeFiles/meshable_host_pki_fixture.dir/simulator/fixture_vault.cpp.o
+[ 76%] Building CXX object CMakeFiles/meshable_host_pki_fixture.dir/simulator/mc_group_fixture.cpp.o
+[ 77%] Linking CXX static library libmeshable_host_pki_fixture.a
+[ 77%] Built target meshable_host_pki_fixture
+[ 78%] Building CXX object CMakeFiles/test_storage_worker.dir/firmware/tests/test_storage_worker.cpp.o
+[ 79%] Linking CXX executable test_ingress_provenance
+[ 79%] Built target test_ingress_provenance
+[ 80%] Building CXX object CMakeFiles/test_storage_revalidation.dir/firmware/tests/test_storage_revalidation.cpp.o
+[ 80%] Linking CXX executable test_storage_worker
+[ 80%] Built target test_storage_worker
+[ 81%] Building CXX object CMakeFiles/test_storage_task.dir/firmware/tests/test_storage_task.cpp.o
+[ 82%] Linking CXX executable test_storage_revalidation
+[ 82%] Built target test_storage_revalidation
+[ 83%] Building CXX object CMakeFiles/test_messaging.dir/firmware/tests/test_messaging.cpp.o
+[ 84%] Linking CXX executable test_messaging
+[ 84%] Built target test_messaging
+[ 84%] Building CXX object CMakeFiles/test_inbox.dir/firmware/tests/test_inbox.cpp.o
+[ 85%] Linking CXX executable test_inbox
+[ 85%] Built target test_inbox
+[ 86%] Building CXX object CMakeFiles/test_bringup.dir/firmware/tests/test_bringup.cpp.o
+[ 87%] Linking CXX executable test_storage_task
+[ 87%] Built target test_storage_task
+[ 88%] Building CXX object CMakeFiles/test_mt_pki_fixture.dir/firmware/tests/test_mt_pki_fixture.cpp.o
+[ 89%] Linking CXX executable test_mt_pki_fixture
+[ 89%] Built target test_mt_pki_fixture
+[ 90%] Building CXX object CMakeFiles/test_pki_replay_file.dir/firmware/tests/test_pki_replay_file.cpp.o
+[ 91%] Linking CXX executable test_bringup
+[ 91%] Built target test_bringup
+[ 91%] Building CXX object CMakeFiles/test_fixture_vault.dir/firmware/tests/test_fixture_vault.cpp.o
+[ 92%] Linking CXX executable test_pki_replay_file
+[ 92%] Built target test_pki_replay_file
+[ 93%] Building CXX object CMakeFiles/test_mc_group_fixture.dir/firmware/tests/test_mc_group_fixture.cpp.o
+[ 94%] Linking CXX executable test_fixture_vault
+[ 94%] Built target test_fixture_vault
+[ 95%] Building CXX object CMakeFiles/test_fixture_scheduler.dir/firmware/tests/test_fixture_scheduler.cpp.o
+[ 96%] Linking CXX executable test_mc_group_fixture
+[ 96%] Built target test_mc_group_fixture
+[ 97%] Building CXX object CMakeFiles/test_fixture_vault_codec.dir/firmware/tests/test_fixture_vault_codec.cpp.o
+[ 98%] Linking CXX executable test_fixture_scheduler
+[ 99%] Linking CXX executable test_fixture_vault_codec
+[ 99%] Built target test_fixture_scheduler
+[ 99%] Building CXX object CMakeFiles/meshable_pager_simulator.dir/simulator/pager.cpp.o
+[ 99%] Built target test_fixture_vault_codec
+[100%] Linking CXX executable meshable_pager_simulator
+[100%] Built target meshable_pager_simulator
+Internal ctest changing into directory: /tmp/mesh80.cO7Auy/build-GCC
+Test project /tmp/mesh80.cO7Auy/build-GCC
+      Start  1: storage_worker_integration
+ 1/51 Test  #1: storage_worker_integration ......................   Passed    0.04 sec
+      Start  2: storage_revalidation_integration
+ 2/51 Test  #2: storage_revalidation_integration ................   Passed    0.34 sec
+      Start  3: storage_task_handoff_integration
+ 3/51 Test  #3: storage_task_handoff_integration ................   Passed    0.71 sec
+      Start  4: messaging_contract
+ 4/51 Test  #4: messaging_contract ..............................   Passed    0.01 sec
+      Start  5: inbox_contract
+ 5/51 Test  #5: inbox_contract ..................................   Passed    0.01 sec
+      Start  6: bringup_host_contract
+ 6/51 Test  #6: bringup_host_contract ...........................   Passed    0.03 sec
+      Start  7: charger_probe_host_contract
+ 7/51 Test  #7: charger_probe_host_contract .....................   Passed    0.01 sec
+      Start  8: fuel_gauge_host_contract
+ 8/51 Test  #8: fuel_gauge_host_contract ........................   Passed    0.01 sec
+      Start  9: power_monitor_host_contract
+ 9/51 Test  #9: power_monitor_host_contract .....................   Passed    0.01 sec
+      Start 10: wire_power_host_contract
+10/51 Test #10: wire_power_host_contract ........................   Passed    0.01 sec
+      Start 11: pager_shell_host_contract
+11/51 Test #11: pager_shell_host_contract .......................   Passed    0.01 sec
+      Start 12: energy_runtime_host_contract
+12/51 Test #12: energy_runtime_host_contract ....................   Passed    0.01 sec
+      Start 13: button_debounce_host_contract
+13/51 Test #13: button_debounce_host_contract ...................   Passed    0.02 sec
+      Start 14: quadrature_host_contract
+14/51 Test #14: quadrature_host_contract ........................   Passed    0.05 sec
+      Start 15: pager_io_host_contract
+15/51 Test #15: pager_io_host_contract ..........................   Passed    0.02 sec
+      Start 16: sd_settings_host_contract
+16/51 Test #16: sd_settings_host_contract .......................   Passed    0.01 sec
+      Start 17: workspace_host_contract
+17/51 Test #17: workspace_host_contract .........................   Passed    0.43 sec
+      Start 18: sd_initialize_host_contract
+18/51 Test #18: sd_initialize_host_contract .....................   Passed    0.00 sec
+      Start 19: native_idf_portable_contract
+19/51 Test #19: native_idf_portable_contract ....................   Passed    0.03 sec
+      Start 20: native_entry_stub_contract
+20/51 Test #20: native_entry_stub_contract ......................   Passed    0.01 sec
+      Start 21: native_entry_invalid_clock_stub_contract
+21/51 Test #21: native_entry_invalid_clock_stub_contract ........   Passed    0.01 sec
+      Start 22: native_config_negative_stub_contract
+22/51 Test #22: native_config_negative_stub_contract ............   Passed    6.80 sec
+      Start 23: native_bus_media_host_contract
+23/51 Test #23: native_bus_media_host_contract ..................   Passed    0.01 sec
+      Start 24: idf_clock_stub_contract
+24/51 Test #24: idf_clock_stub_contract .........................   Passed    0.00 sec
+      Start 25: idf_power_stub_contract
+25/51 Test #25: idf_power_stub_contract .........................   Passed    0.00 sec
+      Start 26: idf_spi_stub_contract
+26/51 Test #26: idf_spi_stub_contract ...........................   Passed    0.01 sec
+      Start 27: idf_raw_sd_stub_contract
+27/51 Test #27: idf_raw_sd_stub_contract ........................   Passed    0.01 sec
+      Start 28: idf_sd_session_stub_contract
+28/51 Test #28: idf_sd_session_stub_contract ....................   Passed    0.01 sec
+      Start 29: idf_offline_sd_board_stub_contract
+29/51 Test #29: idf_offline_sd_board_stub_contract ..............   Passed    0.01 sec
+      Start 30: idf_sd_detect_stub_contract
+30/51 Test #30: idf_sd_detect_stub_contract .....................   Passed    0.03 sec
+      Start 31: native_idf_prepared_sd_platform_stub_contract
+31/51 Test #31: native_idf_prepared_sd_platform_stub_contract ...   Passed    0.02 sec
+      Start 32: mounted_vfs_fault_injection
+32/51 Test #32: mounted_vfs_fault_injection .....................   Passed    0.27 sec
+      Start 33: idf_keyboard_stub_contract
+33/51 Test #33: idf_keyboard_stub_contract ......................   Passed    0.01 sec
+      Start 34: regional_admission_synthetic_contract
+34/51 Test #34: regional_admission_synthetic_contract ...........   Passed    0.01 sec
+      Start 35: model_inbox_properties
+35/51 Test #35: model_inbox_properties ..........................   Passed    0.19 sec
+      Start 36: model_countdown_properties
+36/51 Test #36: model_countdown_properties ......................   Passed    0.01 sec
+      Start 37: model_airtime_properties
+37/51 Test #37: model_airtime_properties ........................   Passed    0.01 sec
+      Start 38: storage_record_mutation_contract
+38/51 Test #38: storage_record_mutation_contract ................   Passed    1.73 sec
+      Start 39: workspace_lifecycle_integration
+39/51 Test #39: workspace_lifecycle_integration .................   Passed    0.01 sec
+      Start 40: model_workspace_properties
+40/51 Test #40: model_workspace_properties ......................   Passed    0.18 sec
+      Start 41: network_controls_integration
+41/51 Test #41: network_controls_integration ....................   Passed    0.01 sec
+      Start 42: mounted_directory_integration
+42/51 Test #42: mounted_directory_integration ...................   Passed    0.04 sec
+      Start 43: wire_frame_contract
+43/51 Test #43: wire_frame_contract .............................   Passed    0.03 sec
+      Start 44: mt_plaintext_data_contract
+44/51 Test #44: mt_plaintext_data_contract ......................   Passed    0.31 sec
+      Start 45: mt_pki_fixture_contract
+45/51 Test #45: mt_pki_fixture_contract .........................   Passed    0.23 sec
+      Start 46: pki_replay_file_integration
+46/51 Test #46: pki_replay_file_integration .....................   Passed    0.25 sec
+      Start 47: fixture_vault_integration
+47/51 Test #47: fixture_vault_integration .......................   Passed    4.67 sec
+      Start 48: mc_group_fixture_contract
+48/51 Test #48: mc_group_fixture_contract .......................   Passed    0.01 sec
+      Start 49: fixture_scheduler_integration
+49/51 Test #49: fixture_scheduler_integration ...................   Passed    0.01 sec
+      Start 50: fixture_vault_codec_contract
+50/51 Test #50: fixture_vault_codec_contract ....................   Passed    7.25 sec
+      Start 51: ingress_provenance_integration
+51/51 Test #51: ingress_provenance_integration ..................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 51
+
+Label Time Summary:
+host        =   2.12 sec*proc (5 tests)
+model       =   0.40 sec*proc (4 tests)
+mutation    =   1.73 sec*proc (1 test)
+
+Total Test time (real) =  23.90 sec
+Verified CTest inventory: 51 cases
++ /tmp/mesh80.cO7Auy/build-GCC/dualmesh_simulator
+Meshtastic [simulated] demo-channel: Hello Meshtastic
+MeshCore [simulated] demo-channel: Hello MeshCore
+[simulated incoming] demo-peer: Simulated reply
+No radio transmissions performed.
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator
+Pager simulator end-to-end scenario passed (synthetic data only).
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator
+Screen-off/Energy Saver end-to-end scenario passed (synthetic data only).
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator
+Countdown, screen-off RX, separate tone and acknowledgment passed (synthetic only).
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator
+TX deferral, uncertainty, release lock, continued RX and explicit recovery passed (synthetic only).
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator
+Queued outbox browse, review/cancel and no-transmit scenario passed (synthetic only).
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator
+Cross-network inbox browsing, filter and reply-to-draft scenario passed (synthetic data only).
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator
+Sender scope and read-only loaded archive filtering scenarios passed.
+Mounted state ownership: second process and backup denied while live; stopped-owner backup passed.
+Mounted state pathname replacement: live RX, unsaved RAM, unavailable UI and no redirected writes passed.
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-state-99f86x5e
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-state-99f86x5e
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-state-99f86x5e
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-state-99f86x5e
+SD-surrogate separate-process save/restore and recovery passed.
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-storage-worker-_vf38d7l
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-storage-worker-_vf38d7l
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-storage-worker-_vf38d7l
+Storage worker interleaving/restart and unsupported intact schema guards passed.
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-54odb92h
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-54odb92h
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-54odb92h
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-54odb92h
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-54odb92h
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-54odb92h
+Storage task handoff, media exclusion, screen-off service and restart passed.
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-2ffzn_cj
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-2ffzn_cj
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-2ffzn_cj
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-2ffzn_cj
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-2ffzn_cj
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-2ffzn_cj
+Exact baseline recheck, stale load/recheck rejection, threaded and menu paths, explicit save/restart passed.
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-recheck-conflict-zpzwkhzo/state
+Real-file changed same-generation tentative reload refused without overwriting either RAM or disk.
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-workspace-dmnaaj5m
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-workspace-dmnaaj5m
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-workspace-dmnaaj5m
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-workspace-dmnaaj5m
+Workspace separate-process persistence, no replay, and recovery passed.
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-restored-gmwt5f67
+Offline backup and restore followed by application recovery passed.
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator
+SD initialization offer and explicit confirmation scenario passed (no media changes).
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator
+Native workspace navigation and native initialization review scenarios passed.
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-contact-rlgge2y4
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-contact-rlgge2y4
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-contact-rlgge2y4
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-contact-rlgge2y4
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-contact-rlgge2y4
+Standalone contact create/rename, explicit persistence and no-transmit scenarios passed.
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-workspace-lifecycle-8b8r2cqf
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-workspace-lifecycle-8b8r2cqf
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-workspace-lifecycle-8b8r2cqf
+Workspace lifecycle removal, draft replacement and restart/no-replay scenarios passed.
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator
+Network transition review, control center, mute and editor preservation scenario passed.
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator
+Public PKI fixture ingress, screen-off runtime, archive, alert, replay, and switch discard passed; no TX.
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-replay-esayihuu/state
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-replay-esayihuu/state
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-replay-esayihuu/state
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-replay-esayihuu/restored
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-replay-esayihuu/state
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-replay-esayihuu/state
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-replay-esayihuu/state
+Persistent public fixture ledger: explicit setup, restart, backup/restore, and torn-state rejection passed.
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-vault-ngf_nyey/state
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-vault-ngf_nyey/state
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-vault-ngf_nyey/state
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-vault-ngf_nyey/restored
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-vault-ngf_nyey/state
+Public encrypted vault: explicit setup, staged edits, restart, lock, network/sleep gating, backup/restore and torn record rejection passed.
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator
+Public MeshCore group: active-network receive, replay, screen-off timed local loopback, archive, expiry and transition cancellation passed; no RF.
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-origin-fcb94zzq
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-origin-fcb94zzq
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-origin-fcb94zzq
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_pager_simulator --state-dir /tmp/meshable-origin-restored-1sfxhvr9
+Typed dual-protocol provenance: v1/v2 persistence, restart, exact backup and no-reply/no-replay passed.
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_frame_inspector mc 0945aabbccddeeff0011223344
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_frame_inspector mt 78563412efcdab9004030201bb123456aa
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_frame_inspector mt-data 0801120548656c6c6f3d04030201488001
++ /tmp/mesh80.cO7Auy/build-GCC/meshable_frame_inspector mt-routing 0805120218003504030201
+Offline wire, text and routing fixture inspector passed; no RF or message publication.

@@ -1,0 +1,26 @@
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.3s)
+-- Generating done (0.1s)
+-- Build files have been written to: /tmp/mesh70.9jMM/targeted
+[ 16%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[ 33%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/wire_frame.cpp.o
+[ 50%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[ 66%] Linking CXX static library libdualmesh_core.a
+[ 66%] Built target dualmesh_core
+[ 83%] Building CXX object CMakeFiles/test_mt_data.dir/firmware/tests/test_mt_data.cpp.o
+[100%] Linking CXX executable test_mt_data
+[100%] Built target test_mt_data
+[ 66%] Built target dualmesh_core
+[ 83%] Building CXX object CMakeFiles/meshable_frame_inspector.dir/simulator/frame_inspector.cpp.o
+[100%] Linking CXX executable meshable_frame_inspector
+[100%] Built target meshable_frame_inspector
+Plaintext Data subset: 120790 length/metadata cases; no authentication or TX
++ /tmp/mesh70.9jMM/targeted/meshable_frame_inspector mc 0945aabbccddeeff0011223344
++ /tmp/mesh70.9jMM/targeted/meshable_frame_inspector mt 78563412efcdab9004030201bb123456aa
++ /tmp/mesh70.9jMM/targeted/meshable_frame_inspector mt-data 0801120548656c6c6f3d04030201488001
+Offline wire and explicit plaintext fixture inspector passed; no RF or message publication.

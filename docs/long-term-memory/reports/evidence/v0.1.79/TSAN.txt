@@ -1,0 +1,23 @@
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found OpenSSL: /usr/lib/x86_64-linux-gnu/libcrypto.so (found suitable version "3.5.7", minimum required is "3.0") found components: Crypto
+-- Configuring done (2.0s)
+-- Generating done (0.5s)
+-- Build files have been written to: /tmp/mesh79.2SVy/tsan
+[  0%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[ 25%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[ 50%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/wire_frame.cpp.o
+[ 75%] Linking CXX static library libdualmesh_core.a
+[ 75%] Built target dualmesh_core
+[ 75%] Building CXX object CMakeFiles/test_storage_task.dir/firmware/tests/test_storage_task.cpp.o
+[100%] Linking CXX executable test_storage_task
+[100%] Built target test_storage_task
+128 competing cancellation/acquisition outcomes: 0 acquired, 128 revoked
+Storage task: revoked authorization, 100 live runtime ticks during real gated VFS write, stale load, deferred discard and replaced-directory inhibition passed

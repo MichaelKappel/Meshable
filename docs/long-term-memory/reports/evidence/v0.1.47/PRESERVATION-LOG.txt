@@ -1,0 +1,51 @@
+Incoming repository files: 533
+New repository files: 552
+Retained paths: 533
+Unchanged baseline files: 494
+New paths: 19
+Protected/original/evidence/site checked: 280
+Hidden .uai files: 36
+Git staged: 552
+Standalone/embedded prompt byte-identical: 162ff4f8462fb6b412ce8ee79c36bd0b5e460f2c50087a9a84ee47bc2d4c3c54
+Website byte-identical: yes
+Modified baseline files:
+.uai/agent-pickup.uai
+.uai/architecture.uai
+.uai/coding-standards.uai
+.uai/constraints.uai
+.uai/decisions.uai
+.uai/identity.uai
+.uai/intake-outcome-ledger.uai
+.uai/long-term-memory.uai
+.uai/next-actions.uai
+.uai/next-recursive-prompt.uai
+.uai/open-questions.uai
+.uai/operations.uai
+.uai/progress.uai
+.uai/receiver-brief.uai
+.uai/report-synthesis.uai
+.uai/risk-register.uai
+.uai/stack.uai
+.uai/startup-packet.uai
+.uai/style.uai
+.uai/test-plan.uai
+.uai/world-context.uai
+CMakeLists.txt
+GITHUB-IMPORT.md
+HANDOFF-PROMPT.md
+README.md
+docs/long-term-memory/architecture/journal-transaction.md
+docs/long-term-memory/index.md
+docs/long-term-memory/reports/evidence/README.md
+docs/long-term-memory/research/section-coverage-ledger.md
+firmware/boards/lilygo/tlora-pager-lr1121/bringup/bringup.ino
+firmware/boards/lilygo/tlora-pager-lr1121/storage/sd_settings.hpp
+firmware/boards/lilygo/tlora-pager-lr1121/storage/sd_workspace.hpp
+firmware/tests/test_bringup.cpp
+firmware/tests/test_sd_settings.cpp
+firmware/tests/test_vfs_faults.cpp
+firmware/tests/test_workspace.cpp
+tools/compile_probe.py
+tools/package.py
+tools/test_compile_probe.py
+EXIT=0

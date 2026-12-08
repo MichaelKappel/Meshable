@@ -1,0 +1,13 @@
+Native SDK: unavailable
+Arduino: unavailable
+OpenSSL runtime: OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)
+??5??????   /usr/lib/x86_64-linux-gnu/engines-3/afalg.so
+??5??????   /usr/lib/x86_64-linux-gnu/engines-3/loader_attic.so
+??5??????   /usr/lib/x86_64-linux-gnu/engines-3/padlock.so
+??5??????   /usr/lib/x86_64-linux-gnu/libcrypto.so.3
+??5??????   /usr/lib/x86_64-linux-gnu/libssl.so.3
+missing     /usr/share/doc/libssl3t64/NEWS.Debian.gz
+missing     /usr/share/doc/libssl3t64/changelog.Debian.gz
+missing     /usr/share/doc/libssl3t64/changelog.gz
+missing     /usr/share/lintian/overrides/libssl3t64
+Compiler: g++ (Debian 14.2.0-19) 14.2.0

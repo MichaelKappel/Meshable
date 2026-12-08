@@ -1,0 +1,7 @@
+meshable-web-v0.1.11-preview.zip 31 CRC verified
+Meshable-GitHub-v0.1.45-Complete-Private-Import.zip 518 manifest entries verified
+meshable-os-v0.1.45-uaix.zip 480 CRC verified
+meshable-web-v0.1.11-preview.zip 31 CRC verified
+Meshable-OS-v0.1.45-Regional-Admission-Handoff.zip 31 manifest entries verified
+Recursive prompts identical; separate website matches standalone preview
+Pasted prompt equality: True

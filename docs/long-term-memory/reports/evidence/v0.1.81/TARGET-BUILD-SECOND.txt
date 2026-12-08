@@ -1,0 +1,54 @@
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_archive_shelf.dir/firmware/tests/test_archive_shelf.cpp.o
+[100%] Linking CXX executable test_archive_shelf
+[100%] Built target test_archive_shelf
+[ 37%] Built target dualmesh_core
+[ 50%] Building CXX object CMakeFiles/meshable_host_pki_fixture.dir/simulator/mt_pki_fixture.cpp.o
+[ 50%] Building CXX object CMakeFiles/meshable_host_pki_fixture.dir/simulator/mc_group_fixture.cpp.o
+[ 62%] Building CXX object CMakeFiles/meshable_host_pki_fixture.dir/simulator/fixture_vault.cpp.o
+[ 75%] Linking CXX static library libmeshable_host_pki_fixture.a
+[ 75%] Built target meshable_host_pki_fixture
+[ 87%] Building CXX object CMakeFiles/meshable_pager_simulator.dir/simulator/pager.cpp.o
+/tmp/mesh81.4e1z/Meshable/simulator/pager.cpp: In function 'int main(int, char**)':
+/tmp/mesh81.4e1z/Meshable/simulator/pager.cpp:419:191: error: reference to 'Status' is ambiguous
+  419 |                 if(arg=="SEAL HISTORY"){const auto result=shelf->seal(workspace);std::cout<<"Archive seal: "<<status_name(result)<<" | RAM unchanged; plaintext diagnostic copy\n";ok=result==Status::ok;}
+      |                                                                                                                                                                                               ^~~~~~
+In file included from /tmp/mesh81.4e1z/Meshable/simulator/pager.cpp:2:
+/tmp/mesh81.4e1z/Meshable/firmware/boards/lilygo/tlora-pager-lr1121/app/shell.hpp:17:8: note: candidates are: 'struct meshable::pager_app::Status'
+   17 | struct Status {
+      |        ^~~~~~
+In file included from /tmp/mesh81.4e1z/Meshable/simulator/pager.cpp:14:
+/tmp/mesh81.4e1z/Meshable/simulator/archive_shelf.hpp:11:12: note:                 'enum class meshable::simulator::archive::Status'
+   11 | enum class Status {ok, missing, invalid, unavailable, empty, duplicate, full, uncertain, bad_query};
+      |            ^~~~~~
+/tmp/mesh81.4e1z/Meshable/simulator/pager.cpp:425:93: error: reference to 'Status' is ambiguous
+  425 |                     Page result{};const auto status=page?shelf->find(n,query,page-1,result):Status::bad_query;
+      |                                                                                             ^~~~~~
+/tmp/mesh81.4e1z/Meshable/firmware/boards/lilygo/tlora-pager-lr1121/app/shell.hpp:17:8: note: candidates are: 'struct meshable::pager_app::Status'
+   17 | struct Status {
+      |        ^~~~~~
+/tmp/mesh81.4e1z/Meshable/simulator/archive_shelf.hpp:11:12: note:                 'enum class meshable::simulator::archive::Status'
+   11 | enum class Status {ok, missing, invalid, unavailable, empty, duplicate, full, uncertain, bad_query};
+      |            ^~~~~~
+/tmp/mesh81.4e1z/Meshable/simulator/pager.cpp:426:88: error: reference to 'Status' is ambiguous
+  426 |                     std::cout<<"Archive shelf: "<<status_name(status)<<'\n';ok=status==Status::ok||status==Status::missing;
+      |                                                                                        ^~~~~~
+/tmp/mesh81.4e1z/Meshable/firmware/boards/lilygo/tlora-pager-lr1121/app/shell.hpp:17:8: note: candidates are: 'struct meshable::pager_app::Status'
+   17 | struct Status {
+      |        ^~~~~~
+/tmp/mesh81.4e1z/Meshable/simulator/archive_shelf.hpp:11:12: note:                 'enum class meshable::simulator::archive::Status'
+   11 | enum class Status {ok, missing, invalid, unavailable, empty, duplicate, full, uncertain, bad_query};
+      |            ^~~~~~
+/tmp/mesh81.4e1z/Meshable/simulator/pager.cpp:426:108: error: reference to 'Status' is ambiguous
+  426 |                     std::cout<<"Archive shelf: "<<status_name(status)<<'\n';ok=status==Status::ok||status==Status::missing;
+      |                                                                                                            ^~~~~~
+/tmp/mesh81.4e1z/Meshable/firmware/boards/lilygo/tlora-pager-lr1121/app/shell.hpp:17:8: note: candidates are: 'struct meshable::pager_app::Status'
+   17 | struct Status {
+      |        ^~~~~~
+/tmp/mesh81.4e1z/Meshable/simulator/archive_shelf.hpp:11:12: note:                 'enum class meshable::simulator::archive::Status'
+   11 | enum class Status {ok, missing, invalid, unavailable, empty, duplicate, full, uncertain, bad_query};
+      |            ^~~~~~
+gmake[3]: *** [CMakeFiles/meshable_pager_simulator.dir/build.make:79: CMakeFiles/meshable_pager_simulator.dir/simulator/pager.cpp.o] Error 1
+gmake[2]: *** [CMakeFiles/Makefile2:336: CMakeFiles/meshable_pager_simulator.dir/all] Error 2
+gmake[1]: *** [CMakeFiles/Makefile2:343: CMakeFiles/meshable_pager_simulator.dir/rule] Error 2
+gmake: *** [Makefile:160: meshable_pager_simulator] Error 2

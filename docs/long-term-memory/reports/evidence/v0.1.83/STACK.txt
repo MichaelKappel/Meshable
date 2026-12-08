@@ -1,0 +1,12 @@
+== old ==
+ArchiveBrowser=35320 WorkspaceRecord=5087 Workspace=5616 RecordArray=40696
+/tmp/mesh82.Fut0/Meshable/simulator/archive_shelf.hpp:28:13:bool meshable::simulator::archive::decode(const meshable::pager_storage::WorkspaceRecord&, unsigned int, meshable::pager_app::Workspace&)	15840	static
+/tmp/mesh82.Fut0/Meshable/simulator/archive_shelf.hpp:67:12:meshable::simulator::archive::Status meshable::simulator::archive::Shelf::snapshot(meshable::pager_app::ArchiveBrowser&)	81728	static
+/tmp/mesh83.9lx8/stack_probe.cpp:5:34:meshable::simulator::archive::Status snapshot_probe(meshable::simulator::archive::Shelf&, meshable::pager_app::ArchiveBrowser&)	8	static
+== new ==
+ArchiveBrowser=35320 WorkspaceRecord=5087 Workspace=5616 RecordArray=40696
+/tmp/mesh83.9lx8/Meshable/simulator/archive_shelf.hpp:71:25:meshable::simulator::archive::Shelf::capture_closed(meshable::pager_app::ArchiveBrowser&)::<lambda(meshable::simulator::archive::Status)>	32	static
+/tmp/mesh83.9lx8/Meshable/simulator/archive_shelf.hpp:66:28:virtual meshable::pager_app::ArchiveRead meshable::simulator::archive::Shelf::capture_closed(meshable::pager_app::ArchiveBrowser&)	26656	static
+/tmp/mesh83.9lx8/Meshable/simulator/archive_shelf.hpp:87:12:meshable::simulator::archive::Status meshable::simulator::archive::Shelf::snapshot(meshable::pager_app::ArchiveBrowser&)	35360	static
+/tmp/mesh83.9lx8/stack_probe.cpp:5:34:meshable::simulator::archive::Status snapshot_probe(meshable::simulator::archive::Shelf&, meshable::pager_app::ArchiveBrowser&)	8	static
+/tmp/mesh83.9lx8/stack_probe.cpp:7:39:meshable::pager_app::ArchiveRead direct_probe(meshable::simulator::archive::Shelf&, meshable::pager_app::ArchiveBrowser&)	8	static

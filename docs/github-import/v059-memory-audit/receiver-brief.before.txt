@@ -1,0 +1,21 @@
+# receiver-brief
+record: dualmesh.receiver-brief
+review_state: inspected; human review pending
+
+Source and diagnostic 0.1.58; portal 0.1.11. Follow startup order and live intake; inspect implementation. [Current state](progress.uai), [architecture](architecture.uai), [Storage mutation proof](../docs/long-term-memory/reports/storage-mutation-proof.md#implemented-contract). Host tests do not authorize physical operation. G0 requires real compile; G1 requires board-specific safety and recovery evidence. Earlier compile receipts cannot validate changed sources. Use [next actions](next-actions.uai). No physical mount, formatting, flashing, publishing or deployment authority.
+
+Both original corpora are preserved; retrieve relevant sections through [research routing](../docs/long-term-memory/research/distributed-research-map.md#coverage-registry) and owning typed records. Semantic review remains incomplete.
+
+Current distributed research routing and native SPI/media implementation: [coverage](../docs/long-term-memory/research/distributed-research-map.md#coverage-registry); [contracts](../docs/long-term-memory/reports/prepared-sd-focus-proof.md#implemented-contracts).
+
+Current H10 regional admission evidence: [regional admission proof](../docs/long-term-memory/reports/regional-admission-proof.md#implemented-contracts). Synthetic host contract only; unresolved national rules, exact RF hardware, pinned protocol behavior and physical acceptance remain TX blockers.
+
+Current audio release safety candidate; host-only evidence. [Audio release proof](../docs/long-term-memory/reports/audio-release-proof.md#implemented-contract).
+
+Current native SDK clock candidate and local fault contract, no target compile or physical proof. [Native clock proof](../docs/long-term-memory/reports/native-clock-proof.md#implemented-contract)
+
+Current power change uses one read after mandatory logical work; actual I2C owner and G0/G1 remain open. [Bounded power sampling proof](../docs/long-term-memory/reports/bounded-power-poll-proof.md#implemented-contract)
+
+Current input improvement implements verified raw phase decoding into existing Events; no physical encoder binding. [Rotary quadrature proof](../docs/long-term-memory/reports/rotary-quadrature-proof.md#implemented-contract)
+
+Current raw pushbutton debounce and timing guard are host-tested; no physical input binding. [Rotary pushbutton debounce proof](../docs/long-term-memory/reports/button-debounce-proof.md#implemented-contract)

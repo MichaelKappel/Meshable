@@ -1,0 +1,4 @@
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_archive_browser.dir/firmware/tests/test_archive_browser.cpp.o
+[100%] Linking CXX executable test_archive_browser
+[100%] Built target test_archive_browser

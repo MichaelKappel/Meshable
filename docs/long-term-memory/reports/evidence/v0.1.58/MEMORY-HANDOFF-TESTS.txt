@@ -1,0 +1,11 @@
+test_execution_log_integrity (test_verify_handoff.HandoffTests.test_execution_log_integrity) ... ok
+test_heading_whitespace_and_emphasis (test_verify_handoff.HandoffTests.test_heading_whitespace_and_emphasis) ... ok
+test_report_prefix_integrity (test_verify_handoff.HandoffTests.test_report_prefix_integrity) ... ok
+test_repository_handoff (test_verify_handoff.HandoffTests.test_repository_handoff) ... ok
+test_stale_current_version_rejected (test_verify_handoff.HandoffTests.test_stale_current_version_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.705s
+
+OK
+Handoff checks passed: 34 active records, 4269 local links, 92 checksummed durable pointers; 8 original engineering reports and 10 hardware originals (73 inline PNGs, 405 spans, 55 focused); 79 research topics in 10 owning records; 357 inventoried research spans, 154 non-triage dispositions; 418 exact execution logs; structural checks only; intake placeholder-only.

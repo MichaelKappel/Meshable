@@ -1,0 +1,51 @@
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/mesh57-build
+[  1%] Building CXX object CMakeFiles/test_power_monitor.dir/firmware/tests/test_power_monitor.cpp.o
+[  2%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[  4%] Building CXX object CMakeFiles/test_charger_probe.dir/firmware/tests/test_charger_probe.cpp.o
+[  5%] Building CXX object CMakeFiles/test_fuel_gauge.dir/firmware/tests/test_fuel_gauge.cpp.o
+[  7%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[  8%] Linking CXX static library libdualmesh_core.a
+[  8%] Built target dualmesh_core
+[ 10%] Linking CXX executable test_charger_probe
+[ 11%] Linking CXX executable test_fuel_gauge
+[ 13%] Building CXX object CMakeFiles/test_wire_power.dir/firmware/tests/test_wire_power.cpp.o
+[ 13%] Built target test_fuel_gauge
+[ 13%] Built target test_charger_probe
+[ 14%] Building CXX object CMakeFiles/test_pager_shell.dir/firmware/tests/test_pager_shell.cpp.o
+[ 16%] Building CXX object CMakeFiles/test_energy_runtime.dir/firmware/tests/test_energy_runtime.cpp.o
+[ 17%] Linking CXX executable test_power_monitor
+[ 17%] Built target test_power_monitor
+[ 19%] Building CXX object CMakeFiles/test_button_debounce.dir/firmware/tests/test_button_debounce.cpp.o
+[ 20%] Linking CXX executable test_wire_power
+[ 20%] Built target test_wire_power
+[ 22%] Building CXX object CMakeFiles/test_quadrature.dir/firmware/tests/test_quadrature.cpp.o
+/tmp/mesh57/Meshable/firmware/tests/test_button_debounce.cpp: In function 'int main()':
+/tmp/mesh57/Meshable/firmware/tests/test_button_debounce.cpp:23:20: error: '*(std::_Optional_payload_base<long unsigned int>::_Storage<long unsigned int, true>*)((char*)&bad + offsetof(std::optional<long unsigned int>,std::optional<long unsigned int>::<unnamed>.std::_Optional_base<long unsigned int, true, true>::<unnamed>)).std::_Optional_payload_base<long unsigned int>::_Storage<long unsigned int, true>::_M_value' may be used uninitialized [-Werror=maybe-uninitialized]
+   23 |      CHECK(b.sample(true,bad,0)==Edge::fault&&!b.attached());CHECK(b.sample(true,30,0)==Edge::none);}
+      |            ~~~~~~~~^~~~~~~~~~~~
+/tmp/mesh57/Meshable/firmware/tests/test_button_debounce.cpp:7:26: note: in definition of macro 'CHECK'
+    7 | #define CHECK(x) do{if(!(x)){std::cerr<<"Failed line "<<__LINE__<<": " #x "\n";return EXIT_FAILURE;}}while(false)
+      |                          ^
+/tmp/mesh57/Meshable/firmware/tests/test_button_debounce.cpp:22:35: note: '*(std::_Optional_payload_base<long unsigned int>::_Storage<long unsigned int, true>*)((char*)&bad + offsetof(std::optional<long unsigned int>,std::optional<long unsigned int>::<unnamed>.std::_Optional_base<long unsigned int, true, true>::<unnamed>)).std::_Optional_payload_base<long unsigned int>::_Storage<long unsigned int, true>::_M_value' was declared here
+   22 |      std::optional<std::uint64_t> bad=fault==0?std::nullopt:std::optional<std::uint64_t>(fault==1?10:22);
+      |                                   ^~~
+cc1plus: all warnings being treated as errors
+gmake[2]: *** [CMakeFiles/test_button_debounce.dir/build.make:79: CMakeFiles/test_button_debounce.dir/firmware/tests/test_button_debounce.cpp.o] Error 1
+gmake[1]: *** [CMakeFiles/Makefile2:1491: CMakeFiles/test_button_debounce.dir/all] Error 2
+gmake[1]: *** Waiting for unfinished jobs....
+[ 23%] Linking CXX executable test_quadrature
+[ 23%] Built target test_quadrature
+[ 25%] Linking CXX executable test_energy_runtime
+[ 25%] Built target test_energy_runtime
+[ 26%] Linking CXX executable test_pager_shell
+[ 26%] Built target test_pager_shell
+gmake: *** [Makefile:101: all] Error 2
+EXIT=2

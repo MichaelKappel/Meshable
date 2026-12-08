@@ -1,0 +1,13 @@
+test_case_colliding_directories_refused (test_review_public_overlay.OverlayReviewTests.test_case_colliding_directories_refused) ... ok
+test_conflicts_symlink_case_and_directory (test_review_public_overlay.OverlayReviewTests.test_conflicts_symlink_case_and_directory) ... ok
+test_digest_manifest_and_version_refused (test_review_public_overlay.OverlayReviewTests.test_digest_manifest_and_version_refused) ... ok
+test_dirty_or_hidden_tracking_refused (test_review_public_overlay.OverlayReviewTests.test_dirty_or_hidden_tracking_refused) ... ok
+test_read_only_exact_plan (test_review_public_overlay.OverlayReviewTests.test_read_only_exact_plan) ... ok
+test_rejects_same_version_stale_website_manifest (test_review_public_overlay.OverlayReviewTests.test_rejects_same_version_stale_website_manifest) ... ok
+test_site_parity_refused (test_review_public_overlay.OverlayReviewTests.test_site_parity_refused) ... ok
+test_unsafe_and_private_inputs_refused (test_review_public_overlay.OverlayReviewTests.test_unsafe_and_private_inputs_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.431s
+
+OK

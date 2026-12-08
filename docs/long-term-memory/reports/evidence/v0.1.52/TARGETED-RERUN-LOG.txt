@@ -1,0 +1,13 @@
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_pager_io.dir/firmware/tests/test_pager_io.cpp.o
+[100%] Linking CXX executable test_pager_io
+[100%] Built target test_pager_io
+Internal ctest changing into directory: /tmp/mesh52.MSNx/target
+Test project /tmp/mesh52.MSNx/target
+    Start 10: pager_io_host_contract
+1/1 Test #10: pager_io_host_contract ...........   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.01 sec
+EXIT=0
