@@ -1,8 +1,0 @@
-test_focused_routes_cannot_disappear_or_move (test_hardware_research.HardwareResearchTests.test_focused_routes_cannot_disappear_or_move) ... ok
-test_intake_and_packager (test_hardware_research.HardwareResearchTests.test_intake_and_packager) ... ok
-test_missing_and_changed_original_and_ledger (test_hardware_research.HardwareResearchTests.test_missing_and_changed_original_and_ledger) ... ok
-
-----------------------------------------------------------------------
-Ran 3 tests in 1.256s
-
-OK

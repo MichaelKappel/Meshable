@@ -1,2 +1,0 @@
-Check failed or blocked: Evidence directory must exist outside source tree
-EXIT=1

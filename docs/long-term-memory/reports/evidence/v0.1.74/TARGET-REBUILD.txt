@@ -1,5 +1,0 @@
-[ 40%] Built target dualmesh_core
-[ 80%] Built target meshable_host_pki_fixture
-[ 90%] Building CXX object CMakeFiles/meshable_pager_simulator.dir/simulator/pager.cpp.o
-[100%] Linking CXX executable meshable_pager_simulator
-[100%] Built target meshable_pager_simulator

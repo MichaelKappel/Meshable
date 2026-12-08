@@ -1,2 +1,0 @@
-Native receipt rejected: Missing, unsafe or oversized build file: native-receipt.json
-exit=1

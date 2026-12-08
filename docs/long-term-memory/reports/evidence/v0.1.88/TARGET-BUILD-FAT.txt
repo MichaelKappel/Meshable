@@ -1,9 +1,0 @@
-[ 60%] Built target dualmesh_core
-[ 80%] Building CXX object CMakeFiles/test_idf_mounted_fat.dir/firmware/tests/test_idf_mounted_fat.cpp.o
-[100%] Linking CXX executable test_idf_mounted_fat
-[100%] Built target test_idf_mounted_fat
-[ 60%] Built target dualmesh_core
-[ 80%] Building CXX object CMakeFiles/test_native_entry.dir/firmware/native-idf/main/main.cpp.o
-[100%] Building CXX object CMakeFiles/test_native_entry.dir/firmware/tests/test_native_entry.cpp.o
-[100%] Linking CXX executable test_native_entry
-[100%] Built target test_native_entry

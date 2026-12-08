@@ -1,5 +1,0 @@
-Staged files: 604
-Staged hidden memory files: 36
-.github/workflows/ci.yml
-.github/workflows/embedded.yml
-EXIT=0

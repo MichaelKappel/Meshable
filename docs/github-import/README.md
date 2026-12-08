@@ -1,5 +1,0 @@
-# Private GitHub import provenance
-
-Source: verified Meshable-OS-v0.1.45-Regional-Admission-Handoff.zip (SHA-256 b4cb937d281e9d586fbcea620a71e149f65d851f6d7624f45304affd48faa75c). All 31 incoming manifest entries matched. The firmware, original research, portal and protected anchors are unchanged. The baseline prompt is copied verbatim in `baseline-recursive-prompt.txt`. The outer execution logs, verification and startup note are copied verbatim in `handoff-evidence/`; historical Markdown files are stored with a `.txt` suffix to avoid treating their original relative links as new live links. The historical checksum manifest refers to the original outer handoff members, not the reorganized GitHub import. The original handoff remains independently verifiable.
-
-This is a packaging and community-documentation change, not a firmware release. No live GitHub settings, source upload, physical operation or deployment have been performed. The complete repository is for private import; review third-party reports and private evidence before any public release.

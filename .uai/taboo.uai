@@ -1,5 +1,0 @@
-# taboo
-record: dualmesh.taboo
-review_state: inspected; human review pending
-
-Protected project anchor: no secrets in memory, logs or ZIPs; no unsupported firmware, unauthorized live deploy/flash/GitHub publication, automatic bridging or unverified board wiring. Never claim tests, delivery or recovery without proof. No destructive changes without authority, link and preservation review. Modify only on explicit human artifact-and-operation authorization.

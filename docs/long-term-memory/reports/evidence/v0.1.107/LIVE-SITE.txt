@@ -1,2 +1,0 @@
-Deployment verification FAILED: <urlopen error [Errno -3] Temporary failure in name resolution>
-Extracted website matches 0.1.107 312c05e476d73895f1088ef82c9f1efb3cb3bdc49cf6735b954b02f43903fdc0

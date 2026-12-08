@@ -1,1 +1,0 @@
-6 recorded interface screens match the host simulator

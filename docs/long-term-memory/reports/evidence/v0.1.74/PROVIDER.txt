@@ -1,1 +1,0 @@
-PKI provider headers: OpenSSL 3.5.7 9 Jun 2026 | loaded: OpenSSL 3.5.5 27 Jan 2026 | version mismatch | public fixtures only; production disabled

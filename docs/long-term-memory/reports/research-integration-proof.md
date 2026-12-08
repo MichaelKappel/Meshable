@@ -1,7 +1,0 @@
-# Research integration receiving evidence
-
-[Durable memory ledger](../../../.uai/long-term-memory.uai)
-
-## Validation
-
-Incoming outer SHA256SUMS verified all five listed files; standalone prompt identical. Source and website archives inspected. Baseline consolidated check passed: 13 CTest, 18 portal tests, 29 tool tests, Node scripts and synthetic scenarios. Direct compile probe blocked, exit 2: arduino-cli not installed. No physical actions. All eight originals copied byte-for-byte and 30 inline PNGs preserved; decoded PNG verification and overview inspection performed. A digest-bound scanner exception for one false-positive within R03 image2 is restricted to the exact source, line and match hashes; no other match exempted. Three added tests passed. Detailed report review and complete primary verification remain pending; see [synthesis](../research/integrated-engineering.md#review-boundary). No runtime change. Post-integration consolidated checks and fresh-extracted archive checks both passed: 13 Release CTest, 18 portal tests, 32 tool tests, Node scripts and synthetic scenarios. Debug UBSan fresh-extracted CTest: 13/13. Source archive comparisons: no original file removed; firmware, simulator, backend, CMake and protected anchor bytes unchanged; all eight raw files match supplied attachments. Website ZIP byte-identical. No full Chromium test attempted; no actual ESP32 compile possible. Final package verification is summarized in standalone VERIFICATION.md.

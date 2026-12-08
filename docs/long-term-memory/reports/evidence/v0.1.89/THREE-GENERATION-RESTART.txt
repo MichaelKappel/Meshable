@@ -1,4 +1,0 @@
-Generation 1 exact-size replacement and unchanged peer passed
-Generation 2 exact-size replacement and unchanged peer passed
-Generation 3 exact-size replacement and unchanged peer passed
-Restart preserved three synthetic messages; read-only commands changed no bytes

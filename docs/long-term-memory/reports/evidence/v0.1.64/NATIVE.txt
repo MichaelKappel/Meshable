@@ -1,3 +1,0 @@
-+ python tools/build_native_idf.py --evidence-dir /tmp/mesh064.WY9b9d/native-evidence
-Native compile failed or blocked: ESP-IDF is not installed/exported (IDF_PATH and idf.py required)
-EXIT=1

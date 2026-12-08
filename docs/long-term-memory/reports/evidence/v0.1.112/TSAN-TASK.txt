@@ -1,2 +1,0 @@
-128 competing cancellation/acquisition outcomes: 5 acquired, 123 revoked
-Storage task: revoked authorization, 100 live runtime ticks during real gated VFS write, stale load, deferred discard and replaced-directory inhibition passed

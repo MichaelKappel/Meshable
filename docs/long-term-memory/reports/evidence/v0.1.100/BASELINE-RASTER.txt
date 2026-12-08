@@ -1,2 +1,0 @@
-Raster/PCM/adapter service integration passed
-d037f7e66db30fe7e937d63a82d2347563e577782eff74fac86bce7854b9dbbc  /mnt/data/mesh100-baseline.ppm

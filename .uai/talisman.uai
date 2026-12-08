@@ -1,5 +1,0 @@
-# talisman
-record: dualmesh.talisman
-review_state: inspected; human review pending
-
-Protected project anchor: before each bounded change inspect current code, validate scope, run targeted checks, preserve evidence, identify limits, and hand off the next action. Keep the install lock until hardware compatibility, verified artifacts and recovery are proven. Modify only on explicit human artifact-and-operation authorization.

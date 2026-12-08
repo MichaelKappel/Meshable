@@ -1,9 +1,0 @@
-Traceback (most recent call last):
-  File "/tmp/mesh88.4fOT/Meshable/tools/check_vault_fixture_oracle.py", line 53, in <module>
-    if __name__=='__main__':main()
-                            ~~~~^^
-  File "/tmp/mesh88.4fOT/Meshable/tools/check_vault_fixture_oracle.py", line 40, in main
-    root=directory(args.inspect)
-  File "/tmp/mesh88.4fOT/Meshable/tools/backup_state.py", line 24, in directory
-    raise ValueError('Use an existing private directory, not a symlink')
-ValueError: Use an existing private directory, not a symlink

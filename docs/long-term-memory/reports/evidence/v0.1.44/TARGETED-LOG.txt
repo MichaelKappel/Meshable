@@ -1,8 +1,0 @@
-test_complete_inventory (tools.test_research_sections.SectionTests.test_complete_inventory) ... ok
-test_focused_memory_routes (tools.test_research_sections.SectionTests.test_focused_memory_routes) ... ok
-test_invalid_rows (tools.test_research_sections.SectionTests.test_invalid_rows) ... ok
-
-----------------------------------------------------------------------
-Ran 3 tests in 0.605s
-
-OK

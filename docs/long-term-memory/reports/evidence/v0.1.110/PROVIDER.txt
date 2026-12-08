@@ -1,7 +1,0 @@
-libssl-dev:amd64	3.5.7-1~deb13u2
-libssl3t64:amd64	3.5.7-1~deb13u2
-openssl	3.5.7-1~deb13u2
-OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)
-??5??????   /usr/lib/x86_64-linux-gnu/libcrypto.so.3
-??5??????   /usr/lib/x86_64-linux-gnu/libssl.so.3
-missing     /usr/share/lintian/overrides/openssl

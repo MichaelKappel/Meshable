@@ -1,2 +1,0 @@
-BLOCKED: arduino-cli not installed; see the board guide.
-exit=2

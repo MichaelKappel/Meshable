@@ -1,9 +1,0 @@
-# Native migration development evidence
-
-[Durable ledger](../../../.uai/long-term-memory.uai) · [Decision record](../research/native-migration-decisions.md#decision-dispositions)
-
-## Validation
-
-Incoming research-integrated source and all six manifest entries verified; both intake buckets contained placeholders only. New project version 0.1.22, website 0.1.8 unchanged. Native build command attempted and blocked: ESP-IDF not installed/exported. Arduino compile probe blocked: arduino-cli absent. `curl` attempts against github.com and dl.espressif.com failed to resolve host. No compiler receipt or hardware evidence. Native integration graph uses synthetic decoded input and simulated submission. New VFS and session contracts tested only on disposable host files and synthetic identities; no actual media. No flash, boot, formatting, publication, deployment or secrets. G0/G1 open; installer remains locked.
-
-Consolidated `python tools/check_project.py` exit 0: Release CTest 14/14, both simulators and integration scenarios, 18 portal tests, 34 tool tests, two Node checks, 34 active records, 700 checked local links, 50 durable checksums and all eight exact-byte originals. Initial regression found a stale diagnostic-version expectation in test_bringup.cpp; corrected and reran. Debug UBSan with `-fsanitize=undefined -fno-sanitize-recover=all` CTest 14/14. Optional `--browser` reached Chromium but failed with `net::ERR_BLOCKED_BY_ADMINISTRATOR` for the loopback test URL; full browser check is blocked, not passed. Neither native VFS SDK compatibility nor native I2C implementation was actually cross-compiled; no actual SDK-dependent test ran. The new host test exercises synthetic graph, VFS on disposable host files, typed mapping and logical media session faults. The two new Python tests exercise receipt-format inventory and synthetic header/config rejection only, not genuine artifacts.

@@ -1,8 +1,0 @@
-anchors: 3 exact matches
-research originals/book: 27 exact matches
-prior evidence logs: 1266 exact matches
-website export: 31 exact matches
-integrated backend: 39 exact matches
-prior archived recursive prompts: 47 exact matches
-Exact predecessor v089 archived; both intake buckets placeholder-only. No remote or device actions.
-Linked predecessor chain traversed structurally: 31 exact files; stopped at docs/long-term-memory/research/v059-outbox-attempt-recursive-prompt.txt (no further predecessor or absent).

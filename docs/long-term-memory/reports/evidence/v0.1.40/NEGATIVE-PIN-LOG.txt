@@ -1,5 +1,0 @@
-In file included from firmware/tests/test_bringup.cpp:10:
-firmware/tests/../boards/lilygo/tlora-pager-lr1121/bringup/bringup.ino:28:112: error: static assertion failed: Pager expander port 1 mismatch
-   28 | static_assert(EXPANDS_KB_EN==pin::keyboard.index() && EXPANDS_GPIO_EN==pin::expansion.index() && EXPANDS_SD_DET==pin::sd_detect.index() && EXPANDS_SD_PULLEN==pin::sd_pull.index() && EXPANDS_SD_EN==pin::sd_power.index(), "Pager expander port 1 mismatch");
-firmware/tests/../boards/lilygo/tlora-pager-lr1121/bringup/bringup.ino:28:112: note: the comparison reduces to '(12 == 10)'
-expected_nonzero_exit=1

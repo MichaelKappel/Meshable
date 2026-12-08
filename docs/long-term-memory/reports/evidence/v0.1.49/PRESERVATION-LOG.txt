@@ -1,8 +1,0 @@
-Baseline paths retained: 571
-New paths: 33
-Final paths: 604
-Prior byte-identical: 535
-Protected, original, historical, backend and GitHub-import bytes preserved: 309
-Hidden .uai members: 36
-Source CRC: None
-Prompts byte-identical

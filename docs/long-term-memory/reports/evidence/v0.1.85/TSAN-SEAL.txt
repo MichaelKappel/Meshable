@@ -1,1 +1,0 @@
-Archive seal task: cancel-first review, stale revision, revocation, exact history-only snapshot, 100 RX ticks, no undo/clear, duplicate and media replacement passed

@@ -1,3 +1,0 @@
-Combined archive CRC, member count and checksums: 2357 2356
-Website byte parity (canonical / combined / standalone): 53
-Auxiliary verification script retained hardcoded v0.1.103 regex in CMake check; assertion failed after combined CRC and website parity passed. No package change implied.

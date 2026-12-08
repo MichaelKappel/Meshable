@@ -1,4 +1,0 @@
-[ 60%] Built target dualmesh_core
-[ 80%] Building CXX object CMakeFiles/test_storage_revalidation.dir/firmware/tests/test_storage_revalidation.cpp.o
-[100%] Linking CXX executable test_storage_revalidation
-[100%] Built target test_storage_revalidation

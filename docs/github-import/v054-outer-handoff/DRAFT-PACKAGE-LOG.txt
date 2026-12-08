@@ -1,2 +1,0 @@
-Handoff checks passed: 34 active records, 4081 local links, 88 checksummed durable pointers; 8 original engineering reports and 10 hardware originals (73 inline PNGs, 405 spans, 55 focused); 79 research topics in 10 owning records; 357 inventoried research spans, 154 non-triage dispositions; 343 exact execution logs; structural checks only; intake placeholder-only.
-15f775ad479667a7fb99a5456ac817cf13bed219f58c59b0df3ff5315c5d6803  Meshable-GitHub-v0.1.54-Complete-Update.zip

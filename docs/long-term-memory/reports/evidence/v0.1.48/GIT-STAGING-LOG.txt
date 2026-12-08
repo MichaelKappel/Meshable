@@ -1,6 +1,0 @@
-Git staged count:
-571
-Git staged .uai count:
-36
-Exact staged source inventory verified
-EXIT=0

@@ -1,1 +1,0 @@
-6 recorded interface screens and 20 guided checkpoints match the host simulator

@@ -1,2 +1,0 @@
-usage: check_plaintext_oracle.py [-h] inspector
-check_plaintext_oracle.py: error: the following arguments are required: inspector

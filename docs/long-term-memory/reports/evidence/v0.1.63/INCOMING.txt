@@ -1,3 +1,0 @@
-Incoming v0.1.62 ZIP CRC passed; top SHA256SUMS.txt 1077/1077.
-Historical v050-outer-handoff manifest 23/38 matched, 15 unavailable; handoff-evidence 17/31 matched, 14 unavailable; zero mismatches.
-Uploaded standalone prompt byte-identical to embedded and root copies; exact predecessor archived. Both intake buckets only .gitkeep.

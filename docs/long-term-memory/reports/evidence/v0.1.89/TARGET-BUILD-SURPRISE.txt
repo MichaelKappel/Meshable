@@ -1,4 +1,0 @@
-[ 75%] Built target dualmesh_core
-[100%] Building CXX object CMakeFiles/test_vfs_faults.dir/firmware/tests/test_vfs_faults.cpp.o
-[100%] Linking CXX executable test_vfs_faults
-[100%] Built target test_vfs_faults

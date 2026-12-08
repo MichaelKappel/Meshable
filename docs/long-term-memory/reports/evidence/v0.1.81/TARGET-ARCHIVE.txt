@@ -1,1 +1,0 @@
-Archive shelf: 5087 record-byte mutations, 128 paged entries, typed origins, history-only export, immutable quota, torn write and restart passed

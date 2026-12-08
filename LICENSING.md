@@ -1,9 +1,0 @@
-# Licensing scope and release review
-
-The project owner has selected the GNU General Public License version 3.0 as the intended license for original Meshable software. The unmodified GNU GPL version 3 text is in [LICENSE](LICENSE). The intended grant is GPL-3.0-only for project-owned software to the extent the rights holder can grant it. This private import is not itself an authorization to release or redistribute all of the repository. Before public release, the rights holder must confirm authorship, scope and third-party obligations, and apply appropriate SPDX notices where needed.
-
-Original Meshable firmware, portable core, simulator, website/backend and project tools are intended to use this model. Third-party materials remain under their own terms. The original research reports, embedded figures, quotations, vendor material, historical evidence, protected `.uai` anchors and private project memory are retained for engineering continuity; their inclusion is not a blanket GPL grant or permission to publish third-party works. Review these separately. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
-GPLv3 permits lawful forks and commercial use; it does not require private changes to be submitted upstream. When covered modified software is conveyed, applicable GPL obligations include providing corresponding source under GPLv3. No extra restriction is added to the GPL. Branding and official release authenticity are addressed separately in [TRADEMARKS.md](TRADEMARKS.md).
-
-No license adoption statement establishes compatibility of a particular upstream dependency, safety, regulatory approval, or permission to distribute any firmware binary. Public visibility and release require separate owner review. This document records the selected direction, not a completed legal audit.

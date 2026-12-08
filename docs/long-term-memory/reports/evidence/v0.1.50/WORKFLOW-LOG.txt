@@ -1,4 +1,0 @@
-.github/workflows/ci.yml 5 jobs
-.github/workflows/embedded.yml 3 jobs
-YAML and shell syntax passed; hosted execution not run
-EXIT=0

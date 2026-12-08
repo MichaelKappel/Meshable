@@ -1,4 +1,0 @@
-392 exact-pair scenarios, checked release/uncertainty, tentative read adoption and read-only revalidation passed
-Storage worker capture/dispatch/publication, interleaved RX, stale tokens, media and failure contracts passed
-128 competing cancellation/acquisition outcomes: 0 acquired, 128 revoked
-Storage task: revoked authorization, 100 live runtime ticks during real gated VFS write, stale load, deferred discard and replaced-directory inhibition passed

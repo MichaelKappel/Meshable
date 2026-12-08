@@ -1,1 +1,0 @@
-Incoming CRC passed; 1933 SHA-256 manifest entries verified against archive bytes; exact flat inventory. Initial fresh extraction sha256sum -c also passed.

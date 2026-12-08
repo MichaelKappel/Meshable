@@ -1,4 +1,0 @@
-+ g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -I firmware/core/include firmware/core/src/messaging.cpp firmware/tests/test_regional_admission.cpp -o /mnt/data/mesh46-private.DA2s3V/regional-test
-+ /mnt/data/mesh46-private.DA2s3V/regional-test
-+ echo EXIT=0
-EXIT=0

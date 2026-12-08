@@ -1,7 +1,0 @@
-Baseline paths 604 new paths 631 unchanged 570 added 27
-Protected, original corpus, historical log, GitHub-import and website byte-identical 333
-Hidden .uai files 36
-Standalone and embedded prompt byte-identical
-Source SHA256 a97935e50b62a7867cb6554d5ac6fcf9f246b49a3bad373265382cad55770583
-Website ZIP byte-identical
-EXIT=0

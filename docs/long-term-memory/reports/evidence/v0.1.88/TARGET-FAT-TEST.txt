@@ -1,1 +1,0 @@
-28 prepared FAT owner scenarios: two successful direct/MBR workflows, 26 denied/fault cases; SDK doubles and independent POSIX journal/task path

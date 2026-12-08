@@ -1,2 +1,0 @@
-Initial package attempt failed closed: ValueError: Unclassified source file, explicitly review before packaging: firmware/tests/check_native_config.cmake
-No archive produced. Reviewed new host-only CMake negative test script; exact path classified and regression added. Other unclassified CMake paths remain rejected.

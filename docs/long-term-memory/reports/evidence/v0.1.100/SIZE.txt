@@ -1,8 +1,0 @@
-/mnt/data/mesh99-work/Meshable
-Tile bytes: 15360; Presenter bytes: 16208
-/mnt/data/mesh100-work/Meshable
-Tile bytes: 15360; Presenter bytes: 4776
-Experiment source:
-#include "display/raster.hpp"
-#include <iostream>
-int main(){std::cout<<"Tile bytes: "<<sizeof(meshable::pager_display::Tile)<<"; Presenter bytes: "<<sizeof(meshable::pager_display::Presenter)<<'\n';}

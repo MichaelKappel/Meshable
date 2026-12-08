@@ -1,2 +1,0 @@
-
-Initial live test harness stalled awaiting a status string without the explicit frame command; container execution timed out. Bounded output-file readiness check and explicit frame command corrected it; retry and final logs retained.

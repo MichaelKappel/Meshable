@@ -1,2 +1,0 @@
-31 prepared FAT owner scenarios: two successful direct/MBR workflows, 29 denied/fault cases; SDK doubles and independent POSIX journal/task path
-18 fault scenarios passed: actual host calls, injected reported faults, sibling inhibition and old slots preserved

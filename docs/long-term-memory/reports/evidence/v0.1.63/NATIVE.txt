@@ -1,6 +1,0 @@
-+ python tools/build_native_idf.py --evidence-dir /tmp/mesh063.7Wqtn2/native-evidence
-Native compile failed or blocked: Use a new, empty private evidence directory outside the source tree
-EXIT=1
-+ retry with existing private directory
-Native compile failed or blocked: ESP-IDF is not installed/exported (IDF_PATH and idf.py required)
-EXIT=1

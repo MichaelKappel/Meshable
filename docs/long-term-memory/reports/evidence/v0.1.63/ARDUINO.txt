@@ -1,3 +1,0 @@
-+ python tools/compile_probe.py
-BLOCKED: arduino-cli not installed; see the board guide.
-EXIT=2

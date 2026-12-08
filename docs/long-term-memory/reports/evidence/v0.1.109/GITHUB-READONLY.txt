@@ -1,5 +1,0 @@
-Connected GitHub read-only metadata, MichaelKappel/Meshable main:
-Meshable/CMakeLists.txt: project(Meshable VERSION 0.1.102 LANGUAGES CXX)
-Meshable-Web/app/interfaces/http.py: SOURCE_VERSION = "0.1.101"; PREVIEW_VERSION = SOURCE_VERSION
-README.md at repository root: NOT_FOUND (GitHub 404)
-No remote mutation or hosted execution.
