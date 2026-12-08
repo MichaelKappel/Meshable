@@ -1,10 +1,11 @@
-# Security and privacy reporting
+# Security policy
 
-Meshable is pre-alpha. No production firmware or approved hardware release is available. The project welcomes security review of the portable code, detached native candidates and website using synthetic data.
+Meshable OS is currently a private development project, not a production-secure firmware release. Native identity encryption, complete protocol integration, target compilation and physical acceptance remain outstanding. Treat diagnostic and simulator data as synthetic only.
 
-- Do not publish credentials, private messages, device identifiers, signing keys, admin data or exploitation details in public issues.
-- If GitHub private vulnerability reporting is enabled for this repository, use the [Security tab](https://github.com/MichaelKappel/Meshable/security). If unavailable, request a private reporting channel from the maintainer using a non-sensitive issue; do not include the finding until a suitable private channel is confirmed.
-- Provide the affected source version, component, reproduction with synthetic data, impact and suggested mitigation. Avoid probing the live service or other people's devices without permission.
-- No response-time guarantee or bug bounty is established. Do not claim that the simulator, a consistent receipt or a version label establishes production security.
+Report suspected vulnerabilities privately to the repository owner through an approved private channel. Do not disclose credentials, keys, personal message contents, exploitable live endpoints or user state in public issues. Include affected version, environment, reproduction with synthetic data, expected behavior and possible impact. No public security reporting service or response-time commitment is assumed.
 
-For non-sensitive bugs use [support](https://meshable.org/support) or [GitHub issues](https://github.com/MichaelKappel/Meshable/issues). See [licensing scope](Meshable/LICENSING.md) and the [draft privacy notice](https://meshable.org/privacy).
+Do not test live installations or physical hardware without explicit authorization. The installer remains locked; no firmware should be represented as official until the applicable gates are closed. Keep private admin storage, environment files, signing keys and real SD state outside the checkout. A host test, candidate review or signature is not hardware approval.
+
+The Linux PKI fixture diagnostic uses intentionally public deterministic identities. Never use fixture inputs as actual credentials or treat test sender labels as real peer identity. The receive-only fixture path has no production cryptographic or RF authority. [Fixture proof](docs/long-term-memory/reports/mt-pki-fixture-ingress-proof.md#implemented-contract).
+
+The public fixture replay file is an unkeyed, append-only integrity log for trusted private host directories, not encrypted storage, peer authentication or anti-rollback. Never use real credentials or packets; valid-prefix truncation and older backups can bypass restart replay checks. [Replay proof](docs/long-term-memory/reports/persistent-pki-fixture-replay-proof.md#implemented-contract).

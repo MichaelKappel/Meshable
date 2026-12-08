@@ -1,5 +1,0 @@
-# world-context
-record: dualmesh.world-context
-review_state: inspected; human review pending
-
-Source archive extracted into local staging; flat export roots Meshable/ and Meshable-Web/. Owner reports GitHub commit; prior read-only metadata main/public, later nonempty repo; expected commit message returned, earlier hidden prompt lookup 404, no verified remote tree, current read-only GitHub metadata confirms repository public; no push or remote changes. Local verified import archive is baseline. Allowed local repo and separate build/package staging; do not alter originals or host. meshable.org primary registered per operator; user accessed installer, live version/TLS not independently verified. Legacy site previously reported working. Spaceship cPanel Python WSGI, MySQL available but unused. Source handoff 0.1.101, portal 0.1.101. Recheck paths, tools, instructions, host authority and actual SKU on pickup.

@@ -1,0 +1,4 @@
+meshable-logo.png (96, 96) RGBA transparent 6323 opaque 571 partial 2322
+favicon-16.png (16, 16) RGBA transparent 107 opaque 4 partial 145
+favicon-32.png (32, 32) RGBA transparent 548 opaque 54 partial 422
+Hero byte-identical to previous archive

@@ -1,0 +1,55 @@
+from PIL import Image,ImageChops
+from pathlib import Path
+from hashlib import sha256
+root=Path('/mnt/data/mesh111-brand-work/Meshable'); static=root/'backend/app/static'; out=Path('/mnt/data/mesh111-brand-output')
+logo=Image.open('/mnt/data/Colorful Geometric Network Emblem.png').convert('RGB')
+# Trim only the empty outer margin, using a dark/saturated foreground mask.
+mask=logo.point(lambda x:x) # derive bounds without changing the supplied artwork
+import numpy as np
+a=np.asarray(logo); fg=(a.max(axis=2)-a.min(axis=2)>55)|(a.max(axis=2)<95)
+y,x=np.where(fg); bounds=(int(x.min()),int(y.min()),int(x.max()+1),int(y.max()+1)); print('art bounds',bounds)
+crop=logo.crop(bounds); square=Image.new('RGB',(max(crop.size)+32,)*2,(248,249,250)); square.paste(crop,((square.width-crop.width)//2,(square.height-crop.height)//2))
+for size,name in [(96,'meshable-logo.png'),(32,'favicon-32.png'),(16,'favicon-16.png')]:
+ im=square.resize((size,size),Image.Resampling.LANCZOS); im.save(static/name,optimize=True)
+hero=Image.open('/mnt/data/Meshable Networks at Twilight.png').convert('RGB');hero.thumbnail((1440,720),Image.Resampling.LANCZOS);hero.save(static/'meshable-hero.webp','WEBP',quality=84,method=6)
+# 13x13 preserves central axis; classify original colors and use cell coverage.
+# Six representative RGB colors sampled from the supplied art; no new geometry.
+pal=np.array([[248,249,250],[17,19,20],[34,180,75],[13,174,157],[8,162,247],[251,118,15]])
+a=np.asarray(square).astype('int32'); q=((a[:,:,None,:]-pal[None,None,:,:])**2).sum(axis=3).argmin(2)
+edges=np.linspace(0,square.width,14).astype(int); indices=[]
+for y in range(13):
+ for x in range(13):
+  c=np.bincount(q[edges[y]:edges[y+1],edges[x]:edges[x+1]].ravel(),minlength=6); indices.append(int(0 if c[0]>c.sum()*.72 else 1+c[1:].argmax()))
+rgb=lambda r,g,b:((r&248)<<8)|((g&252)<<3)|(b>>3)
+values=[int(rgb(*v)) for v in pal]; padded=indices+[0]; packed=[(padded[i]<<4)|padded[i+1] for i in range(0,len(padded),2)]
+fnv=2166136261
+for idx in indices:
+ for b in [values[idx]>>8, values[idx]&255]: fnv=((fnv^b)*16777619)&0xffffffff
+p=root/'firmware/boards/lilygo/tlora-pager-lr1121/display/brand_mark.hpp'
+p.write_text('''#pragma once
+#include <array>
+#include <cstddef>
+#include <cstdint>
+namespace meshable::pager_display::brand {
+// Owner-supplied network emblem, cropped, resized to 13x13 and quantized to six RGB565 colors.
+// No original image, decompressor, heap, or mutable framebuffer is stored in firmware.
+inline constexpr std::size_t size=13;
+inline constexpr std::array<std::uint16_t,6> palette={'''+','.join(f'0x{x:04x}' for x in values)+'''};
+inline constexpr std::array<std::uint8_t,85> indices={
+'''+''.join('    '+','.join(f'0x{x:02x}' for x in packed[i:i+14])+',\n' for i in range(0,len(packed),14))+'''};
+inline constexpr std::size_t asset_bytes=sizeof(palette)+sizeof(indices);
+static_assert(asset_bytes==97);
+constexpr std::uint16_t pixel(std::size_t x,std::size_t y) noexcept {
+    const auto i=y*size+x;
+    return palette[(indices[i/2]>>(i%2?0:4))&0x0f];
+}
+}
+''')
+# Exact RGB565 pixel preview, enlarged via nearest-neighbor only for inspection.
+preview=Image.new('RGB',(13,13)); preview.putdata([(((v>>11)&31)*255//31,((v>>5)&63)*255//63,(v&31)*255//31) for v in (values[i] for i in indices)])
+preview.resize((260,260),Image.Resampling.NEAREST).save(out/'Meshable-Embedded-Logo-Preview.png')
+print('FNV',hex(fnv),'palette',values,'bytes',len(packed)+12)
+for name in ['meshable-logo.png','favicon-32.png','favicon-16.png','meshable-hero.webp']:
+ p=static/name; print(name,p.stat().st_size,Image.open(p).size,sha256(p.read_bytes()).hexdigest())
+for f in ['/mnt/data/Colorful Geometric Network Emblem.png','/mnt/data/Meshable Networks at Twilight.png']:
+ print(Path(f).name,sha256(Path(f).read_bytes()).hexdigest())

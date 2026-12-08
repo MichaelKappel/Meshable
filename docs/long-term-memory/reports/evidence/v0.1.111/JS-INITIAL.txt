@@ -1,0 +1,17 @@
+Error: Expected manifest contains an invalid path or hash.
+    at inspect (/mnt/data/mesh111-brand-work/Meshable/backend/app/static/deployment-check.js:24:60)
+    at /mnt/data/mesh111-brand-work/Meshable/backend/tests/check_deployment_check.js:11:23
+    at Object.<anonymous> (/mnt/data/mesh111-brand-work/Meshable/backend/tests/check_deployment_check.js:44:3)
+    at Module._compile (node:internal/modules/cjs/loader:1730:14)
+    at Object..js (node:internal/modules/cjs/loader:1895:10)
+    at Module.load (node:internal/modules/cjs/loader:1465:32)
+    at Function._load (node:internal/modules/cjs/loader:1282:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:235:24)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+Local file checks passed: known SHA-256, match, mismatch, invalid reference, size limits, read error, stale selection, insecure context.
+Private flash plan: valid synthetic files, mutation, bounds, overlap, missing, duplicate and hash mismatch checks passed. No hardware or release proof.
+Installer checks passed: two browser capability scenarios, locked API, network/HTTP failures, unexpected states, stale request cancellation and retry.
+Guided practice: bounds, independent lessons, restart, no-JS-compatible malformed fallback passed.
+Manual search: case, whitespace, multiword, no-match, hostile text, reset and missing nodes passed.
+Local report: required fields, review, literal hostile text, invalidation, bounds, unknown area, clear and missing nodes passed.
