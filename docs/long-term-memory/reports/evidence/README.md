@@ -1811,3 +1811,83 @@ Preserved prior outer-package execution logs from versions 0.1.24 through 0.1.43
 | 0.1.112 | [TSAN-TASK.txt](v0.1.112/TSAN-TASK.txt) | 6e5aa4bc3e127c7b6e13fb90b0c1051ad77db42d74d611431113b0f959b90486 | current local execution |
 | 0.1.112 | [UBSAN-INTERRUPTED.txt](v0.1.112/UBSAN-INTERRUPTED.txt) | 8005d5b217a5fdf7f549cb905ead515fe3b0253e525b2c507980adfc118f851c | current local execution |
 | 0.1.112 | [UBSAN.txt](v0.1.112/UBSAN.txt) | 5d2112b6f798aacf0fde1c6d77bec77055f6397061180fb89bc126638e1b4669 | current local execution |
+| 0.1.118 | [CLANG-RELEASE.txt](v0.1.118/CLANG-RELEASE.txt) | 111c7c0defd4b8e278435c60fd0f6f81bff37e8a558e9de2d8b48699adfb407e | current local execution; environment paths sanitized |
+| 0.1.118 | [GCC-RELEASE.txt](v0.1.118/GCC-RELEASE.txt) | e7c8cc1aadebb91ff78abf02927cb28cd9b63c1d9abff6bc9febd929a897ffff | current local execution; environment paths sanitized |
+| 0.1.118 | [GCC-TARGET-FINAL.txt](v0.1.118/GCC-TARGET-FINAL.txt) | fdf9d5ce2b7bc5ec70b0edc081e908d4ab2fb7b0ea4e8f507bb04b137045b177 | current local execution; environment paths sanitized |
+| 0.1.118 | [CLANG-TARGET-FINAL.txt](v0.1.118/CLANG-TARGET-FINAL.txt) | 536d92a99b29315504b6bd2aae7be32e216b5dc4d4583bf3e33afc6c2c96b801 | current local execution; environment paths sanitized |
+| 0.1.118 | [PORTAL.txt](v0.1.118/PORTAL.txt) | c27ce45b6ff30b3f31a4ded9d66e317bd95bf79be647be54cce0e86e70420a17 | current local execution; environment paths sanitized |
+| 0.1.118 | [MANUAL.txt](v0.1.118/MANUAL.txt) | 6547cca4e7d6ead8e610b4ddbdbac55a2f5656c7473af5419cf4f52392994121 | current local execution; environment paths sanitized |
+| 0.1.118 | [JAVASCRIPT.txt](v0.1.118/JAVASCRIPT.txt) | c51c8a5bde2d6ed5afcfc0e5bd99ff35162564911ea80e6159a47a12e34f0de0 | current local execution; environment paths sanitized |
+| 0.1.118 | [TOUR.txt](v0.1.118/TOUR.txt) | 8a79c1e2a143f65b1e85b593f7f245079496ee1440c51835ab8ecdb13554351a | current local execution; environment paths sanitized |
+| 0.1.118 | [SIMULATOR.txt](v0.1.118/SIMULATOR.txt) | 88e3d43e8dd0b5eb5a37fd13718a2d28df28ef869037137432572f02bc0e58d7 | current local execution; environment paths sanitized |
+| 0.1.118 | [NATIVE-PREFLIGHT.txt](v0.1.118/NATIVE-PREFLIGHT.txt) | 33e3fd6f51ad679f66e68f64b67a1201cec56af211f907df253c70e4936edeb6 | current local execution; environment paths sanitized |
+| 0.1.118 | [FUZZ-STORAGE.txt](v0.1.118/FUZZ-STORAGE.txt) | eb82b7bf0682fbc7441b9778f01098fc4f1961be9a0e8b739f217ea866ae807b | current seeded sanitizer execution; final result excerpt |
+| 0.1.118 | [FUZZ-WIRE.txt](v0.1.118/FUZZ-WIRE.txt) | 4301de8ee04e680f172954a2266f9a6aa6b859972e814059dd104df3e0502cec | current seeded sanitizer execution; final result excerpt |
+| 0.1.118 | [PAGE-STACK.txt](v0.1.118/PAGE-STACK.txt) | 4e4e01a3b8f08c4b4a0ef53c48254ca095f51fc5872f8cb0bb0df2768ee13736 | current host compiler stack report excerpt; paths sanitized |
+| 0.1.119 | [CLANG-RELEASE.txt](v0.1.119/CLANG-RELEASE.txt) | eaadc1666c478494b97325b4d7d76b4a7d586d9ff6a9c3fcb574d2ea0fe0120a | current local execution; environment paths sanitized |
+| 0.1.119 | [GCC-RELEASE.txt](v0.1.119/GCC-RELEASE.txt) | 62653b37859e14f19f547913f7f477c95a32d85a6bed6510876f3ef20e440e3e | current local execution; environment paths sanitized |
+| 0.1.119 | [PORTAL.txt](v0.1.119/PORTAL.txt) | 6c7debc9269fe2c2ca876f8d3d61b66a707ec7355a0b1fb249934464318470a0 | current local execution; environment paths sanitized |
+| 0.1.119 | [MANUAL.txt](v0.1.119/MANUAL.txt) | 7f657254688692caa5c12943748aa805e887fc80055e579c286a3f70ec1a69da | current local execution; environment paths sanitized |
+| 0.1.119 | [JAVASCRIPT.txt](v0.1.119/JAVASCRIPT.txt) | c51c8a5bde2d6ed5afcfc0e5bd99ff35162564911ea80e6159a47a12e34f0de0 | current local execution; environment paths sanitized |
+| 0.1.119 | [TOUR.txt](v0.1.119/TOUR.txt) | 8a79c1e2a143f65b1e85b593f7f245079496ee1440c51835ab8ecdb13554351a | current local execution; environment paths sanitized |
+| 0.1.119 | [SIMULATOR.txt](v0.1.119/SIMULATOR.txt) | e275f6d601b9b26436c073f72ea7e1a111d33e3a7679a6b383d0ab5fae4f5922 | current local execution; environment paths sanitized |
+| 0.1.119 | [NATIVE-PREFLIGHT.txt](v0.1.119/NATIVE-PREFLIGHT.txt) | 33e3fd6f51ad679f66e68f64b67a1201cec56af211f907df253c70e4936edeb6 | current local execution; environment paths sanitized |
+| 0.1.119 | [FUZZ-STORAGE.txt](v0.1.119/FUZZ-STORAGE.txt) | 2598198997566def1cdf268b2573e7bc281908adee5bf9d9a02605da1ec08cfe | current seeded sanitizer execution; final result excerpt |
+| 0.1.119 | [FUZZ-WIRE.txt](v0.1.119/FUZZ-WIRE.txt) | 8121f0184d4f85e7aa560bdb130a280ea9675697292d37213bbf18cad40c25fe | current seeded sanitizer execution; final result excerpt |
+| 0.1.120 | [CLANG-RELEASE.txt](v0.1.120/CLANG-RELEASE.txt) | 86b31dbd53244aeae9232ce947900af192814e120608d181bd547dac6de85200 | current local execution; environment paths sanitized |
+| 0.1.120 | [GCC-RELEASE.txt](v0.1.120/GCC-RELEASE.txt) | 92194a68afa4a227f0f23fbd0fe4689c4b7ab199da4d176ca69de0e7d1ca0e91 | current local execution; environment paths sanitized |
+| 0.1.120 | [PORTAL.txt](v0.1.120/PORTAL.txt) | d8c4334084598b25f18cad3999ad032916f79298c72950dd5f844bd6c7bab7c6 | current local execution; environment paths sanitized |
+| 0.1.120 | [JAVASCRIPT.txt](v0.1.120/JAVASCRIPT.txt) | 8904186a10934ab2adf1fe50f86b05450b095db1da3c2af3d712a6498ea8c398 | current local execution; environment paths sanitized |
+| 0.1.120 | [MANUAL.txt](v0.1.120/MANUAL.txt) | 7a120cf56538e0b0d693a6317f29aa0ee87ff6216d859d470c3da5c991db1abf | current local execution; environment paths sanitized |
+| 0.1.120 | [TOUR.txt](v0.1.120/TOUR.txt) | 8a79c1e2a143f65b1e85b593f7f245079496ee1440c51835ab8ecdb13554351a | current local execution; environment paths sanitized |
+| 0.1.120 | [SIMULATOR.txt](v0.1.120/SIMULATOR.txt) | 9a50b2fb62b167bb9cb7b5e25bdb660b550e4d1498a23fdbf56a75ec0897b8e8 | current local execution; environment paths sanitized |
+| 0.1.120 | [NATIVE-PREFLIGHT.txt](v0.1.120/NATIVE-PREFLIGHT.txt) | 33e3fd6f51ad679f66e68f64b67a1201cec56af211f907df253c70e4936edeb6 | current local execution; environment paths sanitized |
+| 0.1.120 | [LOCAL-HTTP.txt](v0.1.120/LOCAL-HTTP.txt) | cf3bfbd7040dc2f0b9eaf5e99285125035dadb7a4a503305e18e9c324bc695ea | current local execution; environment paths sanitized |
+| 0.1.120 | [ASAN-TARGETED.txt](v0.1.120/ASAN-TARGETED.txt) | ce80a054c83ad618a8aa83fb891740765ab16f167038d16a1a4a76d719c7695d | current local execution; environment paths sanitized |
+| 0.1.120 | [UBSAN-TARGETED.txt](v0.1.120/UBSAN-TARGETED.txt) | 9242dd6095138a4354b100ab0f0159453145e6461d7383c91a401330bd385067 | current local execution; environment paths sanitized |
+| 0.1.120 | [FUZZ-STORAGE.txt](v0.1.120/FUZZ-STORAGE.txt) | 5fe8a64b43910f4dcb72b19e0c27fbe8f828c62c76fdceb5516406936db0e30b | current seeded sanitizer execution; final result excerpt |
+| 0.1.120 | [FUZZ-WIRE.txt](v0.1.120/FUZZ-WIRE.txt) | 890d784633478972d4113992ab87504fab803d68b7dbd0b74373bc778444debe | current seeded sanitizer execution; final result excerpt |
+| 0.1.120 | [STACK.txt](v0.1.120/STACK.txt) | 5b0b6077dbfc967b7a8a345a7f215d68ad22fbb8a33a774772e0cb1a26f7c810 | current GCC host frame measurements; environment paths sanitized |
+| 0.1.124 | [CLANG-RELEASE.txt](v0.1.124/CLANG-RELEASE.txt) | 5d7a86b5736eae5b841deb20f2d8b4e53030ae78448e719fbb287a9ffa1ced3e | current local execution excerpt; paths sanitized |
+| 0.1.124 | [GCC-RELEASE.txt](v0.1.124/GCC-RELEASE.txt) | 6c06122dca4fefd8e35c2c2bb08c647b0b2dafb4fb0d639be61705549a6053e0 | current local execution excerpt; paths sanitized |
+| 0.1.124 | [SPI-SANITIZERS.txt](v0.1.124/SPI-SANITIZERS.txt) | 09ef456fd9ac8dee4ed624ef17757b14ed0b97484f811bf8b2a09a82dd2785d1 | current local execution excerpt; paths sanitized |
+| 0.1.124 | [PORTAL-JS.txt](v0.1.124/PORTAL-JS.txt) | 4ab76f387802de66a493698c71a94f36db13047bd42cf23e820a2b7f845ced72 | current local execution excerpt; paths sanitized |
+| 0.1.124 | [SIMULATOR-MANUAL.txt](v0.1.124/SIMULATOR-MANUAL.txt) | 3a3435b3677114c306f4abbbb023d7827cf66173b6bd04300242a52ccfc07a08 | current local execution excerpt; paths sanitized |
+| 0.1.124 | [NATIVE-PREFLIGHT.txt](v0.1.124/NATIVE-PREFLIGHT.txt) | 33e3fd6f51ad679f66e68f64b67a1201cec56af211f907df253c70e4936edeb6 | current local execution excerpt; paths sanitized |
+| 0.1.124 | [LOCAL-HTTP.txt](v0.1.124/LOCAL-HTTP.txt) | 3662444532a12119d3e21535a2a62734660e474226b1f5dcb9662e8adb7edbe3 | current local execution excerpt; paths sanitized |
+| 0.1.124 | [BROWSER-BLOCKED.txt](v0.1.124/BROWSER-BLOCKED.txt) | a573652a7c40542c4f6cb2b77b8d9eb94edf6186cae8e82276dffd2f7f7bc033 | current local execution excerpt; paths sanitized |
+| 0.1.124 | [TOOLING-RESULT.txt](v0.1.124/TOOLING-RESULT.txt) | c30a243d9d23a15e4d04b18654d24e757fb100ce2c7c63c7bfafeb75b38eac9f | current local unittest result excerpt |
+| 0.1.125 | [CLANG-RELEASE.txt](v0.1.125/CLANG-RELEASE.txt) | 0964723c1233b0aa60452991cccdc9ca1c62873cca9ed4db4cc3fe467b8225f2 | current local result |
+| 0.1.125 | [GCC-RELEASE.txt](v0.1.125/GCC-RELEASE.txt) | b766a37b2ff7f5b397fc36d2874ac67564092869e89189d5220cb74d3330f650 | current local result |
+| 0.1.125 | [PORTAL.txt](v0.1.125/PORTAL.txt) | 6b6df7974970761f772397fbcb1ebb9031fd2b6dcf967cc7e1e4f0ff02184874 | current local result |
+| 0.1.125 | [JS.txt](v0.1.125/JS.txt) | d48229ab824b97ed28b1e6ac92d3358c63351a4c834f8c930bede16d276054e4 | current local result |
+| 0.1.125 | [MANUAL.txt](v0.1.125/MANUAL.txt) | c43fe446fa004465175ebbb639a7e2fb03a6b6b87e7ebd600f3fcc2036ca2f0d | current local result |
+| 0.1.125 | [NATIVE-PREFLIGHT.txt](v0.1.125/NATIVE-PREFLIGHT.txt) | 33e3fd6f51ad679f66e68f64b67a1201cec56af211f907df253c70e4936edeb6 | current local result |
+| 0.1.125 | [HTTP.txt](v0.1.125/HTTP.txt) | 36d45fcfc7bd1771ba14bccfc26df4a2bb092568d5abd002675abfe02c31dd67 | current local result |
+| 0.1.126 | [CLANG-RELEASE.txt](v0.1.126/CLANG-RELEASE.txt) | f1d43a04aaf864cbbdd47fba991ff534bd5fbe1ee98525bb4d12e762a1301109 | local execution excerpt; paths sanitized |
+| 0.1.126 | [GCC-RELEASE.txt](v0.1.126/GCC-RELEASE.txt) | c4e318e9b0b1982adfbc3eba57cee64807c786096db5b8bc87f18ad6c0db2223 | local execution excerpt; paths sanitized |
+| 0.1.126 | [PORTAL.txt](v0.1.126/PORTAL.txt) | 5cfdf7696b837ba51c5e5df0137d9c16dcd035d343fdb0476a95464ec4a7269f | local execution excerpt; paths sanitized |
+| 0.1.126 | [JS.txt](v0.1.126/JS.txt) | c51c8a5bde2d6ed5afcfc0e5bd99ff35162564911ea80e6159a47a12e34f0de0 | local execution excerpt; paths sanitized |
+| 0.1.126 | [SIMULATOR-MANUAL.txt](v0.1.126/SIMULATOR-MANUAL.txt) | a9d840521d920926912b414bb2e1941cf37b7f3b41dcb24e5675579543fb3a8d | local execution excerpt; paths sanitized |
+| 0.1.126 | [NATIVE-PREFLIGHT.txt](v0.1.126/NATIVE-PREFLIGHT.txt) | 33e3fd6f51ad679f66e68f64b67a1201cec56af211f907df253c70e4936edeb6 | local execution excerpt; paths sanitized |
+| 0.1.126 | [HTTP.txt](v0.1.126/HTTP.txt) | 51563fd469189a2910d33e32f88ad6261ba3e10bdc7be0be1171a75681a741dd | local execution excerpt; paths sanitized |
+| 0.1.126 | [SANITIZERS.txt](v0.1.126/SANITIZERS.txt) | 9a6231db9da3758fc816bc67025ea73dc966c5d213058a250e1615029b7ba8d6 | local execution excerpt; paths sanitized |
+| 0.1.126 | [FUZZ.txt](v0.1.126/FUZZ.txt) | 42308b674863b993835ef8583b800da3e37a3b4a566da6e5ecf660db1e86c948 | local execution excerpt; paths sanitized |
+| 0.1.126 | [TOOLING.txt](v0.1.126/TOOLING.txt) | 15eaff0c4473c8c805646f5472a88551d259e3308f72fc80f6cbb69b7491597c | local unittest result excerpt |
+| 0.1.127 | [CLANG-RELEASE.txt](v0.1.127/CLANG-RELEASE.txt) | 5340d63d60991932f6f1be20e67c9815625d0ae1391b48955a5b22fd96394dc4 | current local execution excerpt; paths sanitized |
+| 0.1.127 | [GCC-RELEASE.txt](v0.1.127/GCC-RELEASE.txt) | a1cd660359279fcaa915a087236580b2215fee83b7620aab42ec8c5b46ac103e | current local execution excerpt; paths sanitized |
+| 0.1.127 | [ASAN.txt](v0.1.127/ASAN.txt) | 671a2d976363d5a8e7ee8a12188173f4fe0fa7adaf31722421e65be3eb30d3ba | current local execution excerpt; paths sanitized |
+| 0.1.127 | [UBSAN.txt](v0.1.127/UBSAN.txt) | 7d1488e538723378b014fdc5fe68d09e015fc550e537752ea977a61ea4b06607 | current local execution excerpt; paths sanitized |
+| 0.1.127 | [COVERAGE-CTEST.txt](v0.1.127/COVERAGE-CTEST.txt) | 84c6db32b7494520a4c9559dc632be13255707c39a539b974db927f29a53d97a | current local execution excerpt; paths sanitized |
+| 0.1.127 | [TSAN.txt](v0.1.127/TSAN.txt) | e2ed1890d854b563edb722d022bbf445a319019338236204f3eb48a50ac873be | current local execution excerpt; paths sanitized |
+| 0.1.127 | [COVERAGE-LINES.txt](v0.1.127/COVERAGE-LINES.txt) | 271ec9964dd24dd5fb4078d20010684e94923ffa49a2e71c01ed8a35c348c595 | current local execution excerpt; paths sanitized |
+| 0.1.127 | [SIMULATOR-PROFILES.txt](v0.1.127/SIMULATOR-PROFILES.txt) | e402c9548a5a8735e46b10a150959c6e453cf8c6de273a46f9fce997c1d4bd7d | current local execution excerpt; paths sanitized |
+| 0.1.127 | [FUZZ.txt](v0.1.127/FUZZ.txt) | 80f8c52307090e9db630cca0463b548810a759a869f36afeb7370bd62c4f06b2 | current local execution excerpt; paths sanitized |
+| 0.1.127 | [ORACLES.txt](v0.1.127/ORACLES.txt) | caa0b2deb87baefdba8c544be9f994a82127640f0157ea7e20be0a45792d5c93 | current local execution excerpt; paths sanitized |
+| 0.1.127 | [PORTAL.txt](v0.1.127/PORTAL.txt) | 9264908724debdad71cbcb18edf0a1dda61128bfb9c5e792d338b583972d3d11 | current local execution excerpt; paths sanitized |
+| 0.1.127 | [JS.txt](v0.1.127/JS.txt) | c51c8a5bde2d6ed5afcfc0e5bd99ff35162564911ea80e6159a47a12e34f0de0 | current local execution excerpt; paths sanitized |
+| 0.1.127 | [HTTP.txt](v0.1.127/HTTP.txt) | 6180ba2b011470ddc57536980a0d3bcff65cc61017ef60af7cb7f7669d847a02 | current local execution excerpt; paths sanitized |
+| 0.1.127 | [NATIVE-PREFLIGHT.txt](v0.1.127/NATIVE-PREFLIGHT.txt) | 33e3fd6f51ad679f66e68f64b67a1201cec56af211f907df253c70e4936edeb6 | current local execution excerpt; paths sanitized |
+| 0.1.127 | [BROWSER-BLOCKED.txt](v0.1.127/BROWSER-BLOCKED.txt) | 3763cc3261f45f95a5f4ad808a263d9d25d727c7f0ae2b410cb9ba51a8505d98 | current local execution excerpt; paths sanitized |
+| 0.1.127 | [STAGED-GIT.txt](v0.1.127/STAGED-GIT.txt) | 3d7ec6530d254e7e5dab5e0d63bd4a69750ae719abc265b1d7a894eb4fb3adce | current local execution excerpt; paths sanitized |
+| 0.1.127 | [TOOLING.txt](v0.1.127/TOOLING.txt) | 5eede902fbfd919ca0ce5619e6237cf79ae40f2fe47bf01768f7cd3e21394c30 | local unittest result excerpt |

@@ -253,3 +253,33 @@ Back: [pointer ledger](../../.uai/long-term-memory.uai).
 - [Transparent brand compositing](reports/transparent-brand-compositing-proof.md#implemented-contract)
 
 - [Public page routing and deployment verification](reports/public-route-alias-proof.md#validation)
+
+- [Reviewed sender capture and local label search](reports/contact-capture-label-search-proof.md#implemented-contract)
+
+- [Linked sender history navigation](reports/sender-history-navigation-proof.md#implemented-contract)
+
+- [Contact search and retained conversation](reports/contact-conversation-proof.md#implemented-contract)
+
+- [Reviewed conversation draft continuity](reports/conversation-draft-continuity-proof.md#implemented-contract)
+
+- [Bounded history and streaming archive search](reports/bounded-history-page-proof.md#implemented-contract)
+
+- [Checked storage publication and terminal media retirement](reports/media-completion-retirement-proof.md#implemented-contract)
+
+- [Bounded record validation and archive verification ownership](reports/bounded-record-validation-proof.md#implemented-contract)
+
+- [December native research originals](research/native-research-intake.md#exact-original-inventory)
+- [December native research reconciliation](research/native-research-reconciliation.md#critical-findings)
+- [Checked presentation and native keyboard completion](reports/checked-presentation-keyboard-proof.md#implemented-contract)
+
+- [Checked native SPI completion and display concealment](reports/checked-spi-completion-proof.md#implemented-contract)
+
+- [Checked LR1121 read-only identification](reports/lr1121-identification-proof.md#implemented-contract)
+
+- [Source-preview check-in and radio status/error inspection](reports/source-checkin-radio-status-proof.md#implemented-contract)
+
+- [Radio retirement and bounded service handoff](reports/radio-retirement-dispatch-proof.md#implemented-contract)
+
+- [Prepared radio continuity and SPI output custody](reports/prepared-radio-continuity-proof.md#implemented-contract)
+
+- [Prepared display continuity and staged Git quality gate](reports/quality-checkin-proof.md#implemented-contract)

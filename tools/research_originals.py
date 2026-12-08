@@ -36,6 +36,9 @@ def reviewed_image_false_positive(rel, data, match):
     """Exact digest-bound regex collisions inside preserved inline PNG data.
     Never allow a new token, modified original, or different location.
     """
+    from native_research import reviewed_native_image_collision
+    if reviewed_native_image_collision(rel, data, match):
+        return True
     from returned_research import RAW as RETURNED_RAW
     if rel.parent == RETURNED_RAW:
         end = data.find(b'\n', match.end())

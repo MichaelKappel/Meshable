@@ -8,4 +8,4 @@ The Meshable, Meshable OS, Meshable Core and Meshable Flash names and official l
 
 Official releases require maintainer approval, verifiable provenance and, when implemented, official release signatures. Development previews and private candidate-review signatures are not production authorization. Hardware support claims require exact-variant verification and authorized acceptance.
 
-This proposed brand policy is subject to rights-holder and legal review before public enforcement. Official repository: https://github.com/MichaelKappel/Meshable
+This proposed brand policy is subject to rights-holder and legal review before public enforcement. Official repository: https://github.com/MichaelKappel/Meshable.org

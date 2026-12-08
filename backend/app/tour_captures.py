@@ -214,34 +214,34 @@ LESSON_CAPTURES = (('draft',
     'The review defaults to Keep; it does not immediately remove the message.',
     'meshable. | Energy Saver OFF | Offline\n'
     'Battery 50% | MT:0 MC:0 In:2\n'
-    'Inbox actions | local RAM only\n'
+    'Inbox actions | RAM only | Body preview\n'
     'Meshtastic | Sender unverified\n'
     'demo-peer\n'
     '\n'
     'Hello\n'
     '\n'
-    '\n'
     'Keep (safe)\n'
     'Mark read (local only)\n'
     'Remove from inbox | Archive copies unaffected\n'
     'Show unread only\n'
+    'Add local contact (label only)\n'
     'Energy Saver OFF | Screen on'),
    ('Choose Mark read',
     'next\nframe',
     'Review the exact local action before selecting.',
     'meshable. | Energy Saver OFF | Offline\n'
     'Battery 50% | MT:0 MC:0 In:2\n'
-    'Inbox actions | local RAM only\n'
+    'Inbox actions | RAM only | Body preview\n'
     'Meshtastic | Sender unverified\n'
     'demo-peer\n'
     '\n'
     'Hello\n'
     '\n'
-    '\n'
     'Keep (safe)\n'
     'Mark read (local only)\n'
     'Remove from inbox | Archive copies unaffected\n'
     'Show unread only\n'
+    'Add local contact (label only)\n'
     'Energy Saver OFF | Screen on'),
    ('Apply the local flag',
     'select\nframe',
@@ -484,4 +484,161 @@ LESSON_CAPTURES = (('draft',
     'Energy Saver OFF | Screen on')),
   'Does this prove physical battery savings or RF reception?',
   'No. This is a synthetic host workflow.',
-  'Yes. It verifies the physical Pager.'))
+  'Yes. It verifies the physical Pager.'),
+ ('contact',
+  'Save and find a local contact',
+  '/docs/storage#sender-label',
+  (('Receive on two networks',
+    'receive mc same Trail message\nreceive mt same Other network\ninbox\nframe',
+    'The same raw address on two networks is not the same local contact.',
+    'meshable. | Energy Saver OFF | Offline\n'
+    'Battery 50% | MT:0 MC:0 In:2\n'
+    'Inbox | 1/2 matches | Type to filter\n'
+    'Find: \n'
+    'MeshCore | Sender unverified\n'
+    'same\n'
+    '\n'
+    'Trail message\n'
+    '\n'
+    '\n'
+    'Confirm: sender view | Select reply | Dismiss: actions\n'
+    'Unread | Unread MT:1 MC:1 (RAM)\n'
+    'Messaging + message alerts independent of display\n'
+    'Energy Saver OFF | Screen on'),
+   ('Open the label-only editor',
+    'dismiss\nprevious\nselect\nframe',
+    'Capture the exact selected network/address; only the label can be edited.',
+    'meshable. | Energy Saver OFF | Offline\n'
+    'Battery 50% | MT:0 MC:0 In:2\n'
+    'Add sender label | identity unverified\n'
+    'MeshCore\n'
+    'Address\n'
+    'same\n'
+    '\n'
+    'Label\n'
+    '\n'
+    '\n'
+    'Confirm applies RAM | Back cancels\n'
+    'Saver shortcut: toggle | Screen off: shortcut\n'
+    'Messaging + message alerts independent of display\n'
+    'Energy Saver OFF | Screen on'),
+   ('Confirm the local label',
+    'type R\ntype o\ntype v\ntype e\ntype r\nconfirm\nframe',
+    'The label is in RAM; no verified identity or network action.',
+    'meshable. | Energy Saver OFF | Offline\n'
+    'Battery 50% | MT:0 MC:0 In:2\n'
+    'Inbox 1/2 | Local: Rover\n'
+    'Find: \n'
+    'MeshCore | Sender unverified\n'
+    'same\n'
+    '\n'
+    'Trail message\n'
+    '\n'
+    '\n'
+    'Confirm: sender view | Select reply | Dismiss: actions\n'
+    'Unread | Unread MT:1 MC:1 (RAM)\n'
+    'Messaging + message alerts independent of display\n'
+    'Energy Saver OFF | Screen on'),
+   ('Find by label',
+    'type R\ntype o\nframe',
+    'Only the MeshCore entry matches; the original address is still visible.',
+    'meshable. | Energy Saver OFF | Offline\n'
+    'Battery 50% | MT:0 MC:0 In:2\n'
+    'Inbox 1/1 | Local: Rover\n'
+    'Find: Ro\n'
+    'MeshCore | Sender unverified\n'
+    'same\n'
+    '\n'
+    'Trail message\n'
+    '\n'
+    '\n'
+    'Confirm: sender view | Select reply | Dismiss: actions\n'
+    'Unread | Unread MT:1 MC:1 (RAM)\n'
+    'Messaging + message alerts independent of display\n'
+    'Energy Saver OFF | Screen on')),
+  'Does a local label authenticate a sender?',
+  'No. It is unverified metadata for the exact network/address.',
+  'Yes. The label proves the sender’s identity.'),
+ ('conversation',
+  'Find a contact and open retained conversation',
+  '/docs/messaging#contact-conversation',
+  (('Filter local contacts',
+    'archive-on\n'
+    'receive mc same Trail message\n'
+    'receive mt same Other network\n'
+    'contact mc same Trail\n'
+    'contact mt same Other\n'
+    'contacts-view\n'
+    'type T\n'
+    'type r\n'
+    'frame',
+    'Filter by local label, address or network. Identical addresses on different networks stay '
+    'separate.',
+    'meshable. | Energy Saver OFF | Offline\n'
+    'Battery 50% | MT:0 MC:0 In:2\n'
+    'Contacts | network-qualified\n'
+    '1/1 | MeshCore\n'
+    'Trail\n'
+    '\n'
+    '\n'
+    'same\n'
+    '\n'
+    'RAM changes; explicit SD save required\n'
+    'Select compose | Confirm actions | Dismiss remove\n'
+    'Find: Tr\n'
+    'Messaging + message alerts independent of display\n'
+    'Energy Saver OFF | Screen on'),
+   ('Review the exact contact',
+    'confirm\nframe',
+    'Cancel is selected first. The raw network and address remain visible.',
+    'meshable. | Energy Saver OFF | Offline\n'
+    'Battery 50% | MT:0 MC:0 In:2\n'
+    'Contact actions | local, unverified\n'
+    'MeshCore\n'
+    'Trail\n'
+    '\n'
+    'same\n'
+    '\n'
+    '\n'
+    'Cancel (safe)\n'
+    'Open retained conversation\n'
+    'Rename local label\n'
+    'No network action or disk write\n'
+    'Energy Saver OFF | Screen on'),
+   ('Open retained conversation',
+    'next\nselect\nframe',
+    'Only the selected network and address appear. Queued history is not delivery evidence.',
+    'meshable. | Energy Saver OFF | Offline\n'
+    'Battery 50% | MT:0 MC:0 In:2\n'
+    'Contact history | retained, not delivery proof\n'
+    'Find: \n'
+    '1/1 | MeshCore | RX\n'
+    'same\n'
+    '\n'
+    'Trail message\n'
+    '\n'
+    '\n'
+    'Confirm: new draft | Back: contacts\n'
+    'RX: Select reply | No clear-all in this view\n'
+    'Local label (unverified): Trail\n'
+    'Energy Saver OFF | Screen on'),
+   ('Start an empty draft',
+    'confirm\nframe',
+    'The editor opens to the exact contact. Nothing is replayed, queued or saved.',
+    'meshable. | Energy Saver OFF | Offline\n'
+    'Battery 50% | MT:0 MC:0 In:2\n'
+    'Compose | MeshCore | Wire limit unknown\n'
+    'Destination (4/80 bytes RAM)\n'
+    'same\n'
+    '\n'
+    '> Message (0/160 bytes RAM)\n'
+    '\n'
+    '\n'
+    '\n'
+    'Select changes field / reviews\n'
+    'Back: pause | Discard: review | Save draft shortcut\n'
+    'Messaging + message alerts independent of display\n'
+    'Energy Saver OFF | Screen on')),
+  'Does a conversation draft resend retained messages?',
+  'No. It starts with an empty body.',
+  'Yes. It resends the last queued message.'))

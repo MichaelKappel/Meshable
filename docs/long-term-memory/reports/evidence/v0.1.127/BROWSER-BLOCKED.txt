@@ -1,0 +1,1 @@
+playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR (local loopback navigation)

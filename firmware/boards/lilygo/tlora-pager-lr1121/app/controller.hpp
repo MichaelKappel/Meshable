@@ -11,7 +11,7 @@ namespace meshable::pager_app {
 enum class Action { previous, next, select, back, confirm, discard, dismiss, character, erase, toggle_saver, screen_off, save_draft, control_center, resume_draft };
 enum class ActionResult { consumed, accepted, rejected };
 inline constexpr std::size_t home_items = 10, network_items = 5, settings_items = 7, workspace_items = 7;
-enum class Overlay { none, controls, network_review, archive_seal_review, inbox_review, draft_discard_review, outbox_edit_review, inbox_cleanup_review };
+enum class Overlay { none, controls, network_review, archive_seal_review, inbox_review, draft_discard_review, outbox_edit_review, inbox_cleanup_review, contact_actions, conversation_draft_review };
 enum class NetworkActionResult { none, applied, cancelled, stale, blocked };
 struct NetworkReview { std::optional<dualmesh::Network> target; std::uint64_t revision; bool from_controls; };
 enum class WorkspaceStatus { unavailable, missing, loaded, recovered, invalid, requested, saved, failed, unsupported, baseline_requested, baseline_checked };
@@ -26,12 +26,21 @@ public:
     void sleep() noexcept { archive_request_.reset();shell_.close_archive();if(awake())++input_revision_;cancel_overlay();cancel_initialization();cancel_removal();cancel_draft_replacement();shell_.abort_outbox_cancel();gate_.sleep(); }
     Overlay overlay() const noexcept { return overlay_; }
     bool outbox_edit_current()const noexcept{return outbox_edit_review_&&shell_.outbox_edit_current(*outbox_edit_review_);}
+    bool conversation_draft_current()const noexcept{return conversation_draft_review_&&shell_.conversation_draft_current(*conversation_draft_review_);}
     bool draft_discard_current()const noexcept{return draft_discard_review_&&shell_.draft_discard_current(*draft_discard_review_);}
     std::size_t home_item_count()const noexcept{return home_items+(shell_.draft_paused()?1u:0u);}
     std::size_t overlay_focus() const noexcept { return overlay_focus_; }
     bool inbox_cleanup_current()const noexcept{return inbox_cleanup_review_&&shell_.inbox_cleanup_current(*inbox_cleanup_review_);}
     std::size_t inbox_cleanup_count()const noexcept{return inbox_cleanup_review_?inbox_cleanup_review_->count:0;}
     bool inbox_review_current() const noexcept {return inbox_review_&&shell_.inbox_review_current(*inbox_review_);}
+    const std::optional<Contact>& contact_action()const noexcept{return contact_action_;}
+    bool contact_action_current()const noexcept {
+        const auto* w=shell_.workspace();
+        if(!contact_action_||!w||shell_.status().screen!=Screen::contacts||!w->matches_contacts(contact_action_revision_)||!shell_.navigation_current(contact_action_navigation_))return false;
+        const auto index=shell_.contact_index_at(focus_);const auto* c=index?w->contact(*index):nullptr;
+        return c&&c->network==contact_action_->network&&c->peer.view()==contact_action_->peer.view()&&c->label.view()==contact_action_->label.view();
+    }
+    bool inbox_capture_offered() const noexcept {return inbox_capture_offered_;}
     bool inbox_review_unread() const noexcept {return inbox_review_&&inbox_review_->unread;}
     const std::optional<NetworkReview>& network_review() const noexcept { return network_review_; }
     NetworkActionResult network_action_result() const noexcept { return network_result_; }
@@ -41,11 +50,12 @@ public:
     DeviceSettings& settings() noexcept {return settings_;}
     const DeviceSettings& settings() const noexcept {return settings_;}
     WorkspaceStatus workspace_status()const noexcept{return workspace_status_;}
+    bool storage_retired()const noexcept{return storage_retired_;}
     bool archive_available()const noexcept{return archive_available_;}
     std::size_t workspace_item_count()const noexcept{return workspace_items+(archive_available_?1u:0u);}
     std::optional<ArchiveOpenRequest> archive_request()const noexcept{return archive_request_;}
     bool request_archive_browse(bool seal=false)noexcept{
-        if(!archive_available_||archive_request_||archive_sequence_==UINT64_MAX||!gate_.navigation_allowed()||overlay_!=Overlay::none||save_request_||settings_.request())return false;
+        if(storage_retired_||!archive_available_||archive_request_||archive_sequence_==UINT64_MAX||!gate_.navigation_allowed()||overlay_!=Overlay::none||save_request_||settings_.request())return false;
         const auto state=shell_.status();
         if(state.active||state.release_pending||shell_.draft_network()||state.screen==Screen::contact_edit||state.screen==Screen::workspace_remove||state.screen==Screen::draft_replace||state.screen==Screen::sd_initialize||state.screen==Screen::review)return false;
         shell_.close_archive();const auto revision=shell_.network_revision();if(!shell_.network_current(revision)||!shell_.navigation_current(shell_.navigation_revision()))return false;
@@ -87,6 +97,8 @@ public:
     bool workspace_changes_pending()const noexcept{return shell_.workspace()&&(!saved_revision_||!shell_.workspace()->matches_revision(*saved_revision_));}
     bool contact_changes_pending()const noexcept{return contact_dirty_;}
     void workspace_loaded(StorageRead state)noexcept{
+        if(storage_retired_)return;
+        if(overlay_==Overlay::conversation_draft_review)cancel_overlay();
         cancel_removal();cancel_draft_replacement();save_request_.reset();
         if((state==StorageRead::ok||state==StorageRead::recovered)&&shell_.workspace()){
             saved_revision_=shell_.workspace()->revision();contact_dirty_=false;
@@ -96,7 +108,7 @@ public:
     BaselineCheck workspace_baseline_check()const noexcept{return workspace_baseline_check_;}
     bool request_workspace_save(bool revalidate=false)noexcept{
         const auto* w=shell_.workspace();
-        if(!w||save_request_||save_sequence_==UINT64_MAX||!w->matches_revision(w->revision()))return false;
+        if(storage_retired_||!w||save_request_||save_sequence_==UINT64_MAX||!w->matches_revision(w->revision()))return false;
         save_request_=WorkspaceSaveRequest{++save_sequence_,w->revision(),revalidate};workspace_status_=revalidate?WorkspaceStatus::baseline_requested:WorkspaceStatus::requested;return true;
     }
     std::optional<WorkspaceSaveRequest> workspace_save_request()const noexcept{return save_request_;}
@@ -124,21 +136,22 @@ public:
         save_request_.reset();return current;
     }
     void storage_unavailable()noexcept{
-        archive_request_.reset();last_seal_.reset();if(overlay_==Overlay::archive_seal_review)cancel_overlay();shell_.close_archive();cancel_initialization();cancel_removal();cancel_draft_replacement();workspace_status_=WorkspaceStatus::unavailable;
-        saved_revision_.reset();save_request_.reset();settings_.storage_unavailable();
+        archive_request_.reset();last_seal_.reset();if(overlay_==Overlay::archive_seal_review||overlay_==Overlay::conversation_draft_review)cancel_overlay();shell_.close_archive();cancel_initialization();cancel_removal();cancel_draft_replacement();workspace_status_=WorkspaceStatus::unavailable;
+        saved_revision_.reset();save_request_.reset();workspace_baseline_check_=BaselineCheck::unavailable;settings_.storage_unavailable();
     }
+    void retire_storage()noexcept{storage_retired_=true;storage_unavailable();settings_.retire_storage();}
     void observe_media(pager_storage::MediaObservation media)noexcept{
         if(media.lease!=media_.lease||media.kind!=media_.kind)storage_unavailable();
         media_=media;initialize_.observe(media);
     }
-    bool initialization_offered()const noexcept{return initialize_.offered();}
+    bool initialization_offered()const noexcept{return !storage_retired_&&initialize_.offered();}
     bool initialization_armed()const noexcept{return initialize_.armed();}
     bool initialization_requested()const noexcept{return init_requested_;}
     std::string_view initialization_phrase()const noexcept{return {phrase_.data(),phrase_length_};}
     // Only a verified owner may consume a UI request, once, with fresh media
     // observation and exclusive maintenance readiness. No formatter is called.
     std::optional<std::uint64_t> take_initialization(pager_storage::MediaObservation current,bool exclusive_ready)noexcept{
-        if(!init_requested_)return {};
+        if(storage_retired_||!init_requested_)return {};
         auto status=shell_.status();
         auto result=initialize_.confirm(initialization_phrase(),current,awake()&&status.screen==Screen::sd_initialize,
             exclusive_ready&&!status.active&&!status.release_pending);
@@ -187,24 +200,28 @@ public:
                     ok=initialize_.armed()&&initialization_phrase()=="ERASE SD"&&!status.active&&!status.release_pending;
                     init_requested_=ok;if(!ok)cancel_initialization();
                 }else if(shell_.status().screen==Screen::countdown){ok=countdown_.cancel_or_acknowledge();}
-                else if(shell_.status().screen==Screen::inbox){ok=shell_.enter_sender_scope();}
-                else if(shell_.status().screen==Screen::history){ok=shell_.enter_history_scope();}
+                else if(shell_.status().screen==Screen::inbox){ok=shell_.sender_scope()?shell_.open_sender_history():shell_.enter_sender_scope();}
+                else if(shell_.status().screen==Screen::history){ok=shell_.history_from_contact()?shell_.compose_history_contact():shell_.enter_history_scope();if(ok&&shell_.status().screen==Screen::compose)focus_=0;}
                 else if(shell_.status().screen==Screen::workspace&&focus_==7){ok=begin_archive_review();}
                 else if(shell_.status().screen==Screen::archive_shelf){auto* a=shell_.archive_view();ok=a&&a->enter_scope();}
                 else if(shell_.status().screen==Screen::workspace_remove){ok=confirm_removal();}
                 else if(shell_.status().screen==Screen::draft_replace){ok=confirm_draft_replacement();}
                 else if(shell_.status().screen==Screen::outbox){ok=shell_.confirm_outbox_cancel();}
-                else if(shell_.status().screen==Screen::contacts){ok=shell_.begin_contact_edit(focus_);}
+                else if(shell_.status().screen==Screen::contacts){ok=begin_contact_actions();}
                 else if(shell_.status().screen==Screen::contact_edit){ok=shell_.commit_contact_edit();if(ok){focus_=0;contact_dirty_=true;}}
                 else{ok=shell_.confirm().error==dualmesh::Error::none;if(ok)focus_=0;}break;
             case Action::discard:
                 if(shell_.status().screen==Screen::draft_replace){cancel_draft_replacement();ok=true;}
                 else if(shell_.status().screen==Screen::inbox){inbox_cleanup_review_=shell_.review_inbox_cleanup();if(inbox_cleanup_review_){overlay_=Overlay::inbox_cleanup_review;overlay_focus_=0;ok=true;}}
                 else {draft_discard_review_=shell_.review_draft_discard();if(draft_discard_review_){overlay_=Overlay::draft_discard_review;overlay_focus_=0;ok=true;}}break;
-            case Action::resume_draft:ok=shell_.resume_draft();if(ok)focus_=0;break;
+            case Action::resume_draft:
+                if(shell_.status().screen==Screen::history){
+                    conversation_draft_review_=shell_.review_conversation_draft();
+                    if(conversation_draft_review_){overlay_=Overlay::conversation_draft_review;overlay_focus_=0;ok=true;}
+                }else{ok=shell_.resume_draft();if(ok)focus_=0;}break;
             case Action::dismiss: {
                 const auto screen=shell_.status().screen;
-                if(screen==Screen::contacts)ok=begin_removal(RemoveKind::contact,focus_);
+                if(screen==Screen::contacts){const auto index=shell_.contact_index_at(focus_);ok=index&&begin_removal(RemoveKind::contact,*index);}
                 else if(screen==Screen::history)ok=begin_removal(RemoveKind::history);
                 else if(screen==Screen::workspace&&focus_==2)ok=begin_removal(RemoveKind::draft);
                 else if(screen==Screen::outbox){
@@ -213,17 +230,17 @@ public:
                 }
                 else if(screen==Screen::inbox){
                     inbox_review_=shell_.review_inbox();
-                    if(inbox_review_){overlay_=Overlay::inbox_review;overlay_focus_=0;ok=true;}
+                    if(inbox_review_){inbox_capture_offered_=shell_.can_capture_contact();overlay_=Overlay::inbox_review;overlay_focus_=0;ok=true;}
                 }
                 break;
             }
             case Action::character:
                 if(shell_.status().screen==Screen::sd_initialize){if(initialize_.armed()&&!init_requested_&&phrase_length_<phrase_.size()&&character>=32&&character<=126){phrase_[phrase_length_++]=character;ok=true;}else if(phrase_length_==phrase_.size()&&!init_requested_)cancel_initialization();}
-                else {ok=shell_.type(character);}
+                else {ok=shell_.type(character);if(ok&&shell_.status().screen==Screen::contacts)focus_=0;}
                 break;
             case Action::erase:
                 if(shell_.status().screen==Screen::sd_initialize){if(initialize_.armed()&&!init_requested_&&phrase_length_){--phrase_length_;ok=true;}}
-                else {ok=shell_.backspace();}
+                else {ok=shell_.backspace();if(ok&&shell_.status().screen==Screen::contacts)focus_=0;}
                 break;
             case Action::control_center: ok=open_controls(); break;
             case Action::toggle_saver: toggle_energy(); ok=true; break;
@@ -240,7 +257,12 @@ public:
 private:
     void cancel_overlay() noexcept {
         if (network_review_) network_result_=NetworkActionResult::cancelled;
-        network_review_.reset();seal_review_.reset();inbox_review_.reset();inbox_cleanup_review_.reset();draft_discard_review_.reset();outbox_edit_review_.reset();overlay_=Overlay::none;overlay_focus_=0;
+        conversation_draft_review_.reset();contact_action_.reset();network_review_.reset();seal_review_.reset();inbox_review_.reset();inbox_capture_offered_=false;inbox_cleanup_review_.reset();draft_discard_review_.reset();outbox_edit_review_.reset();overlay_=Overlay::none;overlay_focus_=0;
+    }
+    bool begin_contact_actions()noexcept {
+        const auto* w=shell_.workspace();if(!w||!w->matches_revision(w->revision())||!shell_.navigation_current(shell_.navigation_revision()))return false;
+        const auto index=shell_.contact_index_at(focus_);if(!index)return false;const auto* c=w->contact(*index);if(!c)return shell_.begin_contact_edit(*index);
+        contact_action_=*c;contact_action_revision_=w->contact_revision();contact_action_navigation_=shell_.navigation_revision();overlay_=Overlay::contact_actions;overlay_focus_=0;return true;
     }
     bool begin_archive_review()noexcept{
         if(!request_archive_seal())return false;
@@ -268,6 +290,18 @@ private:
             if(network_review_)leave_network(NetworkActionResult::cancelled);else cancel_overlay();return true;
         }
         if(action==Action::previous||action==Action::next)return move(action==Action::next);
+        if(overlay_==Overlay::contact_actions){
+            if(action!=Action::select&&action!=Action::confirm)return false;
+            const auto choice=overlay_focus_;const bool current=contact_action_current();const auto index=shell_.contact_index_at(focus_);cancel_overlay();
+            if(choice==0)return true;
+            return current&&index&&(choice==1?shell_.open_contact_history(*index):shell_.begin_contact_edit(*index));
+        }
+        if(overlay_==Overlay::conversation_draft_review){
+            if(action!=Action::select&&action!=Action::confirm)return false;
+            if(overlay_focus_==0){if(action==Action::select){cancel_overlay();return true;}return false;}
+            const auto review=conversation_draft_review_;cancel_overlay();
+            const bool ok=review&&shell_.reopen_conversation_draft(*review);if(ok)focus_=0;return ok;
+        }
         if(overlay_==Overlay::draft_discard_review){
             if(action!=Action::select&&action!=Action::confirm)return false;
             if(overlay_focus_==0){if(action==Action::select){cancel_overlay();return true;}return false;}
@@ -290,8 +324,8 @@ private:
             if(action!=Action::select&&action!=Action::confirm)return false;
             if(overlay_focus_==0){if(action==Action::select){cancel_overlay();return true;}return false;}
             if(!inbox_review_current()){cancel_overlay();return false;}
-            const auto review=*inbox_review_;const auto choice=overlay_focus_;cancel_overlay();
-            return choice==1?shell_.mark_inbox(review):choice==2?shell_.dismiss(review):shell_.toggle_inbox_filter(review);
+            const auto review=*inbox_review_;const auto choice=overlay_focus_;const bool capture=inbox_capture_offered_;cancel_overlay();
+            return choice==1?shell_.mark_inbox(review):choice==2?shell_.dismiss(review):choice==3?shell_.toggle_inbox_filter(review):capture&&shell_.capture_contact(review);
         }
         if(overlay_==Overlay::archive_seal_review){
             if(action!=Action::select&&action!=Action::confirm)return false;
@@ -336,7 +370,7 @@ private:
     EnergyMode mode() const noexcept{return settings_.value().saver?EnergyMode::saver:EnergyMode::normal;}
     void toggle_energy()noexcept{auto value=settings_.value();value.saver=!value.saver;settings_.replace(value);}
     bool move(bool forward) noexcept {
-        if(overlay_!=Overlay::none){const std::size_t count=overlay_==Overlay::inbox_review?4:overlay_==Overlay::network_review||overlay_==Overlay::archive_seal_review||overlay_==Overlay::draft_discard_review||overlay_==Overlay::outbox_edit_review||overlay_==Overlay::inbox_cleanup_review?2:7;overlay_focus_=(overlay_focus_+(forward?1:count-1))%count;return true;}
+        if(overlay_!=Overlay::none){const std::size_t count=overlay_==Overlay::contact_actions?3:overlay_==Overlay::inbox_review?(inbox_capture_offered_?5:4):overlay_==Overlay::conversation_draft_review||overlay_==Overlay::network_review||overlay_==Overlay::archive_seal_review||overlay_==Overlay::draft_discard_review||overlay_==Overlay::outbox_edit_review||overlay_==Overlay::inbox_cleanup_review?2:7;overlay_focus_=(overlay_focus_+(forward?1:count-1))%count;return true;}
         const auto screen=shell_.status().screen;
         if(screen==Screen::workspace_remove||screen==Screen::draft_replace){focus_=focus_==0?1:0;return true;}
         if(screen==Screen::countdown) return countdown_.choose(forward);
@@ -345,9 +379,11 @@ private:
         if(screen==Screen::history) return shell_.browse_history(forward);
         if(screen==Screen::archive_shelf){auto* a=shell_.archive_view();return a&&a->move(forward);}
         if(screen==Screen::contact_edit) return shell_.next_contact_field(forward);
+        if(screen==Screen::contacts&&!shell_.contact_view_current()){shell_.refresh_contact_view();const auto count=shell_.contact_item_count();focus_=count?(forward?0:count-1):0;return count!=0;}
         const auto count=screen==Screen::home?home_item_count():screen==Screen::networks?network_items:screen==Screen::settings?settings_items:screen==Screen::workspace?workspace_item_count():
-            screen==Screen::contacts&&shell_.workspace()?shell_.workspace()->contact_size()+(shell_.workspace()->contact_size()<contact_capacity?1u:0u):0;
+            screen==Screen::contacts?shell_.contact_item_count():0;
         if(!count)return false;
+        if(focus_>=count){focus_=forward?0:count-1;return true;}
         focus_ %= count;
         focus_ = forward ? (focus_+1)%count : (focus_+count-1)%count;
         return true;
@@ -398,14 +434,15 @@ private:
                     case 2:return shell_.reopen_saved_draft();
                     case 3:focus_=3;return shell_.archive_toggle();
                     case 4:focus_=4;return request_workspace_save();
-                    case 5:cancel_initialization();return initialize_.offered()&&shell_.open(Screen::sd_initialize)&&initialize_.review();
+                    case 5:cancel_initialization();return initialization_offered()&&shell_.open(Screen::sd_initialize)&&initialize_.review();
                     case 6:focus_=6;return request_workspace_save(true);
                     case 7:return request_archive_browse();
                 }return false;
             }
             case Screen::contacts: {
-                if(shell_.workspace()&&focus_==shell_.workspace()->contact_size())return shell_.begin_contact_edit(focus_);
-                const bool ok=shell_.compose_contact(focus_);if(ok)focus_=0;return ok;
+                const auto index=shell_.contact_index_at(focus_);if(!index)return false;
+                if(shell_.workspace()&&*index==shell_.workspace()->contact_size())return shell_.begin_contact_edit(*index);
+                const bool ok=shell_.compose_contact(*index);if(ok)focus_=0;return ok;
             }
             case Screen::countdown:return countdown_.request_start();
             case Screen::contact_edit:return shell_.toggle_contact_network();
@@ -432,15 +469,21 @@ private:
         if(shell_.status().screen==Screen::compose){if(!shell_.pause_draft())return false;focus_=home_items;return true;}
         if(shell_.status().screen==Screen::home)return false;
         if(shell_.status().screen==Screen::inbox&&shell_.sender_scope())return shell_.leave_sender_scope();
+        if(shell_.history_from_contact()){const auto index=shell_.return_to_history_contact();focus_=index.value_or(contact_capacity+1);return true;}
+        if(shell_.history_from_inbox())return shell_.return_to_sender_inbox();
         if(shell_.status().screen==Screen::history&&shell_.history_scope())return shell_.leave_history_scope();
         const auto screen=shell_.status().screen;focus_=0;return shell_.open(screen==Screen::history||screen==Screen::contacts?Screen::workspace:Screen::home);
     }
+    std::optional<Contact> contact_action_;
+    std::uint64_t contact_action_revision_{},contact_action_navigation_{};
     Overlay overlay_{Overlay::none};
     std::size_t overlay_focus_{};
     std::optional<NetworkReview> network_review_;
     std::optional<InboxReview> inbox_review_;
+    bool inbox_capture_offered_{};
     std::optional<InboxCleanupReview> inbox_cleanup_review_;
     std::optional<OutboxEditReview> outbox_edit_review_;
+    std::optional<ConversationDraftReview> conversation_draft_review_;
     std::optional<std::uint64_t> draft_discard_review_;
     NetworkActionResult network_result_{NetworkActionResult::none};
     Shell& shell_;
@@ -459,7 +502,7 @@ private:
     std::optional<WorkspaceSaveRequest> save_request_;
     std::uint64_t save_sequence_{};
     WorkspaceStatus workspace_status_{WorkspaceStatus::unavailable};
-    bool archive_available_{};
+    bool archive_available_{},storage_retired_{};
     std::uint64_t archive_sequence_{};
     std::optional<ArchiveOpenRequest> archive_request_,seal_review_;
     std::optional<ArchiveSealOutcome> last_seal_;

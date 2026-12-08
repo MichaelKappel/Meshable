@@ -1,0 +1,23 @@
+# Checked native SPI completion and display concealment
+
+Back: [durable pointer ledger](../../../.uai/long-term-memory.uai).
+
+## Implemented contract
+
+The existing four-row display strip now binds its exact active display grant from the shared serialized dispatcher. Before D/C selection, after D/C selection, and after each of six synchronous SDK transfers, the native panel checks a fresh clock observation, the exact grant and prepared device authority. No further phases are issued on uncertainty. Direct writes without a display grant are denied. Failure latches the shared gate and retains uncertain ownership for reviewed recovery. No forced cancellation or measured deadline is implied.
+
+The existing GatedPanel refuses brightness and light-on after shared gate faults; independent light-off remains available. Presenter observes port health even if the cache is unchanged, requests concealment and latches failure. Independent hide can itself fail; the implementation does not claim guaranteed physical darkness. The portable runtime still services mandatory work before optional presentation. Physical RF on a faulted shared bus is not proven to continue; no real radio is attached.
+
+Queued IdfSpi now obtains fresh observations around both queue and result retrieval using the same checked microsecond clock interface. A missing, backward or late observation inhibits further grants. Even when the gate is faulted, the dispatcher may retrieve the outstanding descriptor to drain it. Only exact SDK-returned descriptor identity proves release; uncertain data are never copied to the caller. A timeout or wrong descriptor retains ownership for reviewed recovery. The IdfClock exposes checked native microseconds and derived milliseconds from the same monotonic observation. It remains boot-relative and cannot establish RTC or RF timing. No board startup or hardware binding is added.
+
+## Research disposition
+
+The [December reconciliation](../research/native-research-reconciliation.md#critical-findings) identified shared SPI ownership and post-call timing as critical. The official [ESP-IDF v5.5.6 SPI Master guide](https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp32s3/api-reference/peripherals/spi_master.html) describes serialized device access, polling and queued result ownership; this supports checked software completion rather than treating synchronous calls as cancellable. No actual deadline was measured.
+
+For radio driver selection, [Semtech SWDR001 v3.0.0 release](https://github.com/Lora-net/SWDR001/releases/tag/v3.0.0) identifies short commit a333238. The exact tag LICENSE.txt blob 292ef9b3ff7cebb03c3669c1cd3d3c929861a045 is Clear BSD, requiring notices and disclaimers in redistribution, no endorsement, and no patent license. The [tagged HAL header](https://github.com/Lora-net/SWDR001/blob/v3.0.0/src/lr11xx_hal.h), blob 58ddc815d429fc1c799cb64468a0b9447b7c9b7f, declares write, read, direct read, reset and wakeup platform hooks. Those hooks are not a full-duplex queue alone; require command lifecycle, BUSY, CS and timing review against actual hardware. No code imported, full commit and dependencies/advisories remain to adjudicate, no radio upgrade or RF authorization. The twelve December originals and full report gap remain unchanged.
+
+## Verification
+
+SDK-double tests cover 57 missing/backward/late observations across 18 phase boundaries plus outer release, nine queued post-submit/result observations, direct ungated write denial, and concealment on unchanged frame after a shared gate fault. Existing transport, D/C, prepared owner loss, radio-pending deferral, exact RGB565 wire bytes and sleep/wake regressions remain. A standalone clock include path and an inherited GCC maybe-uninitialized warning in checked presentation were corrected without disabling warnings. Initial website invocation used the wrong directory; the capability wording also initially removed an existing evidence phrase. Both were corrected and the suite rerun from backend. The active prompt initially included another dependency version in numeric form; the strict shared-version verifier required a commit reference instead.
+
+Final Clang Release 59/59; targeted GCC Release 5/5; portal 74/74; tooling 117/117; seven JS suites; fourteen executable manual workflows, six interface frames and 28 lesson checkpoints, full simulator and frame inspector. No full GCC, sanitizer profiles, fuzz, coverage, browser, TSan or independent oracle rerun. SDK preflight blocked by missing IDF_PATH/idf.py. No target artifacts, actual device operation or deployment. Startup and relevant research inspected, full ordered semantic review and redistribution adjudication remain incomplete.

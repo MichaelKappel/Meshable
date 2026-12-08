@@ -6,19 +6,16 @@ namespace meshable::pager_display {
 // The clock and gate belong to the same serialized dispatcher. Light operations
 // must be independent of SPI; the downstream port must synchronously consume
 // pixels and release the bus on complete or defer. No SDK/DMA/CS binding here.
-class PanelClock {
-public:
-    virtual ~PanelClock()=default;
-    virtual std::optional<std::uint64_t> micros() noexcept=0;
-};
+using PanelClock=pager_bus::SpiClock;
 class GatedPanel final:public PanelPort {
 public:
     GatedPanel(PanelPort& downstream,pager_bus::SpiGate& gate,PanelClock& clock,std::uint64_t budget_us) noexcept
         :downstream_(downstream),gate_(gate),clock_(clock),budget_(budget_us){}
     GatedPanel(const GatedPanel&)=delete;
     GatedPanel& operator=(const GatedPanel&)=delete;
-    bool visible(bool on) noexcept override{return downstream_.visible(on);}
-    bool brightness(unsigned percent) noexcept override{return downstream_.brightness(percent);}
+    bool healthy() noexcept override{return !gate_.faulted()&&downstream_.healthy();}
+    bool visible(bool on) noexcept override{return (!on||!gate_.faulted())&&downstream_.visible(on);}
+    bool brightness(unsigned percent) noexcept override{return !gate_.faulted()&&downstream_.brightness(percent);}
     PixelWrite write(std::size_t y,std::size_t height,const Pixel* pixels) noexcept override {
         if(!pixels||!height||height>strip_rows||y>=pager_app::Frame::height||height>pager_app::Frame::height-y||!budget_)return PixelWrite::fault;
         const auto before=clock_.micros();

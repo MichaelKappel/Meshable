@@ -69,6 +69,7 @@ enum class PixelWrite { complete, deferred, fault };
 class PanelPort {
 public:
     virtual ~PanelPort()=default;
+    virtual bool healthy() noexcept{return true;}
     virtual bool visible(bool on) noexcept=0;
     // Stage level while hidden; must not turn on the backlight by itself.
     virtual bool brightness(unsigned percent) noexcept=0;
@@ -86,6 +87,7 @@ public:
         (pager_app::Frame::height-pager_app::Frame::rows*16+strip_rows-1)/strip_rows;
     bool service(const pager_app::Frame& frame) noexcept {
         if(fault_)return false;
+        if(!port_.healthy())return fail();
         if(frame.brightness<25||frame.brightness>100)return fail();
         if(!known_ || frame.blank){
             if((!known_||visible_)&&!port_.visible(false))return fail();

@@ -2,7 +2,9 @@
 record: dualmesh.system-profile
 review_state: inspected; human review pending
 
-Local Linux staging with GCC/CMake, Python and Node. No exported IDF, idf.py, Arduino CLI, Xtensa compiler or Docker/Podman; both compile commands blocked before compiler invocation; No authorized external build execution or physical device access. Read-only GitHub verification is available; owner reports Spaceship website running, not independently verified hosting or build access. Official SDK public release metadata checked in predecessor; not downloaded. Native and Arduino commands reattempted locally and blocked. Current browser attempt blocked by administrator policy. Recheck environment on pickup. [Current validation](../docs/long-term-memory/reports/fixed-text-tail-proof.md#validation).
+Current-state authority: [progress](progress.uai) owns current implementation and fresh verification; [next actions](next-actions.uai#current-maintenance-priority) owns priority. Retained milestone and research-route paragraphs below describe scoped evidence, not fresh test runs, present-tense release permission or independent proof. Public source check-ins are owner-controlled; the current local milestone is not a release. Earlier private-only, version-specific and dual-root directions are historical where superseded.
+
+Local Linux staging with GCC/CMake, Python and Node. No exported IDF, idf.py, Arduino CLI, Xtensa compiler or Docker/Podman; both compile commands blocked before compiler invocation; No authorized external build execution or physical device access. Read-only GitHub verification is available; owner reports Spaceship website running, not independently verified hosting or build access. Official SDK public release metadata checked in predecessor; not downloaded. Native and Arduino commands reattempted locally and blocked. Earlier browser attempt was blocked by administrator policy; current browser status is recorded in progress. Recheck environment on pickup. [Current validation](../docs/long-term-memory/reports/fixed-text-tail-proof.md#validation).
 
 Host simulator only: experimental authenticated public profile fixture vault; no native crypto linkage, identity or hardware authorization. [Public fixture vault milestone](../docs/long-term-memory/reports/public-fixture-vault-workflow-proof.md#implemented-contract).
 
@@ -10,12 +12,12 @@ Linux host public MeshCore group codec and local scheduler use installed OpenSSL
 
 Bounded extra settings scan bytes are owned within existing journal; no new record layout/task or target ABI/physical timing proof. Same exact workspace pair and controller revision semantics. [Exact baseline revalidation](../docs/long-term-memory/reports/storage-baseline-revalidation-proof.md#implemented-contract).
 
-Linux shelf only, 8 × 5087 byte quota, eight result rows, complete bounded catalog scratch in host stack; target memory/latency not established. No new hardware operation or crypto dependency. [Offline archive shelf](../docs/long-term-memory/reports/offline-archive-shelf-proof.md#implemented-contract).
+Linux shelf only, 8 × 5087 byte quota, eight result rows, streamed page results with explicit bounded validation scratch; target memory/latency not established. No new hardware operation or crypto dependency. [Offline archive shelf](../docs/long-term-memory/reports/offline-archive-shelf-proof.md#implemented-contract).
 
 Archive shelf unchanged eight fixed leaves/128 entries. Host frozen browser 35320 bytes plus staging, bound only to Linux owner. No actual native task or target memory/latency proof. [Archive browser workflow](../docs/long-term-memory/reports/archive-browser-workflow-proof.md#implemented-contract).
 
 Shared bounded archive capture through existing mailbox, externally allocated 35320-byte host model. GCC direct capture frame 26656 bytes, not target budget. No native task binding. [Archive task and streaming capture](../docs/long-term-memory/reports/archive-task-streaming-proof.md#implemented-contract).
 
-Shared host archive read and history-only seal using existing bounded mailbox; no new persistent format or target allocation. Seal function frame 51680 host bytes, not peak/target. [Reviewed archive seal and shared task](../docs/long-term-memory/reports/archive-seal-task-proof.md#implemented-contract).
+Shared host archive read and history-only seal using existing bounded mailbox; no new persistent format or target allocation. Earlier seal function frame was 51680 host bytes; later bounded-record-validation proof measured 272 bytes with explicitly allocated scratch. Host-only, not peak/target. [Reviewed archive seal and shared task](../docs/long-term-memory/reports/archive-seal-task-proof.md#implemented-contract).
 
 Linux-only public outgoing direct fixture using installed host Crypto and common synthetic exact-frame scheduler; no new target dependencies or physical capabilities. [Direct fixture and shared dispatch](../docs/long-term-memory/reports/direct-fixture-shared-dispatch-proof.md#implemented-contract).

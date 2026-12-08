@@ -13,10 +13,10 @@ class PortalTests(unittest.TestCase):
     def setUp(self):
         self.app = validator(create_app())
 
-    def request(self, path, method='GET'):
+    def request(self, path, method='GET', query=''):
         env = {}
         setup_testing_defaults(env)
-        env.update(PATH_INFO=path, REQUEST_METHOD=method, QUERY_STRING='', **{'wsgi.input': io.BytesIO()})
+        env.update(PATH_INFO=path, REQUEST_METHOD=method, QUERY_STRING=query, **{'wsgi.input': io.BytesIO()})
         result = []
         def start(status, headers, exc_info=None):
             result.extend((status, dict(headers)))
@@ -27,6 +27,26 @@ class PortalTests(unittest.TestCase):
         finally:
             response.close()
         return result[0], result[1], body
+
+    def test_canonical_root_and_display_continuity_manual(self):
+        _, _, developer = self.request('/docs/developer/')
+        _, _, start = self.request('/docs/getting-started/')
+        _, _, readiness = self.request('/build-readiness')
+        _, _, status = self.request('/status')
+        self.assertIn(b'Prepared display continuity', developer)
+        self.assertIn(b'staged blob identities', developer)
+        self.assertIn(b'cd Meshable.org', start)
+        self.assertNotIn(b'cd Meshable/Meshable', start)
+        self.assertIn(b'rejects stale staged bytes', readiness)
+        self.assertIn(b'0.1.126: prepared radio continuity', status)
+        self.assertIn(b'prepared display continuity', status)
+
+    def test_prepared_radio_continuity_manual(self):
+        status, _, body = self.request('/docs/developer/')
+        self.assertTrue(status.startswith('200'))
+        self.assertIn(b'Prepared radio continuity', body)
+        self.assertIn(b'continuity epoch changes', body)
+        self.assertIn(b'not prove wiring or physical radio support', body)
 
     def test_home(self):
         status, headers, body = self.request('/')
@@ -62,8 +82,8 @@ class PortalTests(unittest.TestCase):
     def test_portal_version(self):
         status, headers, body = self.request('/api/v1/status')
         self.assertEqual(status, '200 OK')
-        self.assertEqual(json.loads(body), {'portal_version': '0.1.113', 'kind': 'development-preview', 'documented_source_version': '0.1.113'})
-        self.assertIn(b'Meshable OS v0.1.113', self.request('/install')[2])
+        self.assertEqual(json.loads(body), {'portal_version': '0.1.127', 'kind': 'development-preview', 'documented_source_version': '0.1.127'})
+        self.assertIn(b'Meshable OS v0.1.127', self.request('/install')[2])
         self.assertEqual(headers['Cache-Control'], 'no-store')
         self.assertEqual(self.request('/api/v1/status', 'POST')[0], '405 Method Not Allowed')
 
@@ -80,6 +100,15 @@ class PortalTests(unittest.TestCase):
                 self.assertEqual(self.request(path), self.request(path + '/'))
                 self.assertEqual(self.request(path, 'HEAD'), self.request(path + '/', 'HEAD'))
                 self.assertEqual(self.request(path + '/', 'POST')[0], '405 Method Not Allowed')
+
+    def test_page_slash_alias_with_query(self):
+        for path in ('/docs', '/docs/messaging', '/tools/file-check', '/learn'):
+            with self.subTest(path=path):
+                self.assertEqual(self.request(path, query='utm_source=test'),
+                                 self.request(path + '/', query='utm_source=test'))
+                self.assertEqual(self.request(path + '/', 'HEAD', query='q=one')[0], '200 OK')
+        for path in ('/docs//', '/docs/long-term-memory/', '/.uai/index.uai/'):
+            self.assertEqual(self.request(path, query='x=1')[0], '404 Not Found')
 
     def test_slash_alias_does_not_expand_file_or_api_access(self):
         for path in ('/docs//', '/docs/long-term-memory/', '/docs/../',
@@ -150,14 +179,37 @@ class PortalTests(unittest.TestCase):
                 self.assertEqual(status, '200 OK')
                 self.assertIn(heading, body)
                 self.assertNotIn(b'<!-- SOURCE_VERSION -->', body)
-                self.assertIn(b'Meshable OS v0.1.113', body)
+                self.assertIn(b'Meshable OS v0.1.127', body)
                 self.assertIn(b'/terms', body)
                 self.assertIn(b'/privacy', body)
                 self.assertIn('serial=()', headers['Permissions-Policy'])
                 self.assertEqual(self.request(path, 'POST')[0], '405 Method Not Allowed')
-        self.assertIn(b'https://github.com/MichaelKappel/Meshable/issues/1', self.request('/contribute')[2])
+        self.assertIn(b'https://github.com/MichaelKappel/Meshable.org/issues/1', self.request('/contribute')[2])
         self.assertIn(b'DRAFT FOR OPERATOR REVIEW', self.request('/terms')[2])
         self.assertIn(b'DRAFT FOR OPERATOR REVIEW', self.request('/privacy')[2])
+
+    def test_bounded_archive_documentation(self):
+        response = self.request('/docs/storage/')
+        self.assertEqual(response, self.request('/docs/storage'))
+        for item in (b'16 retained history entries', b'at most eight result rows', b'damaged later segment', b'not production private storage'):
+            self.assertIn(item, response[2])
+        self.assertIn(b'bounded streaming shelf page search', self.request('/status')[2])
+        self.assertIn(b'archive-find mt 1 BETA', self.request('/docs/offline')[2])
+
+    def test_storage_retirement_documentation(self):
+        for path in ('/docs/storage', '/docs/storage/', '/docs/offline'):
+            body = self.request(path)[2]
+            for item in (b'storage-loss', b'cannot be rolled back', b'not physical hot-removal safety'):
+                self.assertIn(item, body)
+        self.assertIn(b'terminal media-loss retirement', self.request('/status')[2])
+
+    def test_record_validation_documentation(self):
+        for path in ('/docs/storage', '/docs/storage/', '/docs/offline'):
+            body = self.request(path)[2]
+            for item in (b'correct checksum alone is not enough', b'older valid peer', b'sealing is denied while browsing remains possible'):
+                self.assertIn(item, body)
+        self.assertIn(b'bounded canonical record validation before restore', self.request('/status')[2])
+        self.assertIn(b'"flashing_enabled": false', self.request('/api/v1/releases')[2])
 
     def test_display_strip_evidence_truth_boundary(self):
         for path, text in (('/docs/controls', b'four-scanline strips'),
@@ -188,6 +240,14 @@ class PortalTests(unittest.TestCase):
             self.assertEqual(status, '200 OK')
             self.assertIn(text, body)
         self.assertIn(b'"flashing_enabled": false', self.request('/api/v1/releases')[2])
+
+    def test_native_research_build_and_runtime_guidance(self):
+        body = self.request('/build-readiness')[2]
+        self.assertIn(b'Windows developers can use an authorized WSL2', body)
+        self.assertIn(b'intermediate publication is not required', body)
+        body = self.request('/docs/developer')[2]
+        self.assertIn(b'rejects late or uncertain I2C reads', body)
+        self.assertIn(b'without suppressing reception or independent alerts', body)
 
     def test_native_stack_evidence_truth_boundary(self):
         for path, text in (('/docs/developer', b'schema 3 native receipt'),

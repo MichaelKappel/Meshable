@@ -128,7 +128,7 @@ public:
     ToneState poll() noexcept override {return ToneState::finished;}
     bool cancel() noexcept override {return true;}
 };
-void help(){std::cout << "Commands: home, timer, control-center, networks, mt, mc, offline, compose mt|mc, to ADDRESS, text MESSAGE, focus to|text, type CHAR, backspace, review, edit, confirm, back (pause editor), resume, discard (review), inbox, dismiss (review inbox or queued-to-draft actions), discard (review draft or read-inbox cleanup), receive mt|mc SENDER TEXT, pki-fixture HEX (Linux public test identity only), mc-group-fixture HEX, mc-group-schedule DELAY_MS TIMESTAMP NAME: TEXT, mc-group-status, mc-group-cancel (public local loopback only), mt-direct-schedule DELAY_MS ID TEXT, mt-direct-next DELAY_MS TEXT, mt-direct-id-init INITIALIZE PUBLIC OUTGOING, mt-direct-id-status, mt-direct-status, mt-direct-cancel (public local fixture only), fixture-sink-reject, fixture-sink-uncertain (one-shot local test fault), pki-provider, vault-status, vault-init INITIALIZE PUBLIC VAULT, vault-open PUBLIC FIXTURE, vault-edit mt|mc NUMBER, vault-save, vault-lock [DISCARD PUBLIC EDITS], pki-ledger-status, pki-ledger-init INITIALIZE PUBLIC FIXTURE, power, diagnostics, poll, advance MS, pump, gauge-fail, charger-fail, outbox, stop-fail mt|mc, tx-busy mt|mc, tx-uncertain mt|mc, saver, screen-off, wake, tick, frame, alert-fail, settings, next, select, back, save, reload, settings-recheck, workspace-recheck, storage-hold, storage-step, storage-run, storage-status, storage-launch, storage-join, storage-task-on, storage-task-off, archive-on, archive-off, archive-seal SEAL HISTORY, archive-browse, archive-find all|mt|mc PAGE [QUERY], history, contact mt|mc PEER LABEL, contacts, draft-save, draft-open, draft-clear, workspace, history-view, contacts-view, draft-save-key, workspace-save, workspace-status, history-clear, sd-demo unsupported|unformatted|error|corrupt|ready|absent, sd-review, sd-cancel, sd-confirm ERASE SD, quit\n";}
+void help(){std::cout << "Commands: home, timer, control-center, networks, mt, mc, offline, compose mt|mc, to ADDRESS, text MESSAGE, focus to|text, type CHAR, backspace, review, edit, confirm (inbox: sender scope then retained history; contacts: actions; linked contact history: blank draft), back (pause editor / return to inbox), resume, discard (review), inbox, dismiss (review inbox or queued-to-draft actions), discard (review draft or read-inbox cleanup), receive mt|mc SENDER TEXT, pki-fixture HEX (Linux public test identity only), mc-group-fixture HEX, mc-group-schedule DELAY_MS TIMESTAMP NAME: TEXT, mc-group-status, mc-group-cancel (public local loopback only), mt-direct-schedule DELAY_MS ID TEXT, mt-direct-next DELAY_MS TEXT, mt-direct-id-init INITIALIZE PUBLIC OUTGOING, mt-direct-id-status, mt-direct-status, mt-direct-cancel (public local fixture only), fixture-sink-reject, fixture-sink-uncertain (one-shot local test fault), pki-provider, vault-status, vault-init INITIALIZE PUBLIC VAULT, vault-open PUBLIC FIXTURE, vault-edit mt|mc NUMBER, vault-save, vault-lock [DISCARD PUBLIC EDITS], pki-ledger-status, pki-ledger-init INITIALIZE PUBLIC FIXTURE, power, diagnostics, poll, advance MS, pump, gauge-fail, charger-fail, outbox, stop-fail mt|mc, tx-busy mt|mc, tx-uncertain mt|mc, saver, screen-off, wake, tick, frame, alert-fail, settings, previous, next, select, back, save, reload, settings-recheck, workspace-recheck, storage-hold, storage-step, storage-run, storage-status, storage-launch, storage-join, storage-task-on, storage-task-off, storage-loss, archive-on, archive-off, archive-seal SEAL HISTORY, archive-browse, archive-find all|mt|mc PAGE [QUERY], history, contact mt|mc PEER LABEL, contacts, draft-save, draft-open, draft-clear, workspace, history-view, contacts-view, draft-save-key, workspace-save, workspace-status, history-clear, sd-demo unsupported|unformatted|error|corrupt|ready|absent, sd-review, sd-cancel, sd-confirm ERASE SD, quit\n";}
 int main(int argc,char** argv){
     if(argc!=1&&(argc!=3||std::string_view(argv[1])!="--state-dir"||!std::filesystem::is_directory(argv[2]))){std::cerr<<"Use --state-dir EXISTING_PRIVATE_DIRECTORY\n";return 2;}
 #if defined(__linux__)
@@ -169,10 +169,13 @@ int main(int argc,char** argv){
     controls.workspace_loaded(workspace_disk?workspace_status:StorageRead::unavailable);
     pager_storage::StorageWorker worker(storage?&*storage:nullptr,workspace_disk?&*workspace_disk:nullptr
 #if defined(__linux__)
-        ,shelf?&*shelf:nullptr,&archive_browser
+        ,shelf?&*shelf:nullptr,&archive_browser,session?&*session:nullptr
 #endif
     );
     using Worker=pager_storage::StorageWorker;bool hold_storage=false,task_mode=false;
+#if defined(__linux__)
+    bool loss_pending=false,loss_reported=false;
+#endif
     std::thread storage_thread;
     auto tap=[&](Action action){auto r=controls.key(1,true,action);controls.key(1,false,action);return r;};
     std::cout << "Meshable Pager application simulator; no device access or RF.\n";help();
@@ -208,15 +211,15 @@ int main(int argc,char** argv){
         // Every mounted-media client remains excluded until the executor joins.
         if(storage_thread.joinable())return;
 #if defined(__linux__)
-        if(owner&&!owner->poll()){
+        if(owner&&loss_pending){owner->recovery_required();loss_pending=false;}
+        if(owner&&!owner->poll()&&!loss_reported){
+            loss_reported=true;
 #ifdef MESHABLE_HOST_PKI_FIXTURE
             pki_receiver.inhibit();mt.clear_receive();mc.clear_receive();direct.inhibit_ids();scheduler.cancel();
             if(fixture_vault){if(fixture_vault->dirty())std::cout<<"Public vault edits discarded on storage loss\n";fixture_vault->block();}
 #endif
-            if(worker.phase()!=Worker::Phase::idle||controls.workspace_save_requested()||controls.settings().request()||controls.archive_request())
-                std::cout<<"Storage work canceled; RAM retained; disk outcome may be uncertain\n";
-            worker.discard();workspace_status=StorageRead::unavailable;
-            controls.storage_unavailable();
+            std::cout<<"Storage session retired; RAM retained; disk outcome may be uncertain\n";
+            worker.retire_media(controls);workspace_status=StorageRead::unavailable;
             media={pager_storage::MediaKind::io_error,owner->identity().generation};
             initialize.observe(media);controls.observe_media(media);
             std::cout<<"State directory inhibited; restart after inspection; no automatic recovery\n";
@@ -249,7 +252,7 @@ int main(int argc,char** argv){
         const auto ticket=worker.authorized_ticket();
         if(!ticket){std::cout<<"Storage request stale before launch\n";return false;}
         try {storage_thread=std::thread([&,ticket=*ticket]{(void)worker.execute(ticket);});}
-        catch(const std::system_error&){worker.discard();controls.storage_unavailable();std::cout<<"Storage executor unavailable; no fallback\n";return false;}
+        catch(const std::system_error&){worker.retire_media(controls);std::cout<<"Storage executor unavailable; no fallback\n";return false;}
         std::cout<<"Storage executor launched; join required before media access\n";return true;
     };
     auto join_storage=[&](){
@@ -277,10 +280,10 @@ int main(int argc,char** argv){
         }
         // UI commands cannot bypass the wake guard. Synthetic background inputs
         // and service calls remain available while display is off.
-        if(!controls.awake() && cmd!="wake" && cmd!="receive" && cmd!="pki-fixture" && cmd!="mc-group-fixture" && cmd!="tick" && cmd!="poll" && cmd!="advance" && cmd!="pump" && cmd!="frame" && cmd!="gauge-fail" && cmd!="charger-fail" && cmd!="alert-fail" && cmd!="stop-fail" && cmd!="tx-busy" && cmd!="tx-uncertain" && cmd!="storage-step" && cmd!="storage-run" && cmd!="storage-status" && cmd!="storage-join"){
+        if(!controls.awake() && cmd!="wake" && cmd!="receive" && cmd!="pki-fixture" && cmd!="mc-group-fixture" && cmd!="tick" && cmd!="poll" && cmd!="advance" && cmd!="pump" && cmd!="frame" && cmd!="gauge-fail" && cmd!="charger-fail" && cmd!="alert-fail" && cmd!="stop-fail" && cmd!="tx-busy" && cmd!="tx-uncertain" && cmd!="storage-step" && cmd!="storage-run" && cmd!="storage-status" && cmd!="storage-loss" && cmd!="storage-join"){
             std::cout << "Screen off: wake first\n";continue;
         }
-        if(controls.overlay()!=Overlay::none && cmd!="select" && cmd!="confirm" && cmd!="next" && cmd!="back" && cmd!="control-center" && cmd!="saver" && cmd!="screen-off" && cmd!="wake" && cmd!="frame" && cmd!="tick" && cmd!="receive" && cmd!="pki-fixture" && cmd!="mc-group-fixture" && cmd!="advance" && cmd!="pump" && cmd!="poll" && cmd!="stop-fail" && cmd!="tx-busy" && cmd!="tx-uncertain" && cmd!="alert-fail" && cmd!="gauge-fail" && cmd!="charger-fail" && cmd!="storage-join"){
+        if(controls.overlay()!=Overlay::none && cmd!="select" && cmd!="confirm" && cmd!="next" && cmd!="previous" && cmd!="back" && cmd!="control-center" && cmd!="saver" && cmd!="screen-off" && cmd!="wake" && cmd!="frame" && cmd!="tick" && cmd!="receive" && cmd!="pki-fixture" && cmd!="mc-group-fixture" && cmd!="advance" && cmd!="pump" && cmd!="poll" && cmd!="stop-fail" && cmd!="tx-busy" && cmd!="tx-uncertain" && cmd!="alert-fail" && cmd!="gauge-fail" && cmd!="charger-fail" && cmd!="storage-loss" && cmd!="storage-join"){
             std::cout<<"Close overlay before direct diagnostic command\n";continue;
         }
 #ifdef MESHABLE_HOST_PKI_FIXTURE
@@ -309,8 +312,9 @@ int main(int argc,char** argv){
         else if(cmd=="focus"){input>>arg;ok=(arg=="to"||arg=="text")&&ui.focus(arg=="to"?Field::destination:Field::body);}
         else if(cmd=="type"){
             std::getline(input>>std::ws,arg);if(ui.status().screen==Screen::sd_initialize){ok=true;for(char c:arg){auto r=controls.key(1,true,Action::character,c);controls.key(1,false,Action::character,c);if(r!=ActionResult::accepted)ok=false;}}
+            else if(ui.status().screen==Screen::contacts){if(arg.size()==1){auto r=controls.key(1,true,Action::character,arg[0]);controls.key(1,false,Action::character);ok=r==ActionResult::accepted;}}
             else ok=arg.size()==1&&ui.type(arg[0]);}
-        else if(cmd=="backspace")ok=ui.backspace();
+        else if(cmd=="backspace")ok=ui.status().screen==Screen::contacts?tap(Action::erase)==ActionResult::accepted:ui.backspace();
         else if(cmd=="review")ok=ui.review();
         else if(cmd=="edit")ok=ui.edit();
         else if(cmd=="confirm"&&((ui.status().screen==Screen::workspace&&controls.focus_index()==7)||ui.status().screen==Screen::sd_initialize||ui.status().screen==Screen::inbox||ui.status().screen==Screen::contacts||ui.status().screen==Screen::contact_edit||ui.status().screen==Screen::outbox||ui.status().screen==Screen::countdown||ui.status().screen==Screen::history||ui.status().screen==Screen::archive_shelf||ui.status().screen==Screen::workspace_remove||ui.status().screen==Screen::draft_replace))ok=tap(Action::confirm)==ActionResult::accepted;
@@ -461,7 +465,7 @@ int main(int argc,char** argv){
         else if(cmd=="history-view")ok=ui.open(Screen::history);
         else if(cmd=="contacts-view")ok=ui.open(Screen::contacts);
         else if(cmd=="draft-save-key")ok=tap(Action::save_draft)==ActionResult::accepted;
-        else if(cmd=="next")ok=controls.rotate(true)==ActionResult::accepted;
+        else if(cmd=="next"||cmd=="previous")ok=controls.rotate(cmd=="next")==ActionResult::accepted;
         else if(cmd=="select")ok=tap(Action::select)==ActionResult::accepted;
         else if(cmd=="back")ok=tap(Action::back)==ActionResult::accepted;
         else if(cmd=="save")ok=controls.settings().request_save();
@@ -477,9 +481,19 @@ int main(int argc,char** argv){
             if(storage_thread.joinable())ok=join_storage();
             else {std::cout<<"No outstanding executor\n";ok=true;}
         }
+#if defined(__linux__)
+        else if(cmd=="storage-loss"&&owner){
+            // Explicit synthetic notification, not removal or physical eject.
+            // Do not touch the actual mounted owner until the executor joins.
+            loss_pending=true;const bool drained=worker.retire_media(controls);
+            workspace_status=StorageRead::unavailable;
+            std::cout<<"SIMULATED storage loss; RAM retained; "<<(drained?"ticket revoked or drained":"executor must drain")<<"; restart after inspection\n";
+            ok=true;
+        }
+#endif
         else if(cmd=="storage-status"){
             if(storage_thread.joinable())std::cout<<"Storage worker: executor-owned | join required\n";
-            else std::cout<<"Storage worker: "<<(worker.phase()==Worker::Phase::idle?"idle":worker.phase()==Worker::Phase::captured?"captured":"completed")<<(hold_storage?" | held":" | automatic")<<'\n';
+            else std::cout<<"Storage worker: "<<(worker.retired()?"retired":worker.phase()==Worker::Phase::idle?"idle":worker.phase()==Worker::Phase::captured?"captured":"completed")<<(hold_storage?" | held":" | automatic")<<'\n';
             ok=true;
         }
         else if(cmd=="storage-step"&&hold_storage){

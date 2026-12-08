@@ -2,6 +2,7 @@
 #include "driver/i2c_master.h"
 #include "input/key_events.hpp"
 #include <array>
+#include <optional>
 namespace meshable::native_input {
 // Detached TCA8418 poller. Single serialized owner, synchronous I2C handle
 // (no asynchronous callbacks), verified configuration/map, clean initial FIFO
@@ -22,7 +23,12 @@ public:
     // Power/reset, lost ownership or bus uncertainty must invalidate this
     // instance. Reconstruct only after reviewed physical recovery; no replay.
     void invalidate()noexcept{if(state_!=State::detached&&state_!=State::fault){state_=State::fault;events_->invalidate();}}
-    Result poll()noexcept{
+    // One synchronous transfer at most per poll. The dispatcher supplies a
+    // fresh monotonic millisecond observation before and after every transfer.
+    // A late return cannot be cancelled; quarantine the capture before any UI
+    // event publication. Budget is caller-reviewed, not a measured deadline.
+    template<class Sample>
+    Result poll_checked(Sample&& sample,std::uint64_t budget_ms)noexcept{
         if(state_==State::detached)return Result::detached;
         if(state_==State::fault)return Result::fault;
         if(events_->fault())return fail();
@@ -39,22 +45,30 @@ public:
             }
             return fail();
         }
+        auto observed_read=[&](std::uint8_t reg,std::uint8_t& value) noexcept {
+            const auto before=sample();
+            if(!budget_ms||!before||(last_time_&&*before<*last_time_)||events_->fault()||events_->revision()!=revision_)return false;
+            const bool success=read(reg,value);
+            const auto after=sample();
+            if(!after||*after<*before||*after-*before>budget_ms||!success||events_->fault()||events_->revision()!=revision_)return false;
+            last_time_=after;return true;
+        };
         std::uint8_t value{};
         switch(state_){
         case State::config:
-            if(!read(0x01,value)||!overflow_config(value))return fail();
+            if(!observed_read(0x01,value)||!overflow_config(value))return fail();
             state_=State::status;break;
         case State::status:
-            if(!read(0x02,value)||!key_only(value))return fail();
+            if(!observed_read(0x02,value)||!key_only(value))return fail();
             state_=State::count;break;
         case State::count:
-            if(!read(0x03,value)||(value&0xf0u)||(value&0x0fu)>buffer_.size())return fail();
+            if(!observed_read(0x03,value)||(value&0xf0u)||(value&0x0fu)>buffer_.size())return fail();
             count_=value&0x0fu;used_=0;staged_held_=held_;
             // Never deliver pre-attach or unverified startup input.
             if(!initialized_&&count_)return fail();
             state_=count_?State::event:State::verify_config;break;
         case State::event: {
-            if(!read(0x04,value))return fail();
+            if(!observed_read(0x04,value))return fail();
             const unsigned code=value&0x7fu;const bool pressed=(value&0x80u)!=0;
             if(!code||code>std::tuple_size<pager_input::KeyMap>::value)return fail();
             const auto bit=std::uint64_t{1}<<(code-1);
@@ -66,10 +80,10 @@ public:
             break;
         }
         case State::verify_config:
-            if(!read(0x01,value)||!overflow_config(value))return fail();
+            if(!observed_read(0x01,value)||!overflow_config(value))return fail();
             state_=State::verify_status;break;
         case State::verify_status:
-            if(!read(0x02,value)||!key_only(value)||events_->revision()!=revision_||events_->fault())return fail();
+            if(!observed_read(0x02,value)||!key_only(value)||events_->revision()!=revision_||events_->fault())return fail();
             // No UI action until every captured byte and both status/config
             // observations have passed. Later FIFO events belong to next poll.
             initialized_=true;held_=staged_held_;
@@ -93,6 +107,7 @@ private:
     }
     Result fail()noexcept{invalidate();return Result::fault;}
     State state_{State::detached};i2c_master_dev_handle_t handle_{};pager_input::Events* events_{};
+    std::optional<std::uint64_t> last_time_{};
     bool initialized_{};std::uint64_t revision_{},held_{},staged_held_{};
     std::array<std::uint8_t,10> buffer_{};std::size_t count_{},used_{};
 };

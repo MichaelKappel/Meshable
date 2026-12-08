@@ -12,7 +12,7 @@ Welcome! Meshable is an intentional public community project. The first mileston
 | Website/documentation | Reproduce a tour/manual example, test keyboard/mobile navigation or version alignment | Page path, browser and source/build version |
 | Security reviewer | Review a bounded contract or threat model using synthetic inputs | Minimal redacted finding via the reporting route below |
 
-Start with the [recruitment issue](https://github.com/MichaelKappel/Meshable/issues/1), [project status](https://meshable.org/status) or [contributor hub](https://meshable.org/contribute). Discuss substantial changes before implementation. Fork or branch, keep changes focused, and open a pull request with rationale, tests, limitations and rights/dependency information.
+Start with the [recruitment issue](https://github.com/MichaelKappel/Meshable.org/issues/1), [project status](https://meshable.org/status) or [contributor hub](https://meshable.org/contribute). Discuss substantial changes before implementation. Fork or branch, keep changes focused, and open a pull request with rationale, tests, limitations and rights/dependency information.
 
 ## Check your change
 

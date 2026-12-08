@@ -1,3 +1,4 @@
+#include "workspace_reference.hpp"
 #include "arduino_stub/MediaAccessStub.hpp"
 #include "../boards/lilygo/tlora-pager-lr1121/storage/arduino_sd.hpp"
 #include "../boards/lilygo/tlora-pager-lr1121/app/shell.hpp"
@@ -152,6 +153,22 @@ int main(){
     // Mutate each byte once (CRC); separately create valid-CRC malformed records.
     for(std::size_t i=0;i<r.size();++i){auto bad=r;bad[i]^=1;CHECK(!decode_workspace(bad,scratch));}
     for(std::size_t i:{3u,4u,5u,6u,7u,12u,16u,17u,18u,20u}){auto bad=r;bad[i]=255;workspace_put_word(bad,bad.size()-4,workspace_crc(bad));CHECK(!decode_workspace(bad,scratch));}
+    // Canonical validation and materialization agree on every repaired payload
+    // mutation. Invalid records must leave the decoded scratch byte-equivalent
+    // and leave its RAM revision unchanged, including late contact/draft faults.
+    WorkspaceRecord preserved{};CHECK(encode_workspace(w,1,preserved));
+    for(std::size_t i=0;i<r.size()-4;++i){
+        auto bad=r;bad[i]^=1;workspace_put_word(bad,bad.size()-4,workspace_crc(bad));
+        CHECK(decode_workspace(r,scratch));const auto revision=scratch.revision();
+        Workspace predecessor;const bool expected=decode_predecessor(bad,predecessor);
+        const bool validated=validate_record(bad);const bool decoded=decode_workspace(bad,scratch);CHECK(validated==decoded&&decoded==expected);
+        WorkspaceRecord roundtrip{};CHECK(encode_workspace(scratch,decoded?workspace_word(bad,8):1,roundtrip));
+        if(decoded){CHECK(roundtrip==bad);}else{CHECK(roundtrip==preserved&&scratch.matches_revision(revision));}
+    }
+    // Equal addresses on different networks are legal; duplicates on the same
+    // network are not, even when the label differs and the CRC is valid.
+    auto duplicate=r;duplicate[16+history_capacity*history_wire+contact_wire]=static_cast<std::uint8_t>(Network::meshcore);
+    workspace_put_word(duplicate,duplicate.size()-4,workspace_crc(duplicate));CHECK(!validate_record(duplicate));
     Slots slots;SdWorkspace disk(slots);CHECK(disk.load(restored)==StorageRead::missing);CHECK(disk.save(w)&&slots.writes==1);CHECK(disk.save(w)&&slots.writes==1);
     CHECK(disk.load(restored)==StorageRead::ok&&restored.history(1)->kind==HistoryKind::queued&&restored.recording());
     slots.busy=true;CHECK(!disk.save(w));slots.busy=false;CHECK(!disk.save(w)&&slots.writes==1);

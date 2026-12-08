@@ -88,8 +88,8 @@ inline bool run_with_clock(Sample sample) noexcept {
     };
     const auto tick=timed_tick(initial);
     const auto presentation_time=sample();
-    if(!presentation_time||!shell.observe_time(*presentation_time))return false;
-    static Frame frame;render_frame(frame,shell,controls,*presentation_time);
+    static Frame frame;
+    if(!render_checked_frame(frame,shell,controls,presentation_time))return false;
     const bool ok=queued.error==Error::none&&tick.protocol==ServiceState::received&&tick.receive_error==Error::none&&
         tick.processed&&tick.outcome.id==queued.id&&tick.outcome.delivery==Delivery::submitted&&frame.blank&&
         controls.energy().messaging&&controls.energy().message_sound&&alert.requests==1&&alert.services==1&&workspace.history_size()==1;
@@ -97,7 +97,7 @@ inline bool run_with_clock(Sample sample) noexcept {
     // key is consumed; filtering and reply open an editor, not radio work.
     controls.key(2,true,Action::select);controls.key(2,false,Action::select);
     const bool browsed=shell.open(Screen::inbox)&&shell.type('N')&&shell.inbox_matches()==1&&
-        shell.enter_sender_scope()&&shell.sender_scope()&&shell.leave_sender_scope()&&shell.inbox_query()=="N"&&shell.reply_inbox()&&shell.draft_network()==Network::meshcore&&shell.destination()=="native-probe"&&messages.pending()==0;
+        shell.enter_sender_scope()&&shell.sender_scope()&&shell.open_sender_history()&&shell.history_from_inbox()&&shell.history_matches_count()==1&&shell.return_to_sender_inbox()&&shell.leave_sender_scope()&&shell.inbox_query()=="N"&&shell.reply_inbox()&&shell.draft_network()==Network::meshcore&&shell.destination()=="native-probe"&&messages.pending()==0;
     // The same compile-only graph exercises the reviewed paused-draft path.
     auto tap=[&](Action action){const auto result=controls.key(9,true,action);controls.key(9,false,action);return result;};
     const bool paused=tap(Action::back)==ActionResult::accepted&&shell.draft_paused();
@@ -114,6 +114,12 @@ inline bool run_with_clock(Sample sample) noexcept {
         controls.key(3,true,Action::confirm)==ActionResult::accepted&&workspace.contact_size()==1&&
         workspace.contact(0)->network==Network::meshcore&&controls.contact_changes_pending()&&!controls.workspace_save_requested()&&messages.pending()==0;
     controls.key(3,false,Action::confirm);
+    const bool contact_history=shell.open(Screen::contacts)&&shell.open_contact_history(0)&&shell.history_from_contact()&&shell.history_matches_count()==0&&shell.compose_history_contact()&&shell.destination()=="p"&&shell.text().empty()&&messages.pending()==0;
+    shell.discard();
+    const bool contact_draft=workspace.save_draft(Network::meshcore,"p","public draft")&&shell.open(Screen::contacts)&&shell.open_contact_history(0)&&
+        tap(Action::resume_draft)==ActionResult::accepted&&controls.conversation_draft_current()&&controls.rotate(true)==ActionResult::accepted&&
+        tap(Action::select)==ActionResult::accepted&&shell.destination()=="p"&&shell.text()=="public draft"&&messages.pending()==0;
+    shell.discard();workspace.clear_draft();
     // Saturation of presentation storage is not a gate for decoded RX alerts.
     for(std::size_t i=inbox.pending();i<inbox_capacity;++i)
         if(inbox.receive(Network::meshcore,"probe","fill")!=Error::none)return false;
@@ -148,7 +154,7 @@ inline bool run_with_clock(Sample sample) noexcept {
     const bool requested=controls.settings().request_save()&&storage.capture(controls)&&storage.dispatch(controls);
     const auto completion=storage.publish(controls);
     const bool storage_detached=requested&&completion&&completion->published&&!completion->verified&&controls.settings().status()==SettingsStatus::failed;
-    return display_ok&&storage_detached&&button&&messages.shutdown()==Error::none&&ok&&browsed&&draft&&contact&&independent&&suppressed&&retained&&no_replay&&queue_view&&clock_ok&&rotary;
+    return display_ok&&storage_detached&&button&&messages.shutdown()==Error::none&&ok&&browsed&&draft&&contact&&contact_history&&contact_draft&&independent&&suppressed&&retained&&no_replay&&queue_view&&clock_ok&&rotary;
 }
 inline bool run_once() noexcept {
     std::uint64_t now=0;

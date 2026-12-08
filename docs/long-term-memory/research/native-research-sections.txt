@@ -1,0 +1,452 @@
+ID	First line	Last line	Exact span SHA256	Heading
+P01-S001	1	7	798ea809bc0de05e804b25e837029cfffefb00261842364b095952f287d58af0	# Complete LILYGO T-LoRa Pager LR1121 Hardware Architecture and Board Integration
+P01-S002	8	39	349e243b4144f88d519ebd957f67b92cb7d6e87a54e42743419e157e184781ff	## Executive summary
+P01-S003	40	84	b7852a2178ad8438c70c880de7eb10c301372162efca0cb6a1b869fb05ac8e14	## Hardware identification and silicon architecture
+P01-S004	85	172	414eb7ad23bf7f1f328c176d83a4c510abcf205f2598f9cb4e4fe0662c575dcf	## Complete GPIO and shared-bus reference
+P01-S005	173	205	1a31184ffce60761d6d30d48376006abcb1de7563c12c24b3d55c1c8f2bc1857	## Power architecture and safe initialization
+P01-S006	206	251	831499f2bf4448969beddbea9066ba06b19c52d09efd795e508d022d67db1708	## Proven firmware and driver evidence
+P01-S007	252	318	a8225b30ca0bd1c2cbbca97ff50e5fc256dd46cac3220307640b920f42e6e2e6	## Hardware hazards, acceptance plan and implementation backlog
+P01-S008	319	550	55415f59becc9fa8da7850257ca895539427cb98ceb1650aea4e474883a80534	## Source, licensing and machine-readable reference
+P02-S001	1	6	0d76783ec5573f1b5556f938211aef89d506649496f5baa4184f23f4558be60d	# **Reproducible Native ESP32-S3 Firmware Compilation and Development Environment**
+P02-S002	7	30	b1960e2729d0b37cd068ac68761cf8d0e60656ab4849eb605f6690b683da56c6	## **1\. Ranked Compilation Environment Recommendations**
+P02-S003	31	34	3b89db2dd6dd18fb3e51f16fa5a068ec52e6d1c3f7cf114d88ce99f022989407	## **2\. Windows and WSL Installation Guide**
+P02-S004	35	42	c150b8b742e604206727fb4c6659b0aa1568ac966dead4347f98ae9e1b63ee3e	### **2.1 SDK Baseline and Host Tool Requirements**
+P02-S005	43	139	ff09a691fe6c0a250e2724a466766f623207fd470670201528e2ea85e1ffc9ae	### **2.2 Path A: Windows with WSL2 (Recommended Windows Workflow)**
+P02-S006	140	179	7281b0052409d8d3f99ca3f0f827f1edb91775def3661315a315ad7146d6c2f3	### **2.3 Path B: Native Windows Installation (Official EIM Method)**
+P02-S007	180	183	60afcd1be9b087bbe19ef58d51ec537afa62a570908db072ef0a89a2c49f143a	## **3\. Native Linux Installation Guide**
+P02-S008	184	216	bcaeaab8ebe6b8040bd3e9d324a70300d4b8439d34a439c6ed146ea6ea573923	### **3.1 Option A: Official EIM Package Repository Installation (Ubuntu/Debian & Fedora/RPM)**
+P02-S009	217	275	578c8cf5b8cf5b53388d0e5873ba7c47a6a53084b69906f697d7bae72c1b4530	### **3.2 Option B: Manual Pinned-Commit Installation (Recommended for Strict SHA Pinning)**
+P02-S010	276	279	305e694f5e5e5b7886f8fef1d5c93dc2c4799ccbb72771e66138125db0abb3f9	## **4\. Container-Based Installation Guide**
+P02-S011	280	331	4f76c76e42c34faa7101959243eec5b7f62dde815696d1c54c060d2492dd6860	### **4.1 Using the Official espressif/idf:v5.5.6 Image (Docker or Podman)**
+P02-S012	332	372	2078cf5f364310100d930171f7fe5bafe15242b11aa64e6a1ddeb0ec8e10fd82	### **4.2 Custom Single-Target Pinned-Commit Containerfile**
+P02-S013	373	376	fba644f510d78fe6f5e0192a213788bbd18a77a6a8c11675e2c8da197ecdf605	## **5\. Offline SDK Transfer Plan**
+P02-S014	377	384	4a4dff15613057d36cef9182cf6561e7dbe340138d942639d04e66d09a60b346	### **5.1 Supported Offline Transfer Routes**
+P02-S015	385	444	5d098ef8ad4cfb1ab13e5dd2c3053f5968e4bbdc2eb0263120f7f0befb9fccf7	### **5.2 Manual Pinned-Commit Bundle Preparation (Internet-Connected Staging Host)**
+P02-S016	445	450	5d35f49011ae88d0c414892a50a00432831a89e12290383478a2025493a04213	### **5.3 Relocation Limits, Credential Hygiene, and Offline Licensing**
+P02-S017	451	454	d641d4d2fe7b2193c09f1ac6efa3c4db65fbd98a8a83c3a435b5dc26c77fcb1c	## **6\. Minimal Native ESP-IDF Reference Project**
+P02-S018	455	471	eb732b3d3d6f74a52124dc0c6dff6c3e3dfb36bda57b82f56c38e092c29d09e5	### **6.1 LILYGO T-LoRa Pager (LR1121 Variant) Hardware Baseline and Unverified Assumptions**
+P02-S019	472	488	e0868b99c1140f44349cc95234e8c48ac64402405e9f6b187bf6839032431323	### **6.2 Reference Project Directory Layout**
+P02-S020	489	711	4ca13668cd64212662eda3f727ff9b8de57e04df595052e8c8d8623da60f9038	### **6.3 Reference Project Source Files**
+P02-S021	712	715	c50578e80a81e1b2bcf9a0b8c88397de783794b7434acc7855f78c97d1fb97da	## **7\. Compilation Troubleshooting Handbook**
+P02-S022	716	728	ddade69e2718c20c78ca389dc033fb2645ac8c85a0b6a8a1dd8bdbc2a2e9be03	### **7.1 Ordered Diagnostic Triage Decision Tree**
+P02-S023	729	733	e809c626b974a68b5d32bcce17c15f9e9ad9a4b70a61b79344dd20140fe9eec8	### **7.2 Subsystem-Specific Failure Analysis**
+P02-S024	734	761	ac7102e5f9c7d447e56662d256dd595e95d208929a13dd47b18cd29ff96ed359	### **7.3 Reproducible Diagnostic Commands**
+P02-S025	762	765	2eb38828892d12e36b2d4fc5edc996ce1c6818456eb548d55f6d6d42c0fae369	## **8\. Build Receipt Schema**
+P02-S026	766	901	bbd315654e0b9fc767dcfa6f6a432e74751abdfd6c90648912f7eacc3ff4b30a	### **8.1 JSON Schema (build-receipt.schema.json)**
+P02-S027	902	983	7c7d1a662a22625cc5051b54be1c71e0ef7d75c8a68773cdb1c03435c6d69e80	### **8.2 Sanitized Receipt Generation Script**
+P02-S028	984	987	7be86084a8382908a2cd6d4fcefbfe79414fd27dcb093363e2761757e69b9ab2	## **9\. Repeat-Build Verification Procedure**
+P02-S029	988	995	b99f0d6ae4c98a4d680eab8c53dd0661cfaf81f57d07576db7578eb270deedd5	### **9.1 Reproducibility Mechanics in ESP-IDF**
+P02-S030	996	1031	5a5d5ec7f699d16feeb58950642ac725f1788c395e9574925c8121e1d1fcd916	### **9.2 Two-Directory Independent Repeat-Build Test**
+P02-S031	1032	1041	3e438da24cbc8564849ac221fdd036be8faef143d1fbe11d5e96537defaca9ea	### **9.3 Distinguishing Explainable Metadata Differences from Code or Config Changes**
+P02-S032	1042	1045	093bce0ed27dbda976757d16cb6a4a87bf5b3821d5e0773f1cbc0e5d62447d56	## **10\. Native Resource Inspection Guide**
+P02-S033	1046	1072	8829c534b0fb56e84781b3670a3958a4f5659494a6bbe0528b2d3ab7d5d1b6c2	### **10.1 Build-Time Flash, Static RAM, Internal RAM, and Component Reports**
+P02-S034	1073	1086	33acf79bcc7c7ac774ae6b3a6eee1a3346bc7f61792115d8f009a416299f1050	### **10.2 Compiler-Generated Stack-Usage (.su) Files and Static Call-Chain Limits**
+P02-S035	1087	1099	4b1c84b4e581d9766b03aaf1ea872701803fd6b57dd858bf461f805ecb347aed	### **10.3 Build-Time Estimates vs. Runtime Measurements**
+P02-S036	1100	1103	ac2575a427bf04d395d7936ba57da59d827d54a4c9ddc29871c33f99dd4dd561	## **11\. Private Source-Handling Recommendations**
+P02-S037	1104	1114	e786c78a55b4664387921520d01f5a771db360934d293c342b972262e9a7e4df	### **11.1 Confidential Compilation Patterns**
+P02-S038	1115	1119	8ec2da9d21559df08afb3731ac7bd88a24b0554d9ead4409f83bdb2061427529	### **11.2 Evaluating Shared cPanel Hosting for Embedded Compilation**
+P02-S039	1120	1124	bebee63385c8c527d63a87c2c1a74595cef1349b3efe7c3501d1bd2a99e1b7ee	## **12\. Practical First-Build Checklist and Verification Without Hardware**
+P02-S040	1125	1138	a7c0b52e2ccf5c90097d46e623e1748ae2a677d0988d1c51e6dba32600e05a36	### **12.1 Verification Boundary Matrix**
+P02-S041	1139	1151	a15f29d9ee005feccbfdbd3062f29077042228afd39eaa3aa5565282096017b2	### **12.2 Practical First-Build Checklist**
+P02-S042	1152	1153	483721406c2896838bf7201f877ae4f237bd807a4efdd4d060d3f714c9d74fff	## **13\. Source and Licensing Index**
+P02-S043	1154	1181	6b491ffbc76c1dc348c5abb891930ba86820dbaae59d6fe86c42db14d32fb0b2	### **13.1 Official Documentation, Releases, and Reference Sources**
+P02-S044	1182	1189	f33ad7f5427a37a4a8761762e359e4576b1c6111e45def6613d1b00ef10d50b6	### **13.2 Licensing Summary**
+P02-S045	1190	1197	6c7ca90f792597f7a318e457ff1e5e16529ca385fd031dab20455f17bccd6167	### **13.3 Unresolved Discrepancies and Unverified Assumptions**
+P02-S046	1198	1303	ff84d5b41694a8069d3724b9e78f64d1af46a752bf0b21eb0a97c4ebd97665b1	#### **Works cited**
+P03-S001	1	6	af7182d67a769170014479a9a2f48686f804d25f28ceea282190374502d865ef	# **Semtech LR1121 Native Radio Driver, RF Integration, and Communication Scheduling for the LILYGO T-LoRa Pager**
+P03-S002	7	10	bee4b84f90ecfb542d91904a7d9adbb1eaaee9766dc2e4785eff871e1c23e762	## **1\. LR1121 Capability Inventory**
+P03-S003	11	32	e22c58316067035762b9e28a471c9b86cd7aa8999eda4ac627cff71af33d4366	### **Silicon Architecture, Operating Limits, and Revisions**
+P03-S004	33	38	a2ee6553e78338efa131afee3253b50017fbfce2995ef9ef4d3456072b04cfd6	### **Sub-GHz Receiver Sensitivity Envelope**
+P03-S005	39	50	4ad0d17451ba45949789589d934417a91cd3cb9a0ae1154d27494b885e6bc8f5	### **Separating Silicon Capabilities from LILYGO T-LoRa Pager RF Circuit Realities**
+P03-S006	51	63	c3750ab3e00fa0bf130d779bba580f73f920bd239a607e5a7d4a78a0507fbd95	### **Verbal RF, Airtime, Link Budget, and Power Calculation Procedures**
+P03-S007	64	77	3c1cb74106204a2045571e134688aa3fcefe3e755722a6f491f0e0d9926b853e	## **2\. Driver and Dependency Comparison**
+P03-S008	78	81	cb7a32474d136686c85f3b34d31f0be0f9cebc9a7c0c3185652b72760634a555	### **Recommended Driver Architecture**
+P03-S009	82	91	608768ac4f997025a66b05898c40eafd1e263742545cbdd77120920db0d5aa3f	### **Radio Firmware Update Assessment: Necessary, Optional, or Dangerous?**
+P03-S010	92	96	87e63eff86220d8e7efc1c8f0bbe985a0ad1e77a6b99956da2e8c64c0466b10c	## **3\. Pager-Specific Radio Configuration Reference**
+P03-S011	97	114	4cf7a99e7bd8b26406b6454418f8b7f2d88c5f55a9ff2d34f6a50e8b7f5a72b6	### **Confirmed ESP32-S3 Pinout and Shared SPI Bus Map**
+P03-S012	115	126	1bd230051b51d39fb65a31a9e59fc86f6d1b88a2f9e64d69293084ad3dde443d	### **XL9555 (0x20) Peripheral Power Dependencies**
+P03-S013	127	136	6d3c152ef9c3e9484eba1a0e9b8f9ccc9b6e4f09c5aa0407c4bd68da96d7ad16	### **Unconfirmed Pager Parameters Requiring Physical Verification**
+P03-S014	137	146	ba2d2218b1a80759db4e22630e5a6a5705c576f2af480064c1ac3d28bcbcdac8	### **Safe Proposed SPI Transaction Lifecycle**
+P03-S015	147	170	85bf506172d036c5c2e658afbd21cdd45e3d28b23e0dfcf65f03fd95134d0149	## **4\. Safe Initialization Sequence**
+P03-S016	171	176	8f85f956e2c7d7a7777c0818c54da1b4f15a78036bbeca01a68a0b148b8cdcfe	## **5\. Radio State-Transition Diagram**
+P03-S017	177	178	5eed661956b2586eb9dd1c68110ece0ae0d01bce77283dd0a34f7d251e2d5c25	## **6\. Native ESP-IDF Driver Integration Proposal**
+P03-S018	179	184	cc53dc2ab0f12ec820945a2ee0a4833469f01169489776de66eb34a52be41268	### **Single-Owner Runtime Service and Interrupt Handling**
+P03-S019	185	189	dfc23d52e32bbe076c9d37e22bcae0107812ebefb29e449487a0bbcee6050a36	### **Packet Handling, Framing, and Interoperability Requirements**
+P03-S020	190	303	4054afcb5cddfe88bb2fee02efff86b7c8c2ecea3a7376e338cae963234f08cb	### **Implementation-Oriented ESP-IDF v5.5.6 Pseudocode**
+P03-S021	304	305	73d777c7f12303a65a1dbda71bcea6f245985bb3112baba39db5d1f2bf0ea464	## **7\. Shared-Radio Ownership, Scheduling, and Power Management Design**
+P03-S022	306	320	a79fbf382cc006e31f08b2727e38b9fbc888dafbd3309ba785be99ad3fe25652	### **Physical-Layer Separation of Meshtastic and MeshCore**
+P03-S023	321	330	4c6a6bb7369ebc5d62e112475dfa9c8de03bbe213fce82a2a942a8a8773a70c0	### **Comparing Shared-Radio Scheduling Strategies**
+P03-S024	331	335	4d2f26cac8e88b2187810eee76ce3106f899637e1f4b1f9f9c6c73b545f90501	### **Transition Discipline, Airtime Accounting, and Queue Priorities**
+P03-S025	336	340	f1b4ab3110018b19a1d491c7c4ebde131efd6bf6c6791370cfbe9e5a971e3a3a	### **Power Management and Screen-Off Receive Retention**
+P03-S026	341	344	15229c3d0d83e3fe7d496e0ff1e6a52e76cdd2e46ccda2148ef84ec9514f0c67	## **8\. RF Compliance Reference**
+P03-S027	345	357	8e67a3cc56df3eb9d8382188df3e2ee89423f2d14b0c7f3602a43f43ddb5fe1a	### **Official Regulators and Regional Allocation Reference**
+P03-S028	358	362	54aadc32c6d57a7fc310ab4986218be2a4a8632dac517567534420e81f00a9e2	### **Antenna Safety, EIRP Clamping, Certification, and Receive-Only Diagnostics**
+P03-S029	363	364	7ba7ae9e3b3390d5699e77ad70ac7bb3be555d5d0d433e62c8b09035cd8b486e	## **9\. Fault Handling and Test Matrix**
+P03-S030	365	376	73e069a9e215394714cd015039a1a66f877661d855bfc602f2d579e133e4c473	### **Runtime Fault Handling and Recovery Matrix**
+P03-S031	377	394	6d729bb1a8e99e2445d225f177ce5af28d4c161800e488288045a46c2597ff1d	### **Staged Integration Test Plan**
+P03-S032	395	409	81617cb250598fe95ca27f1088d9da48c2c7a1a022287098492ff3c34b08d653	## **10\. Dependency-Ordered Engineering Backlog**
+P03-S033	410	435	3ef17049f24e20cfbed12a844b1068a9c7a9d4277ad19a5c17b004728f9df840	## **11\. Source and Licensing Index**
+P03-S034	436	502	d8b2e1d192920d69371d8eb0415aeef728c3d3089be4416f1e029b94b47a4dae	#### **Works cited**
+P04-S001	1	6	8ad3a0fa34e5ea8f96783ab54426c7e37f84b8d289cf9163b64595419ba12cf6	# **Native MeshCore Protocol Integration and Interoperability for Meshable OS**
+P04-S002	7	10	039a17d8abe488dbfc541e1b248dc97a718d97abc5f073767d6e4c8dca9bd0a2	## **1\. MeshCore Implementation Landscape**
+P04-S003	11	27	a58978dfcbdcbb7aeed6962cb3d953ed184a2512b4c1d135cc06231b3ec6273a	### **Official Repositories, Maintainers, and Release Cadence**
+P04-S004	28	32	d7a5a2948e31daeb41eff2987dde907d2ed5214fe5e28ad279aac7f75277be10	### **Supported Device Roles, Clients, and Ecosystem Forks**
+P04-S005	33	36	d9d7a7876d806473ca06d0967ad9abc514ddedd2d0d2f4a5cf60358cd9112a2a	### **Authoritative Specification Hierarchy**
+P04-S006	37	41	f8192bd1efa7cfce3cac852ec4d2106ea1d598c49147d696c4cafbfef01b5027	## **2\. Recommended Upstream Components and Dependency Analysis**
+P04-S007	42	57	d072e7147e765118ae7af08b59539ead1e039b55f1a6271ed1b9ac1600da1ca4	### **Component-by-Component Portability Assessment**
+P04-S008	58	62	041cafcf84db11d64d15099efcc8e18d0863690b60b55308710a7de2df6f6b16	### **Native LR1121 Driver Selection: Semtech SWDR001 vs. ESP-IDF RadioLib**
+P04-S009	63	82	9ee97bb22a9b8a20519db01d9a37a6d06675be8f68e9c91a801f57bd252758c7	## **3\. Licensing and Dependency Matrix**
+P04-S010	83	86	29bb46124276b1653270021fab2f31f80855fa9d0e78c21099683c2a768247bb	## **4\. Protocol and Packet Architecture Reference**
+P04-S011	87	111	14c93ceb1f3c62a0e24c57a787b27d6637750885d0e7b54601540a309bddfeeb	### **Wire Frame Structure and Multi-Byte Path Encoding**
+P04-S012	112	132	9296ee1d7c0db2bfa243cb374fee1c60975ffffd2633be9727791aef5ae5a84b	### **Payload Types (header Bits 2–5) and Core Byte-Level Layouts**
+P04-S013	133	136	26dc03f16633ea2cad6947315d313238c17a555244c6f90174dc085d53b1fabb	#### **Node Advertisement (0x04 — PAYLOAD\_TYPE\_ADVERT)**
+P04-S014	137	142	a531ae979d471fdbb63eb979146aa1aeb269ec157f4647e5f68acef01f3a9889	#### **Encrypted Direct Envelope (0x00 REQ, 0x01 RESPONSE, 0x02 TXT\_MSG, 0x08 PATH)**
+P04-S015	143	146	6d1ebd5bb4709b15e7f9f7d2a02c1c27b307eb88f9e6204fbf3f576a87a37ba6	#### **Acknowledgment (0x03 — PAYLOAD\_TYPE\_ACK)**
+P04-S016	147	150	2fc51d03f0d269d431f2253ff2a80cc8138cca48311ad06214fa725bf7243bf8	#### **Group Text (0x05 — PAYLOAD\_TYPE\_GRP\_TXT) and Group Datagram (0x06 — PAYLOAD\_TYPE\_GRP\_DATA)**
+P04-S017	151	154	6efa521d41a1036cae9afda88966fd17f347b33669f292393802c70a1819f625	#### **Anonymous Request (0x07 — PAYLOAD\_TYPE\_ANON\_REQ) and Control Data (0x0B — PAYLOAD\_TYPE\_CONTROL)**
+P04-S018	155	159	977f356b7d5b0b3df37f30fcdaba707550f1e08f3891647b97acb20e0dd92817	### **Routing, Retries, Duplicate Detection, and Version Compatibility**
+P04-S019	160	172	abecba4091f7faabe02403987ed1f9557e46724c067b2da7165e62848e133563	### **Documented Gaps and Conflicts in Upstream Protocol Specifications**
+P04-S020	173	176	c6437d0d4387cc02d15f52ff2abd5289bc1f40cfe1bfe61f7bb5bc8f8c611ae5	## **5\. Identity and Cryptography Reference**
+P04-S021	177	178	2f3b5c2938aaceda7bed0bbf427a6aa25ade68d293a86c3defb4217ea1f57d16	### **Cryptographic Procedures (Plain-English Specification)**
+P04-S022	179	182	59ec14291e80a12bc77ae2e33186fffda5a3b9830cfb11cf1734021fb1eb197d	#### **Node Identity Generation and Address Representation (Ed25519)**
+P04-S023	183	186	0c522e770c2d6c99ff23aff9ce1ca7e3035c82f6cff6ce995898e38860699883	#### **Node Advertisement Authentication (Ed25519 Signatures)**
+P04-S024	187	190	b4eb3611a6f9b578a9cc01fb235ac55f011d6be6880214b62d3bfde13ceddb12	#### **Direct Message Key Exchange (X25519 ECDH)**
+P04-S025	191	195	1c674e172d8d49b02dbd2bb8ac51bc4cb578ea402d158ad06bb743075ffd4aed	#### **Symmetric Encryption and Integrity (encryptThenMAC and MACThenDecrypt)**
+P04-S026	196	199	b0d9e26b564d580f9ea9b0690a16d17cb1adc4a54cf8adbf8010c02b57643d76	#### **Channel Secret and Channel Hash Derivation**
+P04-S027	200	212	c98c2d9e7574eef20ae98f5dca271204600b59532dddd75548efa6c2f7222804	### **Replay Protection, Key Lifecycle, and Protocol Limitations**
+P04-S028	213	216	d14d1a2c583eea275cf9598621148a965f45ea348d817589d191fcd2bb753bcf	### **Recommended Trusted Upstream Cryptographic Stack**
+P04-S029	217	220	042be5143dfdd062b38ecc506673848b6996b9fb06097a6f1bde7eb4b4d6e572	## **6\. Radio Compatibility and LR1121 Physical-Layer Requirements**
+P04-S030	221	225	aa6c820d6e7e6ef095b9f333d3f5f5e8c9b36a87fe85899872ec2db4597725b9	### **Physical-Layer Profiles and Modulation Trade-Offs**
+P04-S031	226	235	b71fe9b37a58387ad83652a693e9a147d5d1bbec313016e29ed5e84abb3a616e	#### **MeshCore Regional LoRa Presets and Regulatory Caveats**
+P04-S032	236	248	d6541ccebceb17c0454c644533cb490f5539c1805532f1192740dc4584739478	#### **Fixed Physical-Layer Parameters and Conflicting Preamble Evidence**
+P04-S033	249	265	14898cf40fb60dc48b15c1927a6f95f5f04e03a207484378624983fedb5a6b2b	### **LILYGO T-LoRa Pager LR1121 Hardware Mapping and LR11xx Driver Pitfalls**
+P04-S034	266	269	7947b34b1edcfe6dee6525714376c76d58172e7897575369a131ac6ffd5cff80	### **Physical-Layer Incompatibility Between MeshCore and Meshtastic**
+P04-S035	270	273	f62857658e316482326246ea416b8b37c5f43171980a8f658727d0dadad17c58	## **7\. Native Adapter Architecture for Meshable OS**
+P04-S036	274	293	3c37dc7cb4c9c2a04ae03029785f7da67db630b5178dec491529926844e616d1	### **Adapter Boundary Responsibilities**
+P04-S037	294	298	9131618730942dd2764090d877cf81556a5680bd385baf9283dafca2a26706bf	### **Non-Negotiable Safety Invariants and Screen-Off Operation**
+P04-S038	299	302	910edac0f6c629ac1eaf27e963c2f144d9d823bd01de981a0468b26888eda74c	## **8\. Storage, Persistence, and Memory Management**
+P04-S039	303	315	aee3cbe23c9623f89f46cdcce3773d9c8823f260f470b6acb9138cf95c7d83a5	### **Persistent vs. Reconstructible State Classification**
+P04-S040	316	320	c5300fe0a2a254dad7309d07e9699ecebb43fc0bd77e5beece958004a6154f4d	### **Bounded Memory Ownership and Crash-Safe Write Recovery**
+P04-S041	321	324	17f202fd680d72308034c805ff1086aaeb53480fb5473fa4f648ecc41a74b6a3	## **9\. Interoperability Test Vectors and Fixtures**
+P04-S042	325	341	2ab823767d417dd1381284fa6dfe7f4b5a4131f236b4bb8150531d9db7be75ea	### **Publicly Available Verified Test Constants and Fixtures**
+P04-S043	342	345	399191f0cc7996c226ece8e0145f823131b29cf9f0213fa61c1cc5a96f5cf8a0	### **Evidence Gap: Full Encrypted and Signed Wire-Hex Fixtures**
+P04-S044	346	366	54b5ffa3cdc34a56db721879754c647a0250bae7f0a9b93551833326b0a69d1a	## **10\. Physical Acceptance Plan**
+P04-S045	367	370	280b0dad409565e5b3009b1108cd247563954f485ca022809858bac381b44fcc	## **11\. Dependency-Ordered Implementation Roadmap**
+P04-S046	371	374	c1d55a391c311033e4300a526f380bed501636b42fdb4105b5ebc186fc3f9d7a	### **Phase 1 — Hardware Schematic Verification and Native ESP-IDF LR1121 Bring-Up**
+P04-S047	375	378	0eaebc68bbc2ac8e028e36b614b9302f1f08f484a8d8b5a75bb32df500dd7de2	### **Phase 2 — Native Cryptographic Shim and Host Conformance Suite**
+P04-S048	379	382	2850507bb725c7dbcd4baf2348aa0ae617915cf5dadf8875f1722be27946a9d2	### **Phase 3 — Core Protocol Engine Integration and Radio HAL Binding**
+P04-S049	383	386	4fdc96c2b0c2374de49e4b1eb8916896d5ca2eba2cf453e3dce0897225a6f72c	### **Phase 4 — Native OS Adapter, KeyStore, and Crash-Safe SD-First Persistence**
+P04-S050	387	390	57a7ae721f4b72b4c939eb832ae8c9d642427a5d2db775fedd1550d7280fd287	### **Phase 5 — Screen-Off Power Management and Exclusive Dual-Network Switching**
+P04-S051	391	394	8ad2b24071692c40c9736d37987e9b26980693d538e935126681bdb92c2382f1	### **Phase 6 — Full Physical Acceptance Sign-Off (Stage B)**
+P04-S052	395	465	84f45601721888c0aebe9d4af3f62ebae7fdb2c591ef98fe5c8f91cfca63091f	## **12\. Explicit Source Index**
+P04-S053	466	559	6b6af70a4bfbecb40844c0b7210cfe3cd9cd4a305e82db06e5bead4517f58b75	#### **Works cited**
+P05-S001	1	6	db02f1813336b1b1b0f3368c0abf4e26e3a099cadb57d349c6881a2a92a730a1	# **Native Meshtastic Protocol Integration and Interoperability for Meshable OS**
+P05-S002	7	8	99ffda4d6ca54c7c62c3d27f3e70b2c831902820491effd655134710f217f8b5	## **1\. Upstream Architecture Analysis**
+P05-S003	9	22	2afb74939baf23f75b52732054b2661e24d03b07b13d310e0f87db7896ec8652	### **Authoritative Repositories, Client Libraries, and Release Status**
+P05-S004	23	27	210932e3b6139def340fefdd0294a4bba6df5e1c710949907cae9e06cc0d9c4c	### **ESP32, LR1121, and LILYGO T-LoRa Pager Hardware Status**
+P05-S005	28	43	e443c77dc1d8290989f1c564243e138d1b1e9b9ee472caca7cd19abef6e0ddaa	### **Firmware Subsystem Decomposition: Portable vs. Coupled Components**
+P05-S006	44	45	5d4da6ca1725cedf7777a7bc93d5e4d6ada1fa081a9d0f69ce54417fb5510858	## **2\. Recommended Integration Strategy**
+P05-S007	46	57	0ea7b455f8453b77aa4acf9f7faa55105c855f7dee8b2e0afd30eeea976e1045	### **Comparative Evaluation of ESP-IDF Integration Pathways**
+P05-S008	58	63	319b603674dd10497e198aa78f2ac7ce461f5c525394c2ead59d8da5b244ecc6	### **Recommended Architecture: Native Clean-Room Engine Over Shared RadioLib (EspHal)**
+P05-S009	64	80	d7d8534e5de6d2dd45766e5f5e900cddedd2a10caac03f368b2ffb1cc9bafdc4	## **3\. Dependency and Licensing Inventory**
+P05-S010	81	82	54433a312966981dabd44ad250c5692625421e8927ee4f72155c99e4c2d4ba62	## **4\. Protobuf and Packet Reference**
+P05-S011	83	86	52c5a03e969ec280ede788835324195a5538412d570bf8ed29992eada4d1dddc	### **Over-the-Air LoRa Framing vs. Client StreamAPI**
+P05-S012	87	99	56b558bacac266167cd236aa8a5ef1e00232158847404ce43163305bd0bb1275	### **Over-the-Air LoRa PHY Frame Composition**
+P05-S013	100	113	478e7180414edf1cb69df5d0dd53377938939b223a6d6c28e120f3158b49a90d	### **Byte-Level Reference: 16-Byte Cleartext PacketHeader**
+P05-S014	114	147	b87aac84c92e045e35ee6a2440f3ee60f2eaa1a10fd7f6a8076ebbe3e625081a	### **meshtastic.Data Protobuf Payload and PortNum Reference**
+P05-S015	148	151	b0cb58ffb1d72b23fadfabe8938942efebba9e8957a08aa33ea206e49500713f	### **Minimum Viable Interoperability vs. Full Device Compatibility**
+P05-S016	152	153	165065e708f80ca7896e766ead13b6beb2712dfc9bcc8c58b41b4d3a11cb5078	## **5\. Radio Configuration Reference**
+P05-S017	154	167	13a2c519ac1c34908e7c4f8e4d85c85f6e15f94ad3fb8f664f0d391445103275	### **LILYGO T-LoRa Pager (ESP32-S3 and Semtech LR1121) Hardware Interface**
+P05-S018	168	172	53b47befd10dc946d43ab301df087b1727c67e982f699d7c639511a00616be7c	### **Mandatory RF Interoperability Parameters for LR1121**
+P05-S019	173	187	0484c0eccc3efdd4fa5ce18ed2faf26eaeeba543b4910d304ea224c0cfaddd93	### **Regional Profiles and Regulatory Restrictions**
+P05-S020	188	211	99038e2d5aa9b82db0a0f0f720f308827cb0682d0c8e80227383e2b0524c3d2d	### **Modem Presets Reference (Meshtastic 2.8 Documentation)**
+P05-S021	212	213	3e475e32cee433a92b6f56e0334cbe069a2879c87c4bea55b4256503a631957a	### **Frequency Slot, Airtime, and Duty-Cycle Procedures (Ordinary English)**
+P05-S022	214	217	0c0e226a6a54941c578ec55396c9ca3bbe6d326e2b690480fe41d296bd8931f1	#### **Frequency Slot and Center Frequency Calculation**
+P05-S023	218	221	827b34b6774920830abb30b3131804620c4fc263e5ea540db8d33c26fbcc3f80	#### **Packet Airtime and Spreading-Factor Scaling**
+P05-S024	222	225	74ae19066c117b015fd28965b23496233bfc474c7331a538dfbf085da3193749	#### **Channel Utilization and Regulatory Duty-Cycle Accounting**
+P05-S025	226	227	8a51d1f619d7c77647eace5287a9ef0ab29f759f44888025ea90bae276f3e3ac	## **6\. Identity and Security Reference**
+P05-S026	228	231	faa27c1c8c73183c68d70786596f162b7273050070e303c998a315bbfb58bc62	### **Channel Encryption (AES-CTR and 2.8.1+ AES-CCM)**
+P05-S027	232	235	b5edaae5e0be2c61997416a38d3f060085637cc05430eba4d73d78637fb896cb	#### **Channel Hash Procedure (Ordinary English)**
+P05-S028	236	239	fd1a0b72827af715e786c62b8a77c483ba3254dc26f726cb78e5e0a2a8d6d373	#### **AES-CTR and AES-CCM Nonce Procedure (Ordinary English)**
+P05-S029	240	243	5dd02c471a50cf36fa35954aff65e9aca09032ddca3a1b58bcb784c6b195e58e	### **Direct Message Public-Key Cryptography (Firmware 2.5+)**
+P05-S030	244	248	5f7e04e8886d07b5e575a2d94c41d742b3465b2722af9f1e7cb888024acaa7bd	#### **Direct Message Key Agreement and Encryption Procedure (Ordinary English)**
+P05-S031	249	250	cd3e6e88ee462344e26d62d8ec7c5c99f052a32e3f6d3577f5007841cdd9edfb	### **Broadcast Signing (XEdDSA) and ACK Proofs (Firmware 2.8 / 2.8.1+)**
+P05-S032	251	254	c14b4a81652e0db1acd13ff89aafcfe41b53518d7b66adf879c6d6012d625fd9	#### **XEdDSA Broadcast Signing Procedure (Ordinary English)**
+P05-S033	255	258	84c56eb1ba0166a0e1437e538fa7ab655a461581dda76376e3e304a192a89745	#### **Acknowledgment Proof Procedure (Firmware 2.8.1+, Ordinary English)**
+P05-S034	259	273	f8d0ec42bfbcc98811442962214c4be9498321d560dd11f82c5a9d238c0d35ca	### **Node Identity, Admin Security, and Honest Security Limitations**
+P05-S035	274	275	3095d96cf21e56bb85d71f2096fb529b970d6491012d59888936e9514f042dbb	## **7\. Routing and Delivery Semantics**
+P05-S036	276	281	ebb7ced87120a0cad0934e2d916d37f7d81e1e02a52ef9b474e6f1e50c05dbe4	### **Managed Flooding, Next-Hop Optimization, and Congestion Control**
+P05-S037	282	283	53a69b32d0c4c3a95783bfba865075d58e62717bc412149fafde0c67ac781bd2	### **Routing Metrics Procedures (Ordinary English)**
+P05-S038	284	287	1d649176eb08deadc80df5cbcfea52b9de79e907648308dd369fc242aaf3f4d7	#### **Hop-Count Traversal Metric**
+P05-S039	288	291	3fc21541e4068d8fad4f3a8a6b3b2b34a1de8b185dff03ed5748373c7595dd37	#### **SNR-Weighted Rebroadcast Backoff Metric**
+P05-S040	292	301	92b08b6edc2bdd7d189bdd584016c4990882255572bd5313524104fb7102bfcb	### **Node Roles and Recommended Meshable OS Defaults**
+P05-S041	302	317	d98023b7fa05ef4a40507e973c65787e6e668f6bf93164c77abeae03d316bbf0	### **Honest User-Visible Delivery Guarantees**
+P05-S042	318	319	5a95f0fe560f09c4d2eecaab90c7e5b7015e1a186f1ddd883769f07231a2b004	## **8\. Native Adapter Proposal**
+P05-S043	320	328	31518d0147eb303f7531c58bcaf26722a8c0b992d685a2426c06956f48a0a828	### **Hard Isolation Invariants Between MeshCore and Meshtastic**
+P05-S044	329	346	bf54a074d240bf907312c2aaa2da889816921c49e98858abefab0edc6865205c	### **Conceptual ESP-IDF Adapter Interface Contract**
+P05-S045	347	348	cfec360ee64c669570f2445b5db7018d02d2067955348cabd98ca35c6f014370	## **9\. Memory and Persistence Plan**
+P05-S046	349	363	c69c8ba29bbc687bd9ccd3564a93cf26b06174b7729c12647f5c973882b1de9b	### **Bounded RAM Allocation Policy for Heavily Populated Networks**
+P05-S047	364	367	61df62c45e067f8f198d4057a62d56439ea6fed6256c02f2e0312e52c975c475	### **SD-First Storage vs. Internal Flash Cryptographic Key Split**
+P05-S048	368	376	dce442c1ff641c7452f239b20b1dadef9c2bc3a2cc7f5593be5f8cf7f3fc403c	### **Shared-SPI Contention, Atomic Writes, and Interrupted-Write Recovery**
+P05-S049	377	392	f3cc2b69185abfa9584bf960e4175b481309c2accb4d5b2b0d606c00c466d74f	## **10\. Host Conformance Tests**
+P05-S050	393	394	8386b1f76b45cbd8e87089a4c137938575eb0449d31dfbf180cfeb9e9c8bf87e	## **11\. Physical Interoperability Test Matrix**
+P05-S051	395	403	087d07c6d6935b91f3127ffce546bf363241eba1939954715dfe1f46de2201f3	### **Required Reference Hardware and Firmware Versions**
+P05-S052	404	421	f6d89c82d698552e944b5182cfffb6390d50a938bd717965e8d1c4064bfb8c41	### **Staged Physical Acceptance Matrix**
+P05-S053	422	434	46f33adb820cafc3b9506c75a182581fdff912685631987c966f55999c9f133d	## **12\. Dependency-Ordered Roadmap**
+P05-S054	435	504	3494d234c73d218c64eee8a797f758ad084f30b0cde3ee073d9fc95801667c88	## **13\. Source Index**
+P05-S055	505	596	b8e2c6bafbbd2007038cb73aed35ad794df9779f6156d5c85c2ba9a5e0239a86	#### **Works cited**
+P06-S001	1	5	98bc32ba9f56bceb6972e9ad0f28839cf6e1f5f0bec84482ee96369c01d4c877	# **Native Pager Display, Keyboard, Rotary Encoder, Audio, and User Interface Integration Reference**
+P06-S002	6	11	9564ec60c3a0f6a4813d5551894546047b2c2094eee3f621fe65e71cf85d83b3	## **1\. Exact Peripheral Identification and Hardware Pin Audit**
+P06-S003	12	29	3f94223035029414be9b0e5b2760206b1c0216a6541b30d8447e4d5f245cc6e6	### **Complete Fitted Component Inventory**
+P06-S004	30	67	ad3b434c165bb8df62443601b005ca734c25ea1a55afbff049117af22821de3c	### **Authoritative ESP32-S3 GPIO and Shared-Bus Pin Map**
+P06-S005	68	89	696108c8b099001ba99dd508eca05bb0c1fb211f8c2686f86c45a2c6b8f95fe8	### **Critical Pin-Mapping Discrepancies to Verify in Phase 0**
+P06-S006	90	91	0b404f5a8025bb2db608c9c74a4b69d8680ca624b3ae4cb4018da17ffe2ba9a2	## **2\. Display Initialization Reference**
+P06-S007	92	106	ad1d18dbccaeaab2ec270a8544e88b7ba24c4c613db02290b96006c542551c1f	### **Actual Pager Configuration vs. Generic ST7796U Capabilities**
+P06-S008	107	131	0cd019f235eeea8763cb32d1c40825cf2b252db1e136979ac3b4f886fac98cbd	### **Working ST7796U Initialization Sequence and Verification Boundary**
+P06-S009	132	140	f671c860dfbf101806f71eb319375c7845d1725c5739d125e1198a9305715bc1	### **AW9364 16-Level Backlight Control Protocol**
+P06-S010	141	144	87fdab9a55a4b69b337d0e9e11ee79b128c97ecc776794ffa44d1759bac96348	### **Display Sleep, Wake, and Revision Differences**
+P06-S011	145	156	da2bb9e168067c9a8afdbb534c153c6071cd5067d0e61d3d96ed437fbe4b7cd9	## **3\. Display Driver Comparison and DMA Architecture**
+P06-S012	157	166	dc80872cc39581a0e5e881d71c27d9427bac7fc899200dd1028eedc1597df9ef	### **Verbal Display Memory and SPI Throughput Analysis**
+P06-S013	167	171	71ef3142c3782a2b5533deeb5d3f269b843534b655d32aa43e7c0b231a1dbc73	### **Recommended DMA Runtime Architecture**
+P06-S014	172	173	0090b045a0ec99160c88cc357bf70ae07e4ff636d630a5cbe3e3fc427e63467b	## **4\. Rendering Architecture and Communications User Interface**
+P06-S015	174	189	26edb68e23b93dcc221c6a67bc49f9576e31e3680f9fb7f842b51c1c4c82167f	### **Custom Lightweight Dirty-Region Renderer vs. Embedded UI Libraries**
+P06-S016	190	194	3be6c53865f3fce44a7d1ae5bf0b9115209f878f5ae874086451b716d3501557	### **Typography, 221 PPI Ergonomics, Unicode, and Font Licensing**
+P06-S017	195	199	1101908445120854e467f62510baeea5e5859c739c11fabd64bbaf2426eb8d09	### **Layout, Dirty Regions, Clipping, Orientation, Contrast, and Recovery**
+P06-S018	200	201	edf59f90c1c4dd793f829414b06b3f1a2e5bd6d7daed0cbd2408549f3ff26f4b	## **5\. Complete Keyboard Hardware Reference and Mapping Architecture**
+P06-S019	202	207	1a13f3b898a1223266622786a2efb1465e6067d20d5ee2329e9a51672b53789d	### **TCA8418 Controller Interface, Timing, and Electrical Characteristics**
+P06-S020	208	221	76262881e54437cb0a6bdbc7b0b383da35b19599405e34da6dffc6ea391c1bb5	### **Verified Functional Key Map, Matrix Discrepancy, and Evidence Boundary**
+P06-S021	222	231	bec2884a64d6182f43c4428e8b722975804f55c1bda26e6fdd9f8e3611f54815	### **Phase 0 Scan-Code Capture and Dual-Role Space Resolution**
+P06-S022	232	239	af6111f7b4283801d69910696de686544ede8b5070843ee80a2d6b0a2aa45004	## **6\. Rotary Encoder and Physical Button Integration Guide**
+P06-S023	240	249	b3f0669ce4c1e60f38facf1dfc0b558a2897497ff63389fcde5573dcf93ca4dd	## **7\. Input Event Lifecycle, Ownership, and Interaction Safety**
+P06-S024	250	251	42924f5acb9b9e4d6c194bad399fbffe4d2297de164e846540637fe797c3e6e6	## **8\. Audio and Haptic Driver Architecture**
+P06-S025	252	256	4232ee64163a148a33201a52fa64d4293748f38edbac66c2a7eb31b131d90e65	### **Fitted Hardware vs. Speculative Multimedia Scope**
+P06-S026	257	266	fb535a91dccfc68b293cacc0874748f333f0f7bbeafa34fb567a75aeda6d46b5	### **Pop-Free Sequencing and Mitigating RF-Induced Speaker Clicks**
+P06-S027	267	273	e8548315536b9167b15935a759f3e5d84be86971f8122fcffd2cf2954a31a4bc	### **Verbal I2S DMA Throughput and Latency Sizing**
+P06-S028	274	275	11073ffaa0da222fd70a1d87c6bb1f63b5f0906ccab13dd2b9e19ea22af86d3e	## **9\. Screen-Off Lifecycle and Shared-Bus Runtime Integration**
+P06-S029	276	290	7964a2cfcdeaa298af862d0048776a2b46ad9bf29d71e51b65c908797a945189	### **Display, Energy Saver, and MCU Power-State Lifecycle**
+P06-S030	291	305	85990f8c0d4657e0140d03141f6111157b504c629af3a4a2d569a24b9c929808	### **Shared SPI and I2C Bus Ownership, Lock Ordering, and Task Topology**
+P06-S031	306	309	3ae076412dec8aefba42b5bbe7f9d47aaef0c87cece4e92dfb4cf377d7897780	### **Conceptual Hardware Abstraction Interfaces and Failure Cleanup**
+P06-S032	310	327	cffb2a7fefac8c0e535c3c31f3d38053986d1bc1ec7df43bfa4e3b971092c37e	## **10\. Memory Allocation Recommendations**
+P06-S033	328	349	545b72eed1797069a9c0e9b858fb6e97ab8b4bd8e96727146d0f234b05ce4430	## **11\. Physical Acceptance Test Matrix**
+P06-S034	350	366	0e66fbc80714b8fa318e3be3ca99ac18c4755876f5b0d959bb5da1ef0c5a68f4	## **12\. Driver, Component, and Licensing Inventory**
+P06-S035	367	376	339e6c3ad2080a451bcedb3dd7b597f45c5217d6a96e3e1c7965d546d2682107	## **13\. Dependency-Ordered Implementation Backlog**
+P06-S036	377	448	ff992a7dba9ebe2b1d462920a012184c3539d0035b00d86b64e8385af69e3838	#### **Works cited**
+P07-S001	1	6	463928a37c0dd50c4267554d7702cf27c28d06411b03b86731fba2c7f7194e96	# **Meshable OS Pager Power Management, Energy Saver, Battery Monitoring, and Wake Architecture**
+P07-S002	7	10	1716bdd98d575d7da8729c70ea0f4f7f5e7edef738e5e475e16de3e3e17bcdf1	## **1\. Hardware Power Reference**
+P07-S003	11	28	bf7022ce0c5dee26903c9f411b9d806826ebc4e555edbda80dfe4ee7f02e3b09	### **Battery, Charging, and Power-Path Specifications**
+P07-S004	29	50	2faac0939fce9b5503d636f5a4274c420b0ca479099ab6393c658d040097a32f	### **Peripheral Power Rails, XL9555 Control, and Board Variants**
+P07-S005	51	60	7a9b4520663d5d8acfedb60ae886b826be0d9b22169a968a4fa3adcf5cd2e00b	### **Power-State Component Trace, Unsafe Transitions, and Brownout Risks**
+P07-S006	61	74	255433dccdddf18c5ce81c02f4ca2f0d70b0fae58c1395cc4762c4bdbc0da65c	## **2\. ESP32-S3 Power-Mode Comparison**
+P07-S007	75	84	f59ba95b6bc3494ec3ae7cf3abd42c56ebdcad01c98e8f69191f497c8b6a679c	### **ESP-IDF 5.5.6 Power Management Mechanics and Pager Verification Gaps**
+P07-S008	85	108	801785602b07799aff48181f6e863d9514c7391c443aba285338449bfbfc5899	## **3\. LR1121 Power-Mode Comparison**
+P07-S009	109	118	81595b34c312efd91d5d93ad5ac1be943667c890f5a22a4a58765c2525e37adf	### **Radio Wake Behavior, TCXO Calibration, and Packet-Loss Risks**
+P07-S010	119	123	c26c16a0d63f573491b18a1e967d75f06c62e9bc0ccbe98b84611b8aa234f671	## **4\. Proposed Runtime Power-State Machine**
+P07-S011	124	138	b78ddba0ddd74e33be46c53fde10fb79adb48e805f8d1c69366a9f41b2c15138	### **Runtime State Definitions and Transitions**
+P07-S012	139	142	563360de2ededc74a6232ea6f16e7ff45fe6a2408755dbe3fc5108270cd100e6	### **Quarantined User-Controlled Mode: Opt-In Duty-Cycled Radio (OPT\_IN\_DUTY\_CYCLE\_RX)**
+P07-S013	143	144	4f2dafda9fb3457d369daaaea35549353d195fab286979234a9a21d00b795682	## **5\. Display Power Management and Wake-Source Matrix**
+P07-S014	145	154	df70fa381b530d446e98d01f815ac49011152a11abe3b8251ac942a132c7cee0	### **Progressive Display Power Reduction**
+P07-S015	155	173	860f9602c058203943508a3df8821beb8344409a315af906d73bab40a30b5c93	### **Wake-Source Matrix and Unintended-Action Prevention**
+P07-S016	174	181	237e2332278553936be4e9c4865c92ec6f9d4d10ddcb3bb9158831ce9396179e	## **6\. Independent Notification Design**
+P07-S017	182	194	7bd4f17e94bc2f30f65e31748b5adb5bb979f166dbcc15ee1087416aab19f947	### **Event-Driven Audio and Haptic Sequencing**
+P07-S018	195	198	3a65a50a5f22b99f7aac630da53a84a1b2ec788f9ae6fb2ed18ccdd0164bbfcf	## **7\. Storage and Shutdown Safety Requirements**
+P07-S019	199	213	02e464af6f05feee02045fc12a572c92a188cafd43d63ad9f9a170231be3d9bb	### **Tiered Persistence and Single-Owner Storage Actor**
+P07-S020	214	217	f9a32b5ac228a165faca95bae204d23a89fdd1da2a7a3c7dea323ed2dbb4c6dd	## **8\. Battery Monitoring Guide**
+P07-S021	218	227	6897b35d040a8949b37f465de5111a5cb9413ef6019e13dab0df297c53cd8cd3	### **Why Stock Fuel-Gauge Readings Fail and Voltage-Only Estimates Mislead**
+P07-S022	228	236	fa05c6cca79871a96d4266d8823cd1816c7446b302af57f8bb031e27e59bc211	### **Validated Meshable OS Battery Reporting and Protection Architecture**
+P07-S023	237	240	f9aaea57d3fd66841400427f12460a2bba9f99fab23bb23a069f6f2c8e7e9268	## **9\. Current-Measurement Methodology**
+P07-S024	241	251	f29aa0f80501d92990602479c236835e585fe8721e89836585f13ee0cccdad86	### **Equipment, Supply Conditions, and Environmental Controls**
+P07-S025	252	269	ef3e248393fca53fcab23e54c3fcb8eb17135c37cf36bb68ac4dda63f3650afd	### **Standardized 13-Workload Bench Matrix**
+P07-S026	270	278	b21323927ee22103ebec77087bddbdfd12005239cb063e4dd51099d23a84a534	## **10\. Battery-Life Estimation Procedure**
+P07-S027	279	291	c670ae7cc699b8fa2e68d5ed33d3e0fe06fe5dd1c56374eee94145072f8da520	### **Illustrative Workload Projections (Pending Phase 1 Bench Replacement)**
+P07-S028	292	310	a102ca36c96410c60af7283dfa1c49c2c975b72c1445bb494d878664644f3ea8	## **11\. Physical Acceptance Tests**
+P07-S029	311	323	4b92d37f987247afb31a6354363b0bee253940cea5f7a5fdfb33289d5ba0e252	## **12\. Dependency-Ordered Optimization Roadmap**
+P07-S030	324	337	18040feaf7928852a6088ce4b5083493d537b5ae05944d09ff3e416048690fcc	## **13\. Source and Licensing Index**
+P07-S031	338	405	3cc06ffa4202f9f5c7765f38c77e7a77284622a8f302ab34502bdb625ff75bdd	#### **Works cited**
+P08-S001	1	5	d8cc7bc09473c2f71b79e98421428469d652a698e0cd4570335028af9bc85652	# **Meshable OS Native SD Storage, FAT Filesystems, PSRAM, Memory Ownership, and Failure Recovery Architecture**
+P08-S002	6	10	214237b1033500c53595f6bdca29d8a7c57f00d6217e1f9aaab074e4cb7e1c5d	## **1\. Physical SD Interface Reference**
+P08-S003	11	28	502753f73cd5e4f9325b3f98460e916b864541d4f52958632822a505d0d8f5ed	### **Pin Assignments, Power Control, and Shared-Bus Dependencies**
+P08-S004	29	37	dbb38cbdeabcb7e24264f6398423c3160508795fc85781f8f948b85519d98c34	### **Initialization Sequencing, Removal Behavior, and Electrical Limitations**
+P08-S005	38	50	e3c1bcd6c588fc35becbd5b6d0cd81894304bcdc899941caff9d0e87b69b6fae	### **Theoretical Support Versus Verified Hardware Compatibility**
+P08-S006	51	55	67233d400e6dc006aa4b6f8f2a76863e8a755fc7ba743b2f6d47531637cc0319	## **2\. Native ESP-IDF 5.5.6 API Compatibility Guide**
+P08-S007	56	69	fac9cc4c3c69b1ebd465006d59ad1614e9c7799ba3e003ed8527095420edbf52	### **Native Storage API Reference (Headers, Components, Plain-Language Signatures)**
+P08-S008	70	80	fc998daa06562dae4ea12a723ad09cece98d9cf947ec08239e75920994bd8e6c	### **Controlled Low-Level Mounting and Cleanup Sequence**
+P08-S009	81	88	a10b064ff09a7664fba75fcf4ac57b6b06853e2f6298088012f5aaf82ff96d5a	### **ESP-IDF v5.5.6 Version-Specific Behavioral Notes**
+P08-S010	89	93	1d5d643e57baaf1f6a43aaf04a2021efd43c632b5e08eade42ed1685b96cc4a6	## **3\. Media Lifecycle State Machine**
+P08-S011	94	112	f0c8161a8f976c7f421039878311ce1199fd044b720776b37080967e0dba2f36	### **Complete 14-State Specification**
+P08-S012	113	125	a2bcabe300138d4cb6a06f32f3da00e8ec97ce47115c1fcbc304c73e79c017d6	### **Distinguishing Unformatted Media From Corruption and Communication Failure**
+P08-S013	126	129	8fea91dc3b0025821db2d85f3986fcf220be415a68a46f53e5f95114e83f4163	### **Two-Factor Authorization for Destructive Initialization**
+P08-S014	130	131	c054bf664da4d6b977bbfbdb0643f24fdf61b509a08f3572b0695304097438f3	## **4\. Filesystem Safety Analysis**
+P08-S015	132	145	f0942921fc6b430dea85da1346fabcf59f67e2919d8cb04126812a5b7d2caf8e	### **FAT16, FAT32, and exFAT Support and Limitations**
+P08-S016	146	149	becd209ce6e88422c1e6dc228d4506670c82dd1f22b67f1a6fbd55bdf3640c13	### **Partition Layouts: MBR Versus Direct-Volume (SFD)**
+P08-S017	150	157	7ef7f42f642ac37f9cc6fe93f8d066aef317cbb3853204c7468c921ac35ffc4d	### **Allocation, Directory Updates, Sync, and Non-Atomic Rename Semantics**
+P08-S018	158	162	724f3aec7fa5f6e2be3b7b3fd66e22764e6795b42938eda15d107ec719a9f7a1	### **Write Caching, SD Controller Buffering, and Power-Loss Risks**
+P08-S019	163	173	f19de443608bfe0e9dd4a0ea606a9ee88274c5b2fafae7f3a3c7fb1059ddc52d	### **Safe Durability Assumptions Versus Claims Requiring Physical Fault-Injection Evidence**
+P08-S020	174	177	092b2f3171955c25e7d33876c8c4125c163a2daeed26d2fc1a39d5ab31262b29	## **5\. Journal and Backup Design Recommendations**
+P08-S021	178	182	aa904025e07c735326717d922c87677af7fa5c00828d0809fd9d8af50d2fe48c	### **Pre-Allocated Two-Slot (A/B) Versioned Records**
+P08-S022	183	191	2ed1089bcd355f3dbc2bf3e6de30475abd64163ff574f52be3004cb5825618d5	### **Commit Protocol and Exact Read-Back Verification**
+P08-S023	192	202	ecdaea1e0f90ef3f4888532a4f4d59db7185629c5b6aabfaa19b4e235f69394e	### **Four-Layer Semantic Validation Beyond Checksums**
+P08-S024	203	206	28e913e3effa23f08c6ea7231fe0c972e8d9b98239efb2a7d214ad8a62c0a5c4	### **Interrupted-Write Recovery, Degraded Read-Only Mode, and User-Authorized Repair**
+P08-S025	207	211	4e43c6801409fc59805cf9d2618d9a785a10b5858a44114cc0e403c44368b2d1	### **Immutable Archives, Bounded Archive Indexes, and Consistent Backups**
+P08-S026	212	216	79313265b11cd7825a8a7235ed0629316c8fba93d64ecfc379dd2c53d819e8e7	## **6\. Storage Ownership Model and Real-Time Concurrency**
+P08-S027	217	225	c8e37bfc45c68bfbef47b65a59a74d77583ff08b8d89f15ed40a73cd62f89891	### **SD Card CID Properties, Identity Limitations, and Composite Fingerprinting**
+P08-S028	226	230	fd0d79ee7968fd4d736dbd84ccd7c330f974599575f8a9b4599b6383f9201417	### **Exclusive Media Leases, Handle Lifecycle, and Stale-Result Rejection**
+P08-S029	231	237	d81b81b716cbeaf520ef08f49a1a6ef233f79a61b81c01677a6b54140bcd5f4c	### **Failure Acknowledgment Versus Actual Rollback**
+P08-S030	238	241	2aba9007d09478ba368756b0d12cc634b5e0d5acf33605deaffac62e39b43dcb	### **Hot-Swap Detection, Controlled Draining, Worker Retirement, and Reopening**
+P08-S031	242	249	a9c8353ea59991d242403e78c8a67d6c2e9b58ad3c3aaa4d66aafb550bcab797	### **Real-Time Bus Arbitration, Priority Inversion, Watchdogs, and Safe Shutdown**
+P08-S032	250	251	cb4ad3c01060d1afff5faad0a94190c6844c43fbaf18df8505ebe9ed0657d2e7	## **7\. Cryptographic Storage Reference**
+P08-S033	252	261	8835df60641c4ea7c97e86ff79fcc45d298254e0d8812b514a945611ac441719	### **OS Storage Encryption Versus MeshCore and Meshtastic Protocol Encryption**
+P08-S034	262	271	624ae1eb6690fc6aab3f35a22314c6442e80ff3672fa6aaa541d821f4195c308	### **Three-Tier Separation of Credentials, Sensitive Data, and Public Assets**
+P08-S035	272	276	45fc5ffb84de91b8bd444b67dad4570835308521f950d59e864d79b2eca43652	### **Secure Randomness, PIN Entropy Limits, and Backup Key Recovery**
+P08-S036	277	281	1a7ea32bd9f9a713bbf355099652adc86a5d66a7c4ce4fae2b3293766010008b	### **Removable-Media Metadata Leakage and Flash Secure-Deletion Limitations**
+P08-S037	282	283	17d29dfd003e59defb4d61578a333357d15eb281563ecf073c89140a54b37c1a	## **8\. PSRAM and Internal-Memory Allocation Guide**
+P08-S038	284	288	4f795eab39d6bace4bd0ccc4f42ac14b7f3c3cf1a4032cfa7546035ea62dbd1b	### **ESP32-S3 Hardware and SDK Memory Constraints on the T-LoRa Pager**
+P08-S039	289	303	3c6a561087811880c62323d1d4a9b786e97e7ce1b012f6afba41e8d0b6d06aa4	### **Memory Access During Flash Operations and Placement Rules**
+P08-S040	304	307	254d0e657c0b9685bb3979d5365145662e7ff6aa05e8f5dc33e8344f98bbc1e9	### **Static Allocation, Fragmentation Prevention, and Allocation Failure Policy**
+P08-S041	308	309	62fdfc54a971eb2199683db35e49307b46bfb461ee331dc1c8fd3a014a608b90	## **9\. Task and Stack Analysis Method**
+P08-S042	310	322	83d57fc2af80bccaaba072445da4c476a0d5bc38564db0539cf39a5c6b2389fd	### **Reducing Complete Call-Chain Stack Pressure**
+P08-S043	323	337	009d040e241dc1fff53ab3bb5dbc6765b32a876b1261061b37ac4acacac30134	### **Four-Step Verification Workflow and Analytical Storage Worker Stack Budget**
+P08-S044	338	339	d2d7a43a0af9e2b00ac1a04cb40130a4e4fb9223e66f4e00d171a6e2afac64fb	## **10\. Bounded Resource Recommendations**
+P08-S045	340	348	6b722f5292391b645e97a04507abf0bd322f4e43195b35645a58cf560afa7585	### **Comparison of Memory Ownership Approaches**
+P08-S046	349	365	0f372c583907a9f3f419525b5c8824a41dbf5188078b8b3a9abd174ef504e12b	### **Bounded Subsystem Memory Budget (Ordinary-English Sizing)**
+P08-S047	366	374	71e559633ff8d0056e039fbdd4303206f71cc83dfe7b4de0d2c4f85e4ed719ac	### **SPI Bus Occupancy and Throughput Calculation (Ordinary-English Method)**
+P08-S048	375	401	f061cf47f16fea45a14319e0c493bb0f17e00a53eeda4fc758cab209ea1f4651	## **11\. Fault-Injection Matrix**
+P08-S049	402	405	2df1e06ee7e1af5e978b329e7d8346280fc927524efe61787afb6d230aae89bf	## **12\. Physical Acceptance Checklist**
+P08-S050	406	413	ec4a18d11349966012d72e231f5cc2b90a694b0a7da9bf8755da232be2dfbe4f	### **Hardware, Electrical, and SDK Bring-Up**
+P08-S051	414	418	a635ed91723d86d5e608185e06d6985db925725fa382804f0decaabc809ebfef	### **Shared-Bus Coexistence and Real-Time Guarantees**
+P08-S052	419	425	22fd72c7943d1c048ebc5d42e903dc3e32e5b6a5f5a2faf369e0d3474d2e396d	### **Lifecycle Safety and Non-Destructive Verification**
+P08-S053	426	432	3255fec19bb8f4dac9bd7454bd960e681e28f623bdf537898ce44c1eb4622959	### **Power-Loss, Cryptography, and Memory Sign-Off**
+P08-S054	433	445	c426a38de130718b7c75444fa2bc9a5bf5659126ea7b42a6630801f6058b19d7	## **13\. Dependency-Ordered Engineering Backlog**
+P08-S055	446	467	074e073ee050396b25dfc608bdd2838dd816bde5af3a03c7c91039adcb70a45b	## **14\. Source and Licensing Index**
+P08-S056	468	559	c6620abbb55c727cb079a00d0587cd3ee3bbf70cef978c3b7bc86533cc31bc2e	#### **Works cited**
+P09-S001	1	20	de760aedd7f40258c2e1d8e02a30abdac98c9d01eb14f93e95b403650a702a97	# **Safe ESP32-S3 Firmware Flashing, Bootloader, Board Bring-Up, and Recovery for Meshable OS on LILYGO T-LoRa Pager LR1121**
+P09-S002	21	50	6d4d139fbd2da4b267a371fb969c023717c5b2902895055288090a97ca114782	## **1\. Exact Device-Identification Guide**
+P09-S003	51	65	f5cb399012570b1499aa107d2ba2c04a3cbe783c87bd47be8c870b9ae095c8c5	### **Boot Strapping Pins and Hardware Pin Interactions**
+P09-S004	66	75	52e1654c71c4246cef48be058df4a11742c08d908fe0aa715da6a0db4d7d8eee	### **Distinguishing ROM-Verifiable Identity from Firmware- or Hardware-Dependent Identity**
+P09-S005	76	79	6101bc24456195a6aabbe52a5728c1c97dc429ec77d2ce332b320d2668348a5d	## **2\. Non-Destructive Inspection Procedure**
+P09-S006	80	90	7c5760cfa13adb13fdc8f8cf60939b50107318cf60c4e2435ed2aad4dab7b378	### **Tooling Version Verification**
+P09-S007	91	96	87c9d19a40edd1ca1b828788743581f71e67400c8fc8748fd8bff6c012b57eaf	# Activate the ESP-IDF 5.5.6 environment first, then verify exact tool versions
+P09-S008	97	118	f01a8aac92ad19006e028965ea1b46f824783c50614fc834e009bb84b4fbdf33	### **Step-by-Step Read-Only Device Inspection**
+P09-S009	119	121	a4b3fdf8a26ba99b9cb27e535d3a30c264ad572b0f4bb07feea84dc9bc10e21a	# READ-ONLY: Confirm chip type, silicon revision, and external SPI flash JEDEC ID / 16 MB size
+P09-S010	122	124	1c06a5960475e6974bd020925ab1d6554e5818866d43b2d6c117cdfe1011f40f	# READ-ONLY: Record factory-programmed base MAC address
+P09-S011	125	127	3f9615c7338ecc42881a94ec3f987090d708aa5364836ff7b3c274c51460a180	# READ-ONLY: Inspect SPI flash status registers (check for unexpected write-protection bits)
+P09-S012	128	136	922cbc8995b79f3016e82a4809bcc5405d4b3988ad60655294c45010c877b614	# READ-ONLY: Check SFDP syntax for your installed esptool version and inspect vendor flash parameters
+P09-S013	137	147	3626fb68e0ae869d8814bfa7778dcc8a6475a926b801df53ef1f2e1cda1049f8	# READ-ONLY: Save human-readable eFuse summary and raw eFuse register dump
+P09-S014	148	155	46db08a85cd71ae86df7b76f3a9d20e1543fb741d66fb436a961cba07331149a	### **Limitations of Non-Destructive ROM Inspection**
+P09-S015	156	161	04e78b9381f52e8402cfd8fd6155de422338e37887b5b68a8a48df6ca2e53393	## **3\. Original Firmware Backup and Restoration Plan**
+P09-S016	162	173	64e84430cdae399123c99f2e7aabf0a0e14a4c50fab92a27a5ff3bd2a89b6c45	### **Manufacturer Recovery Firmware and Ecosystem Availability**
+P09-S017	174	185	af16f1ce2bb8a3e075138e3379e1ddc556c63fd7ce4d13bd0008d488b4e98392	### **Full-Flash Backup Procedure and Verbal Timing Calculation**
+P09-S018	186	189	de811858773761a186aa066e82c042c8afed83a17e8933cd97703ea8109c272c	# READ-ONLY: Pass 1 full 16 MB readback using flasher-stub ALL size autodetection
+P09-S019	190	193	14e4cce7bf6d2ad6522db8ecdb851a83251d27e360fff6d03b35db8fbf554bea	# READ-ONLY: Pass 2 independent full 16 MB readback, then hard-reset back to normal firmware
+P09-S020	194	202	770ef7b5a19bea9073c6fe908e0269f290f58a703839031a18d69300a0e6deaf	# Host verification: confirm both files are exactly 16,777,216 bytes with identical SHA-256 hashes
+P09-S021	203	217	ac82d291a6aeb08b16272aa57a843d508483a7c9f67ea5a66ee1731a4b0f93ab	### **Extracting Bootloader, Partition Table, NVS, and Calibration Metadata**
+P09-S022	218	230	6c10cbcd02ae35947e634be1db973c25ecdbc1650764c5fc7bd62160195f3bf1	### **Backup Confidentiality and Non-Restorable Scenarios**
+P09-S023	231	236	8f1ed290561593053f9119e4f76d26284d9b761f03bd03409ea51fc7c4e33c16	### **Verified Restoration Procedure**
+P09-S024	237	240	270cbab8da305d31d0151b466f662d3ad22c3cb8a59a3462b046f83c932ac972	# DESTRUCTIVE (OWNER AUTHORIZATION REQUIRED): Restore verified 16 MB backup to offset 0x0
+P09-S025	241	241	7d97e8e74be3eea6fe30e36d48d3b846a803854651746f227c7136858d32b39a	# Optional explicit verification (esptool v5 verifies automatically after write-flash;
+P09-S026	242	249	5fa7e9b988a86588d404d516cf8ade2bf4f2d595b0d218192856c446bdf2b18b	# in esptool v4, use verify_flash --diff yes 0x0 pager_lr1121_backup_pass1.bin)
+P09-S027	250	254	37108aeef18f4a3b965b3a7e8c9cf31faea747eb970ccf62878a4d23f1c68ac2	## **4\. ESP32-S3 Boot Architecture Reference**
+P09-S028	255	268	8159a9a7d630496ed0a93acd92de425e5a486b3896d09a85dbc5a9afef3daa72	### **First-Stage (ROM) Bootloader**
+P09-S029	269	278	6dfaed2d69c97ee1a6a7ed7816590f8c8646897a782f498830b6b2ddf0ae19d0	### **Second-Stage (Software) Bootloader**
+P09-S030	279	290	144c7198ce7bff92e6116cd99cf76335bf570fcad7c70949d595056eb0036884	### **Application Startup (**call\_start\_cpu0 **through** app\_main**)**
+P09-S031	291	309	d31427f094e27f793a4f9bc8e952ac9900ab0c684f7b9de698d003356094e7a4	### **Image Metadata, Reset Causes, Brownout, and Watchdogs**
+P09-S032	310	322	02a34c07adcc07175633eee9e2a5925d2a98c23e56ef400bd258677b406fb105	### **T-LoRa Pager Board-Specific Boot Prerequisites and Failure Modes**
+P09-S033	323	326	13269ff179b7ef78f6c2623ab407fa105b6469b022ebf752bf8202105fc8ad0d	## **5\. Partition Design Recommendations**
+P09-S034	327	348	c7d2ca09bca64284bc19886d97e00ca6ab730a1ccf3f8e84fb142f635e58fe5f	### **Flash Capacity, Alignment Rules, and SD-First Storage Policy**
+P09-S035	349	371	82cc0e5245eb4f30edfe61f3d033e8c3762cf2eb36f44ebb728cd545fc7b0d8e	### **Comparative Partition Layout Matrix**
+P09-S036	372	375	d6b8862242858b189ee3565f8725fac4957af05acc2afed8d46047fb1a042d9b	## **6\. Firmware Artifact Inspection Checklist**
+P09-S037	376	378	63fc8845fb98d6df2de3a0eae833d7769d4c4d296750c26c12b49b03f60aefe8	### **Host-Side Pre-Flash Verification Commands (Non-Destructive)**
+P09-S038	379	380	92d9cf6f2e0c66b2c60caabdac382be908ce36461fbc18d7b46aab42491e27c8	# 1. Confirm exact ESP-IDF 5.5.6 commit identity
+P09-S039	381	382	be764c429beaabaf083e1b46527f06bcd493fa9d4e3c20c90e03bbba14d92c9b	# Expected: 880a203ae603d08a94d06aa01e0d6761958e5e9e
+P09-S040	383	383	05eb8c66d04f69618aeb73c5b486bc535356b1e3378bbbc6e2515e40e3590e33	# 2. Inspect application binary headers, chip target, flash settings, and esp_app_desc_t
+P09-S041	384	386	a1a90e97db37838b9e0c5e32f989a22329d8e51ecdf37eb71be6538a18295bba	# (Add --version 2 if running esptool v4; omit in esptool v5 where v2 output is the default)
+P09-S042	387	389	25223fcaa8b0e2995090e70a02672020c3bf92704265ada707b64ab12ba32f43	# 3. Inspect second-stage bootloader header (verify ESP32-S3 target and DIO/DOUT ROM mode)
+P09-S043	390	392	c1db5a780c028d99214df6d8094c39ea656b7c34061de6acc353939013c3fabf	# 4. Print decoded partition table summary, offsets, sizes, and MD5 status
+P09-S044	393	396	88de476c160ee592b58a9d42144ffc32912c1d5f31f3460382f745abdeb90075	# 5. Inspect ELF RAM/flash footprint and component usage
+P09-S045	397	400	3a7038b84dda1370309b185ae385c3c0c29c72b6cddeab7056d8ec351f5cc35b	# 6. Audit generated flash offsets and project metadata
+P09-S046	401	409	191004f0c9a7441fd264d5c38a03d7a3abced659fd2c3837970f025a934bedc9	# 7. Produce SHA-256 manifest for the immutable build receipt
+P09-S047	410	420	a41354fdda74266d8a9a81b788ee16b91dd6e6f8406d1e80d3dc3c6e9938b946	### **Mandatory Artifact Inspection Criteria**
+P09-S048	421	431	4446e9ae05828d486ac0e1167bec3c2b3e90ea7a2d5fe12ea4607dfa12338a33	### **Artifact Requirements by Flashing Method**
+P09-S049	432	439	7c312cc8fb9d00ed9e2e2ee311f3d7c8c419a1cffbe384610258b2104501363f	## **7\. Supported Flashing Guide**
+P09-S050	440	450	e126ab5fb24dea075242792aad29172d77cf84b8266d39d10e8c1ac4374e746b	### **Flashing Method Comparison**
+P09-S051	451	454	b783380c1970fac631c0075e3cb045b031894c799c98c81a01af8756c1c25154	### **Officially Supported Flashing Commands**
+P09-S052	455	461	74a42155f883c01a2936d24eeaa905bf3f594005b8a3bcff1d294b8cbb3dab3c	#### **1\. Full Project Flash via** idf.py **(Recommended Default for Bring-Up)**
+P09-S053	462	464	f7ca95545e33437b84fd775a6b492249b5f7167c341b62f09ba096de2f3e61d5	# DESTRUCTIVE (WRITES FLASH — OWNER AUTHORIZATION REQUIRED)
+P09-S054	465	468	f60d1be9943fdb64cc72ddfa8b6f0539b4e727bc42fc225e16aeeaa3c9f53e20	# Immediately open serial monitor to inspect Stage C boot output
+P09-S055	469	471	504d8140221b292ff13b73e3d207bc6e5df8d1890084e4bfde4997c72507f029	#### **2\. Application-Only Update (When Bootloader and Partition Table Are Unchanged)**
+P09-S056	472	475	36bb4f7f9b9ddc134f0a4003fd1e7d4083f32b31881a55aaa590321a9d3127d6	# DESTRUCTIVE (WRITES APP PARTITION ONLY — OWNER AUTHORIZATION REQUIRED)
+P09-S057	476	482	2c6f69e4183919eb70a9777f784d9eecdd29587ca0038061662b067ef4c8e0e3	#### **3\. Full Flash Erase (Only When Explicitly Migrating Incompatible Partition Tables)**
+P09-S058	483	485	e860b26dcf3d038ed1f2a2f48fb7a9713e82d9b001d69dd5dd9ba77ddaf6cfc2	# DESTRUCTIVE (ERASES ENTIRE 16 MB FLASH — OWNER AUTHORIZATION REQUIRED)
+P09-S059	486	489	b8d735ed965862c035bdb8360a01b1a3a3593c39ecdc2d3bfbfc307c562dca5b	# Immediately follow with a full verified flash
+P09-S060	490	510	ea1413f08df7be6bf5d57b2281ca0d7d32545d363b00cde02637e19afc303e34	#### **4\. Manual ROM Download Mode Entry (Universal T-LoRa Pager Fallback)**
+P09-S061	511	513	edee736c238b25ca8c42e081fa3cb570be8b0601cb236a40180606f8a2de0e1d	#### **5\. Generating Web-Installer Distribution Binaries**
+P09-S062	514	516	61127e261aaa89d160dc699d904338528f3503253791dfbe2b791c085f3ae9e0	# Sparse Intel HEX for esptool-js (preserves untouched NVS/factory sectors when eraseAll is false)
+P09-S063	517	517	9b6000916f852340b287e7a0a258f864574b825915e3a33cd1722e8aff67ee52	# Contiguous raw merged binary for offset 0x0 full installation or LilyGo Flash Lab
+P09-S064	518	521	5499b695eea3b38fae4ffa6ba1f03efecdfa16847bc2ce2f9a78f5db7cd74096	# WARNING: Flashing raw merged binaries erases gaps between partitions with 0xFF
+P09-S065	522	528	0832bf3d8128c50333c20abdcef61a5302ccbcc7dd2b1b783c6d40dec36c17f2	## **8\. Staged First-Boot Strategy**
+P09-S066	529	580	9ae569024b3e036cc8b43a390ba77662e947fe9e72b61b7d2b680071a7e05d9b	### **Sequential First-Boot Capability Gates**
+P09-S067	581	584	b081e7d5a224fb900a036ece5cad6c930ee4229d7c43c1ea756267d9f22a9c3f	## **9\. Recovery Decision Tree**
+P09-S068	585	599	22faff7b35149ffae554b71e7ebbb84929f5e63a601c66aad984b36ebebe46fb	### **Escalation Boundaries: ROM Recovery vs. Hardware Investigation**
+P09-S069	600	617	035f48b4f3353e005f0bcad2f011b9821117db5704a60fcbd36c5ebdc6ec5387	### **Failure Mode Diagnostic Matrix**
+P09-S070	618	636	d54aaf53cab7fb27bf50e8f95a713fa5afb4db818e25b48f9d6dba2b89559195	## **10\. Security Provisioning Boundaries**
+P09-S071	637	657	5680a0caa45a100e1b040f90e8a65b243afb90ed7ce3d3dd82a3ba7260549dd6	### **Mandatory Prerequisites Before Production Security Provisioning**
+P09-S072	658	662	efd140dfecf2aa0969a3d7b566073c9934c7f39e4531b17859fabef6387b48a6	## **11\. Physical Acceptance Matrix**
+P09-S073	663	681	81493d3a195ff581dd2398ace69ba644e687d101a976f5f3a74c0b6ee47754bc	### **Complete Stage A–L Physical Acceptance Table**
+P09-S074	682	685	c3b2e0375b1f2bbf70f0831fd0932baacd24571c6c4f972c3f26854fca0c1230	## **12\. Public Installer Readiness Requirements**
+P09-S075	686	695	4648600382a26ee4c9e5d61a367049ba48c7cd6042c4b77187c35f37cd693c7b	### **Release Maturity Classification**
+P09-S076	696	731	e2ae5bf30b45dbf9641a94bf3673e5f72ad66cdfa34fd76ae3b72ea0e73e5e91	### **Public Release Acceptance Checklist**
+P09-S077	732	735	fa76736e00f91b8fbb64dd1086b0de16f06c216e58a5f65aee9615df4f9855ef	## **13\. Dependency-Ordered Implementation Roadmap**
+P09-S078	736	745	7d87943d08ad687fb99d894503fbc1a893ca988c4e9d19576555010839254536	### **Phase 1: SDK Pinning, Schematic Verification, and Board Configuration (Host-Only)**
+P09-S079	746	753	115b12254e1ed4aeadda07c271a366742078f761e0cded2b258bbc61039878db	### **Phase 2: Diagnostic Image, Partition CSVs, and Automated Artifact Checks (Host-Only)**
+P09-S080	754	759	76534ff830e6caa18ccb967edf207818b199977d7e005154a56f41432f8a4ff1	### **Phase 3: Physical Identification and Verified Offline Backup (Read-Only Hardware)**
+P09-S081	760	767	98f8d6c4ee70df00b5b5f97e29df74c39e2bf6c3ad1deb1fd88b4fde931fbdc1	### **Phase 4: Authorized Diagnostic Bring-Up (Stages C through G)**
+P09-S082	768	773	e121e40485a8f5820bc1608347affdfce46366cf94f191010c7a845bab489d03	### **Phase 5: Candidate Integration, Authorized RF, and Soak Validation (Stages H through J)**
+P09-S083	774	781	d05ec32000ccdfb6f981a3188ac322a8fe03b3dcd9062432812c6ce3f3e22f28	### **Phase 6: Recovery Drills, Installer Packaging, and Release Sign-Off (Stages K and L)**
+P09-S084	782	800	15eb65f29a5fcbe41317ccef7accf8120e5be695200929c0b36430cef3a36da3	## **14\. Source and Licensing Index**
+P09-S085	801	893	1576f79319cf6a83e6a28dacaab861e7338bfbb762bc8ac8006c361620c87099	#### **Works cited**
+P10-S001	1	4	a01b5f6a80832164c326603b8077d1f84827a2927a2ee6436595d53007257901	# Meshable OS Native Embedded Architecture for LILYGO T-LoRa Pager LR1121
+P10-S002	5	18	3e3e251895628a8d6b3d5350eff92fe00ee6ad033f73918775cbd0f7f7a3f1db	## Executive result
+P10-S003	19	28	1153f9c7b19fed53440dc2e30337ca50f810de0ef06d06d0d2221df7b781a646	## Required behavioral boundaries
+P10-S004	29	35	8b2e41f1688e43627cf368019007acb1cefad118a0692bf248c942db7a140983	## Verification and implementation conclusion
+P11-S001	1	5	a07b33cb3000d1ceec81252a2cf6ac0ca77dda1e2729d2063eedee6ee45889eb	# **Meshable OS Native Hardware and Firmware Integration Package: LILYGO T-LoRa Pager LR1121**
+P11-S002	6	9	f13354b53f10e518a2681ea013b991ce1f09812b38b25ab0af47aaa63eb5a0e4	## **1\. Complete Hardware Architecture and GPIO Reference**
+P11-S003	10	21	63aa457a243acbad9d6dc043b222984009e3011e2105f5ae88ae61e517dfbbb8	### **Board Revisions and Radio Module Variants**
+P11-S004	22	63	ce91edff57e652e87200f63f9c736d1358cb06d894d1037d133072c75ef6a5f2	### **Master ESP32-S3 GPIO Assignment Table**
+P11-S005	64	94	2ce1cea6fd174fb6fefa7b89385ee6a28e5644790a5bbd3124d860fa592926ff	### **XINLUDA XL9555 I2C Expander (0x20) and I2C Device Map**
+P11-S006	95	107	9f059f3beff68f0b1799d121b6c5b68127f9afa609e3dbca33a2d82e884d5328	### **Conflicting Documentation and Physical Verification Gates**
+P11-S007	108	114	46994b68336cec2475f0c69687d45ab2b96506c900c805ae89ad4f51f86931e7	## **2\. Proven Open-Source Firmware Analysis and Safe Initialization Sequence**
+P11-S008	115	128	9dccad11f663bc8ac79ee072fc76b108687b5cb90393f1c0e9ddc182b05de270	### **Mandatory Deterministic Hardware Initialization Sequence**
+P11-S009	129	132	0b6451a1244650a6ade9fc5f38bace8c99f6fbd2a69934956712109a41f31594	## **3\. Native ESP-IDF v5.5.6 Reproducible Build Environment**
+P11-S010	133	144	e446aeed35db80f76c2929d95a8c2baa83fb979dc4f83bab257fdec40559cfeb	### **Private, Zero-Leak Compilation Matrix**
+P11-S011	145	180	fe34f76054b3f2536ea1bd1d0c922dd583be9f1692262a26beb0335c63e72b9c	### **Exact Reproducible Toolchain Commands**
+P11-S012	181	184	581dd12c444f0bf105c3e528c735502a5cdcc81757bf50af7d3beeb77b9c0d7c	## **4\. Semtech LR1121 Multi-Band Radio Integration**
+P11-S013	185	195	92603a65754eeded2cea3578a8b45bf399869fbd35a80968b23fc2be4baf1d74	### **Driver Architecture: Native SWDR001 Over RadioLib or Modem-E**
+P11-S014	196	208	395532d8492997aaf89cad031952cb5d7f86e9cba134733fa52fd06e83a5ee2c	### **RF Switch Configuration, Calibration, Regional Compliance, and Power**
+P11-S015	209	225	e85de069e2d3e85af5183568a21a0ebff9f26482ba112f56d46dd7345eb9fed1	## **5\. Native MeshCore and Meshtastic Dual-Protocol Architecture**
+P11-S016	226	233	8b113f15f6c3d744a5c0785d414942ab4978eb6d0b1bd79ffa44df65fda9e894	### **Single-Radio Mode Switching Contract**
+P11-S017	234	235	947a1c04f38598bff554b956792cc72bf8d44a3249e4c8fdb4cdbfe43a94a551	## **6\. Display, Backlight, Keyboard, and Rotary Input Subsystems**
+P11-S018	236	240	55e48c1ad06287925d8b5a7d1e38188c203b230741564d50fbec5c0bb5992a30	### **ST7796U Strip Rendering and DMA Strategy**
+P11-S019	241	245	d4e6432caf550554104fdde065acd6d0178e4bdce5000f0e4e0ae578ed7e56fa	### **AW9364 16-Level Single-Wire Backlight Driver (GPIO42)**
+P11-S020	246	250	1c1185fd20f4efcb0dce2429090f367cafe40598137bd19bfe606c09f10500ea	### **TCA8418 Keyboard (0x34) and Rotary Encoder (GPIO40/41/7)**
+P11-S021	251	255	fc49bdd6ce8e356b855f758e967c07bc018ea2eceaada942d0405abbf674f739	## **7\. Power Management, Screen-Off Reception, and Energy Saver Design**
+P11-S022	256	265	83cbf186041a639c84b37cd40d6305364753a4612073aae1ebe77294e22dfaca	### **Operating Power Policy Matrix**
+P11-S023	266	269	e3381458606745edb47ce8dbae2c20eb4a3fe8c1fbfbc32147e01ed5b20fec05	### **Independent Pop-Free Notification Sounds (Screen Off)**
+P11-S024	270	271	880ddd473d09a880547a67020964a98689dffc3ddab2ac84a98f25d231c70d1f	## **8\. Shared SPI Bus, SD Card Ownership, and Memory Architecture**
+P11-S025	272	280	9dc5535802ea19c0814f636890265d1b9eb61f1a90c7737cd03281235ed067f4	### **Safe Four-Way SPI Sharing and SD Corruption Recovery**
+P11-S026	281	299	4cc406d704b9755bee4c3cdaaf8dbb46b0dadf38be4258f142522fef516cdb2b	### **PSRAM, DMA-Capable SRAM, and Task Stack Budget**
+P11-S027	300	319	7eb2545bc4383928ba61f31f9f076b6df66adbac635e085855e9cbb83365fc68	## **9\. Driver and Dependency Inventory**
+P11-S028	320	321	c2a238a4a196f8f6719ac10369452a9b03186e97d1b5cba0d8457c75cd227450	## **10\. Flashing, Backup, Recovery, and Board Acceptance Tests**
+P11-S029	322	337	a254c0d9bb3520c9822670b61885c762269e8c836567279d71838ca91c77f54b	### **Recommended 16 MB Partition Table (partitions.csv)**
+P11-S030	338	354	2647057e3a8efa0b66e1ea87b69451ed124935ecdf9faa9745f6fb8c61084901	### **Mandatory Factory Backup and Safe USB Flashing Procedure**
+P11-S031	355	373	0be8229d04efdf79da836a746b25b66b680e6f12bd9db1ca8a5a1be387ef94f1	### **Board-Specific Hardware Acceptance Test (HIL) Checklist**
+P11-S032	374	388	6df846c19d8b8fcfb63b370c3edb577f07428e4940df18d07f688b815a79d884	## **11\. Dependency-Ordered Implementation Backlog**
+P11-S033	389	406	0f18a8f4c6a0fef096c09769fbde35b484ebfbed5417ece49840106e80ec79cb	## **12\. Source and Licensing Reference Index**
+P11-S034	407	585	546ecb5b940e01e244347da5981cc7628632d2af4fa36254aa7d1eb532be0128	## **13\. Machine-Readable Project Memory Export (.uai Format)**
+P11-S035	586	698	b761517e9aee97466078e337b355c73c6e3b46bb515750dc239c39b6c2d1e635	#### **Works cited**
+P12-S001	1	2	e481c0592482125c77f69a135fb0b761f7b72eee8a77845a798c3ca184ab5be0	# Meshable OS — Native Hardware and Firmware Integration Research
+P12-S002	3	28	a1f07467ae083d88b3fdb47ebf70db8642934001b5b98e433eff6abae00ef0a4	## Executive engineering assessment
+P12-S003	29	113	990514dba8ed7865f74d21ce9c1579d2e947e54d4bdd1720a83a4b108ed7dbfa	## Hardware architecture and proven board initialization
+P12-S004	114	234	53b384145dee85cf8488ce8421d260ff8e3373c93c73a7ece1c92bd32f45b4dd	## LR1121 radio and protocol integration architecture
+P12-S005	235	317	c123594d11b3830488887e76bb32995d68c79e1d110ad54ca547036a562c89ab	## Native ESP-IDF build, memory, storage and power design
+P12-S006	318	404	5a8f4609a7f56a52c297333f10fc1f516d483b1cd8c196579b29182333b7f0a8	## Flashing, partitioning and recovery
+P12-S007	405	467	e6b8cd7a779c1a8023f3d0e0b1053922fb0753f174c1300b0c2e115e8d236025	## Implementation backlog and acceptance gates
+P12-S008	468	543	1a2b2971a1e6f09e4b80d4f2c22eeea2123d8dc21f6008fbeee02155aee91eda	## Source, dependency and licensing reference index

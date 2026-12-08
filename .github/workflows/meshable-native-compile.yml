@@ -13,7 +13,7 @@ permissions:
   contents: read
 jobs:
   native:
-    if: github.repository == 'MichaelKappel/Meshable' && github.ref == 'refs/heads/main' && inputs.approved == true
+    if: github.repository == 'MichaelKappel/Meshable.org' && github.ref == 'refs/heads/main' && inputs.approved == true
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     defaults:

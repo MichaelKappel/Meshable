@@ -53,6 +53,14 @@ public:
         const bool current=valid(lease);const bool released=port_.relinquish();held_=writing_=false;
         if(!current||!released){invalidate();return false;}return true;
     }
+    // Coordinator-only, after the executor has joined and all clients are
+    // excluded. A fresh read-only claim/release is required before publishing
+    // a delayed completion. This is point-in-time identity, not a media lock
+    // over the subsequent UI update.
+    bool verify_idle()noexcept{
+        if(held_||!acquire(expected_.generation)){invalidate();return false;}
+        return release(expected_.generation);
+    }
     bool permits_path(const char* path)const noexcept{return path&&!invalid_&&expected_.usable()&&port_.permits_path(path);}
     bool authorize_replace(const char* path)noexcept{
         if(write_used_||writing_||!permits_path(path)||!valid(expected_.generation))return false;

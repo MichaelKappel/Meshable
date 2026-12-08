@@ -47,6 +47,18 @@ LESSONS = (
         ('Open the inbox', 'inbox', 'The message is available locally in the host simulator.'),
         ('Return home and disable Saver', 'back\nsaver', 'Normal mode returns without requiring a reboot.'),
     ), 'Does this prove physical battery savings or RF reception?', 'No. This is a synthetic host workflow.', 'Yes. It verifies the physical Pager.'),
+    ('contact', 'Save and find a local contact', '/docs/storage#sender-label', (
+        ('Receive on two networks', 'receive mc same Trail message\nreceive mt same Other network\ninbox', 'The same raw address on two networks is not the same local contact.'),
+        ('Open the label-only editor', 'dismiss\nprevious\nselect', 'Capture the exact selected network/address; only the label can be edited.'),
+        ('Confirm the local label', 'type R\ntype o\ntype v\ntype e\ntype r\nconfirm', 'The label is in RAM; no verified identity or network action.'),
+        ('Find by label', 'type R\ntype o', 'Only the MeshCore entry matches; the original address is still visible.'),
+    ), 'Does a local label authenticate a sender?', 'No. It is unverified metadata for the exact network/address.', 'Yes. The label proves the sender’s identity.'),
+    ('conversation', 'Find a contact and open retained conversation', '/docs/messaging#contact-conversation', (
+        ('Filter local contacts', 'archive-on\nreceive mc same Trail message\nreceive mt same Other network\ncontact mc same Trail\ncontact mt same Other\ncontacts-view\ntype T\ntype r', 'Filter by local label, address or network. Identical addresses on different networks stay separate.'),
+        ('Review the exact contact', 'confirm', 'Cancel is selected first. The raw network and address remain visible.'),
+        ('Open retained conversation', 'next\nselect', 'Only the selected network and address appear. Queued history is not delivery evidence.'),
+        ('Start an empty draft', 'confirm', 'The editor opens to the exact contact. Nothing is replayed, queued or saved.'),
+    ), 'Does a conversation draft resend retained messages?', 'No. It starts with an empty body.', 'Yes. It resends the last queued message.'),
 )
 
 

@@ -290,6 +290,27 @@ int main(int argc,char** argv){
      CHECK(t.poll()==ToneState::finished&&a.aborts==1&&a.drains==1&&!t.fault());}
     CHECK(shell.open(Screen::diagnostics));if(!controls.awake()){controls.key(2,true,Action::select);controls.key(2,false,Action::select);}
     CHECK(std::string_view(make_frame(shell,controls,2500,runtime.alert_failures(),alert.failures(),runtime.suppressed_alerts()).lines[8].data())=="RX alerts suppressed: 4");
+    // Fresh checked presentation shares the runtime's monotonic clock domain.
+    // A late missing/backward sample must not stop RX or notifications.
+    for(bool missing:{false,true}) {
+        Adapter a(Network::meshtastic),b(Network::meshcore); MessagingService m(a,b); Inbox i;
+        Power pw;pager_monitor::Monitor mon(pw,pw);Shell sh(m,i,mon);Controller ctl(sh);
+        Audio au;pager_audio::PcmAlert pcm(au);AlertQueue al(pcm);Runtime rt(sh,ctl,m,i,al);
+        static Panel sink; pager_display::Presenter present(sink);Frame f{};
+        PresentationLoop checked(rt,sh,ctl,present,pcm,f);
+        CHECK(m.activate(Network::meshcore)==Error::none); b.next=ServiceState::received;
+        pager_monitor::Millis time=100;auto sample=[&]()->std::optional<pager_monitor::Millis>{return ++time;};
+        auto first=checked.tick_checked(time,sample);
+        CHECK(first.runtime.local_clock_valid&&first.runtime.receive_error==Error::none&&first.panel_ok&&!ctl.energy_clock_fault());
+        b.next=ServiceState::received;unsigned samples=0;
+        // The power read uses two fresh observations; fail at presentation.
+        auto late=[&]()->std::optional<pager_monitor::Millis>{if(++samples==3){if(missing)return {};return 1;}return ++time;};
+        auto lost=checked.tick_checked(++time,late);
+        CHECK(samples==3&&!lost.runtime.local_clock_valid&&lost.runtime.power==pager_monitor::Poll::clock_error&&lost.runtime.receive_error==Error::none&&ctl.energy_clock_fault());
+        CHECK(std::string_view(f.lines[1].data()).find("unknown")!=std::string_view::npos);
+        b.next=ServiceState::received;ctl.sleep();auto next=checked.tick_checked(++time,sample);
+        CHECK(!next.runtime.local_clock_valid&&next.runtime.receive_error==Error::none&&next.runtime.receive_alert_accepted&&f.blank&&i.pending()==3);
+    }
     // Renderer failure is isolated from RX/alert processing.
     controls.sleep();panel.fail=true;mc.next=ServiceState::received;auto result=loop.tick(3000);CHECK(!result.panel_ok&&result.runtime.protocol==ServiceState::received&&inbox.pending()==1);for(unsigned i=0;i<100;++i)loop.tick(3000);CHECK(audio.samples==3200&&!alert.active());
     mc.next=ServiceState::received;mc.malformed=true;mc.stop_fails=true;const auto q=messages.enqueue(Network::meshcore,"peer","keep");CHECK(q.error==Error::none);result=loop.tick(3000);CHECK(result.runtime.protocol==ServiceState::fault&&messages.release_pending()&&messages.pending()==1);const auto calls=mc.calls;loop.tick(3000);CHECK(mc.calls==calls);mc.stop_fails=false;CHECK(messages.shutdown()==Error::none);

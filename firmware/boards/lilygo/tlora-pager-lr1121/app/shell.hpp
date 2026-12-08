@@ -15,6 +15,7 @@ enum class Field { destination, body };
 enum class ContactField { network, peer, label };
 enum class ContactEditError { none, incomplete, duplicate, changed, full, invalid };
 enum class ArchiveResult : std::uint8_t { not_attempted, unavailable, disabled, retained, rejected };
+struct ConversationDraftReview {std::uint64_t draft{}, navigation{};};
 struct OutboxEditReview {std::uint32_t id{};std::uint64_t navigation{};};
 struct InboxCleanupReview {std::array<std::uint32_t,dualmesh::inbox_capacity> ids{};std::size_t count{};std::uint64_t navigation{};};
 struct InboxReview {std::uint32_t id{};std::uint64_t navigation{};bool unread{},unread_only{};};
@@ -47,6 +48,7 @@ public:
         if (screen==Screen::inbox) select_first_match();
         history_query_={}; history_selection_=0; history_scope_network_.reset();history_scope_peer_={};history_saved_query_={};
         if(screen==Screen::history) select_first_history();
+        if(screen==Screen::contacts){contact_query_={};refresh_contact_view();}
         return true;
     }
     // The caller owns the snapshot and must outlive the open view. The view
@@ -123,11 +125,12 @@ public:
         }
         if (screen_==Screen::history) {
             if(!append(history_query_,c))return false;
-            select_first_history(); return true;
+            select_first_history();change_navigation(); return true;
         }
+        if(screen_==Screen::contacts){if(!append(contact_query_,c))return false;refresh_contact_view();change_navigation();return true;}
         if(screen_==Screen::contact_edit){
             if(contact_field_==ContactField::label)return append(contact_edit_.label,c);
-            if(contact_field_==ContactField::peer&&!contact_original_)return append(contact_edit_.peer,c);
+            if(contact_field_==ContactField::peer&&!contact_original_&&!contact_captured_)return append(contact_edit_.peer,c);
             return false;
         }
         if (screen_!=Screen::compose) return false;
@@ -143,11 +146,12 @@ public:
         }
         if (screen_==Screen::history) {
             if(!erase_last(history_query_))return false;
-            select_first_history(); return true;
+            select_first_history();change_navigation(); return true;
         }
+        if(screen_==Screen::contacts){if(!erase_last(contact_query_))return false;refresh_contact_view();change_navigation();return true;}
         if(screen_==Screen::contact_edit){
             if(contact_field_==ContactField::label)return erase_last(contact_edit_.label);
-            if(contact_field_==ContactField::peer&&!contact_original_)return erase_last(contact_edit_.peer);
+            if(contact_field_==ContactField::peer&&!contact_original_&&!contact_captured_)return erase_last(contact_edit_.peer);
             return false;
         }
         if (screen_ != Screen::compose) return false;
@@ -195,6 +199,19 @@ public:
         return cancel_draft_replace();
     }
     bool reopen_saved_draft()noexcept{return workspace_&&restore_draft(*workspace_);}
+    std::string_view contact_query()const noexcept{return contact_query_.view();}
+    bool contact_view_current()const noexcept{return workspace_&&workspace_->matches_contacts(contact_view_revision_);}
+    void refresh_contact_view()noexcept{if(workspace_)contact_view_revision_=workspace_->contact_revision();}
+    std::size_t contact_matches_count()const noexcept {
+        std::size_t count=0;if(workspace_)for(std::size_t i=0;i<workspace_->contact_size();++i)if(contact_matches(*workspace_->contact(i)))++count;return count;
+    }
+    std::size_t contact_item_count()const noexcept{return workspace_?contact_matches_count()+(contact_query().empty()&&workspace_->contact_size()<contact_capacity?1u:0u):0;}
+    std::optional<std::size_t> contact_index_at(std::size_t position)const noexcept {
+        if(screen_!=Screen::contacts||!contact_view_current())return {};
+        for(std::size_t i=0;i<workspace_->contact_size();++i)if(contact_matches(*workspace_->contact(i))){if(position==0)return i;--position;}
+        if(position==0&&contact_query().empty()&&workspace_->contact_size()<contact_capacity)return workspace_->contact_size();
+        return {};
+    }
     bool compose_contact(std::size_t i)noexcept{
         if(screen_!=Screen::contacts||!workspace_)return false;
         const auto* c=workspace_->contact(i);return c&&c->peer.valid_nonempty()&&printable(c->peer.view())&&compose(c->network)&&set_destination(c->peer.view())&&focus(Field::body);
@@ -204,27 +221,46 @@ public:
         if(screen_!=Screen::contacts||!workspace_||draft_network_)return false;
         const auto* c=workspace_->contact(i);
         if(!c&&(i!=workspace_->contact_size()||i>=contact_capacity))return false;
-        contact_original_=c?std::optional<Contact>(*c):std::nullopt;
+        contact_captured_=false;contact_original_=c?std::optional<Contact>(*c):std::nullopt;
         contact_edit_=c?*c:Contact{};
         if(!c)contact_edit_.network=dualmesh::Network::meshtastic;
         contact_field_=c?ContactField::label:ContactField::network;
         contact_error_=ContactEditError::none;set_screen(Screen::contact_edit);return true;
     }
+    // Copy a reviewed sender's exact network/address into a label-only editor.
+    bool can_capture_contact()const noexcept{
+        dualmesh::IncomingMessage m{};
+        return workspace_&&!draft_network_&&workspace_->contact_size()<contact_capacity&&read(m)&&
+            dualmesh::replyable_origin(m.origin,m.sender.view())&&m.sender.valid_nonempty()&&printable(m.sender.view())&&
+            !workspace_->find_contact(m.network,m.sender.view());
+    }
+    bool capture_contact(InboxReview review)noexcept{
+        dualmesh::IncomingMessage m{};
+        if(!review.id||!inbox_review_current(review)||!can_capture_contact()||!read(m))return false;
+        contact_original_.reset();contact_edit_={};contact_edit_.network=m.network;contact_edit_.peer=m.sender;
+        contact_captured_=true;contact_field_=ContactField::label;contact_error_=ContactEditError::none;
+        set_screen(Screen::contact_edit);return true;
+    }
+    std::string_view contact_label(dualmesh::Network n,std::string_view peer,dualmesh::IngressOrigin origin)const noexcept{
+        if(!workspace_||!dualmesh::replyable_origin(origin,peer))return {};
+        const auto* c=workspace_->find_contact(n,peer);return c?c->label.view():std::string_view{};
+    }
+    bool capturing_contact()const noexcept{return contact_captured_;}
     const Contact& editing_contact()const noexcept{return contact_edit_;}
     ContactField contact_field()const noexcept{return contact_field_;}
     ContactEditError contact_error()const noexcept{return contact_error_;}
     bool renaming_contact()const noexcept{return contact_original_.has_value();}
     bool next_contact_field(bool forward)noexcept {
-        if(screen_!=Screen::contact_edit||contact_original_)return false;
+        if(screen_!=Screen::contact_edit||contact_original_||contact_captured_)return false;
         contact_field_=static_cast<ContactField>((static_cast<unsigned>(contact_field_)+(forward?1u:2u))%3u);return true;
     }
     bool toggle_contact_network()noexcept {
-        if(screen_!=Screen::contact_edit||contact_original_||contact_field_!=ContactField::network)return false;
+        if(screen_!=Screen::contact_edit||contact_original_||contact_captured_||contact_field_!=ContactField::network)return false;
         contact_edit_.network=contact_edit_.network==dualmesh::Network::meshtastic?dualmesh::Network::meshcore:dualmesh::Network::meshtastic;return true;
     }
     bool cancel_contact_edit()noexcept {
         if(screen_!=Screen::contact_edit)return false;
-        contact_edit_={};contact_original_.reset();contact_error_=ContactEditError::none;set_screen(Screen::contacts);return true;
+        const auto target=contact_captured_?Screen::inbox:Screen::contacts;contact_edit_={};contact_original_.reset();contact_captured_=false;contact_error_=ContactEditError::none;set_screen(target);if(target==Screen::contacts)refresh_contact_view();if(target==Screen::inbox){dualmesh::IncomingMessage m{};if(!read(m))select_first_match();}return true;
     }
     bool commit_contact_edit()noexcept {
         if(screen_!=Screen::contact_edit||!workspace_)return false;
@@ -269,7 +305,7 @@ public:
             if(screen_!=Screen::contacts)return false;
             const auto* c=workspace_->contact(index);if(!c)return false;remove_contact_=*c;
         }else if(kind==RemoveKind::draft){if(screen_!=Screen::workspace||!workspace_->draft())return false;}
-        else if(kind==RemoveKind::history){if(screen_!=Screen::history||!workspace_->history_size())return false;}
+        else if(kind==RemoveKind::history){if(screen_!=Screen::history||history_linked()||!workspace_->history_size())return false;}
         else return false;
         remove_kind_=kind;remove_revision_=workspace_->revision();remove_count_=workspace_->history_size();
         remove_return_=screen_;set_screen(Screen::workspace_remove);return true;
@@ -289,7 +325,7 @@ public:
         else if(remove_kind_==RemoveKind::draft)workspace_->clear_draft();
         else if(remove_kind_==RemoveKind::history)workspace_->clear_history();
         else return false;
-        (void)cancel_remove();if(screen_==Screen::history)select_first_history();return ok;
+        (void)cancel_remove();if(screen_==Screen::contacts)refresh_contact_view();if(screen_==Screen::history)select_first_history();return ok;
     }
     ArchiveResult archive_received(dualmesh::Network n,std::string_view sender,std::string_view body,dualmesh::IngressOrigin origin=dualmesh::IngressOrigin::unverified)noexcept {
         if(!dualmesh::valid_ingress_origin(n,sender,origin))return ArchiveResult::rejected;
@@ -459,9 +495,79 @@ public:
         inbox_query_=saved_query_; inbox_selection_=saved_selection_;
         saved_query_={}; saved_selection_=0;change_navigation(); return true;
     }
+    // Enter the retained history for the currently scoped decoded sender.
+    // Keep the live inbox cursor/filter intact; no storage or radio action.
+    bool can_open_sender_history()const noexcept {
+        dualmesh::IncomingMessage msg{};
+        return workspace_&&!draft_network_&&screen_==Screen::inbox&&sender_scope()&&read(msg);
+    }
+    bool open_sender_history()noexcept {
+        if(!can_open_sender_history())return false;
+        history_scope_network_=scope_network_;history_scope_peer_=scope_sender_;history_scope_origin_=scope_origin_;
+        history_query_={};history_saved_query_={};history_from_inbox_=true;
+        set_screen(Screen::history);select_first_history();return true;
+    }
+    bool history_from_inbox()const noexcept{return screen_==Screen::history&&history_from_inbox_;}
+    bool return_to_sender_inbox()noexcept {
+        if(!history_from_inbox())return false;
+        history_from_inbox_=false;history_scope_network_.reset();history_scope_peer_={};history_query_={};history_saved_query_={};history_selection_=history_capacity;
+        set_screen(Screen::inbox);return true;
+    }
+    // A contact link is exact network/address and unverified provenance only.
+    // No implicit save, network activation, replay or disk reads.
+    bool open_contact_history(std::size_t i)noexcept {
+        if(screen_!=Screen::contacts||!workspace_||draft_network_)return false;
+        const auto* c=workspace_->contact(i);
+        if(!c||!dualmesh::replyable_origin(dualmesh::IngressOrigin::unverified,c->peer.view())||!printable(c->peer.view()))return false;
+        history_contact_=*c;history_contact_revision_=workspace_->contact_revision();history_scope_network_=c->network;history_scope_peer_=c->peer;
+        history_scope_origin_=dualmesh::IngressOrigin::unverified;history_query_={};history_saved_query_={};
+        set_screen(Screen::history);select_first_history();return true;
+    }
+    bool history_from_contact()const noexcept{return screen_==Screen::history&&history_contact_.has_value();}
+    bool history_linked()const noexcept{return history_from_inbox()||history_from_contact();}
+    bool history_contact_current()const noexcept {
+        if(!history_from_contact()||!workspace_||!workspace_->matches_contacts(history_contact_revision_))return false;
+        const auto* c=workspace_->find_contact(history_contact_->network,history_contact_->peer.view());
+        return c&&c->label.view()==history_contact_->label.view();
+    }
+    bool compose_history_contact()noexcept {
+        if(!history_contact_current()||draft_network_)return false;
+        const auto c=*history_contact_; // compose resets the link
+        return compose(c.network)&&set_destination(c.peer.view())&&focus(Field::body);
+    }
+    std::optional<std::size_t> return_to_history_contact()noexcept {
+        if(!history_from_contact())return {};
+        const auto c=*history_contact_;history_contact_.reset();history_scope_network_.reset();history_scope_peer_={};history_query_={};history_saved_query_={};history_selection_=history_capacity;
+        set_screen(Screen::contacts);refresh_contact_view();
+        std::size_t position=0;if(workspace_)for(std::size_t i=0;i<workspace_->contact_size();++i){const auto* item=workspace_->contact(i);if(!contact_matches(*item))continue;if(item->network==c.network&&item->peer.view()==c.peer.view())return position;++position;}
+        return {}; // never silently retarget a removed contact
+    }
+    // Explicit reopen, never implicit substitution for the blank-draft action.
+    // Bind the reviewed scope and draft mutation, not unrelated history arrivals.
+    const SavedDraft* matching_conversation_draft()const noexcept {
+        if(!history_linked()||!workspace_||draft_network_||!history_scope_network_||
+           history_scope_origin_!=dualmesh::IngressOrigin::unverified||
+           (history_from_contact()&&!history_contact_current())||
+           !dualmesh::replyable_origin(history_scope_origin_,history_scope_peer_.view())||
+           !workspace_->matches_revision(workspace_->revision())||!workspace_->matches_draft(workspace_->draft_revision())||!navigation_current(navigation_revision_))return nullptr;
+        const auto& d=workspace_->draft();
+        return d&&d->network==*history_scope_network_&&d->peer.view()==history_scope_peer_.view()&&
+            d->peer.valid_nonempty()&&d->body.length<=dualmesh::max_text&&printable(d->peer.view())&&printable(d->body.view())?&*d:nullptr;
+    }
+    std::optional<ConversationDraftReview> review_conversation_draft()const noexcept {
+        if(!matching_conversation_draft())return {};
+        return ConversationDraftReview{workspace_->draft_revision(),navigation_revision_};
+    }
+    bool conversation_draft_current(ConversationDraftReview review)const noexcept {
+        return matching_conversation_draft()&&workspace_->matches_draft(review.draft)&&navigation_current(review.navigation);
+    }
+    bool reopen_conversation_draft(ConversationDraftReview review)noexcept {
+        if(!conversation_draft_current(review))return false;
+        return reopen_saved_draft()&&focus(Field::body);
+    }
     std::string_view history_query()const noexcept{return history_query_.view();}
     const HistoryEntry* read_history()const noexcept {
-        if(screen_!=Screen::history||!workspace_||!workspace_->matches_revision(history_selection_revision_))return nullptr;
+        if(screen_!=Screen::history||!workspace_||!workspace_->matches_history(history_selection_revision_))return nullptr;
         const auto* e=workspace_->history(history_selection_);
         return e&&history_matches(*e)?e:nullptr;
     }
@@ -481,11 +587,11 @@ public:
         std::array<std::size_t,history_capacity> indices{};
         std::size_t count=0,selected=history_capacity;
         for(std::size_t i=0;i<workspace_->history_size();++i)if(history_matches(*workspace_->history(i))){
-            if(i==history_selection_&&workspace_->matches_revision(history_selection_revision_))selected=count;
+            if(i==history_selection_&&workspace_->matches_history(history_selection_revision_))selected=count;
             indices[count++]=i;
         }
         if(!count){history_selection_=history_capacity;return false;}
-        history_selection_=indices[selected>=count?(forward?0:count-1):(forward?(selected+1)%count:(selected+count-1)%count)];history_selection_revision_=workspace_->revision();return true;
+        history_selection_=indices[selected>=count?(forward?0:count-1):(forward?(selected+1)%count:(selected+count-1)%count)];history_selection_revision_=workspace_->history_revision();change_navigation();return true;
     }
     bool history_scope()const noexcept{return history_scope_network_.has_value();}
     std::optional<dualmesh::Network> history_scope_network()const noexcept{return history_scope_network_;}
@@ -493,13 +599,19 @@ public:
     dualmesh::IngressOrigin history_scope_origin() const noexcept{return history_scope_origin_;}
     bool enter_history_scope()noexcept{
         const auto* e=read_history();if(!e||history_scope())return false;
-        history_scope_network_=e->network;history_scope_peer_=e->peer;history_scope_origin_=history_origin(e->kind);history_saved_query_=history_query_;history_query_={};return true;
+        history_scope_network_=e->network;history_scope_peer_=e->peer;history_scope_origin_=history_origin(e->kind);history_saved_query_=history_query_;history_saved_selection_=history_selection_;history_saved_revision_=history_selection_revision_;history_query_={};change_navigation();return true;
     }
     bool leave_history_scope()noexcept{
-        if(screen_!=Screen::history||!history_scope())return false;
-        history_scope_network_.reset();history_scope_peer_={};history_query_=history_saved_query_;history_saved_query_={};select_first_history();return true;
+        if(screen_!=Screen::history||!history_scope()||history_linked())return false;
+        history_scope_network_.reset();history_scope_peer_={};history_query_=history_saved_query_;history_saved_query_={};
+        // Restore only a still-current matching row, not a different message
+        // at the same ordinal after a reload, clear or append.
+        history_selection_=history_saved_selection_;history_selection_revision_=history_saved_revision_;
+        if(!read_history())history_selection_=history_capacity;
+        change_navigation();return true;
     }
     bool reply_history()noexcept{
+        if(history_from_contact()&&!history_contact_current())return false;
         const auto* e=read_history();
         if(!e||e->kind!=HistoryKind::received||!e->peer.valid_nonempty()||!dualmesh::replyable_origin(history_origin(e->kind),e->peer.view())||!printable(e->peer.view()))return false;
         // New empty draft to the recorded network/address, not a replay.
@@ -530,23 +642,26 @@ private:
         return false;
     }
     void reset_inbox_view()noexcept {
-        inbox_query_={}; inbox_selection_=0; inbox_unread_only_=false; scope_network_.reset(); scope_sender_={}; saved_query_={}; saved_selection_=0;
+        history_from_inbox_=false; history_contact_.reset(); inbox_query_={}; inbox_selection_=0; inbox_unread_only_=false; scope_network_.reset(); scope_sender_={}; saved_query_={}; saved_selection_=0;
+    }
+    bool contact_matches(const Contact& c)const noexcept {
+        const auto q=contact_query();return contains(c.label.view(),q)||contains(c.peer.view(),q)||contains(c.network==dualmesh::Network::meshcore?"MeshCore":"Meshtastic",q);
     }
     bool history_matches(const HistoryEntry& e)const noexcept {
         if(history_scope_network_&&(e.network!=*history_scope_network_||e.peer.view()!=history_scope_peer_.view()||history_origin(e.kind)!=history_scope_origin_))return false;
         const auto q=history_query();
-        return contains(e.peer.view(),q)||contains(e.body.view(),q)||contains(e.network==dualmesh::Network::meshcore?"MeshCore":"Meshtastic",q);
+        return contains(e.peer.view(),q)||contains(e.body.view(),q)||contains(contact_label(e.network,e.peer.view(),history_origin(e.kind)),q)||contains(e.network==dualmesh::Network::meshcore?"MeshCore":"Meshtastic",q);
     }
     void select_first_history()noexcept {
         history_selection_=history_capacity;
-        if(workspace_)history_selection_revision_=workspace_->revision();
+        if(workspace_)history_selection_revision_=workspace_->history_revision();
         if(workspace_)for(std::size_t i=0;i<workspace_->history_size();++i)if(history_matches(*workspace_->history(i))){history_selection_=i;break;}
     }
     bool matches(const dualmesh::IncomingMessage& msg) const noexcept {
         if(inbox_unread_only_&&!msg.unread)return false;
         if(scope_network_ && (msg.network!=*scope_network_||msg.sender.view()!=scope_sender_.view()||msg.origin!=scope_origin_))return false;
         const auto query=inbox_query();
-        return contains(msg.sender.view(),query)||contains(msg.text.view(),query)||
+        return contains(msg.sender.view(),query)||contains(msg.text.view(),query)||contains(contact_label(msg.network,msg.sender.view(),msg.origin),query)||
             contains(msg.network==dualmesh::Network::meshcore?"MeshCore":"Meshtastic",query);
     }
     void select_match_at(std::size_t position) noexcept {
@@ -579,6 +694,10 @@ private:
     dualmesh::FixedText<32> inbox_query_{};
     std::uint32_t inbox_selection_{},outbox_selection_{};
     bool inbox_unread_only_{};
+    bool history_from_inbox_{};
+    std::optional<Contact> history_contact_;
+    dualmesh::FixedText<32> contact_query_{};
+    std::uint64_t contact_view_revision_{},history_contact_revision_{};
     bool outbox_review_{};
     std::optional<dualmesh::Network> scope_network_;
     dualmesh::IngressOrigin scope_origin_{};
@@ -586,7 +705,8 @@ private:
     dualmesh::FixedText<32> saved_query_{}, history_query_{};
     std::uint32_t saved_selection_{};
     std::size_t history_selection_{history_capacity};
-    std::uint64_t history_selection_revision_{};
+    std::uint64_t history_selection_revision_{},history_saved_revision_{};
+    std::size_t history_saved_selection_{history_capacity};
     std::optional<dualmesh::Network> history_scope_network_{};
     dualmesh::IngressOrigin history_scope_origin_{};
     dualmesh::FixedText<dualmesh::max_address> history_scope_peer_{};
@@ -599,6 +719,7 @@ private:
     std::uint64_t remove_revision_{};
     std::size_t remove_count_{};
     Contact contact_edit_{};
+    bool contact_captured_{};
     std::optional<Contact> contact_original_;
     ContactField contact_field_{ContactField::network};
     ContactEditError contact_error_{ContactEditError::none};

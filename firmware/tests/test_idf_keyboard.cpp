@@ -17,7 +17,9 @@ struct Graph {
     static pager_input::KeyMap map(){pager_input::KeyMap m{};m[0]={true,Action::toggle_saver,0};m[1]={true,Action::confirm,0};return m;}
     pager_input::Events events{controls,map()};FakeI2cDevice dev;IdfKeyboard keys;
     Graph(){dev.keyboard=true;dev.registers[1]=0x28;}
-    Result step(){const auto n=dev.calls;auto result=keys.poll();if(dev.calls-n>1)std::abort();return result;}
+    std::uint64_t time{}; unsigned sample_calls{},missing_at{},backward_at{},late_at{};
+    std::optional<std::uint64_t> sample(){++sample_calls;if(sample_calls==missing_at)return {};if(sample_calls==backward_at)return 0;if(sample_calls==late_at)time+=25;return ++time;}
+    Result step(){const auto n=dev.calls;auto result=keys.poll_checked([&]() noexcept{return sample();},20);if(dev.calls-n>1)std::abort();return result;}
     bool init(){if(!keys.attach(&dev,events,true))return false;for(int i=0;i<4;++i)if(step()!=Result::pending)return false;return step()==Result::idle;}
     void load(std::initializer_list<std::uint8_t> bytes){dev.head=0;dev.count=bytes.size();std::copy(bytes.begin(),bytes.end(),dev.fifo.begin());dev.registers[2]=1;}
     Result batch(){for(unsigned i=0;i<16;++i){auto r=step();if(r!=Result::pending)return r;}return Result::pending;}
@@ -45,6 +47,21 @@ int main(){
     {Graph g;CHECK(g.init());g.dev.registers[3]=0x40;CHECK(g.batch()==Result::fault);}
     {Graph g;CHECK(g.init());g.load({0x81,1,0x81,1,0x81,1,0x81,1,0x81,1});CHECK(g.batch()==Result::delivered&&g.dev.count==0);}
     {Graph g;CHECK(g.init());g.load({0x81});CHECK(g.batch()==Result::delivered);g.load({1});CHECK(g.batch()==Result::delivered);g.keys.invalidate();CHECK(g.events.fault()&&g.step()==Result::fault);}
+    // Each pre/post observation can fail; no staged key becomes a UI action.
+    for(unsigned phase=1;phase<=14;++phase)for(unsigned fault=0;fault<3;++fault){
+        Graph g;CHECK(g.init());const auto saver=g.controls.settings().value().saver;
+        g.load({0x81,1});const auto at=g.sample_calls+phase;
+        if(fault==0)g.missing_at=at;else if(fault==1)g.backward_at=at;else {
+            if(phase%2)continue; // late completion is measured during I/O, not between polls
+            g.late_at=at;
+        }
+        CHECK(g.batch()==Result::fault&&g.events.fault()&&g.controls.settings().value().saver==saver);
+        const auto calls=g.dev.calls;CHECK(g.step()==Result::fault&&g.dev.calls==calls);
+        CHECK(g.messaging.activate(Network::meshcore)==Error::none);g.mc.incoming=true;
+        CHECK(g.runtime.tick(1).receive_error==Error::none&&g.alert.requests==1);
+    }
+    {Graph g;CHECK(g.init());auto calls=g.dev.calls;
+     CHECK(g.keys.poll_checked([&]() noexcept{return g.sample();},0)==Result::fault&&g.dev.calls==calls);}
     std::cout<<"Keyboard FIFO tests: detached, clean startup, verified dispatch, wake, config/status, invalid/duplicate edges, all 7 read faults, stale input, full FIFO, split edges and recovery inhibition passed\n";
     return EXIT_SUCCESS;
 }

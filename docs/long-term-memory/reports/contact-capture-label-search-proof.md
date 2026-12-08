@@ -1,0 +1,17 @@
+# Reviewed sender capture and local contact label search
+
+[Durable ledger](../../../.uai/long-term-memory.uai)
+
+## Implemented contract
+The shared Pager controller offers Add label as a fifth inbox action only for an eligible selected unverified sender. Existing four-action ordering remains for unavailable capture. The captured review binds exact selected ID, filter, scope and navigation state; apply rechecks eligibility. Capture fixes network and address, opens the label-only editor and preserves the existing explicit RAM confirmation, duplicate/capacity checks, Back cancellation and explicit workspace save. No verified identity, automatic transmission, automatic replay or automatic save is implied. Local labels are scoped to the exact network/address, shown alongside raw sender information and used in the existing ASCII inbox and loaded-history search. Diagnostic/reserved senders do not become contacts. Existing reply route and on-card schema are unchanged. The new manual workflow demonstrates capture, explicit save, restart, inbox search and history; guided practice uses a recorded synthetic session, not physical hardware.
+
+Python remains the routing authority: both forms of every enumerated public page, including query-bearing requests, are accepted identically. Unknown paths, doubled slashes, private-memory paths and API/static/admin boundaries are not broadened. No account-specific .htaccess changes or host authorization are inferred.
+
+## Research application
+Applied the existing reviewed contact editor, sender-scope/archive and read-cleanup contracts and relevant UI focus/layout and unified-schema research to one connected workflow. This is a local host implementation, not a claim of exhaustive semantic, primary-source or rights adjudication. The first regression exposed a menu-wrap compatibility issue; conditional capture availability restored the prior ordering for ineligible contexts. The fifth action uses a bounded body preview while the full selected message remains in the inbox.
+
+## Validation
+Fresh Clang Release: all 59 CTest cases passed; simulator and wire inspector checks passed. Eight executable manual workflows passed, including explicit persistence across process restart; six interface recordings and 24 guided checkpoints matched the simulator. All 67 portal Python tests and seven JS suites passed. Tests include stale capture review, exact network/address separation, cancellation, unverified diagnostic boundary, existing navigation and no transmission. Tooling and packaging verification are performed separately on the final memory and source inventory. Prior compiler profiles, fuzz, browser, native and physical checks are not fresh evidence. No target SDK or provider permission available here. GitHub repository identity was confirmed by stable repository ID after rename to MichaelKappel/Meshable.org; predecessor commit d9678efd is published. Run 47972194014 failed at privacy, no job steps available and log retrieval returned 404. Downstream jobs skipped. No confirmed cause, no weakened gate. Live pages could not be independently retrieved in this environment; Apache access rules unverified.
+
+## Next gate
+Obtain actual CI diagnostics and genuine compile-only target evidence when authorized. Advance the next connected host product milestone in parallel: exact network/address conversation navigation, reply continuity and bounded history usability, with end-to-end tests and documentation. Keep G0/G1, release and installer locks intact.

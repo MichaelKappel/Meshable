@@ -305,5 +305,122 @@ int main() {
       CHECK(press(Action::discard)==ActionResult::rejected);CHECK(sh.leave_sender_scope()&&sh.open(Screen::inbox)&&sh.read(msg));
       const auto single=sh.review_inbox();CHECK(single&&sh.toggle_inbox_filter(*single)&&sh.inbox_unread_only()&&!sh.review_inbox_cleanup());
     }
+    // One exact network/address, label-only contact capture, no implicit TX/save.
+    { Adapter a(Network::meshtastic),b(Network::meshcore);MessagingService m(a,b);Inbox in;Port p;pager_monitor::Monitor mon(p,p);Workspace w;Shell sh(m,in,mon,&w);Controller c(sh);
+      auto press=[&](Action ac,char ch=0){auto v=c.key(7,true,ac,ch);c.key(7,false,ac);return v;};
+      CHECK(in.receive(Network::meshcore,"same","message A")==Error::none&&in.receive(Network::meshtastic,"same","message B")==Error::none);
+      CHECK(w.append_history(HistoryKind::received,Network::meshcore,"same","history A")&&w.append_history(HistoryKind::received,Network::meshtastic,"same","history B"));
+      CHECK(sh.open(Screen::inbox)&&sh.can_capture_contact());
+      auto old=sh.review_inbox();CHECK(old&&sh.browse_inbox(true)&&!sh.capture_contact(*old)&&sh.browse_inbox(false));
+      CHECK(press(Action::dismiss)==ActionResult::accepted&&c.rotate(false)==ActionResult::accepted&&c.overlay_focus()==4);
+      auto f=make_frame(sh,c,0);CHECK(f.focused[12]&&std::string_view(f.lines[12].data())=="Add local contact (label only)");
+      CHECK(press(Action::select)==ActionResult::accepted&&sh.capturing_contact()&&sh.contact_field()==ContactField::label&&w.contact_size()==0);
+      CHECK(sh.editing_contact().network==Network::meshcore&&sh.editing_contact().peer.view()=="same"&&!sh.toggle_contact_network()&&!sh.next_contact_field(true));
+      CHECK(press(Action::confirm)==ActionResult::rejected&&press(Action::character,'X')==ActionResult::accepted&&press(Action::back)==ActionResult::accepted&&w.contact_size()==0);
+      CHECK(press(Action::dismiss)==ActionResult::accepted&&c.rotate(false)==ActionResult::accepted&&press(Action::select)==ActionResult::accepted);
+      for(char ch:std::string("Trail"))CHECK(press(Action::character,ch)==ActionResult::accepted);
+      CHECK(press(Action::confirm)==ActionResult::accepted&&c.contact_changes_pending()&&w.contact_size()==1&&sh.status().screen==Screen::inbox&&!sh.can_capture_contact());
+      CHECK(w.find_contact(Network::meshcore,"same")&& !w.find_contact(Network::meshtastic,"same"));
+      CHECK(sh.contact_label(Network::meshcore,"same",IngressOrigin::public_group_fixture).empty());
+      for(char ch:std::string("tRaIl"))CHECK(sh.type(ch));
+      IncomingMessage msg{};CHECK(sh.inbox_matches()==1&&sh.read(msg)&&msg.network==Network::meshcore&&msg.unread);
+      f=make_frame(sh,c,0);CHECK(std::string_view(f.lines[2].data())=="Inbox 1/1 | Local: Trail");
+      CHECK(sh.enter_sender_scope()&&sh.sender_scope_network()==Network::meshcore&&sh.inbox_matches()==1&&sh.leave_sender_scope());
+      CHECK(sh.open(Screen::history));for(char ch:std::string("trail"))CHECK(sh.type(ch));
+      CHECK(sh.history_matches_count()==1&&sh.read_history()->network==Network::meshcore);
+      f=make_frame(sh,c,0);CHECK(std::string_view(f.lines[12].data())=="Local label (unverified): Trail");
+      CHECK(sh.reply_history()&&sh.destination()=="same"&&sh.draft_network()==Network::meshcore&&sh.text().empty()&&m.pending()==0&&!m.active_network());
+    }
+    // A conversation history visit is a bounded read-only navigation slice.
+    { Adapter a(Network::meshtastic),b(Network::meshcore);MessagingService m(a,b);Inbox in;Port p;pager_monitor::Monitor mon(p,p);Workspace w;Shell sh(m,in,mon,&w);Controller c(sh);
+      auto press=[&](Action ac,char ch=0){auto v=c.key(7,true,ac,ch);c.key(7,false,ac);return v;};
+      CHECK(in.receive(Network::meshcore,"same","first message")==Error::none&&in.receive(Network::meshtastic,"same","other network")==Error::none);
+      CHECK(w.append_history(HistoryKind::received,Network::meshcore,"same","retained RX")&&w.append_history(HistoryKind::queued,Network::meshcore,"same","retained queued")&&w.append_history(HistoryKind::received,Network::meshtastic,"same","wrong network")&&w.append_history(HistoryKind::received,Network::meshcore,"other","wrong peer"));
+      CHECK(sh.open(Screen::inbox)&&sh.type('f')&&press(Action::confirm)==ActionResult::accepted&&sh.sender_scope());
+      CHECK(sh.type('m')&&sh.can_open_sender_history());
+      IncomingMessage before{};CHECK(sh.read(before));auto rev=w.revision();auto review=sh.review_inbox();CHECK(review);
+      CHECK(press(Action::confirm)==ActionResult::accepted&&sh.history_from_inbox()&&sh.history_matches_count()==2&&sh.history_scope_network()==Network::meshcore&&sh.history_scope_peer()=="same");
+      CHECK(sh.read_history()&&sh.read_history()->kind==HistoryKind::received&&!sh.inbox_review_current(*review));
+      CHECK(press(Action::dismiss)==ActionResult::rejected&&w.revision()==rev);
+      CHECK(c.rotate(true)==ActionResult::accepted&&sh.read_history()->kind==HistoryKind::queued&&press(Action::select)==ActionResult::rejected);
+      CHECK(press(Action::back)==ActionResult::accepted&&sh.status().screen==Screen::inbox&&sh.sender_scope()&&sh.inbox_query()=="m");
+      IncomingMessage after{};CHECK(sh.read(after)&&after.local_id==before.local_id&&after.unread==before.unread);
+      CHECK(press(Action::back)==ActionResult::accepted&&!sh.sender_scope()&&sh.inbox_query()=="f");
+      CHECK(press(Action::confirm)==ActionResult::accepted&&press(Action::confirm)==ActionResult::accepted);
+      CHECK(w.append_history(HistoryKind::received,Network::meshcore,"same","new retained RX")&&!sh.read_history()&&press(Action::select)==ActionResult::rejected);
+      CHECK(c.rotate(true)==ActionResult::accepted&&sh.read_history()->kind==HistoryKind::received);
+      CHECK(press(Action::select)==ActionResult::accepted&&sh.draft_network()==Network::meshcore&&sh.destination()=="same"&&sh.text().empty()&&m.pending()==0&&!m.active_network());
+      sh.discard();CHECK(sh.open(Screen::inbox)&&!sh.history_from_inbox());
+      CHECK(sh.browse_inbox(true)&&sh.enter_sender_scope()&&sh.open_sender_history()&&sh.history_matches_count()==1&&sh.read_history()->network==Network::meshtastic);
+      CHECK(sh.return_to_sender_inbox()&&sh.leave_sender_scope());
+    }
+    // Contact actions bind exact reviewed selection and retained conversation.
+    { Adapter a(Network::meshtastic),b(Network::meshcore);MessagingService m(a,b);Inbox in;Port p;pager_monitor::Monitor mon(p,p);Workspace w;Shell sh(m,in,mon,&w);Controller c(sh);
+      auto press=[&](Action ac){auto v=c.key(7,true,ac);c.key(7,false,ac);return v;};
+      CHECK(w.put_contact(Network::meshcore,"same","Trail")&&w.put_contact(Network::meshtastic,"same","Other"));
+      CHECK(w.append_history(HistoryKind::received,Network::meshcore,"same","retained RX")&&w.append_history(HistoryKind::queued,Network::meshcore,"same","old queued")&&w.append_history(HistoryKind::received,Network::meshtastic,"same","other network"));
+      CHECK(sh.open(Screen::contacts)&&press(Action::confirm)==ActionResult::accepted&&c.overlay()==Overlay::contact_actions&&c.contact_action_current());
+      CHECK(c.rotate(true)==ActionResult::accepted&&std::string_view(make_frame(sh,c,0).lines[10].data())=="Open retained conversation");
+      CHECK(w.put_contact(Network::meshcore,"same","Changed")&&!c.contact_action_current()&&press(Action::select)==ActionResult::rejected&&!sh.history_from_contact()&&!sh.contact_view_current());
+      CHECK(c.rotate(true)==ActionResult::accepted&&press(Action::confirm)==ActionResult::accepted&&c.rotate(true)==ActionResult::accepted&&press(Action::select)==ActionResult::accepted);
+      CHECK(sh.history_from_contact()&&sh.history_matches_count()==2&&sh.history_scope_network()==Network::meshcore&&sh.history_scope_peer()=="same");
+      CHECK(press(Action::dismiss)==ActionResult::rejected&&c.rotate(true)==ActionResult::accepted&&sh.read_history()->kind==HistoryKind::queued&&press(Action::select)==ActionResult::rejected);
+      CHECK(press(Action::confirm)==ActionResult::accepted&&sh.draft_network()==Network::meshcore&&sh.destination()=="same"&&sh.text().empty()&&m.pending()==0&&!m.active_network());
+      sh.discard();CHECK(sh.open(Screen::contacts)&&press(Action::confirm)==ActionResult::accepted&&c.rotate(true)==ActionResult::accepted&&press(Action::select)==ActionResult::accepted);
+      CHECK(w.remove_contact(Network::meshcore,"same")&&!sh.history_contact_current()&&press(Action::confirm)==ActionResult::rejected&&press(Action::select)==ActionResult::rejected);
+      CHECK(press(Action::back)==ActionResult::accepted&&sh.status().screen==Screen::contacts&&c.focus_index()>w.contact_size()&&press(Action::select)==ActionResult::rejected);
+      CHECK(c.rotate(true)==ActionResult::accepted&&c.focus_index()==0&&press(Action::confirm)==ActionResult::accepted&&c.rotate(true)==ActionResult::accepted&&press(Action::select)==ActionResult::accepted&&sh.history_matches_count()==1&&sh.read_history()->network==Network::meshtastic);
+      CHECK(press(Action::back)==ActionResult::accepted&&c.focus_index()==0&&press(Action::confirm)==ActionResult::accepted&&c.rotate(false)==ActionResult::accepted&&press(Action::select)==ActionResult::accepted&&sh.renaming_contact());
+      CHECK(press(Action::back)==ActionResult::accepted&&m.pending()==0&&!c.workspace_save_requested());
+      CHECK(w.put_contact(Network::meshcore,"empty","Empty")&&c.rotate(true)==ActionResult::accepted&&c.rotate(true)==ActionResult::accepted&&press(Action::confirm)==ActionResult::accepted&&c.rotate(true)==ActionResult::accepted&&press(Action::select)==ActionResult::accepted&&sh.history_matches_count()==0&&sh.history_contact_current());
+      CHECK(press(Action::confirm)==ActionResult::accepted&&sh.destination()=="empty"&&sh.text().empty()&&m.pending()==0);
+      sh.discard();CHECK(sh.open(Screen::contacts));
+      CHECK(sh.type('o')&&sh.type('T')&&sh.contact_matches_count()==1&&sh.contact_item_count()==1&&sh.contact_index_at(0)==0);
+      CHECK(w.append_history(HistoryKind::received,Network::meshtastic,"same","another RX")&&sh.contact_view_current());
+      CHECK(press(Action::confirm)==ActionResult::accepted&&c.rotate(true)==ActionResult::accepted&&press(Action::select)==ActionResult::accepted&&sh.history_from_contact());
+      CHECK(press(Action::back)==ActionResult::accepted&&sh.contact_query()=="oT"&&sh.contact_index_at(0)==0);
+      CHECK(w.remove_contact(Network::meshtastic,"same")&&!sh.contact_view_current()&&press(Action::select)==ActionResult::rejected&&press(Action::dismiss)==ActionResult::rejected);
+      CHECK(c.rotate(true)==ActionResult::rejected&&sh.contact_view_current()&&sh.contact_item_count()==0&&press(Action::select)==ActionResult::rejected);
+      CHECK(sh.backspace()&&sh.backspace()&&sh.contact_item_count()==2&&sh.contact_index_at(0)==0);
+      CHECK(sh.type('z')&&sh.contact_item_count()==0&&!sh.contact_index_at(0));
+      for(unsigned i=1;i<32;++i)CHECK(sh.type('z'));
+      CHECK(!sh.type('z')&&sh.contact_query().size()==32);
+    }
+    // Reopen only an explicitly reviewed matching conversation draft.
+    { Adapter a(Network::meshtastic),b(Network::meshcore);MessagingService m(a,b);Inbox in;Port p;pager_monitor::Monitor mon(p,p);Workspace w;Shell sh(m,in,mon,&w);Controller c(sh);
+      auto press=[&](Action ac){auto v=c.key(7,true,ac);c.key(7,false,ac);return v;};
+      CHECK(w.put_contact(Network::meshcore,"peer","Trail")&&w.save_draft(Network::meshtastic,"peer","wrong network"));
+      CHECK(sh.open(Screen::contacts)&&sh.open_contact_history(0)&&!sh.matching_conversation_draft()&&press(Action::resume_draft)==ActionResult::rejected);
+      CHECK(w.save_draft(Network::meshcore,"other","wrong peer")&&!sh.matching_conversation_draft());
+      CHECK(w.save_draft(Network::meshcore,"peer","unfinished message")&&sh.matching_conversation_draft());
+      CHECK(press(Action::resume_draft)==ActionResult::accepted&&c.overlay()==Overlay::conversation_draft_review&&c.conversation_draft_current());
+      CHECK(std::string_view(make_frame(sh,c,0).lines[9].data())=="Cancel (safe)");
+      CHECK(press(Action::select)==ActionResult::accepted&&!sh.draft_network());
+      CHECK(press(Action::resume_draft)==ActionResult::accepted&&c.rotate(true)==ActionResult::accepted);
+      CHECK(w.save_draft(Network::meshcore,"peer","changed draft")&&!c.conversation_draft_current()&&press(Action::select)==ActionResult::rejected&&!sh.draft_network());
+      CHECK(press(Action::resume_draft)==ActionResult::accepted&&c.rotate(true)==ActionResult::accepted);
+      CHECK(w.append_history(HistoryKind::received,Network::meshcore,"peer","arrival during review")&&c.conversation_draft_current());
+      CHECK(press(Action::select)==ActionResult::accepted);
+      CHECK(sh.status().screen==Screen::compose&&sh.field()==Field::body&&sh.destination()=="peer"&&sh.text()=="changed draft"&&sh.draft_network()==Network::meshcore&&m.pending()==0&&!m.active_network()&&!c.workspace_save_requested());
+      CHECK(w.draft()->body.view()=="changed draft");sh.discard();
+      CHECK(in.receive(Network::meshcore,"peer","hello")==Error::none&&sh.open(Screen::inbox)&&sh.enter_sender_scope()&&sh.open_sender_history());
+      CHECK(press(Action::resume_draft)==ActionResult::accepted&&c.rotate(true)==ActionResult::accepted);
+      c.storage_unavailable();CHECK(c.overlay()==Overlay::none&&!sh.draft_network());
+      CHECK(press(Action::resume_draft)==ActionResult::accepted&&c.rotate(true)==ActionResult::accepted);
+      Workspace same=w;w=same;CHECK(!c.conversation_draft_current()&&press(Action::select)==ActionResult::rejected);
+      CHECK(press(Action::resume_draft)==ActionResult::accepted&&c.rotate(true)==ActionResult::accepted);
+      c.sleep();CHECK(c.overlay()==Overlay::none&&!sh.draft_network());
+    }
+    // A full bounded recorder never evicts existing messages; the visible
+    // loss indicator remains available in a linked view and no-match filter.
+    { Adapter a(Network::meshtastic),b(Network::meshcore);MessagingService m(a,b);Inbox in;Port p;pager_monitor::Monitor mon(p,p);Workspace w;Shell sh(m,in,mon,&w);Controller c(sh);
+      w.set_recording(true);for(unsigned i=0;i<history_capacity;++i)CHECK(w.add_history(HistoryKind::received,Network::meshcore,"peer","retained"));
+      CHECK(w.put_contact(Network::meshcore,"peer","Trail")&&sh.open(Screen::contacts)&&sh.open_contact_history(0));
+      CHECK(!w.add_history(HistoryKind::received,Network::meshcore,"peer","overflow")&&w.dropped()==1&&sh.read_history()->body.view()=="retained");
+      CHECK(std::string_view(make_frame(sh,c,0).lines[3].data()).find("FULL | Lost 1")!=std::string_view::npos);
+      CHECK(sh.type('z')&&!sh.read_history()&&std::string_view(make_frame(sh,c,0).lines[3].data()).find("FULL | Lost 1")!=std::string_view::npos);
+      CHECK(w.history_size()==history_capacity&&m.pending()==0&&sh.open(Screen::workspace));
+      CHECK(std::string_view(make_frame(sh,c,0).lines[6].data()).find("FULL 16/16 | Lost 1")!=std::string_view::npos);
+    }
     return EXIT_SUCCESS;
 }

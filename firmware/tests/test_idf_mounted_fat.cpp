@@ -63,13 +63,19 @@ static void journals(Fixture& f,const char* path){
     VfsSdSlots wrong(access,7,"/unowned");CHECK(!wrong.begin());
     VfsSdSlots ps(access,7,path);VfsWorkspaceSlots ws(access,7,path);SdSettings prefs(ps);SdWorkspace disk(ws);
     Radio mt(Network::meshtastic),mc(Network::meshcore);MessagingService messages(mt,mc);Inbox inbox;Power power;pager_monitor::Monitor monitor(power,power);Workspace w;
-    Shell shell(messages,inbox,monitor,&w);Controller c(shell);StorageWorker worker(&prefs,&disk);
+    Shell shell(messages,inbox,monitor,&w);Controller c(shell);StorageWorker worker(&prefs,&disk,nullptr,nullptr,&access);
     CHECK(!c.settings().load(prefs)&&c.settings().status()==SettingsStatus::missing);CHECK(disk.load(w)==StorageRead::missing);c.workspace_loaded(StorageRead::missing);
     auto p=c.settings().value();p.volume=80;CHECK(c.settings().replace(p)&&c.settings().request_save()&&worker.capture(c)&&worker.authorize(c));auto ticket=*worker.authorized_ticket();
     std::thread task([&]{CHECK(worker.execute(ticket));});task.join();CHECK(worker.publish(c)->verified);
     w.set_recording(true);CHECK(c.request_workspace_save()&&worker.capture(c)&&worker.authorize(c));ticket=*worker.authorized_ticket();task=std::thread([&]{CHECK(worker.execute(ticket));});task.join();CHECK(worker.publish(c)->verified);
     CHECK(c.settings().request_revalidation()&&worker.capture(c)&&worker.dispatch(c)&&worker.publish(c)->verified);
     Workspace saved;CHECK(disk.load(saved)==StorageRead::ok&&saved.recording());SettingsBlob b{};CHECK(prefs.read(b)==StorageRead::ok);PreferencesState decoded{};CHECK(decode_settings(b,decoded)&&decoded.volume==80);
+    // A clean logical retirement is required before the prepared FAT owner
+    // closes. Revocation must not call any physical teardown or write.
+    CHECK(c.request_workspace_save()&&worker.capture(c)&&worker.authorize(c));
+    const auto revoked=*worker.authorized_ticket();const auto writes=sdk_raw_sd_stub::writes;
+    CHECK(worker.retire_media(c)&&worker.retired()&&!worker.execute(revoked)&&!worker.publish(c));
+    CHECK(!c.request_workspace_save()&&!c.settings().request_save()&&!worker.capture(c)&&!c.workspace_save_requested()&&sdk_raw_sd_stub::writes==writes&&c.storage_retired());
     CHECK(fs::exists(fs::path(path)/"meshable-prefs-a.bin")&&fs::exists(fs::path(path)/"meshable-workspace-a.bin"));
 }
 static void clean(const char* path,bool mbr){
@@ -145,8 +151,43 @@ static void fault(const char* path,unsigned scenario){
     CHECK(f.fat.state()==S::fault&&f.owner.faults==1&&f.owner.inhibited&&f.gate.faulted()&&!f.gate.may_suspend()&&!f.fat.claim());
     std::array<BYTE,512> dst{};auto writes=sdk_raw_sd_stub::writes;CHECK(disk.read==nullptr||disk.read(0,dst.data(),0,1)==RES_NOTRDY);CHECK(sdk_raw_sd_stub::writes==writes);f.fat.recovery_required();CHECK(f.owner.faults==1&&!f.raw.release(7));
 }
+static void late_publication_fault(const char* path){
+    sdk_sd_stub::next_card.csd.capacity=70000;sdk_sd_stub::next_card.fill_sector=sector;
+    Fixture f;CHECK(f.raw.acquire(7)&&f.fat.mount_public(7,path));
+    SessionAccess access(f.fat,f.fat.identity());VfsWorkspaceSlots slots(access,7,path);SdWorkspace disk(slots);
+    Radio mt(Network::meshtastic),mc(Network::meshcore);MessagingService messages(mt,mc);Inbox inbox;Power power;pager_monitor::Monitor monitor(power,power);Workspace w;
+    Shell shell(messages,inbox,monitor,&w);Controller c(shell);StorageWorker worker(nullptr,&disk,nullptr,nullptr,&access);
+    CHECK(disk.load(w)==StorageRead::missing);c.workspace_loaded(StorageRead::missing);w.set_recording(true);
+    CHECK(c.request_workspace_save()&&worker.capture(c)&&worker.dispatch(c)&&worker.phase()==StorageWorker::Phase::completed);
+    CHECK(fs::exists(fs::path(path)/"meshable-workspace-a.bin"));++f.owner.evidence.edge_epoch;
+    CHECK(!worker.publish(c)&&worker.retired()&&c.storage_retired()&&c.workspace_changes_pending());
+    CHECK(f.owner.faults==1&&f.owner.inhibited&&!f.fat.close()&&!f.gate.may_suspend()&&!access.verify_idle());
+    CHECK(!c.request_workspace_save()&&!c.settings().request_save()&&!c.request_archive_browse());
+    CHECK(!sdk_fat_stub::unmounts&&!sdk_sd_stub::removes&&f.owner.faults==1);
+}
+// A CRC-valid malformed newest record must not be materialized by the
+// prepared graph. The older exact peer remains readable, but saving stays
+// inhibited; no physical repair or automatic initialization is implied.
+static void semantic_recovery(const char* path){
+    sdk_sd_stub::next_card.csd.capacity=70000;sdk_sd_stub::next_card.fill_sector=sector;
+    Fixture f;CHECK(f.raw.acquire(7)&&f.fat.mount_public(7,path));
+    SessionAccess access(f.fat,f.fat.identity());VfsWorkspaceSlots slots(access,7,path);SdWorkspace journal(slots);Workspace w,saved;
+    CHECK(journal.load(saved)==StorageRead::missing);w.set_recording(true);CHECK(w.append_history(HistoryKind::received,Network::meshcore,"peer","first")&&journal.save(w));
+    CHECK(w.append_history(HistoryKind::received,Network::meshcore,"peer","second")&&journal.save(w));
+    WorkspaceRecord old{},bad{};CHECK(encode_workspace(w,2,bad));
+    // Nonzero reserved padding in the last optional draft field, with valid CRC.
+    bad[bad.size()-5]=1;workspace_put_word(bad,bad.size()-4,workspace_crc(bad));CHECK(!validate_record(bad));
+    const auto newest=fs::path(path)/"meshable-workspace-b.bin",older=fs::path(path)/"meshable-workspace-a.bin";
+    {std::ifstream in(older,std::ios::binary);CHECK(in.read(reinterpret_cast<char*>(old.data()),old.size()));}
+    {std::ofstream out(newest,std::ios::binary|std::ios::trunc);CHECK(out.write(reinterpret_cast<const char*>(bad.data()),bad.size()));}
+    CHECK(journal.load(saved)==StorageRead::recovered&&!saved.recording()&&saved.history_size()==1&&saved.history(0)->body.view()=="first");
+    const auto writes=sdk_raw_sd_stub::writes;CHECK(!journal.save(w)&&sdk_raw_sd_stub::writes==writes&&f.owner.faults==0);
+    WorkspaceRecord exact{};{std::ifstream in(newest,std::ios::binary);CHECK(in.read(reinterpret_cast<char*>(exact.data()),exact.size())&&exact==bad);}
+    {std::ifstream in(older,std::ios::binary);CHECK(in.read(reinterpret_cast<char*>(exact.data()),exact.size())&&exact==old);}
+    CHECK(f.fat.close()&&!f.owner.faults);
+}
 int main(){
-    for(unsigned scenario=0;scenario<31;++scenario){char tmp[]="/tmp/mXXXXXX";CHECK(::mkdtemp(tmp));const pid_t pid=::fork();CHECK(pid>=0);if(pid==0){if(scenario<2)clean(tmp,scenario==1);else fault(tmp,scenario-2);std::exit(EXIT_SUCCESS);}int status=0;CHECK(::waitpid(pid,&status,0)==pid);fs::remove_all(tmp);if(!WIFEXITED(status)||WEXITSTATUS(status)){std::cerr<<"Scenario "<<scenario<<" failed\n";return EXIT_FAILURE;}}
-    std::cout<<"31 prepared FAT owner scenarios: two successful direct/MBR workflows, 29 denied/fault cases; SDK doubles and independent POSIX journal/task path\n";
+    for(unsigned scenario=0;scenario<33;++scenario){char tmp[]="/tmp/mXXXXXX";CHECK(::mkdtemp(tmp));const pid_t pid=::fork();CHECK(pid>=0);if(pid==0){if(scenario<2)clean(tmp,scenario==1);else if(scenario==31)late_publication_fault(tmp);else if(scenario==32)semantic_recovery(tmp);else fault(tmp,scenario-2);std::exit(EXIT_SUCCESS);}int status=0;CHECK(::waitpid(pid,&status,0)==pid);fs::remove_all(tmp);if(!WIFEXITED(status)||WEXITSTATUS(status)){std::cerr<<"Scenario "<<scenario<<" failed\n";return EXIT_FAILURE;}}
+    std::cout<<"33 prepared FAT owner scenarios: two successful direct/MBR workflows, 30 denied/fault cases and one CRC-valid semantic recovery; SDK doubles and independent POSIX journal/task path\n";
     return EXIT_SUCCESS;
 }

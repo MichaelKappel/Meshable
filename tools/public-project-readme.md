@@ -6,7 +6,7 @@ The site uses transparent, optimized PNG brand assets; the embedded mark is a 97
 
 **Stay connected beyond the internet.** An offline-first communications operating system in development for mesh-capable devices, starting with the LILYGO T-LoRa Pager LR1121 (ESP32-S3). Our goal is native MeshCore and Meshtastic support on multiple platforms, with a messaging-first interface, accessible controls and SD-first storage.
 
-[Website](https://meshable.org) · [User manual](https://meshable.org/docs) · [Interface tour](https://meshable.org/tour) · [Guided practice](https://meshable.org/learn) · [Project status](https://meshable.org/status) · [Volunteer](https://github.com/MichaelKappel/Meshable/issues/1)
+[Website](https://meshable.org) · [User manual](https://meshable.org/docs) · [Interface tour](https://meshable.org/tour) · [Guided practice](https://meshable.org/learn) · [Project status](https://meshable.org/status) · [Volunteer](https://github.com/MichaelKappel/Meshable.org/issues/1)
 
 **Project version: @PROJECT_VERSION@ · Pre-alpha · Public community development**
 
@@ -19,7 +19,7 @@ The site uses transparent, optimized PNG brand assets; the embedded mark is a 97
 | Messaging | Compose, review, pause and resume drafts; inspect outbox, return still-queued messages to drafts, and browse unread inbox and review cleanup of read matches | Synthetic adapters, no physical RF or delivery proof |
 | Networks | Explicit Meshtastic and MeshCore selection | Native engines remain goals; no simultaneous single-radio receive or bridge |
 | Power and controls | Logical screen-off message handling, countdown, alerts and reversible Energy Saver | Physical battery life, audio, keys and display unverified |
-| Storage | Explicit saves, contacts, archive and backup workflows in disposable host storage | No validated physical SD durability or production credential vault |
+| Storage | Explicit saves, contacts, bounded history and streaming archive page search, terminal media-loss retirement, backup workflows in disposable host storage | No validated physical SD durability or production credential vault |
 | Website | User manual, interface tour, compatibility, support, contributor hub and locked installer | Hosting version must be verified separately |
 
 ## Quick start — Linux host simulator
@@ -27,8 +27,8 @@ The site uses transparent, optimized PNG brand assets; the embedded mark is a 97
 Install CMake 3.20+, a C++17 compiler, OpenSSL 3 development headers, Python 3.10+ and Node.js using your development environment's trusted package manager. Clone the public repository, or extract the matching source package. Confirm the source version before following a version-specific manual.
 
 ```sh
-git clone https://github.com/MichaelKappel/Meshable.git
-cd Meshable/Meshable
+git clone https://github.com/MichaelKappel/Meshable.org.git
+cd Meshable.org
 grep '^project(Meshable VERSION ' CMakeLists.txt
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel 4
@@ -63,7 +63,7 @@ Open http://127.0.0.1:8000/ (local development only). The canonical site lives i
 
 ## Help us build Meshable
 
-Developers and testers are welcome, especially ESP-IDF/C++, LR1121 and native mesh engineers, Pager owners, security reviewers, accessibility and documentation contributors. Start with [CONTRIBUTING.md](CONTRIBUTING.md), [the contributor hub](https://meshable.org/contribute) or [the recruitment issue](https://github.com/MichaelKappel/Meshable/issues/1).
+Developers and testers are welcome, especially ESP-IDF/C++, LR1121 and native mesh engineers, Pager owners, security reviewers, accessibility and documentation contributors. Start with [CONTRIBUTING.md](CONTRIBUTING.md), [the contributor hub](https://meshable.org/contribute) or [the recruitment issue](https://github.com/MichaelKappel/Meshable.org/issues/1).
 
 Use the [native build readiness workshop](https://meshable.org/build-readiness) and read-only `python tools/review_public_overlay.py /absolute/checkout /absolute/review.zip --sha256 EXPECTED_SHA256` from the extracted Meshable directory to review both repository trees together. The report does not authorize publication or delete existing tracked paths.
 

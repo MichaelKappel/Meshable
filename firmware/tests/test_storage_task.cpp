@@ -55,7 +55,7 @@ int main(){
     simulator::MountedDirectory owner(root);CHECK(owner.ready());SessionAccess access(owner,owner.identity());VfsSdSlots pref_slots(access,1,owner.path());VfsWorkspaceSlots work_slots(access,1,owner.path());
     GatedSlots<SlotIo,Record> ps(pref_slots);GatedSlots<WorkspaceSlots,WorkspaceRecord> ws(work_slots);SdSettings prefs(ps);SdWorkspace disk(ws);
     Radio mt(Network::meshtastic),mc(Network::meshcore);MessagingService messages(mt,mc);Inbox inbox;Power power;Alert alert;pager_monitor::Monitor monitor(power,power);Workspace w;
-    Shell shell(messages,inbox,monitor,&w);Controller c(shell);Runtime runtime(shell,c,messages,inbox,alert);StorageWorker worker(&prefs,&disk);using Phase=StorageWorker::Phase;
+    Shell shell(messages,inbox,monitor,&w);Controller c(shell);Runtime runtime(shell,c,messages,inbox,alert);StorageWorker worker(&prefs,&disk,nullptr,nullptr,&access);using Phase=StorageWorker::Phase;
     CHECK(!c.settings().load(prefs)&&c.settings().status()==SettingsStatus::missing);CHECK(disk.load(w)==StorageRead::missing);c.workspace_loaded(StorageRead::missing);
     CHECK(!worker.execute(1)&&!worker.authorize(c)&&!worker.publish(c));
     // A revoked authorization cannot write even when the executor runs later.
@@ -111,11 +111,34 @@ int main(){
     // Discard after acquisition is deferred. A pathname change while the write
     // is stalled must not redirect the actual VFS operation to a new directory.
     CHECK(w.put_contact(Network::meshcore,"new","label")&&c.request_workspace_save()&&worker.capture(c)&&worker.authorize(c));const auto third=*worker.authorized_ticket();CHECK(third>second&&!worker.execute(second));ws.write_gate.arm();
-    task=std::thread([&]{CHECK(worker.execute(third));});ws.write_gate.wait();c.storage_unavailable();CHECK(!worker.discard()&&!worker.discard()&&!worker.publish(c)&&!worker.capture(c));
+    task=std::thread([&]{CHECK(worker.execute(third));});ws.write_gate.wait();CHECK(!worker.retire_media(c)&&worker.retired()&&!worker.discard()&&!worker.publish(c)&&!worker.capture(c));
     fs::rename(root,old); // replaced below; no owner method called concurrently
     CHECK(fs::create_directory(root));ws.write_gate.release();task.join();CHECK(!worker.publish(c)&&worker.phase()==Phase::idle&&!owner.ready()&&fs::is_empty(root)&&c.workspace_changes_pending());
     CHECK(fs::exists(old/"meshable-workspace-a.bin")&&fs::exists(old/"meshable-workspace-b.bin"));
+    CHECK(!c.request_workspace_save()&&!c.settings().request_save()&&!worker.capture(c)&&!c.workspace_save_requested()&&c.storage_retired());
+    // A separate prepared graph: actual I/O completed under the old lease,
+    // then path identity changes before publication. Suppress the stale ack.
+    const auto late=base/"late", displaced=base/"displaced";CHECK(fs::create_directory(late));
+    simulator::MountedDirectory next_owner(late);CHECK(next_owner.ready());
+    SessionAccess next_access(next_owner,next_owner.identity());VfsWorkspaceSlots next_slots(next_access,1,next_owner.path());SdWorkspace next_disk(next_slots);
+    StorageWorker next_worker(nullptr,&next_disk,nullptr,nullptr,&next_access);
+    Controller fresh(shell);CHECK(next_disk.load(saved)==StorageRead::missing);fresh.workspace_loaded(StorageRead::missing);
+    CHECK(fresh.request_workspace_save()&&next_worker.capture(fresh)&&next_worker.dispatch(fresh)&&next_worker.phase()==Phase::completed);
+    CHECK(fs::exists(late/"meshable-workspace-a.bin"));fs::rename(late,displaced);CHECK(fs::create_directory(late));
+    CHECK(!next_worker.publish(fresh)&&next_worker.retired()&&next_worker.phase()==Phase::idle&&!next_owner.ready()&&fresh.workspace_changes_pending()&&fresh.storage_retired());
+    CHECK(fs::is_empty(late)&&fs::exists(displaced/"meshable-workspace-a.bin"));
+    CHECK(!fresh.request_workspace_save()&&!fresh.settings().request_load()&&!next_worker.capture(fresh)&&!fresh.workspace_save_requested());
+    // A delayed settings reload cannot replace live values after lease loss.
+    const auto settings_root=base/"late-settings",settings_old=base/"old-settings";CHECK(fs::create_directory(settings_root));
+    simulator::MountedDirectory prefs_owner(settings_root);CHECK(prefs_owner.ready());SessionAccess prefs_access(prefs_owner,prefs_owner.identity());
+    VfsSdSlots late_slots(prefs_access,1,prefs_owner.path());SdSettings late_prefs(late_slots);SettingsBlob initial{};CHECK(late_prefs.read(initial)==StorageRead::missing);
+    PreferencesState saved_pref{};saved_pref.volume=80;CHECK(late_prefs.write(encode_settings(saved_pref)));
+    Controller reload(shell);StorageWorker reload_worker(&late_prefs,nullptr,nullptr,nullptr,&prefs_access);
+    CHECK(reload.settings().request_load()&&reload_worker.capture(reload)&&reload_worker.dispatch(reload));
+    fs::rename(settings_root,settings_old);CHECK(fs::create_directory(settings_root));
+    CHECK(!reload_worker.publish(reload)&&reload_worker.retired()&&reload.settings().value().volume==60&&!reload.settings().request_load());
+    CHECK(fs::is_empty(settings_root)&&fs::exists(settings_old/"meshable-prefs-a.bin"));
     CHECK(messages.shutdown()==Error::none);
     std::cout<<"128 competing cancellation/acquisition outcomes: "<<acquired<<" acquired, "<<revoked_races<<" revoked\n";
-    std::cout<<"Storage task: revoked authorization, 100 live runtime ticks during real gated VFS write, stale load, deferred discard and replaced-directory inhibition passed\n";return EXIT_SUCCESS;
+    std::cout<<"Storage task: revoked authorization, 100 live runtime ticks during real gated VFS write, stale load, deferred discard, delayed save/reload publication and replaced-directory inhibition passed\n";return EXIT_SUCCESS;
 }

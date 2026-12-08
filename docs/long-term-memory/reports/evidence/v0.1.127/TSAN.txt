@@ -1,0 +1,13 @@
+Test project <build>
+    Start 3: storage_revalidation_integration
+1/4 Test #3: storage_revalidation_integration ...   Passed    0.24 sec
+    Start 4: archive_task_integration
+2/4 Test #4: archive_task_integration ...........   Passed    0.04 sec
+    Start 5: archive_seal_task_integration
+3/4 Test #5: archive_seal_task_integration ......   Passed    0.02 sec
+    Start 7: storage_task_handoff_integration
+4/4 Test #7: storage_task_handoff_integration ...   Passed    0.23 sec
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =   0.54 sec

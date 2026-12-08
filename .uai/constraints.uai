@@ -2,6 +2,16 @@
 record: dualmesh.constraints
 review_state: inspected; human review pending
 
+Current-state authority: [progress](progress.uai) owns current implementation and fresh verification; [next actions](next-actions.uai#current-maintenance-priority) owns priority. Retained milestone and research-route paragraphs below describe scoped evidence, not fresh test runs, present-tense release permission or independent proof. Public source check-ins are owner-controlled; the current local milestone is not a release. Earlier private-only, version-specific and dual-root directions are historical where superseded.
+
+Current checked storage publication and terminal media retirement: [implementation and limits](../docs/long-term-memory/reports/media-completion-retirement-proof.md#implemented-contract). Fresh idle identity/release before delayed completion, terminal ticket retirement and controller/UI blocking, RAM and mandatory services retained; no physical eject, rollback, remount or target acceptance.
+
+Current bounded history and archive page search: [implementation and limits](../docs/long-term-memory/reports/bounded-history-page-proof.md#implemented-contract). Stream all validated shelf leaves with eight-row result staging and checked release; exact history selection revision and scope return; visible full/loss counts. No schema, native or physical acceptance change.
+
+Current conversation draft continuity: [implementation and limits](../docs/long-term-memory/reports/conversation-draft-continuity-proof.md#implemented-contract). Exact network/address saved-draft review binds separate draft revision and navigation; no automatic send/save/replay. No schema or hardware change.
+
+Contact search and conversation predecessor: [contract](../docs/long-term-memory/reports/contact-conversation-proof.md#implemented-contract).
+
 Hard product intent: support Meshtastic and MeshCore, multi-platform with LR1121 Pager as the initial flagship, never its exclusive hardware target. Keep implementation achievable locally; no unnecessary frameworks/services. Domain mount /, Spaceship hosting, MySQL only when persistence is justified; public repository includes approved shareable memory and reports; exclude private material and review third-party rights before publication. No deployment without explicit operator authority; no secret copying. Current core is single-owner, cooperative, fixed outbound queue and incoming FIFO, 16 each; address 80 and text 160 bytes are provisional simulator bounds. Adapter acceptance != RF delivery. Keep flash locked and avoid cross-network forwarding until designed and consented. Do not expose source, memory, tests or private files under public root. Preserve original files unless inspected and needed.
 
 New canonical deployment target meshable.org; operator authorization required for DNS, host changes and legacy redirect. Keep stable UAIX record IDs and historical evidence; do not imply a released firmware or supported third protocol.
@@ -217,4 +227,17 @@ Paused draft retains original network and blocks new composer, reply and saved-d
 
 Current queue correction milestone: [Reviewed return to RAM draft](../docs/long-term-memory/reports/queued-draft-return-proof.md#implemented-contract). Exact ID/navigation revision, single editor, Keep-first; no queue freeze, retraction, automatic send/save or archive mutation. Native SDK/physical gates remain open. Website manual, support and fourth recorded lesson synchronized.
 
-Current inbox capacity milestone: [Reviewed read-match cleanup](../docs/long-term-memory/reports/inbox-read-cleanup-proof.md#implemented-contract). Single-owner exact bounded ID set, Keep-first review, preserve unread and out-of-scope records, no archive/TX/missed-counter mutation, no physical keymap. Seven manual workflows, six tour and twenty lesson checkpoints. Actual SDK/physical gates remain open.
+Current inbox capacity milestone: [Reviewed read-match cleanup](../docs/long-term-memory/reports/inbox-read-cleanup-proof.md#implemented-contract). Single-owner exact bounded ID set, Keep-first review, preserve unread and out-of-scope records, no archive/TX/missed-counter mutation, no physical keymap. Historical manual/recording evidence is in that proof; current counts are in progress. Actual SDK/physical gates remain open.
+
+Current contact capture and local label search: [host contract](../docs/long-term-memory/reports/contact-capture-label-search-proof.md#implemented-contract). Preserve exact network/address identity, reviewed capture, explicit save and unverified display. Python recognizes single trailing slash aliases only on known public pages; host authorization remains separate.
+
+Current linked sender history: [implementation and limits](../docs/long-term-memory/reports/sender-history-navigation-proof.md#implemented-contract); exact network/address/origin scope, return to inbox, no clear-all from linked view, no automatic send/save.
+
+
+Retained source-preview milestone: [Source-preview check-in and checked LR1121 status/error inspection](../docs/long-term-memory/reports/source-checkin-radio-status-proof.md#implemented-contract). Explicit post-identification raw status/IRQ and errors, exact owner and checked release, no partial publication, no automatic clear/reset/wake/RF or firmware approval. Owner-directed source check-in is distinct from device and firmware release acceptance; see current progress.
+
+Retained read-only radio retirement and bounded service handoff: [proof](../docs/long-term-memory/reports/radio-retirement-dispatch-proof.md#implemented-contract). Logical retirement and SDK-double dispatcher only; no physical authorization. See progress and next-actions for current status and priority.
+
+Retained prepared radio continuity and SPI output custody: [proof](../docs/long-term-memory/reports/prepared-radio-continuity-proof.md#implemented-contract). Exact prepared conditions and stable epoch through both inspections, fault on unknown/changed continuity, no accepted result publication to invalid output. Actual electrical owner and target remain unverified.
+
+Current quality milestone: [prepared display continuity and staged Git quality gate](../docs/long-term-memory/reports/quality-checkin-proof.md#implemented-contract). Stable nonzero panel preparation epoch through strip and light-on/brightness; no stale frame exposure after serviced owner loss, independent hide request, no physical owner proof. Public-root check compares staged blob identities and regular stage-zero inventory to reviewed bytes; preserve explicit source-preview authority and actual verification boundaries.

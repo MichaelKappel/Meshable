@@ -6,10 +6,10 @@ from app.tour_captures import LESSON_CAPTURES
 class GuidedPracticeTests(unittest.TestCase):
     def test_replay_content_and_fallback(self):
         portal = create_app(); page = portal.page('/learn')
-        self.assertEqual(len(LESSON_CAPTURES), 5)
-        self.assertEqual(page.count('class="screen-capture"'), 20)
-        self.assertEqual(page.count('class="lesson-stage"'), 20)
-        self.assertEqual(page.count('class="lesson-controls" hidden'), 5)
+        self.assertEqual(len(LESSON_CAPTURES), 7)
+        self.assertEqual(page.count('class="screen-capture"'), 28)
+        self.assertEqual(page.count('class="lesson-stage"'), 28)
+        self.assertEqual(page.count('class="lesson-controls" hidden'), 7)
         for key, title, guide, steps, question, correct, incorrect in LESSON_CAPTURES:
             self.assertIn(f'id="lesson-{key}"', page)
             for heading, commands, note, frame in steps:
@@ -25,7 +25,7 @@ class GuidedPracticeTests(unittest.TestCase):
         self.assertEqual(portal.release_status(),{'releases':[],'flashing_enabled':False})
 
     def test_checkpoint_semantics(self):
-        drafts, inbox, queued, cleanup, saver = [x[3] for x in LESSON_CAPTURES]
+        drafts, inbox, queued, cleanup, saver, contact, conversation = [x[3] for x in LESSON_CAPTURES]
         self.assertEqual(drafts[0][3], drafts[2][3])
         self.assertIn('Resume MeshCore draft (RAM)', drafts[1][3])
         self.assertIn('Review before queueing | MeshCore',drafts[3][3])
@@ -39,3 +39,18 @@ class GuidedPracticeTests(unittest.TestCase):
         self.assertIn('ENERGY SAVER ON',saver[1][3]); self.assertIn('Still here',saver[2][3])
         self.assertIn('Energy Saver OFF',saver[3][3])
         self.assertIn('Unread MT:1 MC:0',saver[3][3])
+
+    def test_contact_lesson(self):
+        contact = LESSON_CAPTURES[-2][3]
+        self.assertIn('Add sender label | identity unverified', contact[1][3])
+        self.assertIn('Local: Rover', contact[2][3])
+        self.assertIn('Inbox 1/1 | Local: Rover', contact[3][3])
+        self.assertIn('MeshCore | Sender unverified', contact[3][3])
+
+    def test_conversation_lesson(self):
+        conversation = LESSON_CAPTURES[-1][3]
+        self.assertIn('Find: Tr', conversation[0][3])
+        self.assertIn('Contact actions | local, unverified', conversation[1][3])
+        self.assertIn('1/1 | MeshCore | RX', conversation[2][3])
+        self.assertIn('Compose | MeshCore', conversation[3][3])
+        self.assertIn('Message (0/160 bytes RAM)', conversation[3][3])

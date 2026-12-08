@@ -2,7 +2,7 @@
 record: dualmesh.long-term-memory
 review_state: inspected; human review pending
 
-Pointer ledger only. Durable target: [docs index](../docs/long-term-memory/index.md). Current ledger: Meshable OS 0.1.113 development handoff; stable legacy record IDs retained; remote commit message observed; local archive not tied to verified remote tree. Recompute hashes after reviewing changed bodies. Prior reports retained as historical evidence.
+Pointer ledger only. Durable target: [docs index](../docs/long-term-memory/index.md). Current ledger: Meshable OS 0.1.127 source-preview check-in candidate; stable legacy record IDs retained; remote remains at earlier observed head, local archive not tied to verified remote tree. Recompute hashes after reviewing changed bodies. Prior reports retained as historical evidence.
 
 stable_id: dualmesh.distribution
 path: docs/long-term-memory/decisions/distribution.md
@@ -734,7 +734,7 @@ supersedes: current status only; prior evidence retained
 
 stable_id: dualmesh.execution-log-inventory
 path: docs/long-term-memory/reports/evidence/README.md
-sha256: 0362878d61691bc183f88ccfe43c6d3a674132729972a41a26df96dc6aee0f58
+sha256: d836be500ee6a5eb549f00c0b5b73ff9aba9d4a14ee132959affe83b1def4a9c
 label: [Exact historical execution logs](../docs/long-term-memory/reports/evidence/README.md#exact-log-inventory)
 routing_summary: Byte-preserved prior and current pre-package execution logs; fresh extraction log resides in outer handoff until next round
 authority: verified incoming manifests and actual current executions
@@ -1563,3 +1563,174 @@ truth_boundary: local WSGI and loopback only; no hosting or native target proof
 review_status: pending human review
 source_identity: Meshable 0.1.113 local handoff
 supersedes: predecessor route matching only; prior evidence retained
+
+stable_id: dualmesh.contact-capture-label-search-proof
+path: docs/long-term-memory/reports/contact-capture-label-search-proof.md
+sha256: 332a6c1445a5cd43eb2f007597804056c3acb898b294618412af0dd6333d9afc
+label: [Contact capture and local label search](../docs/long-term-memory/reports/contact-capture-label-search-proof.md#implemented-contract)
+routing_summary: Exact reviewed sender capture, network-qualified local label display and inbox/history search
+authority: inspected source and fresh local host and portal tests
+truth_boundary: host only; no native, physical, production identity or live deployment acceptance
+review_status: human review pending
+source_identity: Meshable 0.1.114 local handoff
+
+stable_id: dualmesh.sender-history-navigation-proof
+path: docs/long-term-memory/reports/sender-history-navigation-proof.md
+sha256: 47ac87b44fafb4d2c78f4b18f52f9f311230f4adc85982f94d6b25b585ff03b8
+label: [Linked sender history navigation](../docs/long-term-memory/reports/sender-history-navigation-proof.md#implemented-contract)
+routing_summary: exact sender scope, retained history and inbox return
+authority: inspected source and fresh local checks
+truth_boundary: host only; no native or physical acceptance
+review_status: human review pending
+source_identity: Meshable 0.1.115 unpublished checkpoint
+
+
+stable_id: dualmesh.contact-conversation-proof
+path: docs/long-term-memory/reports/contact-conversation-proof.md
+sha256: c96655436476f902cdf6a54d470d1591ae1492074eda7b05d1bac3aca6b0f202
+label: [Contact search and retained conversation](../docs/long-term-memory/reports/contact-conversation-proof.md#implemented-contract)
+routing_summary: bounded contact filter, revision-qualified action menu and exact retained conversation, empty draft and return
+authority: inspected code and fresh local tests
+truth_boundary: host and SDK doubles only; no target or physical acceptance
+review_status: human review pending
+source_identity: Meshable 0.1.116 unpublished checkpoint
+
+
+stable_id: dualmesh.conversation-draft-continuity-proof
+path: docs/long-term-memory/reports/conversation-draft-continuity-proof.md
+sha256: 876195aa34221304769cf56e888b66d89f4764684a7fa66a4b6a096d4f87ad2a
+label: [Reviewed conversation draft continuity](../docs/long-term-memory/reports/conversation-draft-continuity-proof.md#implemented-contract)
+routing_summary: exact scope saved draft reopen and independent draft RAM revision
+authority: inspected source and fresh local tests
+truth_boundary: host and SDK doubles only; no target or physical acceptance
+review_status: human review pending
+source_identity: Meshable 0.1.117 unpublished checkpoint
+
+stable_id: dualmesh.bounded-history-page-proof
+path: docs/long-term-memory/reports/bounded-history-page-proof.md
+sha256: 1cd10f7fdd2d678082a9d4b0d9814cd7f6da89987aaee6d2395ecc24b73a0900
+label: [Bounded history and streaming archive search](../docs/long-term-memory/reports/bounded-history-page-proof.md#implemented-contract)
+routing_summary: streamed validated pages, exact history revision and scoped navigation, full capacity warning
+authority: inspected source and fresh local checks
+truth_boundary: host only; no genuine target or physical acceptance
+review_status: human review pending
+source_identity: Meshable 0.1.118 unpublished checkpoint
+
+stable_id: dualmesh.media-completion-retirement-proof
+path: docs/long-term-memory/reports/media-completion-retirement-proof.md
+sha256: 81cf7ac2aae6d5fd08505fd34298d6e50ba409b213f7366477e5f3c828c84f36
+label: [Checked storage publication and terminal media retirement](../docs/long-term-memory/reports/media-completion-retirement-proof.md#implemented-contract)
+routing_summary: verified delayed publication, revoked or drained tickets, terminal controller and media graph retirement
+authority: inspected source and fresh local checks
+truth_boundary: host and SDK doubles only; no genuine target or physical acceptance
+review_status: human review pending
+source_identity: Meshable 0.1.119 unpublished checkpoint
+
+stable_id: dualmesh.bounded-record-validation-proof
+path: docs/long-term-memory/reports/bounded-record-validation-proof.md
+sha256: a81291c90b8da368ca4ecc8b74f031530e87bb565456c36a19c5b6f083cf0f10
+label: [Bounded record validation and archive verification ownership](../docs/long-term-memory/reports/bounded-record-validation-proof.md#implemented-contract)
+routing_summary: canonical field validation, atomic decode, streamed archive rows, host-owned verification scratch, semantic recovery
+authority: inspected source and fresh local execution
+truth_boundary: host and SDK doubles only; no genuine target or physical acceptance
+review_status: human review pending
+source_identity: Meshable 0.1.120 unpublished checkpoint
+
+
+stable_id: dualmesh.native-research-intake
+path: docs/long-term-memory/research/native-research-intake.md
+sha256: 93f5462e7c85b44179f4b1c7da4eac482cb268cc7c456eef32ca7112d8124eb2
+label: [December native research exact original inventory](../docs/long-term-memory/research/native-research-intake.md#exact-original-inventory)
+routing_summary: December research and checked native runtime handoff
+authority: exact originals and focused source review or host/SDK-double tests
+truth_boundary: incomplete semantic review; no genuine target or physical acceptance
+review_status: human review pending
+source_identity: Meshable 0.1.121 unpublished checkpoint
+
+
+stable_id: dualmesh.native-research-reconciliation
+path: docs/long-term-memory/research/native-research-reconciliation.md
+sha256: 8b2f210b786bdf7e5ce0d9efc4b640689c256de4507be831e3abdec012f773e9
+label: [December native research focused reconciliation](../docs/long-term-memory/research/native-research-reconciliation.md#critical-findings)
+routing_summary: December research and checked native runtime handoff
+authority: exact originals and focused source review or host/SDK-double tests
+truth_boundary: incomplete semantic review; no genuine target or physical acceptance
+review_status: human review pending
+source_identity: Meshable 0.1.121 unpublished checkpoint
+
+
+stable_id: dualmesh.checked-presentation-keyboard-proof
+path: docs/long-term-memory/reports/checked-presentation-keyboard-proof.md
+sha256: 7660f6fec2cc6cc97d0b23d1350f920f16d319652b730eb3a2779662e26532da
+label: [Checked presentation and keyboard completion](../docs/long-term-memory/reports/checked-presentation-keyboard-proof.md#implemented-contract)
+routing_summary: December research and checked native runtime handoff
+authority: exact originals and focused source review or host/SDK-double tests
+truth_boundary: incomplete semantic review; no genuine target or physical acceptance
+review_status: human review pending
+source_identity: Meshable 0.1.121 unpublished checkpoint
+
+
+stable_id: dualmesh.checked-spi-completion-proof
+path: docs/long-term-memory/reports/checked-spi-completion-proof.md
+sha256: f668e35652501174ab6705b8bf5d8140adc3cadb43067e12c7507f1ccd8bdce5
+label: [Checked native SPI completion and display concealment](../docs/long-term-memory/reports/checked-spi-completion-proof.md#implemented-contract)
+routing_summary: checked shared native SPI ownership and radio driver evidence
+authority: SDK-double tests and focused upstream source review
+truth_boundary: no genuine target or physical acceptance
+review_status: human review pending
+source_identity: Meshable 0.1.122 unpublished checkpoint
+
+
+stable_id: dualmesh.lr1121-identification-proof
+path: docs/long-term-memory/reports/lr1121-identification-proof.md
+sha256: 8f6d1df3b9a8f544709133965fe063a93a8a2df1a75e86ab727da22d2a9b3f30
+label: [Checked LR1121 read-only identification](../docs/long-term-memory/reports/lr1121-identification-proof.md#implemented-contract)
+routing_summary: exact two-phase radio operation reservation, checked BUSY and descriptor completion
+authority: SDK-double tests and exact upstream source/advisory review
+truth_boundary: no genuine target or physical acceptance
+review_status: human review pending
+source_identity: Meshable 0.1.123 unpublished checkpoint
+
+
+stable_id: dualmesh.source-checkin-radio-status-proof
+path: docs/long-term-memory/reports/source-checkin-radio-status-proof.md
+sha256: 9504eb796609f218f0cd331614602c9f5240ac3fb16fd49db4ff235e2163f617
+label: [Source-preview check-in and LR1121 status/error inspection](../docs/long-term-memory/reports/source-checkin-radio-status-proof.md#implemented-contract)
+routing_summary: current source-only check-in exception, active memory audit, checked explicit radio status and errors
+authority: owner source-preview instruction, exact upstream source inspection, local host tests
+truth_boundary: no remote publication, genuine target compilation, physical operation or firmware approval
+review_status: human review pending
+source_identity: Meshable 0.1.124 source-preview check-in candidate
+
+
+stable_id: dualmesh.radio-retirement-dispatch-proof
+path: docs/long-term-memory/reports/radio-retirement-dispatch-proof.md
+sha256: 5ad8eb521eeac58053d5775dadea50e910683d4e5d13e6a2608a8425593d7164
+label: [Radio retirement and bounded service handoff](../docs/long-term-memory/reports/radio-retirement-dispatch-proof.md#implemented-contract)
+routing_summary: terminal radio retirement, known descriptor drain, service ordering and remote status
+authority: inspected source and local SDK-double tests
+truth_boundary: no target or physical acceptance or remote publication
+review_status: human review pending
+source_identity: Meshable 0.1.125 unpublished checkpoint
+
+
+stable_id: dualmesh.prepared-radio-continuity-proof
+path: docs/long-term-memory/reports/prepared-radio-continuity-proof.md
+sha256: 04d272809e095cb7051a0b9d9dbabd5bbb9575ec1553078d0600df415ad90201
+label: [Prepared radio continuity and SPI output custody](../docs/long-term-memory/reports/prepared-radio-continuity-proof.md#implemented-contract)
+routing_summary: exact prepared snapshot and continuity epoch, faulted output custody, owner source check-in boundary
+authority: inspected source and local SDK-double tests
+truth_boundary: no actual electrical owner, target or physical acceptance or remote publication
+review_status: human review pending
+source_identity: Meshable 0.1.126 source-preview check-in candidate
+
+
+stable_id: dualmesh.quality-checkin-proof
+path: docs/long-term-memory/reports/quality-checkin-proof.md
+sha256: 618be03b4ab0e82ba331d5bb74c2c4e1c7c41d6a1844f130d078735e7423e5c0
+label: [Prepared display continuity and staged Git quality gate](../docs/long-term-memory/reports/quality-checkin-proof.md#implemented-contract)
+routing_summary: panel continuity, checked light operations, staged Git blob custody, five-profile quality matrix and canonical-root documentation
+authority: inspected source, SDK-double tests and local Git/host evidence
+truth_boundary: no actual electrical owner, target or physical acceptance or remote publication
+review_status: human review pending
+source_identity: Meshable 0.1.127 source-preview check-in candidate

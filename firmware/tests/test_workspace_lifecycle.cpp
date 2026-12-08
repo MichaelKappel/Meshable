@@ -69,7 +69,13 @@ int main(){
     CHECK(tap(Action::select)==A::accepted&&shell.draft_network()==Network::meshcore&&shell.destination()=="peer"&&shell.text().empty()&&shell.field()==Field::body&&messages.pending()==0);
     CHECK(tap(Action::discard)==A::accepted&&controls.rotate(true)==A::accepted&&tap(Action::confirm)==A::accepted&&shell.open(Screen::history)&&controls.rotate(true)==A::accepted);
     CHECK(shell.read_history()->kind==HistoryKind::queued&&tap(Action::select)==A::rejected);
-    CHECK(tap(Action::confirm)==A::accepted&&tap(Action::back)==A::accepted&&!shell.history_scope());
+    CHECK(tap(Action::confirm)==A::accepted&&tap(Action::back)==A::accepted&&!shell.history_scope()&&shell.read_history()->kind==HistoryKind::queued);
+    // Draft and recorder metadata changes cannot redirect an existing row.
+    const auto hr=w.history_revision();w.set_recording(!w.recording());CHECK(w.save_draft(Network::meshcore,"peer","changed draft")&&w.matches_history(hr)&&shell.read_history()->kind==HistoryKind::queued);
+    w.set_recording(!w.recording());
+    CHECK(tap(Action::confirm)==A::accepted);Workspace equal_history=w;w=equal_history;
+    CHECK(tap(Action::back)==A::accepted&&!shell.history_scope()&&!shell.read_history()&&tap(Action::select)==A::rejected);
+    CHECK(controls.rotate(true)==A::accepted&&shell.read_history());
     CHECK(w.append_history(HistoryKind::received,Network::meshcore,"extra","fresh"));CHECK(!shell.read_history()&&tap(Action::select)==A::rejected&&controls.rotate(true)==A::accepted&&shell.read_history());
     // Safe default, explicit focus change, exact network-qualified removal.
     CHECK(shell.open(Screen::contacts)&&focus(0)&&tap(Action::dismiss)==A::accepted&&shell.status().screen==Screen::workspace_remove);

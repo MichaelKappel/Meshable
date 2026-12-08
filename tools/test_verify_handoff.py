@@ -81,6 +81,45 @@ class HandoffTests(unittest.TestCase):
             manifest.write_text(row);(base/'unexpected.txt').write_text('unlisted')
             with self.assertRaisesRegex(ValueError,'Incomplete'):verify_execution_logs(root)
 
+    def test_active_policy_and_manual_workflow(self):
+        from verify_handoff import verify_active_public_policy
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            mem = root/'.uai'; mem.mkdir()
+            active = mem/'agent-pickup.uai'; active.write_text('Receipt schema 3 required.\n')
+            (mem/'totem.uai').write_text('Protected historic wording')
+            archive = mem/'archives'; archive.mkdir()
+            (archive/'history.uai').write_text('Receipt v2 only for current source')
+            workflow = root/'.github/workflows/meshable-native-compile.yml'; workflow.parent.mkdir(parents=True)
+            valid = "on:\n  workflow_dispatch:\n    inputs:\n      approved:\n        default: false\njobs:\n  native:\n    if: github.repository == 'MichaelKappel/Meshable.org' && github.ref == 'refs/heads/main' && inputs.approved == true\n"
+            workflow.write_text(valid); verify_active_public_policy(root)
+            for stale in ('Receipt v2 only for current source', 'Owner will publish and update GitHub when an actual flashable candidate is ready', 'MichaelKappel/Meshable\n'):
+                active.write_text(stale)
+                with self.assertRaisesRegex(ValueError, 'Stale'): verify_active_public_policy(root)
+            active.write_text('Receipt schema 3 required.\n')
+            for bad in (valid.replace('Meshable.org', 'Meshable'), valid.replace('inputs.approved == true', 'true'), valid.replace('  workflow_dispatch:', '  push:\n  workflow_dispatch:')):
+                workflow.write_text(bad)
+                with self.assertRaises(ValueError): verify_active_public_policy(root)
+
+    def test_ledger_header(self):
+        from verify_handoff import verify_ledger_header
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp); (root/'.uai').mkdir()
+            p=root/'.uai/long-term-memory.uai'
+            p.write_text("Current ledger: Meshable OS 0.1.25 unpublished;\nstable_id: older\nsource_identity: 0.1.24")
+            verify_ledger_header(root, "0.1.25")
+            with self.assertRaisesRegex(ValueError, "Stale durable ledger header"):
+                verify_ledger_header(root, "0.1.26")
+
+    def test_import_header(self):
+        from verify_handoff import verify_import_header
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp); path=root/'GITHUB-IMPORT.md'
+            path.write_text('# Meshable v0.1.25 — source-preview check-in candidate\nEarlier v0.1.24 proof retained.\n')
+            verify_import_header(root, '0.1.25')
+            with self.assertRaisesRegex(ValueError, 'Stale GitHub import header'):
+                verify_import_header(root, '0.1.26')
+
     def test_repository_handoff(self):
         verify()
 

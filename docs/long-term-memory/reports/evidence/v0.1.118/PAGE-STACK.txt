@@ -1,0 +1,9 @@
+v117 GCC x86-64 C++17 -O2 -fstack-usage:
+[development-root]/simulator/archive_shelf.hpp:66:25:meshable::simulator::archive::Shelf::capture_closed(meshable::pager_app::ArchiveBrowser&)::<lambda(meshable::simulator::archive::Status)>	48	static
+[development-root]/simulator/archive_shelf.hpp:61:28:virtual meshable::pager_app::ArchiveRead meshable::simulator::archive::Shelf::capture_closed(meshable::pager_app::ArchiveBrowser&)	26688	static
+[development-root]/simulator/archive_shelf.hpp:88:12:meshable::simulator::archive::Status meshable::simulator::archive::Shelf::find(std::optional<dualmesh::Network>, std::string_view, unsigned int, meshable::simulator::archive::Page&)	37904	static
+[probe]/probe.cpp:3:34:meshable::simulator::archive::Status page_probe(meshable::simulator::archive::Shelf&, std::optional<dualmesh::Network>, std::string_view, unsigned int, meshable::simulator::archive::Page&)	8	static
+v118 GCC x86-64 C++17 -O2 -fstack-usage:
+[development-root]/simulator/archive_shelf.hpp:54:12:meshable::simulator::archive::Status meshable::simulator::archive::Shelf::scan_history(Visitor&&) [with Visitor = meshable::simulator::archive::Shelf::find(std::optional<dualmesh::Network>, std::string_view, unsigned int, meshable::simulator::archive::Page&)::<lambda(unsigned int, const meshable::pager_app::Workspace&)>]	26976	static
+[development-root]/simulator/archive_shelf.hpp:96:12:meshable::simulator::archive::Status meshable::simulator::archive::Shelf::find(std::optional<dualmesh::Network>, std::string_view, unsigned int, meshable::simulator::archive::Page&)	2320	static
+[probe]/probe.cpp:3:34:meshable::simulator::archive::Status page_probe(meshable::simulator::archive::Shelf&, std::optional<dualmesh::Network>, std::string_view, unsigned int, meshable::simulator::archive::Page&)	8	static

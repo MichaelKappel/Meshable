@@ -11,16 +11,29 @@ inline bool archive_contains(std::string_view text,std::string_view query)noexce
     if(query.size()>text.size())return false;
     for(std::size_t i=0;i<=text.size()-query.size();++i){std::size_t j=0;while(j<query.size()&&archive_fold(text[i+j])==archive_fold(query[j]))++j;if(j==query.size())return true;}return false;
 }
+// All archive views share the same printable, typed history admission.
+inline bool archive_entry_valid(const HistoryEntry& e)noexcept{
+    return e.peer.valid_nonempty()&&e.body.valid_nonempty()&&workspace_printable(e.peer.view())&&workspace_printable(e.body.view())&&valid_history_origin(e.kind,e.network,e.peer.view());
+}
+// One predicate for the frozen browser and bounded streaming page reader.
+inline bool archive_matches(const HistoryEntry& e,std::optional<dualmesh::Network> network,std::string_view query)noexcept{
+    return (!network||e.network==*network)&&(archive_contains(e.peer.view(),query)||archive_contains(e.body.view(),query));
+}
 class ArchiveBrowser final {
 public:
     // Builder is private to the caller until complete capture and checked release.
     bool append_segment(const Workspace& source)noexcept{
-        if(ready_||segments_>=shelf_segments||!source.history_size())return false;
-        for(std::size_t i=0;i<source.history_size();++i){const auto& e=*source.history(i);
-            if(!e.peer.valid_nonempty()||!e.body.valid_nonempty()||!workspace_printable(e.peer.view())||!workspace_printable(e.body.view())||!valid_history_origin(e.kind,e.network,e.peer.view()))return false;
+        return append_segment_rows(static_cast<unsigned>(source.history_size()),[&](unsigned i,HistoryEntry& row){row=*source.history(i);return true;});
+    }
+    // Read immutable caller-owned rows, one at a time. Do not advance the
+    // published entry count until the whole segment has passed admission.
+    template<class Read> bool append_segment_rows(unsigned count,Read&& read)noexcept{
+        if(ready_||segments_>=shelf_segments||!count||count>history_capacity||count>shelf_entries-entries_)return false;
+        for(unsigned i=0;i<count;++i){HistoryEntry row{};
+            if(!read(i,row)||!archive_entry_valid(row)){for(unsigned j=0;j<i;++j)rows_[entries_+j]={};return false;}
+            rows_[entries_+i]={segments_,i,row};
         }
-        for(std::size_t i=0;i<source.history_size();++i)rows_[entries_++]={segments_,static_cast<unsigned>(i),*source.history(i)};
-        ++segments_;return true;
+        entries_+=count;++segments_;return true;
     }
     void finish()noexcept{ready_=true;reindex();}
     void close()noexcept{for(auto& row:rows_)row={};indices_={};segments_=entries_=matches_=position_=saved_position_=0;ready_=scoped_=false;query_={};saved_query_={};network_.reset();saved_network_.reset();scope_={};}
@@ -72,8 +85,7 @@ private:
     void reindex()noexcept{
         matches_=0;position_=0;indices_={};
         for(unsigned i=0;i<entries_;++i){const auto& e=rows_[i].message;
-            if((network_&&e.network!=*network_)||(scoped_&&(e.network!=scope_.network||e.kind!=scope_.kind||e.peer.view()!=scope_.peer.view())))continue;
-            if(!archive_contains(e.peer.view(),query())&&!archive_contains(e.body.view(),query()))continue;
+            if((scoped_&&(e.network!=scope_.network||e.kind!=scope_.kind||e.peer.view()!=scope_.peer.view()))||!archive_matches(e,network_,query()))continue;
             indices_[matches_++]=static_cast<std::uint8_t>(i);
         }
     }

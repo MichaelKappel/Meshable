@@ -2,6 +2,14 @@
 record: dualmesh.test-plan
 review_state: inspected; human review pending
 
+Current-state authority: [progress](progress.uai) owns current implementation and fresh verification; [next actions](next-actions.uai#current-maintenance-priority) owns priority. Retained milestone and research-route paragraphs below describe scoped evidence, not fresh test runs, present-tense release permission or independent proof. Public source check-ins are owner-controlled; the current local milestone is not a release. Earlier private-only, version-specific and dual-root directions are historical where superseded.
+
+Current bounded record validation and archive verification ownership: [implementation and limits](../docs/long-term-memory/reports/bounded-record-validation-proof.md#implemented-contract). Canonical two-pass decode, direct history-only archive encoding, bounded scans, exact host-owned verification scratch, read-only semantic recovery; no schema or hardware change.
+
+Current checked storage publication and terminal media retirement: [implementation and limits](../docs/long-term-memory/reports/media-completion-retirement-proof.md#implemented-contract). Fresh idle identity/release before delayed completion, terminal ticket retirement and controller/UI blocking, RAM and mandatory services retained; no physical eject, rollback, remount or target acceptance.
+
+Current bounded history and archive page search: [implementation and limits](../docs/long-term-memory/reports/bounded-history-page-proof.md#implemented-contract). Stream all validated shelf leaves with eight-row result staging and checked release; exact history selection revision and scope return; visible full/loss counts. No schema, native or physical acceptance change.
+
 Current regression evidence: [Current validation](../docs/long-term-memory/reports/mounted-directory-workflow-proof.md#validation). Native target graph and VFS/session host test covers synthetic Saver RX/TX/alerts, stale CID, failed release, missing proof, A/B sync/readback and detached media. Existing tests still cover charger, gauge, power, input, display, PCM, lifecycle, storage and explicit initialization. Native IDF build runner format tests are synthetic, not a compile receipt. G0 actual Arduino and native builds blocked; G1 and physical ENG-01–06/SD-01–06 remain open. No release approval.
 
 New native bus/media and SPI SDK-stub tests exercise radio priority, stale grants, timeout/late completion, copied buffers, malformed boot regions, checksum/extent mismatch and media removal. Native receipt consistency fixtures are not real builds. Required research coverage verifies missing/misplaced/duplicate topics, report/anchor and disposition mismatch. Added single-partition and direct-volume discovery, malformed layouts, removal and raw-reader offline authority, bounds, late completion and unchanged output tests. Section verifier tests missing/duplicate rows, owner, source/disposition and component references. SDSPI SDK-stub tests exercise attach/init, fresh identity, invalid capacity, media loss, uncertain release and abandonment; physical tests remain pending.
@@ -27,7 +35,7 @@ Composer budget regression: both network selections, empty/each body byte length
 
 Bounded frame wrapping regression: prefer a feasible ASCII space boundary, preserve byte sequence after display sanitization, hard-split long words, retain row/focus limits, test 11,765 length/spacing combinations. [Current UI proof](../docs/long-term-memory/reports/message-wrap-proof.md#validation).
 
-Mandatory owner testing requirement: run the full consolidated suite, all supported sanitizer/compiler profiles and report GCC instrumented coverage; preserve 40 required Linux CTest names and deterministic model seeds (140,000 total steps per run: 120,000 prior plus 20,000 workspace); no disabled/skipped baseline cases. Separate browser, native compile and physical gates. [Automated verification proof](../docs/long-term-memory/reports/automated-verification-proof.md#implemented-contract).
+Mandatory owner testing requirement: run the full consolidated suite, all supported sanitizer/compiler profiles and report GCC instrumented coverage; preserve all 59 required Linux CTest names and deterministic model seeds (140,000 total steps per run: 120,000 prior plus 20,000 workspace); no disabled/skipped baseline cases. Separate browser, native compile and physical gates. [Automated verification proof](../docs/long-term-memory/reports/automated-verification-proof.md#implemented-contract).
 
 ## Research-backed domain guidance
 Status labels describe local disposition, not independent source verification or physical evidence.
@@ -193,7 +201,7 @@ Inbox triage tests: wrapped-ring exact read state/counts; randomized model, canc
 
 Portal regression includes registry/API parity, linked contributor tasks and local support composer; fifth JS suite checks review invalidation, bounds, hostile literal text and clear. Browser smoke covers support on both widths.
 
-Current publication-boundary milestone: [Public source review candidate](../docs/long-term-memory/reports/public-source-review-proof.md#implemented-contract). Separate selected buildable source and website from archival handoff; inspect existing public history and rights independently. No hosted execution or target proof.
+Historical selected-source review format: [Public source review candidate](../docs/long-term-memory/reports/public-source-review-proof.md#implemented-contract). Superseded for current GitHub delivery by canonical single-root packaging with reviewed shareable memory. Inspect public history and rights independently; no hosted or target proof.
 
 Retain exact native entry and Arduino doubles, frame reuse/blank/focus tests and full host regression. [Native resource budget proof](../docs/long-term-memory/reports/native-resource-budget-proof.md#implemented-contract)
 
@@ -205,6 +213,23 @@ Website: verify expected deployable inventory and archive bytes, project version
 
 Current queue correction milestone: [Reviewed return to RAM draft](../docs/long-term-memory/reports/queued-draft-return-proof.md#implemented-contract). Exact ID/navigation revision, single editor, Keep-first; no queue freeze, retraction, automatic send/save or archive mutation. Native SDK/physical gates remain open. Website manual, support and fourth recorded lesson synchronized.
 
-Current inbox capacity milestone: [Reviewed read-match cleanup](../docs/long-term-memory/reports/inbox-read-cleanup-proof.md#implemented-contract). Single-owner exact bounded ID set, Keep-first review, preserve unread and out-of-scope records, no archive/TX/missed-counter mutation, no physical keymap. Seven manual workflows, six tour and twenty lesson checkpoints. Actual SDK/physical gates remain open.
+Current inbox capacity milestone: [Reviewed read-match cleanup](../docs/long-term-memory/reports/inbox-read-cleanup-proof.md#implemented-contract). Single-owner exact bounded ID set, Keep-first review, preserve unread and out-of-scope records, no archive/TX/missed-counter mutation, no physical keymap. Historical manual/recording evidence is in that proof; current counts are in progress. Actual SDK/physical gates remain open.
 
 Current publication policy supersedes historical private-only recommendations in the retained research routes above: see [operations](operations.uai#current-hosting-and-repository-operations).
+
+## Checked completion and corpus tests
+
+[December native research intake](../docs/long-term-memory/research/native-research-intake.md#exact-original-inventory); [focused reconciliation](../docs/long-term-memory/research/native-research-reconciliation.md#critical-findings); [checked presentation and keyboard proof](../docs/long-term-memory/reports/checked-presentation-keyboard-proof.md#implemented-contract).
+
+Current checked shared SPI completion: [Checked native SPI completion and display concealment](../docs/long-term-memory/reports/checked-spi-completion-proof.md#implemented-contract). No native or physical acceptance.
+
+Current LR1121 identification candidate: [checked read-only two-phase SPI ownership](../docs/long-term-memory/reports/lr1121-identification-proof.md#implemented-contract). One-shot prepared owner/generation, exclusive radio reservation, checked BUSY and absolute deadline, exact descriptor drain, no automatic reset/wake/update or RF; no genuine SDK or physical proof.
+
+
+Retained source-preview milestone: [Source-preview check-in and checked LR1121 status/error inspection](../docs/long-term-memory/reports/source-checkin-radio-status-proof.md#implemented-contract). Explicit post-identification raw status/IRQ and errors, exact owner and checked release, no partial publication, no automatic clear/reset/wake/RF or firmware approval. Owner-directed source check-in is distinct from device and firmware release acceptance; see current progress.
+
+Retained read-only radio retirement and bounded service handoff: [proof](../docs/long-term-memory/reports/radio-retirement-dispatch-proof.md#implemented-contract). Logical retirement and SDK-double dispatcher only; no physical authorization. See progress and next-actions for current status and priority.
+
+Retained prepared radio continuity and SPI output custody: [proof](../docs/long-term-memory/reports/prepared-radio-continuity-proof.md#implemented-contract). Exact prepared conditions and stable epoch through both inspections, fault on unknown/changed continuity, no accepted result publication to invalid output. Actual electrical owner and target remain unverified.
+
+Current quality milestone: [prepared display continuity and staged Git quality gate](../docs/long-term-memory/reports/quality-checkin-proof.md#implemented-contract). Stable nonzero panel preparation epoch through strip and light-on/brightness; no stale frame exposure after serviced owner loss, independent hide request, no physical owner proof. Public-root check compares staged blob identities and regular stage-zero inventory to reviewed bytes; preserve explicit source-preview authority and actual verification boundaries.

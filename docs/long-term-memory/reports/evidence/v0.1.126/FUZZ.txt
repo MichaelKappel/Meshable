@@ -1,0 +1,5 @@
+INFO: Seed: 1701
+Done 20000 runs in 3 second(s)
+INFO: Seed: 1701
+Done 20000 runs in 0 second(s)
+EXIT=0

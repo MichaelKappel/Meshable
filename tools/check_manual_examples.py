@@ -6,6 +6,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 import subprocess
 import tempfile
+import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -28,6 +29,18 @@ def block(chapter, index):
 
 def check(executable):
     with tempfile.TemporaryDirectory(prefix='meshable-manual-') as workspace:
+        label_dir = Path(workspace)/"label"
+        label_dir.mkdir(mode=0o700)
+        history_dir = Path(workspace)/"sender-history"
+        history_dir.mkdir(mode=0o700)
+        contact_dir = Path(workspace)/"contact-conversation"
+        contact_dir.mkdir(mode=0o700)
+        draft_dir = Path(workspace)/"conversation-draft"
+        draft_dir.mkdir(mode=0o700)
+        shelf_dir = Path(workspace)/"archive-page"
+        shelf_dir.mkdir(mode=0o700)
+        loss_dir = Path(workspace)/"storage-loss"
+        loss_dir.mkdir(mode=0o700)
         scenarios = (
             ('compose', block('messaging', 0), (), ('Queued #1 (not delivered)', 'Outcome #1: submitted; not delivered')),
             ('inbox', block('messaging', 1) + '\nback', (), ('Unread MT:1 MC:1', 'Meshtastic from peer: hello [Unread]')),
@@ -36,6 +49,12 @@ def check(executable):
             ('read cleanup', block('messaging', 4), (), ('Review cleanup | already-read RAM only', '1 read matches in current view', 'Keep all (safe)', 'Unread MT:1 MC:0 (RAM)', 'unread arrival')),
             ('saver', block('controls', 0), (), ('ENERGY SAVER ON | Screen off', 'Unread MT:1 MC:0')),
             ('workspace', block('storage', 1), ('--state-dir', workspace), ('Workspace saved and read back', 'History 1 | Contacts 1')),
+            ('sender history', block('messaging', 5), ('--state-dir', str(history_dir)), ('Sender history | retained, not delivery proof', '1/1 | MeshCore | RX', 'Sender view | 1/1 matches', 'Inbox | 1/2 matches')),
+            ('contact conversation', block('messaging', 6), ('--state-dir', str(contact_dir)), ('Contact history | retained, not delivery proof', '1/1 | MeshCore | RX', 'Contacts | network-qualified', 'Find: Tr', 'Compose | MeshCore')),
+            ('conversation draft', block('messaging', 7), ('--state-dir', str(draft_dir)), ('Open saved draft for this conversation?', 'Cancel (safe)', 'Open saved draft', 'Compose | MeshCore', 'Finish later', 'Workspace saved and read back')),
+            ('archive page', block('storage', 3), ('--state-dir', str(shelf_dir)), ('2/2 | Meshtastic | RX', 'Archive seal: verified', 'Segments 1/8 | Entries 2 | Matches 2 | Page 1', 'Segments 1/8 | Entries 2 | Matches 1 | Page 1', 'History 2 | Contacts 0')),
+            ('storage loss', block('storage', 4), ('--state-dir', str(loss_dir)), ('Workspace saved and read back', 'SIMULATED storage loss', 'Storage worker: retired', 'ENERGY SAVER ON | Screen off', 'Workspace disk: unavailable', 'History 3 | Contacts 0')),
+            ('sender label', block('storage', 2), ('--state-dir', str(label_dir)), ('Inbox 1/2 | Local: Trail', 'Local label (unverified): Trail', 'Workspace saved and read back', 'History 2 | Contacts 1')),
         )
         for name, commands, args, expected in scenarios:
             result = subprocess.run([str(executable), *args], input=commands+'\nquit\n', text=True,
@@ -46,7 +65,51 @@ def check(executable):
                 raise RuntimeError('Paused draft scenario unexpectedly queued or submitted a message')
             if name == 'edit queued' and (result.stdout.count('Queued #') != 1 or 'SIMULATED adapter accepted' in result.stdout):
                 raise RuntimeError('Return-to-draft unexpectedly requeued or submitted')
+            if name in ('sender history', 'contact conversation', 'conversation draft') and ('Queued #' in result.stdout or 'SIMULATED adapter accepted' in result.stdout):
+                raise RuntimeError('History visit unexpectedly queued or submitted a message')
+            if name == 'conversation draft':
+                restarted = subprocess.run([str(executable), *args], input='contacts-view\nconfirm\nnext\nselect\nresume\nnext\nselect\nframe\nquit\n', text=True, capture_output=True, check=True, timeout=15)
+                if 'Rejected or not due' in restarted.stdout or 'Compose | MeshCore' not in restarted.stdout or 'Finish later' not in restarted.stdout or 'Queued #' in restarted.stdout or 'SIMULATED adapter accepted' in restarted.stdout:
+                    raise RuntimeError('Persisted conversation draft or no-replay contract failed: ' + restarted.stdout)
+            if name == 'archive page':
+                restarted = subprocess.run([str(executable), *args], input='archive-find mt 1 BETA\nworkspace-status\nquit\n', text=True, capture_output=True, check=True, timeout=15)
+                if 'Rejected or not due' in restarted.stdout or 'Segments 1/8 | Entries 2 | Matches 1 | Page 1' not in restarted.stdout or 'History 0 | Contacts 0' not in restarted.stdout or 'Queued #' in result.stdout+restarted.stdout or 'SIMULATED adapter accepted' in result.stdout+restarted.stdout:
+                    raise RuntimeError('Archive restart or no-replay contract failed: '+restarted.stdout)
+            if name == 'storage loss':
+                restarted = subprocess.run([str(executable), *args], input='workspace-status\nquit\n', text=True, capture_output=True, check=True, timeout=15)
+                if 'History 1 | Contacts 0' not in restarted.stdout or 'Queued #' in result.stdout+restarted.stdout or result.stdout.count('Workspace saved and read back') != 1:
+                    raise RuntimeError('Media-loss restart or no automatic write contract failed: '+restarted.stdout)
+            if name == 'sender label':
+                if 'Queued #' in result.stdout or 'SIMULATED adapter accepted' in result.stdout:
+                    raise RuntimeError('Label workflow unexpectedly queued or submitted a message')
+                restarted = subprocess.run([str(executable), *args], input='contacts\nhistory-view\ntype T\ntype r\nframe\nquit\n', text=True, capture_output=True, check=True, timeout=15)
+                if 'Rejected or not due' in restarted.stdout or any(item not in restarted.stdout for item in ('Contact MeshCore same Trail', 'Local label (unverified): Trail', '1/1 | MeshCore')) or 'Queued #' in restarted.stdout:
+                    raise RuntimeError('Persisted label/history lookup or no-replay contract failed: ' + restarted.stdout)
             print(f'{name}: published commands and expected observations passed')
+
+        # An isolated synthetic two-slot workspace, never an actual user file.
+        # Create both records using the real simulator, then inject a CRC-valid
+        # malformed newest record into the disposable copy while no writer runs.
+        recovery_dir = Path(workspace)/"semantic-recovery"
+        recovery_dir.mkdir(mode=0o700)
+        args = [str(executable), '--state-dir', str(recovery_dir)]
+        prepared = subprocess.run(args, input='archive-on\nreceive mc peer Older\nworkspace-save\nreceive mc peer Newer\nworkspace-save\nquit\n', text=True, capture_output=True, check=True, timeout=15)
+        if prepared.stdout.count('Workspace saved and read back') != 2 or 'Rejected or not due' in prepared.stdout:
+            raise RuntimeError('Semantic recovery fixture preparation failed: ' + prepared.stdout)
+        older = recovery_dir/'meshable-workspace-a.bin'
+        newest = recovery_dir/'meshable-workspace-b.bin'
+        original = older.read_bytes()
+        invalid = bytearray(newest.read_bytes())
+        invalid[-5] = 1
+        invalid[-4:] = zlib.crc32(invalid[:-4]).to_bytes(4, 'little')
+        newest.write_bytes(invalid)
+        inspected = subprocess.run(args, input=block('storage', 5)+'\nquit\n', text=True, capture_output=True, check=True, timeout=15)
+        for expected in ('Workspace disk: recovered; writes locked', 'Archive OFF | History 1 | Contacts 0', 'Archived RX MeshCore peer: Older'):
+            if expected not in inspected.stdout:
+                raise RuntimeError('Semantic recovery inspection failed: ' + inspected.stdout)
+        if ('Rejected or not due' in inspected.stdout or 'Archived RX MeshCore peer: Newer' in inspected.stdout or 'Queued #' in inspected.stdout or 'SIMULATED adapter accepted' in inspected.stdout or older.read_bytes()!=original or newest.read_bytes()!=invalid):
+            raise RuntimeError('Semantic recovery changed state or exposed malformed data: ' + inspected.stdout)
+        print('semantic recovery: published read-only inspection of CRC-valid damaged peer passed')
 
 
 if __name__ == '__main__':

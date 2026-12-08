@@ -2,7 +2,7 @@
 
 Meshable is a multi-platform, standalone communications operating system. We welcome contributions to the shared project, including device drivers, native protocols, accessibility, power management, security, recovery, documentation and tests. The initial flagship is the LILYGO T-LoRa Pager LR1121; additional devices should extend the ecosystem without reducing existing device capabilities.
 
-Start with the [repository-root contributor guide](../CONTRIBUTING.md) in the combined export or the [public contributor hub](https://meshable.org/contribute). The selected public source-review tree does not include private engineering records; the following full-handoff instructions apply only to maintainers who have those records.
+Start with the [public contributor hub](https://meshable.org/contribute), [root README](README.md) and the public agent-readable handoff below. The canonical repository contains shareable engineering records; credentials and genuinely private material remain excluded.
 
 ## Development workflow
 

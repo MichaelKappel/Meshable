@@ -147,12 +147,50 @@ def public_root_entries(*, tracked=False):
         if data.startswith((b'PK\x03\x04', b'PK\x05\x06', b'PK\x07\x08')):
             raise ValueError('Nested ZIP content prohibited: ' + name)
     if tracked:
-        import subprocess
-        raw = subprocess.check_output(['git', 'ls-files', '-z'], cwd=ROOT)
-        tracked_names = {item.decode('utf-8') for item in raw.split(b'\0') if item}
-        if tracked_names != set(names):
-            raise ValueError('Tracked paths differ from admitted public inventory')
+        verify_staged_inventory(entries)
     return entries
+
+
+def verify_staged_inventory(entries):
+    """Compare the actual commit index to the reviewed working-tree bytes.
+
+    Git attributes deliberately disable text conversion for this project. A
+    staged-but-overwritten credential, an unresolved merge, a gitlink or a
+    staged symlink must not pass just because the working tree looks safe.
+    No index modifications; only regular, stage-zero Git blobs are admitted.
+    """
+    import subprocess
+    def git(*args):
+        return subprocess.check_output(['git', '--no-optional-locks', *args], cwd=ROOT)
+    if Path(git('rev-parse', '--show-toplevel').decode('utf-8').strip()).resolve() != ROOT.resolve():
+        raise ValueError('Git root differs from canonical public root')
+    object_format = git('rev-parse', '--show-object-format').decode('ascii').strip()
+    if object_format not in {'sha1', 'sha256'}:
+        raise ValueError('Unsupported Git object format')
+    staged = {}
+    for row in git('ls-files', '--stage', '-z').split(b'\0'):
+        if not row:
+            continue
+        metadata, name_bytes = row.split(b'\t', 1)
+        mode, oid, stage = metadata.decode('ascii').split()
+        name = name_bytes.decode('utf-8')
+        if stage != '0' or name in staged or mode not in {'100644', '100755'}:
+            raise ValueError('Nonregular or unmerged staged entry: ' + name)
+        staged[name] = oid
+    if set(staged) != {name for _, name in entries}:
+        raise ValueError('Tracked paths differ from admitted public inventory')
+    for path, name in entries:
+        data = check_file(path)
+        # Git hashes the object type and byte length before the original bytes.
+        digest = hashlib.new(object_format)
+        digest.update(f'blob {len(data)}\0'.encode('ascii'))
+        digest.update(data)
+        if digest.hexdigest() != staged[name]:
+            raise ValueError('Staged bytes differ from reviewed working tree: ' + name)
+    # Empty intent-to-add entries have the hash of a real empty blob but are
+    # omitted from the commit. Git's invisible-in-index diff exposes them.
+    if git('diff', '--name-only', '--no-ext-diff', '--no-textconv', '--ita-invisible-in-index', '-z'):
+        raise ValueError('Unstaged change or intent-to-add remains in reviewed root')
 
 
 def write_github_update(path, version):
@@ -210,7 +248,7 @@ def main():
     source = re.search(r'project\(Meshable VERSION ([0-9.]+) LANGUAGES CXX\)', (ROOT/'CMakeLists.txt').read_text()).group(1)
     website = verify_website_identity(source)
     if args.check_public_root:
-        print(f'Public-root inventory/content screening passed: {count} files; not rights clearance or a secret audit.')
+        print(f'Public-root inventory/content and staged-blob screening passed: {count} files; not rights clearance or a secret audit.')
         return
     if args.output is None:
         parser.error('--output required for export')

@@ -12,11 +12,11 @@ from app.tour_captures import CAPTURES, LESSON_CAPTURES
 from app.handbook import render as render_handbook, POLICY as HANDBOOK_POLICY
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE_VERSION = "0.1.113"
+SOURCE_VERSION = "0.1.127"
 PREVIEW_VERSION = SOURCE_VERSION
 MANUAL_CHAPTERS = (
     ('getting-started', 'Getting started', 'Build and run the simulator, understand versions and choose a safe starting point.'),
-    ('messaging', 'Messages and networks', 'Compose, pause, resume, review, correct queued messages, browse unread and clean up reviewed read matches, and manage network selection.'),
+    ('messaging', 'Messages and networks', 'Compose, pause, resume, review, correct queued messages, reopen matching saved conversation drafts, browse unread and clean up reviewed read matches, and manage network selection.'),
     ('controls', 'Controls, power and alerts', 'Learn logical controls, countdowns, Saver and background messaging.'),
     ('storage', 'Storage, contacts and backups', 'Explicit saves, local history, SD-surrogate boundaries and recovery.'),
     ('developer', 'Developer build and testing', 'ESP-IDF SDK compile-only prerequisites, evidence and contribution boundaries.'),

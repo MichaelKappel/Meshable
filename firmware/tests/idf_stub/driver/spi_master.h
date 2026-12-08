@@ -8,6 +8,7 @@ struct spi_transaction_t { std::size_t length{},rxlength{};const void* tx_buffer
 struct FakeSpiDevice {
     spi_transaction_t* pending{};bool ready{},wrong_descriptor{};
     esp_err_t queue_error{ESP_OK},result_error{ESP_OK};unsigned queues{},polls{};
+    const std::uint8_t* response{};std::size_t response_size{};
 };
 using spi_device_handle_t=FakeSpiDevice*;
 namespace sdk_spi_stub { inline unsigned queue_calls{},result_calls{},polling_calls{};
@@ -28,7 +29,7 @@ inline esp_err_t spi_device_get_trans_result(spi_device_handle_t d,spi_transacti
     if(d->wrong_descriptor){*t=nullptr;return ESP_OK;}
     auto* rx=static_cast<std::uint8_t*>(d->pending->rx_buffer);
     auto* tx=static_cast<const std::uint8_t*>(d->pending->tx_buffer);
-    for(std::size_t i=0;i<d->pending->length/8;++i)rx[i]=tx[i]^0xff;
+    for(std::size_t i=0;i<d->pending->length/8;++i)rx[i]=d->response&&i<d->response_size?d->response[i]:static_cast<std::uint8_t>(tx[i]^0xff);
     *t=d->pending;d->pending=nullptr;return ESP_OK;
 }
 struct spi_bus_config_t {int mosi_io_num{},miso_io_num{},sclk_io_num{},quadwp_io_num{},quadhd_io_num{},data4_io_num{},data5_io_num{},data6_io_num{},data7_io_num{},max_transfer_sz{};};

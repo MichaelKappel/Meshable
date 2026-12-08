@@ -51,7 +51,7 @@ static int seal_contract(){
     simulator::MountedDirectory owner(root);CHECK(owner.ready());SessionAccess access(owner,owner.identity());simulator::archive::Shelf shelf(owner,access);GatedArchive port(shelf);ArchiveBrowser browser;
     Radio mt(Network::meshtastic),mc(Network::meshcore);MessagingService messages(mt,mc);Inbox inbox;Power power;Alert alert;pager_monitor::Monitor monitor(power,power);Workspace live;
     live.set_recording(true);CHECK(live.append_history(HistoryKind::received,Network::meshcore,"peer","original snapshot"));CHECK(live.put_contact(Network::meshcore,"contact","never export"));CHECK(live.save_draft(Network::meshtastic,"draft","never export"));
-    Shell shell(messages,inbox,monitor,&live);Controller c(shell,true);Runtime runtime(shell,c,messages,inbox,alert);StorageWorker worker(nullptr,nullptr,&port,&browser);using Phase=StorageWorker::Phase;
+    Shell shell(messages,inbox,monitor,&live);Controller c(shell,true);Runtime runtime(shell,c,messages,inbox,alert);StorageWorker worker(nullptr,nullptr,&port,&browser,&access);using Phase=StorageWorker::Phase;
     auto tap=[&](Action a){const auto r=c.key(1,true,a);c.key(1,false,a);return r;};
     CHECK(shell.open(Screen::workspace));for(unsigned i=0;i<7;++i)CHECK(c.rotate(true)==ActionResult::accepted);
     CHECK(tap(Action::confirm)==ActionResult::accepted&&c.overlay()==Overlay::archive_seal_review&&c.overlay_focus()==0);
@@ -73,7 +73,7 @@ static int seal_contract(){
     CHECK(c.request_archive_seal()&&worker.capture(c)&&worker.dispatch(c));result=worker.publish(c);CHECK(result&&result->published&&!result->verified&&result->seal==ArchiveSeal::duplicate);
     CHECK(shelf.capture_closed(browser)==ArchiveRead::verified&&browser.entries()==7);browser.close();
     CHECK(live.append_history(HistoryKind::received,Network::meshcore,"peer","third snapshot"));CHECK(c.request_archive_seal()&&worker.capture(c)&&worker.authorize(c));port.after.arm();const auto moved=*worker.authorized_ticket();task=std::thread([&]{CHECK(worker.execute(moved));});port.after.wait();
-    fs::rename(root,old);CHECK(fs::create_directory(root));port.after.release();task.join();CHECK(!owner.poll());c.storage_unavailable();CHECK(worker.discard()&&!worker.publish(c)&&!c.last_archive_seal()&&fs::is_empty(root)&&fs::exists(old/simulator::MountedDirectory::archive_leaves[2]));
+    fs::rename(root,old);CHECK(fs::create_directory(root));port.after.release();task.join();CHECK(!worker.publish(c)&&worker.retired()&&c.storage_retired()&&!owner.ready()&&!c.last_archive_seal()&&fs::is_empty(root)&&fs::exists(old/simulator::MountedDirectory::archive_leaves[2]));
     CHECK(live.history_size()==5&&live.contact_size()==1&&live.draft()&&!mt.submits&&!mc.submits);
     std::cout<<"Archive seal task: cancel-first review, stale revision, revocation, exact history-only snapshot, 100 RX ticks, no undo/clear, duplicate and media replacement passed\n";return 0;
 }
@@ -86,7 +86,7 @@ int main(int argc,char** argv){
     ArchiveBrowser browser;CHECK(shelf.capture_closed(browser)==ArchiveRead::empty&&browser.ready()&&!browser.entries());browser.close();
     Workspace source;for(unsigned i=0;i<shelf_segments;++i){source.reset();for(unsigned j=0;j<history_capacity;++j)CHECK(source.append_history(HistoryKind::received,Network::meshcore,"peer",std::to_string(i)+":"+std::to_string(j)));CHECK(shelf.seal(source)==simulator::archive::Status::ok);}
     Radio mt(Network::meshtastic),mc(Network::meshcore);MessagingService messages(mt,mc);Inbox inbox;Power power;Alert alert;pager_monitor::Monitor monitor(power,power);Workspace live;
-    live.set_recording(true);Shell shell(messages,inbox,monitor,&live);Controller c(shell,true);Runtime runtime(shell,c,messages,inbox,alert);StorageWorker worker(nullptr,nullptr,&port,&browser);using Phase=StorageWorker::Phase;
+    live.set_recording(true);Shell shell(messages,inbox,monitor,&live);Controller c(shell,true);Runtime runtime(shell,c,messages,inbox,alert);StorageWorker worker(nullptr,nullptr,&port,&browser,&access);using Phase=StorageWorker::Phase;
     CHECK(shell.open(Screen::workspace));
     // Direct away/back invalidates even when final screen equals original.
     CHECK(c.request_archive_browse()&&worker.capture(c));const auto stale=*c.archive_request();CHECK(shell.open(Screen::home)&&shell.open(Screen::workspace)&&!c.archive_request_current(stale));
@@ -112,9 +112,9 @@ int main(int argc,char** argv){
     shell.close_archive();CHECK(!browser.ready()&&live.history_size()==1&&!mt.submits&&!mc.submits);
     // Capture succeeded on old directory but media lost before publication.
     CHECK(c.request_archive_browse()&&worker.capture(c)&&worker.authorize(c));const auto moved=*worker.authorized_ticket();port.after.arm();task=std::thread([&]{CHECK(worker.execute(moved));});port.after.wait();
-    fs::rename(root,old);CHECK(fs::create_directory(root));port.after.release();task.join();CHECK(!owner.poll());c.storage_unavailable();CHECK(worker.discard()&&!worker.publish(c)&&!browser.ready()&&!shell.archive_view()&&fs::is_empty(root));
+    fs::rename(root,old);CHECK(fs::create_directory(root));port.after.release();task.join();CHECK(!worker.publish(c)&&worker.retired()&&c.storage_retired()&&!owner.ready()&&!browser.ready()&&!shell.archive_view()&&fs::is_empty(root));
     // A missing optional port cannot leave a stuck browse request.
-    StorageWorker unbound(nullptr,nullptr);CHECK(c.request_archive_browse()&&!unbound.capture(c)&&!c.archive_request());
+    StorageWorker unbound(nullptr,nullptr);Controller another(shell,true);CHECK(another.request_archive_browse()&&!unbound.capture(another)&&!another.archive_request());
     CHECK(live.history_size()==1&&alert.requests==1&&!mt.submits&&!mc.submits);
     std::cout<<"Archive task: streamed 128 entries; stale screen/revoked ticket; 100 ticks; checked publication and media replacement; no replay\n";
 }

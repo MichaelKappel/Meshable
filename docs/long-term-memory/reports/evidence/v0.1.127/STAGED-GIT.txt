@@ -1,0 +1,6 @@
+test_actual_git_index_is_screened (tools.test_package_inventory.StagedInventoryTests.test_actual_git_index_is_screened) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.109s
+
+OK

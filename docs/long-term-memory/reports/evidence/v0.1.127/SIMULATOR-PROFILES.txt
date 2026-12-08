@@ -1,0 +1,254 @@
+Pager simulator end-to-end scenario passed (synthetic data only).
+Screen-off/Energy Saver end-to-end scenario passed (synthetic data only).
+Countdown, screen-off RX, separate tone and acknowledgment passed (synthetic only).
+TX deferral, uncertainty, release lock, continued RX and explicit recovery passed (synthetic only).
+Queued outbox browse, review/cancel and no-transmit scenario passed (synthetic only).
+Exact queued-to-draft review, stale ID rejection, continued RX and explicit new review passed.
+Cross-network inbox browsing, filter and reply-to-draft scenario passed (synthetic data only).
+Sender scope and read-only loaded archive filtering scenarios passed.
+Mounted state ownership: second process and backup denied while live; stopped-owner backup passed.
+Mounted state pathname replacement: live RX, unsaved RAM, unavailable UI and no redirected writes passed.
+SD-surrogate separate-process save/restore and recovery passed.
+Storage worker interleaving/restart and unsupported intact schema guards passed.
+Synthetic media loss during executor handoff: no stale publication, background RX, inspected restart passed.
+Storage task handoff, media exclusion, screen-off service and restart passed.
+Exact baseline recheck, stale load/recheck rejection, threaded and menu paths, explicit save/restart passed.
+Workspace separate-process persistence, no replay, and recovery passed.
+Offline backup and restore followed by application recovery passed.
+SD initialization offer and explicit confirmation scenario passed (no media changes).
+Native workspace navigation and native initialization review scenarios passed.
+Standalone contact create/rename, explicit persistence and no-transmit scenarios passed.
+Workspace lifecycle removal, draft replacement and restart/no-replay scenarios passed.
+Network transition review, control center, mute and editor preservation scenario passed.
+Public PKI fixture ingress, screen-off runtime, archive, alert, replay, and switch discard passed; no TX.
+Persistent public fixture ledger: explicit setup, restart, backup/restore, and torn-state rejection passed.
+Public encrypted vault: explicit setup, staged edits, restart, lock, network/sleep gating, backup/restore and torn record rejection passed.
+Public MeshCore group: active-network receive, replay, screen-off timed local loopback, archive, expiry and transition cancellation passed; no RF.
+Checked local fixture sinks: retained charge, rejected and uncertain outcomes, no false match or second group publication passed.
+Public MT outgoing reservations: explicit init, independent Python digest, cancel/exit/restart, exact backup/restore and torn rejection passed.
+Public MT direct outgoing, exact admitted bytes, early/wrong/duplicate/late routing, lifecycle cancellation and persistent receive replay passed; no RF or delivery.
+Archive seal task: cancel-first review, stale predispatch, history-only owned snapshot, threaded completion and exit/restart passed.
+Typed dual-protocol provenance: v1/v2 persistence, restart, exact backup and no-reply/no-replay passed.
+Offline immutable archive shelf: verified history-only seal, separate reviewed clear, paged search, restart/backup and torn rejection passed.
+Archive snapshot: capability menu, exact scope/filter, read-only navigation, sleep/network/media closure and corrupt capture rejection passed.
+Archive task: shared ticketed capture, held/automatic modes, away/back and sleep discard, media exclusion and exit drain passed.
+Offline wire, text and routing fixture inspector passed; no RF or message publication.
+compose: published commands and expected observations passed
+inbox: published commands and expected observations passed
+paused draft: published commands and expected observations passed
+edit queued: published commands and expected observations passed
+read cleanup: published commands and expected observations passed
+saver: published commands and expected observations passed
+workspace: published commands and expected observations passed
+sender history: published commands and expected observations passed
+contact conversation: published commands and expected observations passed
+conversation draft: published commands and expected observations passed
+archive page: published commands and expected observations passed
+storage loss: published commands and expected observations passed
+sender label: published commands and expected observations passed
+semantic recovery: published read-only inspection of CRC-valid damaged peer passed
+6 recorded interface screens and 28 guided checkpoints match the host simulator
+Pager simulator end-to-end scenario passed (synthetic data only).
+Screen-off/Energy Saver end-to-end scenario passed (synthetic data only).
+Countdown, screen-off RX, separate tone and acknowledgment passed (synthetic only).
+TX deferral, uncertainty, release lock, continued RX and explicit recovery passed (synthetic only).
+Queued outbox browse, review/cancel and no-transmit scenario passed (synthetic only).
+Exact queued-to-draft review, stale ID rejection, continued RX and explicit new review passed.
+Cross-network inbox browsing, filter and reply-to-draft scenario passed (synthetic data only).
+Sender scope and read-only loaded archive filtering scenarios passed.
+Mounted state ownership: second process and backup denied while live; stopped-owner backup passed.
+Mounted state pathname replacement: live RX, unsaved RAM, unavailable UI and no redirected writes passed.
+SD-surrogate separate-process save/restore and recovery passed.
+Storage worker interleaving/restart and unsupported intact schema guards passed.
+Synthetic media loss during executor handoff: no stale publication, background RX, inspected restart passed.
+Storage task handoff, media exclusion, screen-off service and restart passed.
+Exact baseline recheck, stale load/recheck rejection, threaded and menu paths, explicit save/restart passed.
+Workspace separate-process persistence, no replay, and recovery passed.
+Offline backup and restore followed by application recovery passed.
+SD initialization offer and explicit confirmation scenario passed (no media changes).
+Native workspace navigation and native initialization review scenarios passed.
+Standalone contact create/rename, explicit persistence and no-transmit scenarios passed.
+Workspace lifecycle removal, draft replacement and restart/no-replay scenarios passed.
+Network transition review, control center, mute and editor preservation scenario passed.
+Public PKI fixture ingress, screen-off runtime, archive, alert, replay, and switch discard passed; no TX.
+Persistent public fixture ledger: explicit setup, restart, backup/restore, and torn-state rejection passed.
+Public encrypted vault: explicit setup, staged edits, restart, lock, network/sleep gating, backup/restore and torn record rejection passed.
+Public MeshCore group: active-network receive, replay, screen-off timed local loopback, archive, expiry and transition cancellation passed; no RF.
+Checked local fixture sinks: retained charge, rejected and uncertain outcomes, no false match or second group publication passed.
+Public MT outgoing reservations: explicit init, independent Python digest, cancel/exit/restart, exact backup/restore and torn rejection passed.
+Public MT direct outgoing, exact admitted bytes, early/wrong/duplicate/late routing, lifecycle cancellation and persistent receive replay passed; no RF or delivery.
+Archive seal task: cancel-first review, stale predispatch, history-only owned snapshot, threaded completion and exit/restart passed.
+Typed dual-protocol provenance: v1/v2 persistence, restart, exact backup and no-reply/no-replay passed.
+Offline immutable archive shelf: verified history-only seal, separate reviewed clear, paged search, restart/backup and torn rejection passed.
+Archive snapshot: capability menu, exact scope/filter, read-only navigation, sleep/network/media closure and corrupt capture rejection passed.
+Archive task: shared ticketed capture, held/automatic modes, away/back and sleep discard, media exclusion and exit drain passed.
+Offline wire, text and routing fixture inspector passed; no RF or message publication.
+PROFILE gcc COMPLETE
+compose: published commands and expected observations passed
+inbox: published commands and expected observations passed
+paused draft: published commands and expected observations passed
+edit queued: published commands and expected observations passed
+read cleanup: published commands and expected observations passed
+saver: published commands and expected observations passed
+workspace: published commands and expected observations passed
+sender history: published commands and expected observations passed
+contact conversation: published commands and expected observations passed
+conversation draft: published commands and expected observations passed
+archive page: published commands and expected observations passed
+storage loss: published commands and expected observations passed
+sender label: published commands and expected observations passed
+semantic recovery: published read-only inspection of CRC-valid damaged peer passed
+6 recorded interface screens and 28 guided checkpoints match the host simulator
+Pager simulator end-to-end scenario passed (synthetic data only).
+Screen-off/Energy Saver end-to-end scenario passed (synthetic data only).
+Countdown, screen-off RX, separate tone and acknowledgment passed (synthetic only).
+TX deferral, uncertainty, release lock, continued RX and explicit recovery passed (synthetic only).
+Queued outbox browse, review/cancel and no-transmit scenario passed (synthetic only).
+Exact queued-to-draft review, stale ID rejection, continued RX and explicit new review passed.
+Cross-network inbox browsing, filter and reply-to-draft scenario passed (synthetic data only).
+Sender scope and read-only loaded archive filtering scenarios passed.
+Mounted state ownership: second process and backup denied while live; stopped-owner backup passed.
+Mounted state pathname replacement: live RX, unsaved RAM, unavailable UI and no redirected writes passed.
+SD-surrogate separate-process save/restore and recovery passed.
+Storage worker interleaving/restart and unsupported intact schema guards passed.
+Synthetic media loss during executor handoff: no stale publication, background RX, inspected restart passed.
+Storage task handoff, media exclusion, screen-off service and restart passed.
+Exact baseline recheck, stale load/recheck rejection, threaded and menu paths, explicit save/restart passed.
+Workspace separate-process persistence, no replay, and recovery passed.
+Offline backup and restore followed by application recovery passed.
+SD initialization offer and explicit confirmation scenario passed (no media changes).
+Native workspace navigation and native initialization review scenarios passed.
+Standalone contact create/rename, explicit persistence and no-transmit scenarios passed.
+Workspace lifecycle removal, draft replacement and restart/no-replay scenarios passed.
+Network transition review, control center, mute and editor preservation scenario passed.
+Public PKI fixture ingress, screen-off runtime, archive, alert, replay, and switch discard passed; no TX.
+Persistent public fixture ledger: explicit setup, restart, backup/restore, and torn-state rejection passed.
+Public encrypted vault: explicit setup, staged edits, restart, lock, network/sleep gating, backup/restore and torn record rejection passed.
+Public MeshCore group: active-network receive, replay, screen-off timed local loopback, archive, expiry and transition cancellation passed; no RF.
+Checked local fixture sinks: retained charge, rejected and uncertain outcomes, no false match or second group publication passed.
+Public MT outgoing reservations: explicit init, independent Python digest, cancel/exit/restart, exact backup/restore and torn rejection passed.
+Public MT direct outgoing, exact admitted bytes, early/wrong/duplicate/late routing, lifecycle cancellation and persistent receive replay passed; no RF or delivery.
+Archive seal task: cancel-first review, stale predispatch, history-only owned snapshot, threaded completion and exit/restart passed.
+Typed dual-protocol provenance: v1/v2 persistence, restart, exact backup and no-reply/no-replay passed.
+Offline immutable archive shelf: verified history-only seal, separate reviewed clear, paged search, restart/backup and torn rejection passed.
+Archive snapshot: capability menu, exact scope/filter, read-only navigation, sleep/network/media closure and corrupt capture rejection passed.
+Archive task: shared ticketed capture, held/automatic modes, away/back and sleep discard, media exclusion and exit drain passed.
+Offline wire, text and routing fixture inspector passed; no RF or message publication.
+PROFILE asan COMPLETE
+compose: published commands and expected observations passed
+inbox: published commands and expected observations passed
+paused draft: published commands and expected observations passed
+edit queued: published commands and expected observations passed
+read cleanup: published commands and expected observations passed
+saver: published commands and expected observations passed
+workspace: published commands and expected observations passed
+sender history: published commands and expected observations passed
+contact conversation: published commands and expected observations passed
+conversation draft: published commands and expected observations passed
+archive page: published commands and expected observations passed
+storage loss: published commands and expected observations passed
+sender label: published commands and expected observations passed
+semantic recovery: published read-only inspection of CRC-valid damaged peer passed
+6 recorded interface screens and 28 guided checkpoints match the host simulator
+Pager simulator end-to-end scenario passed (synthetic data only).
+Screen-off/Energy Saver end-to-end scenario passed (synthetic data only).
+Countdown, screen-off RX, separate tone and acknowledgment passed (synthetic only).
+TX deferral, uncertainty, release lock, continued RX and explicit recovery passed (synthetic only).
+Queued outbox browse, review/cancel and no-transmit scenario passed (synthetic only).
+Exact queued-to-draft review, stale ID rejection, continued RX and explicit new review passed.
+Cross-network inbox browsing, filter and reply-to-draft scenario passed (synthetic data only).
+Sender scope and read-only loaded archive filtering scenarios passed.
+Mounted state ownership: second process and backup denied while live; stopped-owner backup passed.
+Mounted state pathname replacement: live RX, unsaved RAM, unavailable UI and no redirected writes passed.
+SD-surrogate separate-process save/restore and recovery passed.
+Storage worker interleaving/restart and unsupported intact schema guards passed.
+Synthetic media loss during executor handoff: no stale publication, background RX, inspected restart passed.
+Storage task handoff, media exclusion, screen-off service and restart passed.
+Exact baseline recheck, stale load/recheck rejection, threaded and menu paths, explicit save/restart passed.
+Workspace separate-process persistence, no replay, and recovery passed.
+Offline backup and restore followed by application recovery passed.
+SD initialization offer and explicit confirmation scenario passed (no media changes).
+Native workspace navigation and native initialization review scenarios passed.
+Standalone contact create/rename, explicit persistence and no-transmit scenarios passed.
+Workspace lifecycle removal, draft replacement and restart/no-replay scenarios passed.
+Network transition review, control center, mute and editor preservation scenario passed.
+Public PKI fixture ingress, screen-off runtime, archive, alert, replay, and switch discard passed; no TX.
+Persistent public fixture ledger: explicit setup, restart, backup/restore, and torn-state rejection passed.
+Public encrypted vault: explicit setup, staged edits, restart, lock, network/sleep gating, backup/restore and torn record rejection passed.
+Public MeshCore group: active-network receive, replay, screen-off timed local loopback, archive, expiry and transition cancellation passed; no RF.
+Checked local fixture sinks: retained charge, rejected and uncertain outcomes, no false match or second group publication passed.
+Public MT outgoing reservations: explicit init, independent Python digest, cancel/exit/restart, exact backup/restore and torn rejection passed.
+Public MT direct outgoing, exact admitted bytes, early/wrong/duplicate/late routing, lifecycle cancellation and persistent receive replay passed; no RF or delivery.
+Archive seal task: cancel-first review, stale predispatch, history-only owned snapshot, threaded completion and exit/restart passed.
+Typed dual-protocol provenance: v1/v2 persistence, restart, exact backup and no-reply/no-replay passed.
+Offline immutable archive shelf: verified history-only seal, separate reviewed clear, paged search, restart/backup and torn rejection passed.
+Archive snapshot: capability menu, exact scope/filter, read-only navigation, sleep/network/media closure and corrupt capture rejection passed.
+Archive task: shared ticketed capture, held/automatic modes, away/back and sleep discard, media exclusion and exit drain passed.
+Offline wire, text and routing fixture inspector passed; no RF or message publication.
+PROFILE ubsan COMPLETE
+compose: published commands and expected observations passed
+inbox: published commands and expected observations passed
+paused draft: published commands and expected observations passed
+edit queued: published commands and expected observations passed
+read cleanup: published commands and expected observations passed
+saver: published commands and expected observations passed
+workspace: published commands and expected observations passed
+sender history: published commands and expected observations passed
+contact conversation: published commands and expected observations passed
+conversation draft: published commands and expected observations passed
+archive page: published commands and expected observations passed
+storage loss: published commands and expected observations passed
+sender label: published commands and expected observations passed
+semantic recovery: published read-only inspection of CRC-valid damaged peer passed
+6 recorded interface screens and 28 guided checkpoints match the host simulator
+Pager simulator end-to-end scenario passed (synthetic data only).
+Screen-off/Energy Saver end-to-end scenario passed (synthetic data only).
+Countdown, screen-off RX, separate tone and acknowledgment passed (synthetic only).
+TX deferral, uncertainty, release lock, continued RX and explicit recovery passed (synthetic only).
+Queued outbox browse, review/cancel and no-transmit scenario passed (synthetic only).
+Exact queued-to-draft review, stale ID rejection, continued RX and explicit new review passed.
+Cross-network inbox browsing, filter and reply-to-draft scenario passed (synthetic data only).
+Sender scope and read-only loaded archive filtering scenarios passed.
+Mounted state ownership: second process and backup denied while live; stopped-owner backup passed.
+Mounted state pathname replacement: live RX, unsaved RAM, unavailable UI and no redirected writes passed.
+SD-surrogate separate-process save/restore and recovery passed.
+Storage worker interleaving/restart and unsupported intact schema guards passed.
+Synthetic media loss during executor handoff: no stale publication, background RX, inspected restart passed.
+Storage task handoff, media exclusion, screen-off service and restart passed.
+Exact baseline recheck, stale load/recheck rejection, threaded and menu paths, explicit save/restart passed.
+Workspace separate-process persistence, no replay, and recovery passed.
+Offline backup and restore followed by application recovery passed.
+SD initialization offer and explicit confirmation scenario passed (no media changes).
+Native workspace navigation and native initialization review scenarios passed.
+Standalone contact create/rename, explicit persistence and no-transmit scenarios passed.
+Workspace lifecycle removal, draft replacement and restart/no-replay scenarios passed.
+Network transition review, control center, mute and editor preservation scenario passed.
+Public PKI fixture ingress, screen-off runtime, archive, alert, replay, and switch discard passed; no TX.
+Persistent public fixture ledger: explicit setup, restart, backup/restore, and torn-state rejection passed.
+Public encrypted vault: explicit setup, staged edits, restart, lock, network/sleep gating, backup/restore and torn record rejection passed.
+Public MeshCore group: active-network receive, replay, screen-off timed local loopback, archive, expiry and transition cancellation passed; no RF.
+Checked local fixture sinks: retained charge, rejected and uncertain outcomes, no false match or second group publication passed.
+Public MT outgoing reservations: explicit init, independent Python digest, cancel/exit/restart, exact backup/restore and torn rejection passed.
+Public MT direct outgoing, exact admitted bytes, early/wrong/duplicate/late routing, lifecycle cancellation and persistent receive replay passed; no RF or delivery.
+Archive seal task: cancel-first review, stale predispatch, history-only owned snapshot, threaded completion and exit/restart passed.
+Typed dual-protocol provenance: v1/v2 persistence, restart, exact backup and no-reply/no-replay passed.
+Offline immutable archive shelf: verified history-only seal, separate reviewed clear, paged search, restart/backup and torn rejection passed.
+Archive snapshot: capability menu, exact scope/filter, read-only navigation, sleep/network/media closure and corrupt capture rejection passed.
+Archive task: shared ticketed capture, held/automatic modes, away/back and sleep discard, media exclusion and exit drain passed.
+Offline wire, text and routing fixture inspector passed; no RF or message publication.
+PROFILE coverage COMPLETE
+compose: published commands and expected observations passed
+inbox: published commands and expected observations passed
+paused draft: published commands and expected observations passed
+edit queued: published commands and expected observations passed
+read cleanup: published commands and expected observations passed
+saver: published commands and expected observations passed
+workspace: published commands and expected observations passed
+sender history: published commands and expected observations passed
+contact conversation: published commands and expected observations passed
+conversation draft: published commands and expected observations passed
+archive page: published commands and expected observations passed
+storage loss: published commands and expected observations passed
+sender label: published commands and expected observations passed
+semantic recovery: published read-only inspection of CRC-valid damaged peer passed
+6 recorded interface screens and 28 guided checkpoints match the host simulator

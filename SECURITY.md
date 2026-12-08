@@ -1,6 +1,6 @@
 # Security policy
 
-Meshable OS is currently a private development project, not a production-secure firmware release. Native identity encryption, complete protocol integration, target compilation and physical acceptance remain outstanding. Treat diagnostic and simulator data as synthetic only.
+Meshable OS is an intentionally public pre-alpha development project, not a production-secure firmware release. Native identity encryption, complete protocol integration, target compilation and physical acceptance remain outstanding. Treat diagnostic and simulator data as synthetic only.
 
 Report suspected vulnerabilities privately to the repository owner through an approved private channel. Do not disclose credentials, keys, personal message contents, exploitable live endpoints or user state in public issues. Include affected version, environment, reproduction with synthetic data, expected behavior and possible impact. No public security reporting service or response-time commitment is assumed.
 

@@ -1,4 +1,4 @@
-name: Meshable compile-only verification
+name: Meshable compile-only verification (private mirror only)
 on:
   workflow_dispatch:
 permissions:

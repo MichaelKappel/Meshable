@@ -2,6 +2,8 @@
 record: dualmesh.open-questions
 review_state: inspected; human review pending
 
+Current-state authority: [progress](progress.uai) owns current implementation and fresh verification; [next actions](next-actions.uai#current-maintenance-priority) owns priority. Retained milestone and research-route paragraphs below describe scoped evidence, not fresh test runs, present-tense release permission or independent proof. Public source check-ins are owner-controlled; the current local milestone is not a release. Earlier private-only, version-specific and dual-root directions are historical where superseded.
+
 G0: real native ESP-IDF 5.5.6 and retained Arduino 3.3.0 builds/receipts absent; compatibility of later vendor library SDK unresolved. G1: exact physical SKU/PCB, charger default and safe initialization/readback, power rails, schematic, region, recovery image and partition layout unverified. G3+: UI driver set, actual runtime, BLE sleep and wake semantics, protocol licenses and ACK behavior unknown. Host: live TLS/status, app root and current Passenger fix unknown; MySQL untested, remote commit message observed, full tree unverified. [Evidence conflicts](../docs/long-term-memory/research/pager-evidence-review.md#evidence-conflicts).
 
 Need exact board CE wiring, pre-host boot state, current limit across reset/watchdog, thermal/voltage protection and recovery proof. [Remaining gate](../docs/long-term-memory/architecture/charger-bootstrap.md#remaining-physical-safety-gate).
@@ -96,3 +98,11 @@ Resolve actual target compile, FatFs registration and teardown behavior, board c
 Actual native FatFs mutation timing and callback behavior, target ABI and continuous physical interlock remain unresolved. [Native journal write-window and non-truncating replacement](../docs/long-term-memory/reports/native-journal-write-window-proof.md#implemented-contract).
 
 G0 unchanged: actual SDK/provider access and real repeat builds remain required; optional preflight and repeat recovery only remove manual workflow steps. [Native SDK preflight and candidate custody](../docs/long-term-memory/reports/native-preflight-and-candidate-custody-proof.md#implemented-contract)
+
+## December source/physical uncertainties
+
+[December native research intake](../docs/long-term-memory/research/native-research-intake.md#exact-original-inventory); [focused reconciliation](../docs/long-term-memory/research/native-research-reconciliation.md#critical-findings); [checked presentation and keyboard proof](../docs/long-term-memory/reports/checked-presentation-keyboard-proof.md#implemented-contract).
+
+Current checked shared SPI completion: [Checked native SPI completion and display concealment](../docs/long-term-memory/reports/checked-spi-completion-proof.md#implemented-contract). No native or physical acceptance.
+
+Current LR1121 identification candidate: [checked read-only two-phase SPI ownership](../docs/long-term-memory/reports/lr1121-identification-proof.md#implemented-contract). One-shot prepared owner/generation, exclusive radio reservation, checked BUSY and absolute deadline, exact descriptor drain, no automatic reset/wake/update or RF; no genuine SDK or physical proof.

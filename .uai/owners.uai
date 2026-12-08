@@ -2,6 +2,14 @@
 record: dualmesh.owners
 review_state: inspected; human review pending
 
+Current checked storage publication and terminal media retirement: [implementation and limits](../docs/long-term-memory/reports/media-completion-retirement-proof.md#implemented-contract). Fresh idle identity/release before delayed completion, terminal ticket retirement and controller/UI blocking, RAM and mandatory services retained; no physical eject, rollback, remount or target acceptance.
+
+Current bounded history and archive page search: [implementation and limits](../docs/long-term-memory/reports/bounded-history-page-proof.md#implemented-contract). Stream all validated shelf leaves with eight-row result staging and checked release; exact history selection revision and scope return; visible full/loss counts. No schema, native or physical acceptance change.
+
+Current conversation draft continuity: [implementation and limits](../docs/long-term-memory/reports/conversation-draft-continuity-proof.md#implemented-contract). Exact network/address saved-draft review binds separate draft revision and navigation; no automatic send/save/replay. No schema or hardware change.
+
+Contact search and conversation predecessor: [contract](../docs/long-term-memory/reports/contact-conversation-proof.md#implemented-contract).
+
 Requesting human is product/deployment authority; identity and repository ownership not independently verified. Agent is local implementer/reviewer, not release approver. Hardware owner/operator must authorize physical flashing and prove recovery. Hosting operator controls cPanel, DNS and MySQL. No additional named reviewers known.
 
 Protocol owner must ensure plaintext diagnostic parsing cannot publish or dispatch; crypto, true identity/receipt correlation and target owner remain separate open tasks. [Meshtastic plaintext Data milestone](../docs/long-term-memory/reports/mt-plaintext-data-proof.md#implemented-contract).
@@ -13,3 +21,11 @@ Protocol and storage owners jointly preserve shared mounted ownership, explicit 
 Storage and protocol owners maintain distinction between authenticated public fixture envelope and future production key custody and real typed authenticated ingress. [Public fixture vault milestone](../docs/long-term-memory/reports/public-fixture-vault-workflow-proof.md#implemented-contract).
 
 Protocol and runtime owners maintain group unverified provenance, public fixture scope, exact payload replay and scheduler ownership separate from production radio policy. [MeshCore group and local scheduler milestone](../docs/long-term-memory/reports/mc-group-scheduler-proof.md#implemented-contract).
+
+Current contact capture and local label search: [host contract](../docs/long-term-memory/reports/contact-capture-label-search-proof.md#implemented-contract). Preserve exact network/address identity, reviewed capture, explicit save and unverified display. Python recognizes single trailing slash aliases only on known public pages; host authorization remains separate.
+
+Current linked sender history: [implementation and limits](../docs/long-term-memory/reports/sender-history-navigation-proof.md#implemented-contract); exact network/address/origin scope, return to inbox, no clear-all from linked view, no automatic send/save.
+
+Current checked shared SPI completion: [Checked native SPI completion and display concealment](../docs/long-term-memory/reports/checked-spi-completion-proof.md#implemented-contract). No native or physical acceptance.
+
+Current LR1121 identification candidate: [checked read-only two-phase SPI ownership](../docs/long-term-memory/reports/lr1121-identification-proof.md#implemented-contract). One-shot prepared owner/generation, exclusive radio reservation, checked BUSY and absolute deadline, exact descriptor drain, no automatic reset/wake/update or RF; no genuine SDK or physical proof.

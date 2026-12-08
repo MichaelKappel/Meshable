@@ -2,6 +2,8 @@
 record: dualmesh.stack
 review_state: inspected; human review pending
 
+Current-state authority: [progress](progress.uai) owns current implementation and fresh verification; [next actions](next-actions.uai#current-maintenance-priority) owns priority. Retained milestone and research-route paragraphs below describe scoped evidence, not fresh test runs, present-tense release permission or independent proof. Public source check-ins are owner-controlled; the current local milestone is not a release. Earlier private-only, version-specific and dual-root directions are historical where superseded.
+
 C++17 host CMake/CTest and separate native ESP-IDF 5.5.6 candidate (exact commit in build runner); pinned Arduino 3.3.0 diagnostic retained. QSPI PSRAM source-level mapping verified. Native SDK and Arduino CLI unavailable here; actual build not obtained. New native VFS/I2C candidate uses SDK libc and esp_driver_i2c, no imported vendor/protocol/crypto library. XChaCha20-Poly1305/Argon2id Monocypher candidate design selected, not implemented; GPL integration and licensing gate remains. Python stdlib WSGI, HTML/CSS/JS, Node and optional Chromium; portal includes stdlib private admin with PBKDF2 verifier, no external runtime dependencies. [Native decisions](../docs/long-term-memory/research/native-migration-decisions.md#decision-dispositions).
 
 Native esp_driver_spi candidate added; SDK queue/result APIs used with zero wait and static transaction lifetime. No vendor library, crypto or GPL import; native receipt verifier checks exact current source/artifacts, not authentic builder provenance.
@@ -77,7 +79,7 @@ Existing host OpenSSL 3 Crypto only; no new native dependency. Public fixture us
 
 Existing OpenSSL 3 host-only provider additionally used for MeshCore public group AES-128-ECB/HMAC-SHA256; no new dependency or target linkage. Provider provenance unresolved. [MeshCore group and local scheduler milestone](../docs/long-term-memory/reports/mc-group-scheduler-proof.md#implemented-contract).
 
-SDK source pin unchanged; receipt schema 2 selected tool observation and fixed reproducibility settings; actual SDK unavailable. Host provider mismatch also fails installed package checksum inventory. [Native repeat-build checkpoint](../docs/long-term-memory/reports/native-repeat-build-workflow-proof.md#implemented-contract).
+Historical schema 2 introduced selected tool observation and fixed reproducibility settings; actual SDK unavailable. Host provider mismatch also fails installed package checksum inventory. [Native repeat-build checkpoint](../docs/long-term-memory/reports/native-repeat-build-workflow-proof.md#implemented-contract).
 
 Existing host-only OpenSSL EVP legacy CCM additionally encodes public outgoing direct fixtures. No imported library or target linkage. Provider discrepancy remains; Python cryptography local oracle not independent primitive proof. [Direct fixture and shared dispatch](../docs/long-term-memory/reports/direct-fixture-shared-dispatch-proof.md#implemented-contract).
 
@@ -90,3 +92,20 @@ Native candidate adds FatFs component, single-volume heap LFN length 64 config a
 Pinned VFS open modes and fstat behavior reviewed; actual SDK not compiled. [Native journal write-window and non-truncating replacement](../docs/long-term-memory/reports/native-journal-write-window-proof.md#implemented-contract).
 
 Optional preflight observes exported tool paths/hash/version and Xtensa target before a build; real selected CMake paths are checked only in actual build. No dependency attestation. [Native SDK preflight and candidate custody](../docs/long-term-memory/reports/native-preflight-and-candidate-custody-proof.md#implemented-contract)
+
+## SDK and upstream component evidence
+
+[December native research intake](../docs/long-term-memory/research/native-research-intake.md#exact-original-inventory); [focused reconciliation](../docs/long-term-memory/research/native-research-reconciliation.md#critical-findings); [checked presentation and keyboard proof](../docs/long-term-memory/reports/checked-presentation-keyboard-proof.md#implemented-contract).
+
+Current checked shared SPI completion: [Checked native SPI completion and display concealment](../docs/long-term-memory/reports/checked-spi-completion-proof.md#implemented-contract). No native or physical acceptance.
+
+Current LR1121 identification candidate: [checked read-only two-phase SPI ownership](../docs/long-term-memory/reports/lr1121-identification-proof.md#implemented-contract). One-shot prepared owner/generation, exclusive radio reservation, checked BUSY and absolute deadline, exact descriptor drain, no automatic reset/wake/update or RF; no genuine SDK or physical proof.
+
+
+Retained source-preview milestone: [Source-preview check-in and checked LR1121 status/error inspection](../docs/long-term-memory/reports/source-checkin-radio-status-proof.md#implemented-contract). Explicit post-identification raw status/IRQ and errors, exact owner and checked release, no partial publication, no automatic clear/reset/wake/RF or firmware approval. Owner-directed source check-in is distinct from device and firmware release acceptance; see current progress.
+
+Retained read-only radio retirement and bounded service handoff: [proof](../docs/long-term-memory/reports/radio-retirement-dispatch-proof.md#implemented-contract). Logical retirement and SDK-double dispatcher only; no physical authorization. See progress and next-actions for current status and priority.
+
+Retained prepared radio continuity and SPI output custody: [proof](../docs/long-term-memory/reports/prepared-radio-continuity-proof.md#implemented-contract). Exact prepared conditions and stable epoch through both inspections, fault on unknown/changed continuity, no accepted result publication to invalid output. Actual electrical owner and target remain unverified.
+
+Current quality milestone: [prepared display continuity and staged Git quality gate](../docs/long-term-memory/reports/quality-checkin-proof.md#implemented-contract). Stable nonzero panel preparation epoch through strip and light-on/brightness; no stale frame exposure after serviced owner loss, independent hide request, no physical owner proof. Public-root check compares staged blob identities and regular stage-zero inventory to reviewed bytes; preserve explicit source-preview authority and actual verification boundaries.

@@ -67,9 +67,9 @@ class ManualTests(unittest.TestCase):
         body = self.portal.page('/contribute')
         self.assertIn('id="start-contributing"', body)
         self.assertIn('From first visit to first contribution', body)
-        self.assertIn('https://github.com/MichaelKappel/Meshable#readme', body)
-        self.assertIn('https://github.com/MichaelKappel/Meshable/security', body)
-        self.assertIn('git clone https://github.com/MichaelKappel/Meshable.git', self.portal.page('/docs/getting-started'))
+        self.assertIn('https://github.com/MichaelKappel/Meshable.org#readme', body)
+        self.assertIn('https://github.com/MichaelKappel/Meshable.org/security', body)
+        self.assertIn('git clone https://github.com/MichaelKappel/Meshable.org.git', self.portal.page('/docs/getting-started'))
         self.assertIn('repository-root README', self.portal.page('/status'))
         self.assertIn('href="/contribute#start-contributing"', self.portal.page('/'))
 
@@ -92,4 +92,23 @@ class ManualTests(unittest.TestCase):
         self.assertIn('reviewed read-match cleanup',self.portal.page('/status'))
         self.assertIn('safe inbox cleanup',self.portal.page('/'))
         self.assertIn('chapter-messaging--read-cleanup',self.portal.page('/docs/offline'))
+        self.assertEqual(self.portal.release_status(),{'releases':[],'flashing_enabled':False})
+
+    def test_contact_workflow_discoverable(self):
+        self.assertIn('href="/learn#lesson-contact"',self.portal.page('/docs/storage'))
+        self.assertIn('href="/docs/storage#sender-label"',self.portal.page('/docs/messaging'))
+        self.assertIn('chapter-storage--sender-label',self.portal.page('/docs/offline'))
+        self.assertIn('network-qualified label search',self.portal.page('/status'))
+
+    def test_contact_conversation_discoverable(self):
+        self.assertIn('id="contact-conversation"',self.portal.page('/docs/messaging'))
+        self.assertIn('href="/docs/messaging#contact-conversation"',self.portal.page('/docs/storage'))
+        self.assertIn('chapter-messaging--contact-conversation',self.portal.page('/docs/offline'))
+        self.assertIn('reviewed contact-to-conversation navigation',self.portal.page('/status'))
+
+    def test_conversation_draft_discoverable(self):
+        self.assertIn('id="conversation-draft"',self.portal.page('/docs/messaging'))
+        self.assertIn('href="/docs/messaging#conversation-draft"',self.portal.page('/docs/storage'))
+        self.assertIn('chapter-messaging--conversation-draft',self.portal.page('/docs/offline'))
+        self.assertIn('reviewed reopening of an exact matching saved conversation draft',self.portal.page('/status'))
         self.assertEqual(self.portal.release_status(),{'releases':[],'flashing_enabled':False})

@@ -59,7 +59,7 @@ public:
     }
     bool replace(const PreferencesState& state)noexcept{
         if(!state.valid())return false;
-        if(!(state==value_)){value_=state;dirty_=true;status_=SettingsStatus::dirty;request_.reset();}
+        if(!(state==value_)){value_=state;dirty_=true;status_=retired_?SettingsStatus::unavailable:SettingsStatus::dirty;request_.reset();}
         return true;
     }
     // A completion may publish only for the exact outstanding request. Edits,
@@ -83,7 +83,8 @@ public:
     bool request_revalidation()noexcept{return begin(SettingsOperation::revalidate);}
     // Compatibility synchronous owner path; ordinary runtime uses StorageWorker.
     bool load(SettingsPort& port)noexcept{return request_load()&&service_load(port);}
-    void storage_unavailable()noexcept{request_.reset();status_=SettingsStatus::unavailable;}
+    void storage_unavailable()noexcept{request_.reset();status_=SettingsStatus::unavailable;baseline_check_=BaselineCheck::unavailable;}
+    void retire_storage()noexcept{retired_=true;storage_unavailable();}
     bool request_load()noexcept{return begin(SettingsOperation::load);}
     bool request_save()noexcept{return begin(SettingsOperation::save);}
     bool service_load(SettingsPort& port)noexcept{
@@ -98,11 +99,11 @@ public:
     }
 private:
     bool begin(SettingsOperation op)noexcept{
-        if(request_||sequence_==UINT64_MAX)return false;
+        if(retired_||request_||sequence_==UINT64_MAX)return false;
         request_=SettingsRequest{++sequence_,op,encode_settings(value_)};
         status_=op==SettingsOperation::save?SettingsStatus::save_requested:op==SettingsOperation::revalidate?SettingsStatus::baseline_requested:SettingsStatus::load_requested;return true;
     }
-    PreferencesState value_{};SettingsStatus status_{SettingsStatus::unsaved};bool dirty_{};BaselineCheck baseline_check_{BaselineCheck::unavailable};
+    PreferencesState value_{};SettingsStatus status_{SettingsStatus::unsaved};bool dirty_{},retired_{};BaselineCheck baseline_check_{BaselineCheck::unavailable};
     std::uint64_t sequence_{};std::optional<SettingsRequest> request_;
 };
 }

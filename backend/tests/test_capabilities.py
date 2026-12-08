@@ -33,6 +33,15 @@ class CapabilityTests(unittest.TestCase):
         self.assertNotIn('/status#cap-release', contribute)
         self.assertEqual(next(c for c in CAPABILITIES if c.id == 'release').maturity, 'locked')
 
+    def test_detached_radio_identity_evidence_is_not_physical_support(self):
+        radio = next(c for c in CAPABILITIES if c.id == 'radio')
+        self.assertEqual(radio.maturity, 'unvalidated')
+        self.assertIn('read-only version probe', radio.evidence)
+        self.assertIn('explicit status/error inspection', radio.evidence)
+        self.assertIn('no physical RF', radio.evidence)
+        self.assertIn('exclusive SPI reservation', self.portal.page('/docs/controls'))
+        self.assertFalse(self.portal.release_status()['flashing_enabled'])
+
     def test_registry_api_contract(self):
         route = '/api/v1/capabilities'
         status, headers, body = self.request(route)

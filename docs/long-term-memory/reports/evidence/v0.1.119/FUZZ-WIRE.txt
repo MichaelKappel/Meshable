@@ -1,0 +1,2 @@
+#20000	DONE   cov: 169 ft: 340 corp: 108/809b lim: 58 exec/s: 0 rss: 36Mb
+Done 20000 runs in 0 second(s)

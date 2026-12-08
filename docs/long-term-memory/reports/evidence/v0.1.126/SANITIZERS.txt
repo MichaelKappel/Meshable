@@ -1,0 +1,9 @@
+Test project <local-work>
+    Start 30: idf_spi_stub_contract
+1/1 Test #30: idf_spi_stub_contract ............   Passed    0.04 sec
+100% tests passed, 0 tests failed out of 1
+Test project <local-work>
+    Start 30: idf_spi_stub_contract
+1/1 Test #30: idf_spi_stub_contract ............   Passed    0.00 sec
+100% tests passed, 0 tests failed out of 1
+EXIT=0

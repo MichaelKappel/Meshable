@@ -2,6 +2,8 @@
 record: dualmesh.style
 review_state: inspected; human review pending
 
+Current-state authority: [progress](progress.uai) owns current implementation and fresh verification; [next actions](next-actions.uai#current-maintenance-priority) owns priority. Retained milestone and research-route paragraphs below describe scoped evidence, not fresh test runs, present-tense release permission or independent proof. Public source check-ins are owner-controlled; the current local milestone is not a release. Earlier private-only, version-specific and dual-root directions are historical where superseded.
+
 Observed portal uses simple responsive HTML/CSS, Meshable branding (A Built to Resist project), development labels with shared layout, dedicated installer/recovery/release content and plain JavaScript; keep honest status, semantic HTML, keyboard accessibility and no JavaScript build. Preserve existing CSS and template unless task requires changes. Tagline: Different networks. One connection. No finalized visual identity or official brand guide, localization or accessibility audit exists.
 
 Inbox now browses decoded RAM messages with a bounded 32-byte filter and stable selected ID; sender scope and loaded RAM archive filter now implemented; full Hub, canonical threads and disk archive search remain proposed; 18 px and 22/178/22 layout are design targets, not verified fonts or physical interaction. Consult original UI sections before changing controller.
@@ -126,4 +128,4 @@ Home unread MT/MC counts and inbox explicit local triage, unread-only filter, ex
 
 Home Resume row takes precedence over standard footer while draft paused; Keep-first preview, stale review cancellation and editor focus continuity. [Draft continuity](../docs/long-term-memory/reports/draft-continuity-proof.md#implemented-contract).
 
-Current inbox capacity milestone: [Reviewed read-match cleanup](../docs/long-term-memory/reports/inbox-read-cleanup-proof.md#implemented-contract). Single-owner exact bounded ID set, Keep-first review, preserve unread and out-of-scope records, no archive/TX/missed-counter mutation, no physical keymap. Seven manual workflows, six tour and twenty lesson checkpoints. Actual SDK/physical gates remain open.
+Current inbox capacity milestone: [Reviewed read-match cleanup](../docs/long-term-memory/reports/inbox-read-cleanup-proof.md#implemented-contract). Single-owner exact bounded ID set, Keep-first review, preserve unread and out-of-scope records, no archive/TX/missed-counter mutation, no physical keymap. Historical manual/recording evidence is in that proof; current counts are in progress. Actual SDK/physical gates remain open.

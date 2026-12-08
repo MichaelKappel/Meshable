@@ -1,0 +1,8 @@
+INFO: Seed: 1701
+INFO: seed corpus: files: 1 min: 4b max: 4b total: 4b rss: 30Mb
+#20000	DONE   cov: 253 ft: 559 corp: 132/786b lim: 58 exec/s: 3333 rss: 44Mb
+Done 20000 runs in 6 second(s)
+INFO: Seed: 1701
+INFO: seed corpus: files: 4 min: 11b max: 17b total: 58b rss: 30Mb
+#20000	DONE   cov: 201 ft: 360 corp: 105/756b lim: 33 exec/s: 0 rss: 40Mb
+Done 20000 runs in 0 second(s)

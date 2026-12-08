@@ -140,7 +140,7 @@ def check_simulator(executable):
     out = run([executable], input=commands, capture_output=True, text=True).stdout
     expected = ['Queued #1 (not delivered)', 'RADIO RELEASE PENDING',
                 'SIMULATED adapter accepted Meshtastic #1', 'Outcome #1: submitted; not delivered',
-                'MeshCore from peer: synthetic-reply', 'Inbox actions | local RAM only', 'Mark read (local only)', 'Unread MT:0 MC:0 (RAM)', 'Inbox empty', 'Battery unknown',
+                'MeshCore from peer: synthetic-reply', 'Inbox actions | RAM only | Body preview', 'Mark read (local only)', 'Unread MT:0 MC:0 (RAM)', 'Inbox empty', 'Battery unknown',
                 'Gauge unavailable or expired', 'Synthetic gauge: 3900 mV, -100 mA']
     if any(item not in out for item in expected) or out.count('Queued #1 (not delivered)') != 1 or \
             out.count('SIMULATED adapter accepted') != 1 or 'SIMULATED adapter accepted MeshCore' in out:
@@ -267,7 +267,7 @@ def check_simulator(executable):
                     root.rename(old); root.mkdir()
                     _, err = proc.communicate('archive-on\nmc\nreceive mc peer after-media-loss\nsettings\nselect\nsave\nframe\nworkspace-save\nworkspace-status\nquit\n',timeout=10)
                     out=(Path(tmp)/'stdout.log').read_text()
-                    expected = ['State directory inhibited','Storage unavailable','RAM changes; explicit SD save required','Storage work canceled; RAM retained; disk outcome may be uncertain','Workspace disk: unavailable','SIMULATED alert request MeshCore accepted']
+                    expected = ['State directory inhibited','Storage session retired; inspect and restart','Live settings remain in RAM','Storage session retired; RAM retained; disk outcome may be uncertain','Workspace disk: unavailable','SIMULATED alert request MeshCore accepted']
                     if proc.returncode or any(x not in out for x in expected) or any(root.iterdir()): raise ValueError('Media-loss UI, RAM/RX or no-write invariant failed: '+repr([x for x in expected if x not in out]))
                 finally:
                     if proc.poll() is None: proc.kill(); proc.communicate()
@@ -318,6 +318,22 @@ def check_simulator(executable):
         print('Storage worker interleaving/restart and unsupported intact schema guards passed.')
     # Explicit task handoff uses the same journal owner and ordinary simulator
     # controls. Commands while the executor owns media may not touch it.
+    # Explicit synthetic media-loss notification may race executor acquisition.
+    # No stale success may be shown; the disk may contain either owned snapshot.
+    with tempfile.TemporaryDirectory(prefix='meshable-storage-loss-task-') as state:
+        args=[executable,'--state-dir',state]
+        commands=('archive-on\nreceive mc peer baseline\nworkspace-save\nstorage-hold\nreceive mc peer pending\n'
+                  'workspace-save\nstorage-launch\nstorage-loss\nscreen-off\nreceive mc peer background\n'
+                  'storage-join\nwake\nstorage-status\nworkspace-status\nquit\n')
+        out=run(args,input=commands,capture_output=True,text=True).stdout
+        expected=('Storage executor launched','SIMULATED storage loss','Storage executor joined','Storage worker: retired',
+                  'Workspace disk: unavailable','History 3','SIMULATED alert request MeshCore accepted')
+        if any(x not in out for x in expected) or out.count('Workspace saved and read back')!=1 or 'Queued #' in out:
+            raise ValueError('Storage loss during handoff leaked an acknowledgment or lost RAM')
+        out=run(args,input='workspace-status\nquit\n',capture_output=True,text=True).stdout
+        if not ('History 1 |' in out or 'History 2 |' in out) or 'Queued #' in out:
+            raise ValueError('Unexpected post-loss disk snapshot or replay')
+        print('Synthetic media loss during executor handoff: no stale publication, background RX, inspected restart passed.')
     with tempfile.TemporaryDirectory(prefix='meshable-storage-task-') as state:
         args=[executable,'--state-dir',state]
         commands=('storage-hold\narchive-on\nworkspace-save\nstorage-launch\nstorage-status\n'
@@ -465,7 +481,7 @@ def check_simulator(executable):
         if 'Contact MeshCore p L' in out: raise ValueError('Contact persisted without explicit save')
         out=run(args,input=create+'workspace-save\nquit\n',capture_output=True,text=True).stdout
         if 'Workspace saved and read back' not in out: raise ValueError('Contact save failed')
-        out=run(args,input='contacts-view\nconfirm\ntype X\nconfirm\nframe\ncontacts\nworkspace-save\nquit\n',capture_output=True,text=True).stdout
+        out=run(args,input='contacts-view\nconfirm\nprevious\nselect\ntype X\nconfirm\nframe\ncontacts\nworkspace-save\nquit\n',capture_output=True,text=True).stdout
         if 'Contact MeshCore p LX' not in out or 'OFFLINE' not in out or 'Queued #' in out:
             raise ValueError('Contact rename or no replay contract failed')
         out=run(args,input='contacts\nquit\n',capture_output=True,text=True).stdout

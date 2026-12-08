@@ -25,6 +25,9 @@ static void fill(ArchiveBrowser& a){for(unsigned s=0;s<shelf_segments;++s)CHECK(
 int main(){
     ArchiveBrowser a;CHECK(!a.ready()&&!a.selected()&&!a.filter({},"")&&!a.move(true)&&!a.enter_scope());CHECK(!a.append_segment(Workspace{}));
     Workspace bad;CHECK(bad.append_history(HistoryKind::received,Network::meshcore,"peer","\n"));CHECK(!a.append_segment(bad));
+    const auto source=segment(0);
+    CHECK(!a.append_segment_rows(2,[&](unsigned i,HistoryEntry& row){row=*source.history(i);return i==0;}));
+    CHECK(!a.append_segment_rows(17,[&](unsigned,HistoryEntry&){std::abort();return false;}));
     fill(a);CHECK(a.ready()&&a.entries()==128&&a.segments()==8&&a.matches()==128&&a.position()==1);CHECK(!a.append_segment(segment(0)));
     // Independent coordinate oracle across all entries, then cyclic moves.
     for(unsigned i=0;i<128;++i){const auto* row=a.selected();CHECK(row&&row->segment==i/16&&row->entry==i%16&&row->message.body.view()=="Item "+std::to_string(i/16)+":"+std::to_string(i%16));CHECK(a.move(true));}

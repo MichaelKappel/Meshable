@@ -1,0 +1,27 @@
+GCC host -O2 -fstack-usage; same translation unit for both versions. Per-frame data, not cumulative target budget.
+g++ (Debian 14.2.0-19) 14.2.0
+#include "archive_shelf.hpp"
+using namespace meshable::simulator::archive;
+__attribute__((noinline)) Status page_probe(Shelf& shelf,Page& page){return shelf.find({},"peer",0,page);}
+__attribute__((noinline)) meshable::pager_app::ArchiveRead capture_probe(Shelf& shelf,meshable::pager_app::ArchiveBrowser& browser){return shelf.capture_closed(browser);}
+__attribute__((noinline)) Status seal_probe(Shelf& shelf,const Workspace& w){return shelf.seal(w);}
+__attribute__((noinline)) bool decode_probe(const WorkspaceRecord& r,Workspace& w){return decode(r,0,w);}
+__attribute__((noinline)) bool workspace_decode_probe(const WorkspaceRecord& r,Workspace& w){return meshable::pager_storage::decode_workspace(r,w);}
+__attribute__((noinline)) meshable::pager_storage::StorageRead journal_probe(meshable::pager_storage::SdWorkspace& disk,Workspace& w){return disk.load(w);}
+
+before
+<PREDECESSOR>/firmware/boards/lilygo/tlora-pager-lr1121/storage/sd_workspace.hpp:65:13:bool meshable::pager_storage::decode_workspace(const WorkspaceRecord&, meshable::pager_app::Workspace&)	112	dynamic,bounded
+<PREDECESSOR>/simulator/archive_shelf.hpp:23:13:bool meshable::simulator::archive::decode(const meshable::pager_storage::WorkspaceRecord&, unsigned int, meshable::pager_app::Workspace&)	15872	static
+<PREDECESSOR>/simulator/archive_shelf.hpp:114:12:meshable::simulator::archive::Status meshable::simulator::archive::Shelf::seal(const meshable::pager_app::Workspace&)	51712	static
+<PREDECESSOR>/simulator/archive_shelf.hpp:54:12:meshable::simulator::archive::Status meshable::simulator::archive::Shelf::scan_history(Visitor&&) [with Visitor = meshable::simulator::archive::Shelf::capture_closed(meshable::pager_app::ArchiveBrowser&)::<lambda(unsigned int, const meshable::pager_app::Workspace&)>]	11296	static
+<PREDECESSOR>/simulator/archive_shelf.hpp:54:12:meshable::simulator::archive::Status meshable::simulator::archive::Shelf::scan_history(Visitor&&) [with Visitor = meshable::simulator::archive::Shelf::find(std::optional<dualmesh::Network>, std::string_view, unsigned int, meshable::simulator::archive::Page&)::<lambda(unsigned int, const meshable::pager_app::Workspace&)>]	11296	static
+<PREDECESSOR>/simulator/archive_shelf.hpp:96:12:meshable::simulator::archive::Status meshable::simulator::archive::Shelf::find(std::optional<dualmesh::Network>, std::string_view, unsigned int, meshable::simulator::archive::Page&)	2320	static
+after
+<SOURCE>/firmware/boards/lilygo/tlora-pager-lr1121/storage/sd_workspace.hpp:78:13:bool meshable::pager_storage::validate_record(const WorkspaceRecord&, bool)	240	static
+<SOURCE>/firmware/boards/lilygo/tlora-pager-lr1121/storage/sd_workspace.hpp:106:13:bool meshable::pager_storage::decode_record(const WorkspaceRecord&, meshable::pager_app::Workspace&, bool)	384	static
+<SOURCE>/simulator/archive_shelf.hpp:113:47:meshable::simulator::archive::Shelf::find(std::optional<dualmesh::Network>, std::string_view, unsigned int, meshable::simulator::archive::Page&)::<lambda(unsigned int, const meshable::pager_storage::WorkspaceRecord&)>	640	static
+<SOURCE>/simulator/archive_shelf.hpp:109:12:meshable::simulator::archive::Status meshable::simulator::archive::Shelf::find(std::optional<dualmesh::Network>, std::string_view, unsigned int, meshable::simulator::archive::Page&)	7760	static
+<SOURCE>/simulator/archive_shelf.hpp:127:12:meshable::simulator::archive::Status meshable::simulator::archive::Shelf::seal(const meshable::pager_app::Workspace&)	272	static
+<SOURCE>/simulator/archive_shelf.hpp:64:12:meshable::simulator::archive::Status meshable::simulator::archive::Shelf::scan_history(Visitor&&) [with Visitor = meshable::simulator::archive::Shelf::capture_closed(meshable::pager_app::ArchiveBrowser&)::<lambda(unsigned int, const meshable::pager_storage::WorkspaceRecord&)>]	5776	static
+WorkspaceRecord=5087 Workspace=5640 Page=2200
+Host scratch layout equivalent bytes=50876

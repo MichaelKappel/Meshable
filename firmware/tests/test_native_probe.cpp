@@ -37,6 +37,11 @@ int main(){
     CHECK(!absent.acquire(1)&&!missing.held&&missing.claims==missing.releases&&missing.recoveries==1);
     MountedPort ff;ff.current.cid.fill(0xff);SessionAccess invalid(ff,ff.current);
     CHECK(!invalid.acquire(1)&&ff.claims==0);
+    MountedPort delayed;SessionAccess publication(delayed,delayed.current);
+    CHECK(publication.verify_idle()&&delayed.claims==1&&delayed.releases==1);
+    delayed.release_ok=false;CHECK(!publication.verify_idle()&&delayed.recoveries==1&&!publication.acquire(1));
+    MountedPort denied;SessionAccess denied_check(denied,denied.current);denied.held=true;
+    CHECK(!denied_check.verify_idle()&&denied.recoveries==1&&!denied_check.acquire(1));
 
     CHECK(meshable::native_probe::run_once());
     meshable::native_time::IdfClock clock;

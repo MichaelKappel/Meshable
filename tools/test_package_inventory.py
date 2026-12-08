@@ -58,9 +58,9 @@ class SourceInventoryTests(unittest.TestCase):
             out=root/'out.zip'
             entries=[(source,'.uai/memory.uai'),(web,'backend/index.html')]
             with patch.object(package,'ROOT',root), patch.object(package,'public_root_entries',return_value=entries):
-                package.write_github_update(out,'0.1.112')
+                package.write_github_update(out,'0.1.127')
                 before=out.read_bytes()
-                package.write_github_update(out,'0.1.112')
+                package.write_github_update(out,'0.1.127')
                 self.assertEqual(out.read_bytes(),before)
             with ZipFile(out) as archive:
                 self.assertIsNone(archive.testzip())
@@ -102,6 +102,47 @@ class SourceInventoryTests(unittest.TestCase):
                 (path/'other.cmake').write_text('unreviewed')
                 with self.assertRaisesRegex(ValueError,'Unclassified source file'):
                     list(package.source_files())
+
+class StagedInventoryTests(unittest.TestCase):
+    def test_actual_git_index_is_screened(self):
+        import subprocess
+        for fmt in ('sha1', 'sha256'):
+            with self.subTest(fmt=fmt), tempfile.TemporaryDirectory() as td:
+                root = Path(td)
+                def git(*args, data=None):
+                    return subprocess.check_output(['git', *args], cwd=root, input=data)
+                git('init', '-q', '--object-format='+fmt)
+                path = root/'report with spaces.md'
+                path.write_bytes(b'first reviewed content\r\n')
+                git('add', '--', path.name)
+                entries = [(path, path.name)]
+                with patch.object(package, 'ROOT', root):
+                    package.verify_staged_inventory(entries)
+                    path.write_bytes(b'second reviewed content\n')
+                    with self.assertRaisesRegex(ValueError, 'Staged bytes differ'):
+                        package.verify_staged_inventory(entries)
+                    git('add', '--', path.name)
+                    package.verify_staged_inventory(entries)
+                    extra = root/'extra.md'; extra.write_text('extra')
+                    git('add', '--', extra.name)
+                    with self.assertRaisesRegex(ValueError, 'Tracked paths differ'):
+                        package.verify_staged_inventory(entries)
+                    git('rm', '--cached', '--', extra.name)
+                    oid = git('hash-object', str(path)).strip().decode()
+                    empty = root/'empty.md'; empty.touch()
+                    git('add', '-N', '--', empty.name)
+                    with self.assertRaisesRegex(ValueError, 'intent-to-add'):
+                        package.verify_staged_inventory(entries+[(empty,empty.name)])
+                    git('add', '--', empty.name)
+                    package.verify_staged_inventory(entries+[(empty,empty.name)])
+                    git('rm', '--cached', '--', empty.name)
+                    git('update-index', '--cacheinfo', '120000', oid, path.name)
+                    with self.assertRaisesRegex(ValueError, 'Nonregular or unmerged'):
+                        package.verify_staged_inventory(entries)
+                    git('update-index', '--force-remove', '--', path.name)
+                    git('update-index', '--index-info', data=f'100644 {oid} 1\t{path.name}\n'.encode())
+                    with self.assertRaisesRegex(ValueError, 'Nonregular or unmerged'):
+                        package.verify_staged_inventory(entries)
 
 class WebsiteArchiveIdentityTests(unittest.TestCase):
     def test_archive_requires_exact_manifest_and_bytes(self):

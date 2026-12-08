@@ -43,4 +43,51 @@ discard
 frame
 next
 confirm
-frame</pre><h2 id="message-states">Understand message states</h2><div class="table-scroll" tabindex="0" role="region" aria-label="Message states"><table><thead><tr><th scope="col">State</th><th scope="col">Meaning</th><th scope="col">Next action</th></tr></thead><tbody><tr><th scope="row">Draft</th><td>Unsent text in RAM.</td><td>Review, pause, or discard after confirmation.</td></tr><tr><th scope="row">Queued</th><td>Accepted locally for a later simulated attempt.</td><td>Inspect Outbox; do not assume delivery.</td></tr><tr><th scope="row">Submitted</th><td>A synthetic adapter accepted an attempt.</td><td>No acknowledgement of RF or peer delivery.</td></tr><tr><th scope="row">Unread</th><td>Local inbox flag only.</td><td>Review exact message actions; no read receipt.</td></tr></tbody></table></div><p>See the actual recorded <a href="/tour#tour-review">review</a>, <a href="/tour#tour-inbox">inbox</a> and <a href="/tour#tour-draft">paused draft</a> screens.</p><h2 id="switch">Network switching</h2><p><code>networks</code> opens the network menu; <code>mt</code>, <code>mc</code> and <code>offline</code> request simulated transitions. A single radio cannot simultaneously receive on both networks. No bridge, real RF, authenticated peers or native interoperability is available in this preview.</p><p><a href="/docs">All chapters</a> · <a href="/support">Troubleshooting</a></p></article></div>
+frame</pre><h2 id="message-states">Understand message states</h2><div class="table-scroll" tabindex="0" role="region" aria-label="Message states"><table><thead><tr><th scope="col">State</th><th scope="col">Meaning</th><th scope="col">Next action</th></tr></thead><tbody><tr><th scope="row">Draft</th><td>Unsent text in RAM.</td><td>Review, pause, or discard after confirmation.</td></tr><tr><th scope="row">Queued</th><td>Accepted locally for a later simulated attempt.</td><td>Inspect Outbox; do not assume delivery.</td></tr><tr><th scope="row">Submitted</th><td>A synthetic adapter accepted an attempt.</td><td>No acknowledgement of RF or peer delivery.</td></tr><tr><th scope="row">Unread</th><td>Local inbox flag only.</td><td>Review exact message actions; no read receipt.</td></tr></tbody></table></div><p>See the actual recorded <a href="/tour#tour-review">review</a>, <a href="/tour#tour-inbox">inbox</a> and <a href="/tour#tour-draft">paused draft</a> screens.</p><h2 id="switch">Network switching</h2><p><code>networks</code> opens the network menu; <code>mt</code>, <code>mc</code> and <code>offline</code> request simulated transitions. A single radio cannot simultaneously receive on both networks. No bridge, real RF, authenticated peers or native interoperability is available in this preview.</p><p><a href="/docs">All chapters</a> · <a href="/support">Troubleshooting</a></p><h2 id="contact-labels">Find known senders by local label</h2><p>Use Inbox actions → Add local contact to capture an unverified sender’s exact network and address, then type a local label. Search inbox and loaded history by label, address, message or network. Labels never establish trust or change reply routing. See <a href="/docs/storage#sender-label">the complete contact workflow</a> and <a href="/learn#lesson-contact">guided practice</a>.</p><h2 id="sender-history">Visit a sender’s retained history</h2><p>In the inbox, Confirm opens the exact sender/network/origin view. Confirm again from a selected message to visit matching loaded history. Incoming and locally queued history appear together only for the same decoded address and network; queued is not delivered. Back restores the previous inbox selection and filter; Back again leaves sender scope. This view does not load additional SD pages or clear all history. A stale history selection must be reselected; Select on an eligible received entry opens an empty reviewed reply draft, never sends it. Use synthetic data and a disposable workspace.</p><pre>archive-on
+receive mc same first message
+receive mt same other network
+inbox
+confirm
+confirm
+frame
+back
+frame
+back
+frame</pre><h2 id="contact-conversation">Open a contact’s conversation</h2><p>Open Contacts, type a label, raw address or network to filter (up to 32 characters), choose a local contact, then Confirm opens a Cancel-first action menu. Choose Open retained conversation. Only loaded received and locally queued records matching the exact network and address appear; diagnostic fixtures are excluded. Type to filter and turn the wheel to browse. Select on received history opens an empty reply draft. Confirm instead starts a fresh blank draft to the reviewed contact, even when no records exist. It never replays queued text. Back restores the contact and its search filter, and Dismiss cannot clear all history in this view. If the contact changed or the workspace reloaded, turn the wheel to refresh the contact list before acting. History arrivals do not invalidate the contact list. To rename, choose Rename local label from Contact actions. Select from the contact list still opens a new draft directly. The preview is host-only; use synthetic data. <a href="/learn#lesson-conversation">Practice the recorded workflow</a>.</p><pre>archive-on
+receive mc same retained message
+receive mt same other network
+contact mc same Trail
+contact mt same Other
+contacts-view
+type T
+type r
+confirm
+next
+select
+frame
+back
+frame
+confirm
+next
+select
+confirm
+frame</pre><h2 id="conversation-draft">Resume a matching saved conversation draft</h2><p>From a linked sender or contact history, Resume opens a Cancel-first review only when the workspace has an unsent saved draft for that exact network and raw address. Select Cancel to stay in history, or move to Open saved draft and Select. The editor opens with the previous text; no queue, RF, automatic save or delivery. Ordinary incoming history does not invalidate this review, but a changed draft, contact or reloaded workspace does. Confirm still starts a blank draft in contact history. Use synthetic data and a disposable workspace; save explicitly before restart.</p><pre>archive-on
+contact mc peer Trail
+compose mc
+to peer
+text Finish later
+draft-save-key
+discard
+next
+confirm
+contacts-view
+confirm
+next
+select
+resume
+frame
+select
+resume
+next
+select
+frame</pre></article></div>

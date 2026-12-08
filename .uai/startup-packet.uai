@@ -2,89 +2,122 @@
 record: dualmesh.startup-packet
 review_state: inspected; human review pending
 
+Current-state authority: [progress](progress.uai) owns current implementation and fresh verification; [next actions](next-actions.uai#current-maintenance-priority) owns priority. Retained milestone and research-route paragraphs below describe scoped evidence, not fresh test runs, present-tense release permission or independent proof. Public source check-ins are owner-controlled; the current local milestone is not a release. Earlier private-only, version-specific and dual-root directions are historical where superseded.
+
+Retained bounded record validation and archive verification ownership: [implementation and limits](../docs/long-term-memory/reports/bounded-record-validation-proof.md#implemented-contract). Canonical two-pass decode, direct history-only archive encoding, bounded scans, exact host-owned verification scratch, read-only semantic recovery; no schema or hardware change.
+
+Retained checked storage publication and terminal media retirement: [implementation and limits](../docs/long-term-memory/reports/media-completion-retirement-proof.md#implemented-contract). Fresh idle identity/release before delayed completion, terminal ticket retirement and controller/UI blocking, RAM and mandatory services retained; no physical eject, rollback, remount or target acceptance.
+
+Retained bounded history and archive page search: [implementation and limits](../docs/long-term-memory/reports/bounded-history-page-proof.md#implemented-contract). Stream all validated shelf leaves with eight-row result staging and checked release; exact history selection revision and scope return; visible full/loss counts. No schema, native or physical acceptance change.
+
+Retained conversation draft continuity: [implementation and limits](../docs/long-term-memory/reports/conversation-draft-continuity-proof.md#implemented-contract). Exact network/address saved-draft review binds separate draft revision and navigation; no automatic send/save/replay. No schema or hardware change.
+
+Contact search and conversation predecessor: [contract](../docs/long-term-memory/reports/contact-conversation-proof.md#implemented-contract).
+
+Owner release cadence (2026-12-08): The owner elected to perform the next GitHub source-preview check-in after this cumulative round. Prepare the reviewed v0.1.127 source package for the owner; publication has not been observed. This is not authorization for agent push, workflow dispatch, firmware release, installer unlock, website deployment or hardware operations. After the owner check-in, verify actual remote commit and CI read-only. Subsequent larger local milestones remain unpublished unless separately owner-directed; no routine publication or deployment. Genuine pinned target builds, exact board compatibility, safe boot/recovery and physical acceptance remain required for a flashable candidate.
+
 Read AGENTS.md and the exact [startup order](index.uai), including protected anchors. Apply [memory hygiene](memory-maintenance.uai), scan both intake buckets, inspect code and evidence. [Current progress](progress.uai) and [next actions](next-actions.uai) are the live implementation status; [recursive prompt](next-recursive-prompt.uai) directs continuation. G0 native compile and G1 safe board bootstrap remain open; no publication, device operations, flashing or formatting authority.
 
 Retrieve task-specific proofs through the [durable ledger](long-term-memory.uai), and original sections through [research routing](../docs/long-term-memory/research/distributed-research-map.md#coverage-registry), [engineering sections](../docs/long-term-memory/research/section-coverage-ledger.md#section-registry), and [hardware sections](../docs/long-term-memory/research/hardware-section-ledger.md#section-registry). Read the [owner continuity protocol](../docs/long-term-memory/research/owner-continuity-protocol.md#1-mandatory-startup-and-authority). Semantic review remains incomplete. Apply the current [publication decision](decisions.uai#github-import-and-software-licensing-direction) and [disclosure policy](memory-maintenance.uai) before interpreting historical owner instructions: private-only packaging and old dual-root layout are superseded, but protected anchors and genuine private evidence remain protected.
 
-Current outbox evidence: [Outbox attempt proof](../docs/long-term-memory/reports/outbox-attempt-proof.md#implemented-contract). Prior retained UI evidence: [composer byte-budget proof](../docs/long-term-memory/reports/composer-byte-budget-proof.md#implemented-contract). For other subsystems, consult the owning [architecture](architecture.uai), [constraints](constraints.uai), [test plan](test-plan.uai), [style](style.uai) and [operations](operations.uai). Eight independent assignments returned; [Returned research integration](../docs/long-term-memory/research/returned-reports-integration.md#focused-owner-routes) identifies exact originals, focused routes and unresolved review. Do not load historical reports as current truth.
+Retained outbox evidence: [Outbox attempt proof](../docs/long-term-memory/reports/outbox-attempt-proof.md#implemented-contract). Prior retained UI evidence: [composer byte-budget proof](../docs/long-term-memory/reports/composer-byte-budget-proof.md#implemented-contract). For other subsystems, consult the owning [architecture](architecture.uai), [constraints](constraints.uai), [test plan](test-plan.uai), [style](style.uai) and [operations](operations.uai). Eight independent assignments returned; [Returned research integration](../docs/long-term-memory/research/returned-reports-integration.md#focused-owner-routes) identifies exact originals, focused routes and unresolved review. Do not load historical reports as current truth.
 
-Current normalization evidence: [Fixed-text tail proof](../docs/long-term-memory/reports/fixed-text-tail-proof.md#implemented-contract).
+Retained normalization evidence: [Fixed-text tail proof](../docs/long-term-memory/reports/fixed-text-tail-proof.md#implemented-contract).
 
-Current raw text boundary evidence: [Fixed-text view proof](../docs/long-term-memory/reports/fixed-text-view-proof.md#implemented-contract)
+Retained raw text boundary evidence: [Fixed-text view proof](../docs/long-term-memory/reports/fixed-text-view-proof.md#implemented-contract)
 
-Current workspace codec proof: [Workspace field boundary proof](../docs/long-term-memory/reports/workspace-field-boundary-proof.md#implemented-contract)
+Retained workspace codec proof: [Workspace field boundary proof](../docs/long-term-memory/reports/workspace-field-boundary-proof.md#implemented-contract)
 
-Current storage semantic parity evidence: [Workspace encode parity proof](../docs/long-term-memory/reports/workspace-encode-parity-proof.md#implemented-contract)
+Retained storage semantic parity evidence: [Workspace encode parity proof](../docs/long-term-memory/reports/workspace-encode-parity-proof.md#implemented-contract)
 
-Current journal status boundary evidence: [Slot-state uncertainty proof](../docs/long-term-memory/reports/slot-state-uncertainty-proof.md#implemented-contract)
+Retained journal status boundary evidence: [Slot-state uncertainty proof](../docs/long-term-memory/reports/slot-state-uncertainty-proof.md#implemented-contract)
 
 Owner milestone policy: Use substantially larger recursive work chunks. Plan a connected engineering milestone with multiple functional deliverables across the relevant model, controller/runtime, storage/transport, UI and verification layers; continue beyond the first isolated passing fix. Where feasible complete additional dependent slices and their end-to-end workflows before packaging. Prioritize major product blockers and measurable user outcomes over repeated micro-hardening/version-only rounds or new detached wrappers. Use targeted checks during development, then full final regression; no arbitrary change count, weakening of acceptance/safety gates, speculative hardware actions or false completeness. If blocked, advance the next useful connected milestone and document actual blockers and unfinished work.
 
-Current substantial workspace lifecycle, explicit save-request and model evidence: [Workspace lifecycle milestone](../docs/long-term-memory/reports/workspace-lifecycle-proof.md#implemented-contract)
+Retained substantial workspace lifecycle, explicit save-request and model evidence: [Workspace lifecycle milestone](../docs/long-term-memory/reports/workspace-lifecycle-proof.md#implemented-contract)
 
-Current network lifecycle and Control Center evidence: [Network controls milestone](../docs/long-term-memory/reports/network-controls-proof.md#implemented-contract).
+Retained network lifecycle and Control Center evidence: [Network controls milestone](../docs/long-term-memory/reports/network-controls-proof.md#implemented-contract).
 
-Current mounted Linux host persistence and backup lifecycle evidence: [Mounted host persistence workflow](../docs/long-term-memory/reports/mounted-directory-workflow-proof.md#implemented-contract)
+Retained mounted Linux host persistence and backup lifecycle evidence: [Mounted host persistence workflow](../docs/long-term-memory/reports/mounted-directory-workflow-proof.md#implemented-contract)
 
 
-Current offline protocol-envelope milestone and structural proof: [Wire envelope and admission foundation](../docs/long-term-memory/reports/wire-envelope-proof.md#implemented-contract).
+Retained offline protocol-envelope milestone and structural proof: [Wire envelope and admission foundation](../docs/long-term-memory/reports/wire-envelope-proof.md#implemented-contract).
 
-Current substantial plaintext text/routing fixture milestone; retrieve bounded contract and verification before changing protocol paths. [Meshtastic plaintext Data milestone](../docs/long-term-memory/reports/mt-plaintext-data-proof.md#implemented-contract).
+Retained substantial plaintext text/routing fixture milestone; retrieve bounded contract and verification before changing protocol paths. [Meshtastic plaintext Data milestone](../docs/long-term-memory/reports/mt-plaintext-data-proof.md#implemented-contract).
 
-Current host synthetic PKI receive workflow and provider limits; read proof before protocol changes. [Legacy PKI fixture ingress milestone](../docs/long-term-memory/reports/mt-pki-fixture-ingress-proof.md#implemented-contract).
+Retained host synthetic PKI receive workflow and provider limits; read proof before protocol changes. [Legacy PKI fixture ingress milestone](../docs/long-term-memory/reports/mt-pki-fixture-ingress-proof.md#implemented-contract).
 
-Current persistent public fixture replay proof defines explicit initialization, bounded record format and restart/backup limits; read before protocol/storage changes. [Persistent public fixture replay milestone](../docs/long-term-memory/reports/persistent-pki-fixture-replay-proof.md#implemented-contract).
+Retained persistent public fixture replay proof defines explicit initialization, bounded record format and restart/backup limits; read before protocol/storage changes. [Persistent public fixture replay milestone](../docs/long-term-memory/reports/persistent-pki-fixture-replay-proof.md#implemented-contract).
 
 New public fixture vault proof includes record format, locked offline workflow, shared ownership and failure boundaries; review before storage/identity changes. [Public fixture vault milestone](../docs/long-term-memory/reports/public-fixture-vault-workflow-proof.md#implemented-contract).
 
-Current host protocol milestone adds group and local scheduling proof; retrieve relevant exact source and evidence before extending. [MeshCore group and local scheduler milestone](../docs/long-term-memory/reports/mc-group-scheduler-proof.md#implemented-contract).
+Retained host protocol milestone adds group and local scheduling proof; retrieve relevant exact source and evidence before extending. [MeshCore group and local scheduler milestone](../docs/long-term-memory/reports/mc-group-scheduler-proof.md#implemented-contract).
 
 New engineering checkpoint: shared typed ingress, live/archive scope, MSW v1/v2 and fixture reply prevention. [Typed ingress provenance milestone](../docs/long-term-memory/reports/typed-ingress-provenance-proof.md#implemented-contract).
 
-Current checkpoint: native exact entry TU, config negative tests, private repeat-build comparison and provider package integrity finding. [Native repeat-build checkpoint](../docs/long-term-memory/reports/native-repeat-build-workflow-proof.md#implemented-contract).
+Retained checkpoint: native exact entry TU, config negative tests, private repeat-build comparison and provider package integrity finding. [Native repeat-build checkpoint](../docs/long-term-memory/reports/native-repeat-build-workflow-proof.md#implemented-contract).
 
-Current storage workflow checkpoint: exact settings tokens and snapshots, ticketed atomic coordinator/executor ownership, real-file blocked-I/O and restart tests, future schema guard. [Storage worker and schema compatibility milestone](../docs/long-term-memory/reports/storage-worker-and-schema-proof.md#implemented-contract).
+Retained storage workflow checkpoint: exact settings tokens and snapshots, ticketed atomic coordinator/executor ownership, real-file blocked-I/O and restart tests, future schema guard. [Storage worker and schema compatibility milestone](../docs/long-term-memory/reports/storage-worker-and-schema-proof.md#implemented-contract).
 
-Current task handoff checkpoint: read ownership transfer and real-file tests before modifying dispatch or media owner. [Ticketed storage task handoff](../docs/long-term-memory/reports/storage-task-handoff-proof.md#implemented-contract).
+Retained task handoff checkpoint: read ownership transfer and real-file tests before modifying dispatch or media owner. [Ticketed storage task handoff](../docs/long-term-memory/reports/storage-task-handoff-proof.md#implemented-contract).
 
-Current storage baseline checkpoint: retrieve exact-pair revalidation, tentative read publication and separate explicit-save workflow before modifying storage or recovery. [Exact baseline revalidation](../docs/long-term-memory/reports/storage-baseline-revalidation-proof.md#implemented-contract).
+Retained storage baseline checkpoint: retrieve exact-pair revalidation, tentative read publication and separate explicit-save workflow before modifying storage or recovery. [Exact baseline revalidation](../docs/long-term-memory/reports/storage-baseline-revalidation-proof.md#implemented-contract).
 
-Current offline archive shelf checkpoint; review quota, plaintext/synthetic-only boundary, explicit copy and separate RAM clear, same owner and checked full-catalog readback. [Offline archive shelf](../docs/long-term-memory/reports/offline-archive-shelf-proof.md#implemented-contract).
+Retained offline archive shelf checkpoint; review quota, plaintext/synthetic-only boundary, explicit copy and separate RAM clear, same owner and checked full-catalog readback. [Offline archive shelf](../docs/long-term-memory/reports/offline-archive-shelf-proof.md#implemented-contract).
 
-Current host archive browser checkpoint: retrieve frozen snapshot/index, capability menu and one-shot request, exact scope and no replay; no native or encrypted archive proof. [Archive browser workflow](../docs/long-term-memory/reports/archive-browser-workflow-proof.md#implemented-contract).
+Retained host archive browser checkpoint: retrieve frozen snapshot/index, capability menu and one-shot request, exact scope and no replay; no native or encrypted archive proof. [Archive browser workflow](../docs/long-term-memory/reports/archive-browser-workflow-proof.md#implemented-contract).
 
-Current archive task checkpoint: exact ticket, streamed unpublished destination, navigation revision and join-before-publication; read proof before changing archive/storage/runtime. [Archive task and streaming capture](../docs/long-term-memory/reports/archive-task-streaming-proof.md#implemented-contract).
+Retained archive task checkpoint: exact ticket, streamed unpublished destination, navigation revision and join-before-publication; read proof before changing archive/storage/runtime. [Archive task and streaming capture](../docs/long-term-memory/reports/archive-task-streaming-proof.md#implemented-contract).
 
-Current reviewed archive seal checkpoint: history-only owned copy, exact ticket, checked old-result publication and streamed after-catalog verification; read before archive/task changes. [Reviewed archive seal and shared task](../docs/long-term-memory/reports/archive-seal-task-proof.md#implemented-contract).
+Retained reviewed archive seal checkpoint: history-only owned copy, exact ticket, checked old-result publication and streamed after-catalog verification; read before archive/task changes. [Reviewed archive seal and shared task](../docs/long-term-memory/reports/archive-seal-task-proof.md#implemented-contract).
 
-Current outgoing/correlation and shared dispatcher checkpoint: retrieve public encoder, exact ticket, retained cross-network synthetic charge and replay limits before protocol or radio changes. [Direct fixture and shared dispatch](../docs/long-term-memory/reports/direct-fixture-shared-dispatch-proof.md#implemented-contract).
+Retained outgoing/correlation and shared dispatcher checkpoint: retrieve public encoder, exact ticket, retained cross-network synthetic charge and replay limits before protocol or radio changes. [Direct fixture and shared dispatch](../docs/long-term-memory/reports/direct-fixture-shared-dispatch-proof.md#implemented-contract).
 
-Current outbound custody checkpoint: review distinct incoming/outgoing ledger domains, exact commit-before-capture and rollback limitations before changing protocol, storage or backup. [Outgoing fixture ID custody](../docs/long-term-memory/reports/outgoing-fixture-id-custody-proof.md#implemented-contract).
+Retained outbound custody checkpoint: review distinct incoming/outgoing ledger domains, exact commit-before-capture and rollback limitations before changing protocol, storage or backup. [Outgoing fixture ID custody](../docs/long-term-memory/reports/outgoing-fixture-id-custody-proof.md#implemented-contract).
 
-Current checked local dispatch and bound ingress checkpoint: review exact sink outcomes, uncertainty/charge and verified routing integration before changing protocol or radio ownership. [Checked local fixture dispatch and bound ingress](../docs/long-term-memory/reports/checked-fixture-dispatch-and-ingress-proof.md#implemented-contract).
+Retained checked local dispatch and bound ingress checkpoint: review exact sink outcomes, uncertainty/charge and verified routing integration before changing protocol or radio ownership. [Checked local fixture dispatch and bound ingress](../docs/long-term-memory/reports/checked-fixture-dispatch-and-ingress-proof.md#implemented-contract).
 
-Current native candidate and truth boundary: read the durable mounted FAT proof before any board/SD change; exact old contracts remain authoritative. [Native mounted FAT owner candidate](../docs/long-term-memory/reports/native-mounted-fat-owner-proof.md#implemented-contract).
+Retained native candidate and truth boundary: read the durable mounted FAT proof before any board/SD change; exact old contracts remain authoritative. [Native mounted FAT owner candidate](../docs/long-term-memory/reports/native-mounted-fat-owner-proof.md#implemented-contract).
 
-Current native storage checkpoint: retrieve explicit write-window and non-truncating replacement proof before modifying storage. [Native journal write-window and non-truncating replacement](../docs/long-term-memory/reports/native-journal-write-window-proof.md#implemented-contract).
+Retained native storage checkpoint: retrieve explicit write-window and non-truncating replacement proof before modifying storage. [Native journal write-window and non-truncating replacement](../docs/long-term-memory/reports/native-journal-write-window-proof.md#implemented-contract).
 
-Current build-tooling evidence: shared SDK preflight, repeat recovery, and receipt/layout continuity through candidate promotion. [Native SDK preflight and candidate custody](../docs/long-term-memory/reports/native-preflight-and-candidate-custody-proof.md#implemented-contract)
+Retained build-tooling evidence: shared SDK preflight, repeat recovery, and receipt/layout continuity through candidate promotion. [Native SDK preflight and candidate custody](../docs/long-term-memory/reports/native-preflight-and-candidate-custody-proof.md#implemented-contract)
 
-Current inbox triage: [Inbox triage and reviewed local removal](../docs/long-term-memory/reports/inbox-triage-review-proof.md#implemented-contract).
+Retained inbox triage: [Inbox triage and reviewed local removal](../docs/long-term-memory/reports/inbox-triage-review-proof.md#implemented-contract).
 
-Current native diagnostic resource evidence: [Native resource budget proof](../docs/long-term-memory/reports/native-resource-budget-proof.md#implemented-contract)
+Retained native diagnostic resource evidence: [Native resource budget proof](../docs/long-term-memory/reports/native-resource-budget-proof.md#implemented-contract)
 
-Current build evidence: [Receipt-bound native stack reports](../docs/long-term-memory/reports/native-stack-receipt-proof.md#implemented-contract). Schema 3 requires raw component reports; numeric public summary is diagnostic, not a target stack budget. Genuine SDK execution remains blocked.
+Retained build evidence: [Receipt-bound native stack reports](../docs/long-term-memory/reports/native-stack-receipt-proof.md#implemented-contract). Schema 3 requires raw component reports; numeric public summary is diagnostic, not a target stack budget. Genuine SDK execution remains blocked.
 
-Current shared-bus display milestone: [Shared-bus display admission](../docs/long-term-memory/reports/display-bus-admission-proof.md#implemented-contract). Deferred strips preserve captured rows and runtime continuity; clock/release faults inhibit grants. No physical or native SDK proof.
+Retained shared-bus display milestone: [Shared-bus display admission](../docs/long-term-memory/reports/display-bus-admission-proof.md#implemented-contract). Deferred strips preserve captured rows and runtime continuity; clock/release faults inhibit grants. No physical or native SDK proof.
 
-Current detached native panel transport: [proof](../docs/long-term-memory/reports/native-panel-transport-proof.md#implemented-contract). Explicit prepared geometry, six SDK polling phases per strip, checked phase custody, independent light and full-frame SDK-double verification; no target or physical proof.
+Retained detached native panel transport: [proof](../docs/long-term-memory/reports/native-panel-transport-proof.md#implemented-contract). Explicit prepared geometry, six SDK polling phases per strip, checked phase custody, independent light and full-frame SDK-double verification; no target or physical proof.
 
-Current queue correction milestone: [Reviewed return to RAM draft](../docs/long-term-memory/reports/queued-draft-return-proof.md#implemented-contract). Exact ID/navigation revision, single editor, Keep-first; no queue freeze, retraction, automatic send/save or archive mutation. Native SDK/physical gates remain open. Website manual, support and fourth recorded lesson synchronized.
+Retained queue correction milestone: [Reviewed return to RAM draft](../docs/long-term-memory/reports/queued-draft-return-proof.md#implemented-contract). Exact ID/navigation revision, single editor, Keep-first; no queue freeze, retraction, automatic send/save or archive mutation. Native SDK/physical gates remain open. Website manual, support and fourth recorded lesson synchronized.
 
-Current inbox capacity milestone: [Reviewed read-match cleanup](../docs/long-term-memory/reports/inbox-read-cleanup-proof.md#implemented-contract). Single-owner exact bounded ID set, Keep-first review, preserve unread and out-of-scope records, no archive/TX/missed-counter mutation, no physical keymap. Seven manual workflows, six tour and twenty lesson checkpoints. Actual SDK/physical gates remain open.
+Retained inbox capacity milestone: [Reviewed read-match cleanup](../docs/long-term-memory/reports/inbox-read-cleanup-proof.md#implemented-contract). Single-owner exact bounded ID set, Keep-first review, preserve unread and out-of-scope records, no archive/TX/missed-counter mutation, no physical keymap. Historical manual/recording evidence is in that proof; current counts are in progress. Actual SDK/physical gates remain open.
 
-Current integration route: [native build integration review and readiness workshop](../docs/long-term-memory/reports/native-build-integration-review-proof.md#implemented-contract). Ask owner for private SDK host or scoped public compile-only authority; no automatic remote action.
+Retained integration route: [native build integration review and readiness workshop](../docs/long-term-memory/reports/native-build-integration-review-proof.md#implemented-contract). Ask owner for private SDK host or scoped public compile-only authority; no automatic remote action.
 
-Current brand assets: [owner branding proof](../docs/long-term-memory/reports/owner-brand-assets-proof.md#implemented-contract).
+Retained brand assets: [owner branding proof](../docs/long-term-memory/reports/owner-brand-assets-proof.md#implemented-contract).
 
-Current transparent logo: [transparent compositing](../docs/long-term-memory/reports/transparent-brand-compositing-proof.md#implemented-contract).
+Retained transparent logo: [transparent compositing](../docs/long-term-memory/reports/transparent-brand-compositing-proof.md#implemented-contract).
+
+Retained contact capture and local label search: [host contract](../docs/long-term-memory/reports/contact-capture-label-search-proof.md#implemented-contract). Preserve exact network/address identity, reviewed capture, explicit save and unverified display. Python recognizes single trailing slash aliases only on known public pages; host authorization remains separate.
+
+## Current native research and checked runtime handoff
+
+[December native research intake](../docs/long-term-memory/research/native-research-intake.md#exact-original-inventory); [focused reconciliation](../docs/long-term-memory/research/native-research-reconciliation.md#critical-findings); [checked presentation and keyboard proof](../docs/long-term-memory/reports/checked-presentation-keyboard-proof.md#implemented-contract).
+
+Retained checked shared SPI completion: [Checked native SPI completion and display concealment](../docs/long-term-memory/reports/checked-spi-completion-proof.md#implemented-contract). No native or physical acceptance.
+
+Retained LR1121 identification candidate: [checked read-only two-phase SPI ownership](../docs/long-term-memory/reports/lr1121-identification-proof.md#implemented-contract). One-shot prepared owner/generation, exclusive radio reservation, checked BUSY and absolute deadline, exact descriptor drain, no automatic reset/wake/update or RF; no genuine SDK or physical proof.
+
+
+Retained source-preview milestone: [Source-preview check-in and checked LR1121 status/error inspection](../docs/long-term-memory/reports/source-checkin-radio-status-proof.md#implemented-contract). Explicit post-identification raw status/IRQ and errors, exact owner and checked release, no partial publication, no automatic clear/reset/wake/RF or firmware approval. Owner-directed source check-in is distinct from device and firmware release acceptance; see current progress.
+
+Retained read-only radio retirement and bounded service handoff: [proof](../docs/long-term-memory/reports/radio-retirement-dispatch-proof.md#implemented-contract). Logical retirement and SDK-double dispatcher only; no physical authorization. See progress and next-actions for current status and priority.
+
+Retained prepared radio continuity and SPI output custody: [proof](../docs/long-term-memory/reports/prepared-radio-continuity-proof.md#implemented-contract). Exact prepared conditions and stable epoch through both inspections, fault on unknown/changed continuity, no accepted result publication to invalid output. Actual electrical owner and target remain unverified.
+
+Current quality milestone: [prepared display continuity and staged Git quality gate](../docs/long-term-memory/reports/quality-checkin-proof.md#implemented-contract). Stable nonzero panel preparation epoch through strip and light-on/brightness; no stale frame exposure after serviced owner loss, independent hide request, no physical owner proof. Public-root check compares staged blob identities and regular stage-zero inventory to reviewed bytes; preserve explicit source-preview authority and actual verification boundaries.

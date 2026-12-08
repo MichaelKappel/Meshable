@@ -1,6 +1,7 @@
 #pragma once
 #include "../app/controller.hpp"
 #include "sd_workspace.hpp"
+#include "session_access.hpp"
 #include <atomic>
 namespace meshable::pager_storage {
 // Bounded single-coordinator/single-executor mailbox. Only execute() may be
@@ -14,7 +15,7 @@ public:
     using Ticket=std::uint32_t;
     static constexpr Ticket max_ticket=UINT32_MAX>>3;
     struct Completion {Kind kind;bool published;bool verified;BaselineCheck baseline{BaselineCheck::unavailable};pager_app::ArchiveRead archive{pager_app::ArchiveRead::unavailable};pager_app::ArchiveSeal seal{pager_app::ArchiveSeal::canceled};};
-    StorageWorker(SdSettings* settings,SdWorkspace* workspace,pager_app::ArchiveCapturePort* archive=nullptr,pager_app::ArchiveBrowser* browser=nullptr)noexcept:settings_(settings),workspace_(workspace),archive_(archive),browser_(browser){}
+    StorageWorker(SdSettings* settings,SdWorkspace* workspace,pager_app::ArchiveCapturePort* archive=nullptr,pager_app::ArchiveBrowser* browser=nullptr,SessionAccess* media=nullptr)noexcept:settings_(settings),workspace_(workspace),archive_(archive),browser_(browser),media_(media){}
     StorageWorker(const StorageWorker&)=delete;
     StorageWorker& operator=(const StorageWorker&)=delete;
     Phase phase()const noexcept{return state_phase(state_.load(std::memory_order_acquire));}
@@ -24,7 +25,9 @@ public:
         if(state_phase(state)!=Phase::authorized)return {};
         return state>>3;
     }
+    bool retired()const noexcept{return retired_;} // coordinator only
     bool capture(pager_app::Controller& controller)noexcept{
+        if(retired_)return false;
         if(phase()!=Phase::idle)return false;
         const auto pref=controller.settings().request();const auto work=controller.workspace_save_request();
         const auto browse=controller.archive_request();
@@ -92,6 +95,11 @@ public:
     std::optional<Completion> publish(pager_app::Controller& controller)noexcept{
         if(phase()!=Phase::completed)return {};
         if(discard_pending_){invalidate();clear();return {};}
+        // Only the joined coordinator may perform this fresh idle claim. A
+        // verified earlier journal result is not authority to publish after
+        // the medium changed. Do not touch owner state in the executor race.
+        if(media_&&!media_->verify_idle()){(void)retire_media(controller);return {};}
+
         Completion c{kind_,false,false};
         if(kind_==Kind::archive_capture){
             using R=pager_app::ArchiveRead;
@@ -119,6 +127,13 @@ public:
         }
         clear();return c;
     }
+    // Permanently stop this mailbox's admission, clear UI authority, revoke
+    // unacquired tickets or defer discard until the executor has finished.
+    // The caller still joins the executor before destroying or closing media.
+    // Neither this call nor a true result authorizes physical eject/unmount.
+    bool retire_media(pager_app::Controller& controller)noexcept{
+        retired_=true;controller.retire_storage();return discard();
+    }
     // A coordinator may revoke work before executor acquisition. Once execution
     // starts, discard is deferred: never touch the journals or snapshot while
     // the executor owns them. The caller must invalidate controller tokens too.
@@ -145,8 +160,8 @@ private:
         pref_={};work_={};browse_={};archive_result_=pager_app::ArchiveRead::unavailable;seal_result_=pager_app::ArchiveSeal::canceled;check_.fill(0);snapshot_.reset();success_=false;result_=StorageRead::unavailable;baseline_=BaselineCheck::unavailable;discard_pending_=false;
         set_phase(Phase::idle);
     }
-    SdSettings* settings_;SdWorkspace* workspace_;pager_app::ArchiveCapturePort* archive_;pager_app::ArchiveBrowser* browser_;std::atomic<std::uint32_t> state_{0};Ticket sequence_{};Kind kind_{Kind::settings_load};
-    bool prefer_settings_{true},success_{},discard_pending_{};pager_app::SettingsRequest pref_{};pager_app::WorkspaceSaveRequest work_{};
+    SdSettings* settings_;SdWorkspace* workspace_;pager_app::ArchiveCapturePort* archive_;pager_app::ArchiveBrowser* browser_;SessionAccess* media_;std::atomic<std::uint32_t> state_{0};Ticket sequence_{};Kind kind_{Kind::settings_load};
+    bool prefer_settings_{true},success_{},discard_pending_{},retired_{};pager_app::SettingsRequest pref_{};pager_app::WorkspaceSaveRequest work_{};
     pager_app::ArchiveOpenRequest browse_{};pager_app::ArchiveSeal seal_result_{pager_app::ArchiveSeal::canceled};pager_app::ArchiveRead archive_result_{pager_app::ArchiveRead::unavailable};
     Workspace snapshot_{};SettingsBlob check_{};StorageRead result_{StorageRead::unavailable};BaselineCheck baseline_{BaselineCheck::unavailable};
 };

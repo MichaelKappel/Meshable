@@ -1,0 +1,2 @@
+Parameters: seed=1701 runs=20000 max_len=256 timeout=5 rss_limit_mb=512
+Done 20000 runs in 0 second(s)

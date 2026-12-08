@@ -70,7 +70,33 @@ def verify_current_versions(root):
                          ('tools/compile_probe.py',f'version={version}'),
                          ('firmware/boards/lilygo/tlora-pager-lr1121/bringup/bringup.ino',f'MESHABLE BRINGUP {version}')]:
         require(marker in (root/path).read_text(), f'Stale version in {path}')
+    verify_ledger_header(root, version)
+    verify_import_header(root, version)
     verify_version_transition(root, version)
+
+
+def verify_ledger_header(root, version):
+    header = (root/'.uai/long-term-memory.uai').read_text().split("stable_id:", 1)[0]
+    require(re.findall(r"Current ledger: Meshable OS ([0-9.]+)", header) == [version], "Stale durable ledger header")
+
+def verify_import_header(root, version):
+    header = (root/'GITHUB-IMPORT.md').read_text().splitlines()[0]
+    require(re.findall(r"^# Meshable v([0-9.]+) —", header) == [version], "Stale GitHub import header")
+
+
+def verify_active_public_policy(root):
+    """Prevent known stale active claims; historical evidence remains untouched."""
+    protected = {'totem.uai', 'taboo.uai', 'talisman.uai', 'long-term-memory.uai'}
+    records = [p for p in (root/'.uai').glob('*.uai') if p.name not in protected]
+    for path in records:
+        text = path.read_text(encoding='utf-8')
+        for stale in ('Receipt v2 only for current source', 'Owner will publish and update GitHub when an actual flashable candidate is ready', 'the owner defers publication until a verified flashable candidate', 'Retain all 38 required CTest cases', 'preserve 40 required Linux CTest names'):
+            require(stale not in text, f'Stale active policy in {path.name}: {stale}')
+        require(not re.search(r'MichaelKappel/Meshable(?=[\s,)/]|$)', text), f'Stale repository identity in {path.name}')
+    workflow = (root/'.github/workflows/meshable-native-compile.yml').read_text(encoding='utf-8')
+    require("github.repository == 'MichaelKappel/Meshable.org'" in workflow, 'Stale public native workflow repository')
+    require("github.ref == 'refs/heads/main' && inputs.approved == true" in workflow, 'Missing public native approval gate')
+    require('workflow_dispatch:' in workflow and '  push:' not in workflow and '  pull_request:' not in workflow, 'Public native workflow must remain manual')
 
 
 def verify_execution_logs(root):
@@ -107,6 +133,7 @@ def verify_private_original(root, *, archival=False):
 
 def verify(*, archival=False):
     verify_current_versions(ROOT)
+    verify_active_public_policy(ROOT)
     log_count=verify_execution_logs(ROOT)
     verify_private_original(ROOT, archival=archival)
     memory = ROOT / '.uai'
@@ -130,6 +157,9 @@ def verify(*, archival=False):
     from returned_research import verify_returned
     returned, returned_spans, returned_figures, returned_routes = verify_returned(ROOT)
     raw_originals |= returned
+    from native_research import verify_native_research
+    native_originals, native_spans, native_figures = verify_native_research(ROOT)
+    raw_originals |= native_originals
     files = [p for p in files if p not in raw_originals]
     from research_routes import verify_routes
     topic_count, owner_count = verify_routes(ROOT, heading_slugs)
@@ -177,7 +207,7 @@ def verify(*, archival=False):
         for p in bucket.iterdir():
             require(p.is_file() and not p.is_symlink() and p.stat().st_size == 0, f'Non-inert placeholder: {p}')
     mode = 'Private archival' if archival else 'Public root (private original intentionally absent)'
-    print(f'{mode}: handoff checks passed: {len(actual)} active records, {links} local links, {len(pointers)} checksummed durable pointers; 8 original engineering reports and {len(hardware_originals)} hardware originals ({hardware_figures} inline PNGs, {hardware_sections} spans, {hardware_focused} focused); {topic_count} research topics in {owner_count} owning records; {section_count} inventoried research spans, {focused_count} non-triage dispositions; {log_count} exact execution logs; 8 returned originals ({returned_figures} inline figures, {returned_spans} spans, {returned_routes} routes); structural checks only; intake placeholder-only.')
+    print(f'{mode}: handoff checks passed: {len(actual)} active records, {links} local links, {len(pointers)} checksummed durable pointers; 8 original engineering reports and {len(hardware_originals)} hardware originals ({hardware_figures} inline PNGs, {hardware_sections} spans, {hardware_focused} focused); {topic_count} research topics in {owner_count} owning records; {section_count} inventoried research spans, {focused_count} non-triage dispositions; {log_count} exact execution logs; 8 returned originals ({returned_figures} inline figures, {returned_spans} spans, {returned_routes} routes); {len(native_originals)} native research originals ({native_spans} spans, {native_figures} embedded figures); structural checks only; intake placeholder-only.')
 
 
 if __name__ == '__main__':
