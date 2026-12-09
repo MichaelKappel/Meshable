@@ -43,7 +43,7 @@ discard
 frame
 next
 confirm
-frame</pre><h2 id="message-states">Understand message states</h2><div class="table-scroll" tabindex="0" role="region" aria-label="Message states"><table><thead><tr><th scope="col">State</th><th scope="col">Meaning</th><th scope="col">Next action</th></tr></thead><tbody><tr><th scope="row">Draft</th><td>Unsent text in RAM.</td><td>Review, pause, or discard after confirmation.</td></tr><tr><th scope="row">Queued</th><td>Accepted locally for a later simulated attempt.</td><td>Inspect Outbox; do not assume delivery.</td></tr><tr><th scope="row">Submitted</th><td>A synthetic adapter accepted an attempt.</td><td>No acknowledgement of RF or peer delivery.</td></tr><tr><th scope="row">Unread</th><td>Local inbox flag only.</td><td>Review exact message actions; no read receipt.</td></tr></tbody></table></div><p>See the actual recorded <a href="/tour#tour-review">review</a>, <a href="/tour#tour-inbox">inbox</a> and <a href="/tour#tour-draft">paused draft</a> screens.</p><h2 id="switch">Network switching</h2><p><code>networks</code> opens the network menu; <code>mt</code>, <code>mc</code> and <code>offline</code> request simulated transitions. A single radio cannot simultaneously receive on both networks. No bridge, real RF, authenticated peers or native interoperability is available in this preview.</p><p><a href="/docs">All chapters</a> · <a href="/support">Troubleshooting</a></p><h2 id="contact-labels">Find known senders by local label</h2><p>Use Inbox actions → Add local contact to capture an unverified sender’s exact network and address, then type a local label. Search inbox and loaded history by label, address, message or network. Labels never establish trust or change reply routing. See <a href="/docs/storage#sender-label">the complete contact workflow</a> and <a href="/learn#lesson-contact">guided practice</a>.</p><h2 id="sender-history">Visit a sender’s retained history</h2><p>In the inbox, Confirm opens the exact sender/network/origin view. Confirm again from a selected message to visit matching loaded history. Incoming and locally queued history appear together only for the same decoded address and network; queued is not delivered. Back restores the previous inbox selection and filter; Back again leaves sender scope. This view does not load additional SD pages or clear all history. A stale history selection must be reselected; Select on an eligible received entry opens an empty reviewed reply draft, never sends it. Use synthetic data and a disposable workspace.</p><pre>archive-on
+frame</pre><h2 id="message-states">Understand message states</h2><div class="table-scroll" tabindex="0" role="region" aria-label="Message states"><table><thead><tr><th scope="col">State</th><th scope="col">Meaning</th><th scope="col">Next action</th></tr></thead><tbody><tr><th scope="row">Draft</th><td>Unsent text in RAM.</td><td>Review, pause, or discard after confirmation.</td></tr><tr><th scope="row">Queued</th><td>Accepted locally for a later simulated attempt.</td><td>Inspect Outbox; do not assume delivery.</td></tr><tr><th scope="row">Held</th><td>Application queue paused; no admission attempt.</td><td>Review both queues before resume. RX remains active.</td></tr><tr><th scope="row">Submitted</th><td>A synthetic adapter accepted an attempt.</td><td>No acknowledgement of RF or peer delivery.</td></tr><tr><th scope="row">Unread</th><td>Local inbox flag only.</td><td>Review exact message actions; no read receipt.</td></tr></tbody></table></div><p>See the actual recorded <a href="/tour#tour-review">review</a>, <a href="/tour#tour-inbox">inbox</a> and <a href="/tour#tour-draft">paused draft</a> screens.</p><h2 id="switch">Network switching</h2><p><code>networks</code> opens the network menu; <code>mt</code>, <code>mc</code> and <code>offline</code> request simulated transitions. A single radio cannot simultaneously receive on both networks. No bridge, real RF, authenticated peers or native interoperability is available in this preview.</p><p><a href="/docs">All chapters</a> · <a href="/support">Troubleshooting</a></p><h2 id="contact-labels">Find known senders by local label</h2><p>Use Inbox actions → Add local contact to capture an unverified sender’s exact network and address, then type a local label. Search inbox and loaded history by label, address, message or network. Labels never establish trust or change reply routing. See <a href="/docs/storage#sender-label">the complete contact workflow</a> and <a href="/learn#lesson-contact">guided practice</a>.</p><h2 id="sender-history">Visit a sender’s retained history</h2><p>In the inbox, Confirm opens the exact sender/network/origin view. Confirm again from a selected message to visit matching loaded history. Incoming and locally queued history appear together only for the same decoded address and network; queued is not delivered. Back restores the previous inbox selection and filter; Back again leaves sender scope. This view does not load additional SD pages or clear all history. A stale history selection must be reselected; Select on an eligible received entry opens an empty reviewed reply draft, never sends it. Use synthetic data and a disposable workspace.</p><pre>archive-on
 receive mc same first message
 receive mt same other network
 inbox
@@ -90,4 +90,136 @@ select
 resume
 next
 select
-frame</pre></article></div>
+frame</pre><h2 id="tx-results">Inspect outgoing results without resending</h2><p>From Networks open Outbox, then press R (simulator: <code>type r</code>) to inspect the last 16 terminal local results. Rotate to browse newest first; Back returns to the queued outbox. Each entry has a session-only ID, network, disposition and busy deferral count. Deferred means the adapter did not accept the item; a busy count is not a radio retry count. Adapter accepted means delivery unknown, not an ACK. Uncertain acceptance retires the ID; check the destination independently before considering any new message. Cancelled and returned-to-draft results describe local removal only. An older result may age out; the omitted counter is visible. This read-only metadata is RAM only, not an SD journal, and contains no destination or body. The example below uses synthetic adapters, not RF.</p><pre>networks
+mc
+compose mc
+to peer
+text Example
+review
+confirm
+outbox
+tx-busy mc
+pump
+frame
+pump
+type r
+frame
+back
+compose mc
+to peer
+text Second
+review
+confirm
+tx-uncertain mc
+pump
+outbox
+type r
+frame
+next
+frame</pre><h2 id="tx-hold">Hold both outgoing queues while staying connected</h2><p>In Outbox press P (simulator: <code>type p</code>) to hold new application submissions immediately, even with an empty queue. The header shows TX HOLD on every visible screen. You can still compose, cancel or return a still-queued item to the RAM editor, inspect results, switch networks and receive messages. Hold applies to both networks and stays on during screen-off and Energy Saver; it does not mute alerts. This is not radio silence: adapter timers, already-accepted work and future native protocol traffic are outside the application queue gate. Hold is RAM-only and does not persist across restart.</p><p>To resume, activate a network and press P again in Outbox. Keep held is the safe default. The review shows both queue counts and the active network; moving to Resume both queues and selecting explicitly releases the hold. A changed queue, network transition, either network’s TX grant epoch, screen-off, input fault or navigation invalidates the review. No retired ID is replayed; normal admission and per-network FIFO still apply. The active queue may submit on the next service tick; the other queue may submit when its network becomes active. <a href="/learn#lesson-tx-hold">Practice this workflow</a>.</p><pre>networks
+mc
+compose mc
+to peer
+text Held example
+review
+confirm
+outbox
+type p
+frame
+pump
+screen-off
+receive mc peer Incoming while held
+tick
+wake
+frame
+type p
+frame
+next
+select
+pump
+type r
+frame</pre><p>Expect two held observations without an attempt, the incoming alert request, Keep held (safe), then exactly one synthetic adapter acceptance after explicit resume. Delivery remains unknown.</p><h2 id="selective-history">Retain or remove a selected history entry</h2><p>With continuous recording off, browse to a selected inbox message and use the logical Save draft action (simulator: <code>draft-save-key</code>). A Keep-first review shows the network, source, provenance and body. Select Copy to RAM history (may duplicate) to copy that decoded message, without changing its unread state or removing it from the inbox. Repeated copies can be duplicates; this is not an RF packet-ID deduplication system. History must have space. New workspace changes or a changed selection invalidate the review. This does not enable recording or write to SD.</p><p>In loaded history, Discard reviews one selected entry, including within a sender or contact view. Choose Remove one from RAM, not Dismiss (which still reviews clear-all only outside linked views). The selected row is bound to the workspace revision. If history or other workspace data changes, cancel and reopen. Cancel, sleep, input faults and media retirement do not remove data. After removal, the first remaining match is selected; the current filter and scope are preserved. Explicit workspace save is needed to persist changes. Inbox, outgoing queue, other entries, sealed archives and older journal slots are unaffected; this is not secure erase or RF retraction. Physical key mapping and real media remain unverified.</p><p><a href="/learn#lesson-selective-history">Practice the recorded selective-history workflow.</a> Use a disposable simulator directory and synthetic messages:</p><pre>receive mc same Keep this
+receive mt same Remove this
+inbox
+draft-save-key
+frame
+next
+select
+next
+draft-save-key
+next
+select
+workspace-save
+history-view
+next
+discard
+frame
+select
+discard
+next
+confirm
+frame
+workspace-save
+history
+workspace-status</pre><p>Expected: both are copied to RAM history while recording stays off, the first deletion review is canceled, and the explicit second review removes only the Meshtastic entry. Save explicitly, then restart and inspect history. The MeshCore entry remains. No network transmission or automatic replay.</p><h2 id="tx-grant-continuity">When TX authorization changes</h2><p>Both adapters’ observed TX grant epochs are captured in the resume review. If either changes, even on the inactive network, reopen the review; the hold remains in force. A changed authorization during submission makes reported acceptance uncertain; a definitive refusal is not retried and the adapter is stopped. The original ID is retired. Do not assume RF delivery, an acknowledgement, or that a failed stop released the radio. The following simulator-only fault injection uses no radio.</p><pre>networks
+mc
+compose mc
+to peer
+text Grant example
+review
+confirm
+outbox
+type p
+type p
+tx-grant-change mt
+frame
+next
+select
+type p
+next
+select
+tx-grant-drift mc
+pump
+type r
+frame</pre><p>Expect one rejected stale review, a fresh explicit resume, then one uncertain result and no replay. The synthetic adapter goes offline after the changed grant. Real adapters must capture every authorization change, including transient revocation, with non-reused epochs.</p></article></div>
+
+<h2 id="adapter-reports">Inspect correlated adapter reports (synthetic practice)</h2><p>In the development simulator only, opt into tracking the next accepted local submission using <code>tx-track mc</code> or <code>tx-track mt</code>. Open Outbox and press R. The result keeps its original adapter-accepted disposition; a separate line shows awaiting report, adapter response, negative response, timeout or session-ended. A response is not proof of RF or recipient delivery. The host commands inject only synthetic adapter observations, never wire ACKs. Exact ID, network, adapter key, lifecycle and grant must match; duplicates, stale reports and aged-out entries cannot change a result. Screen-off and TX HOLD do not stop report service or incoming-message alerts. No report requeues, persists or sends anything. Actual MeshCore/Meshtastic response validation, peer binding and timer semantics still require native integration. <a href="/learn#lesson-adapter-reports">Practice this workflow</a>.</p><pre>networks
+mc
+tx-track mc
+compose mc
+to peer
+text Example
+review
+confirm
+pump
+outbox
+type r
+frame
+screen-off
+tx-report mc response
+tick
+wake
+frame
+tx-report mc timeout
+tick
+frame</pre>
+
+<h2 id="queued-public-fixture">Practice an encoded public Meshtastic fixture (Linux host only)</h2>
+<p>Use a fresh disposable simulator without a state directory. Compose to the explicit <code>public-fixture-peer</code> diagnostic destination, review and queue it, then arm the exact local ID and public wire request ID before pumping. Unarmed or non-Meshtastic use of this destination is rejected. A public encoded fixture is printed to the local console, never transmitted. The public routing fixture below is decoded with the existing test-key authentication and replay check; a matching nonzero routing reason produces a negative adapter observation. The result remains local adapter acceptance, not delivery. A duplicate cannot change the observation. The public keys are known, so this is not production peer authentication. Do not enter real credentials or private text. The five-second response timer uses the simulated clock; switching networks or losing the grant ends tracking. For a mounted directory, initialize the existing public outgoing and replay ledgers explicitly while offline; there is no volatile fallback.</p><pre>networks
+mt
+compose mt
+to public-fixture-peer
+text X
+review
+confirm
+tx-fixture 1 16909060
+pump
+outbox
+type r
+frame
+screen-off
+pki-fixture 443322118877665516000000030000004f061a144b697e32132b265798156ddfe14eeb04030201
+tick
+wake
+frame
+</pre>

@@ -1,0 +1,1 @@
+Cross-API HKDF/AES-GCM in both directions and actual ciphertext backup/restore passed; underlying crypto provider may be shared.

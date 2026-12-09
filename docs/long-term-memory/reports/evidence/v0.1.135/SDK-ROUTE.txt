@@ -1,0 +1,7 @@
+SDK environment:
+idf.py absent
+Docker absent
+Podman absent
+GitHub host lookup:
+GitHub name resolution unavailable
+ESP-IDF directories:

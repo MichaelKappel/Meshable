@@ -1,0 +1,425 @@
+-- Configuring done (0.0s)
+-- Generating done (0.4s)
+-- Build files have been written to: /tmp/m144gcc
+[  3%] Built target dualmesh_core
+[  5%] Built target test_fuel_gauge
+[  7%] Built target test_charger_probe
+[  9%] Built target test_power_monitor
+[ 11%] Built target test_wire_power
+[ 12%] Built target test_pager_shell
+[ 14%] Built target test_energy_runtime
+[ 16%] Built target test_button_debounce
+[ 17%] Built target test_quadrature
+[ 19%] Built target test_sd_settings
+[ 21%] Built target test_pager_io
+[ 21%] Building CXX object CMakeFiles/test_workspace.dir/firmware/tests/test_workspace.cpp.o
+[ 22%] Building CXX object CMakeFiles/test_native_probe.dir/firmware/tests/test_native_probe.cpp.o
+[ 23%] Built target test_sd_initialize
+[ 24%] Building CXX object CMakeFiles/test_native_entry.dir/firmware/native-idf/main/main.cpp.o
+[ 25%] Linking CXX executable test_workspace
+[ 25%] Built target test_workspace
+[ 27%] Built target test_native_bus_media
+[ 29%] Built target test_idf_clock
+[ 30%] Built target test_idf_power
+[ 30%] Building CXX object CMakeFiles/test_idf_spi.dir/firmware/tests/test_idf_spi.cpp.o
+[ 30%] Linking CXX executable test_native_entry
+[ 31%] Built target test_native_entry
+[ 32%] Built target test_idf_raw_sd
+[ 34%] Built target test_idf_sd_session
+[ 36%] Built target test_idf_offline_sd_board
+[ 38%] Built target test_idf_sd_detect
+[ 40%] Built target test_idf_prepared_sd_platform
+[ 41%] Building CXX object CMakeFiles/test_idf_mounted_fat.dir/firmware/tests/test_idf_mounted_fat.cpp.o
+[ 42%] Linking CXX executable test_native_probe
+[ 42%] Built target test_native_probe
+[ 43%] Building CXX object CMakeFiles/test_vfs_faults.dir/firmware/tests/test_vfs_faults.cpp.o
+[ 44%] Linking CXX executable test_idf_spi
+[ 44%] Linking CXX executable test_vfs_faults
+[ 44%] Built target test_vfs_faults
+[ 44%] Built target test_idf_spi
+[ 44%] Building CXX object CMakeFiles/test_idf_keyboard.dir/firmware/tests/test_idf_keyboard.cpp.o
+[ 45%] Building CXX object CMakeFiles/test_regional_admission.dir/firmware/tests/test_regional_admission.cpp.o
+[ 46%] Linking CXX executable test_regional_admission
+[ 46%] Built target test_regional_admission
+[ 47%] Building CXX object CMakeFiles/test_model_properties.dir/firmware/tests/test_model_properties.cpp.o
+[ 47%] Linking CXX executable test_model_properties
+[ 47%] Built target test_model_properties
+[ 48%] Building CXX object CMakeFiles/test_record_mutations.dir/firmware/tests/test_record_mutations.cpp.o
+[ 49%] Linking CXX executable test_record_mutations
+[ 49%] Built target test_record_mutations
+[ 50%] Building CXX object CMakeFiles/test_workspace_lifecycle.dir/firmware/tests/test_workspace_lifecycle.cpp.o
+[ 51%] Linking CXX executable test_idf_mounted_fat
+[ 52%] Linking CXX executable test_idf_keyboard
+[ 52%] Built target test_idf_mounted_fat
+[ 53%] Building CXX object CMakeFiles/test_workspace_model.dir/firmware/tests/test_workspace_model.cpp.o
+[ 53%] Built target test_idf_keyboard
+[ 54%] Building CXX object CMakeFiles/test_network_controls.dir/firmware/tests/test_network_controls.cpp.o
+[ 55%] Linking CXX executable test_workspace_model
+[ 55%] Built target test_workspace_model
+[ 56%] Building CXX object CMakeFiles/test_mounted_directory.dir/firmware/tests/test_mounted_directory.cpp.o
+[ 57%] Linking CXX executable test_network_controls
+[ 57%] Built target test_network_controls
+[ 58%] Building CXX object CMakeFiles/meshable_frame_inspector.dir/simulator/frame_inspector.cpp.o
+[ 59%] Linking CXX executable meshable_frame_inspector
+[ 59%] Built target meshable_frame_inspector
+[ 60%] Linking CXX executable test_mounted_directory
+[ 61%] Building CXX object CMakeFiles/test_wire_frame.dir/firmware/tests/test_wire_frame.cpp.o
+[ 61%] Built target test_mounted_directory
+[ 62%] Building CXX object CMakeFiles/test_mt_data.dir/firmware/tests/test_mt_data.cpp.o
+[ 63%] Linking CXX executable test_workspace_lifecycle
+[ 64%] Linking CXX executable test_wire_frame
+[ 64%] Built target test_workspace_lifecycle
+[ 65%] Building CXX object CMakeFiles/test_ingress_provenance.dir/firmware/tests/test_ingress_provenance.cpp.o
+[ 65%] Built target test_wire_frame
+[ 66%] Building CXX object CMakeFiles/dualmesh_simulator.dir/simulator/main.cpp.o
+[ 67%] Linking CXX executable test_mt_data
+[ 67%] Built target test_mt_data
+[ 70%] Built target meshable_host_pki_fixture
+[ 71%] Building CXX object CMakeFiles/test_archive_browser.dir/firmware/tests/test_archive_browser.cpp.o
+[ 71%] Linking CXX executable dualmesh_simulator
+[ 71%] Built target dualmesh_simulator
+[ 72%] Building CXX object CMakeFiles/test_storage_worker.dir/firmware/tests/test_storage_worker.cpp.o
+[ 73%] Linking CXX executable test_ingress_provenance
+[ 73%] Built target test_ingress_provenance
+[ 74%] Building CXX object CMakeFiles/test_storage_revalidation.dir/firmware/tests/test_storage_revalidation.cpp.o
+[ 75%] Linking CXX executable test_storage_worker
+[ 75%] Built target test_storage_worker
+[ 76%] Building CXX object CMakeFiles/test_archive_task.dir/firmware/tests/test_archive_task.cpp.o
+[ 77%] Linking CXX executable test_archive_browser
+[ 77%] Built target test_archive_browser
+[ 77%] Building CXX object CMakeFiles/test_archive_shelf.dir/firmware/tests/test_archive_shelf.cpp.o
+[ 77%] Linking CXX executable test_storage_revalidation
+[ 77%] Built target test_storage_revalidation
+[ 78%] Building CXX object CMakeFiles/test_storage_task.dir/firmware/tests/test_storage_task.cpp.o
+[ 79%] Linking CXX executable test_archive_shelf
+[ 79%] Built target test_archive_shelf
+[ 81%] Built target test_messaging
+[ 82%] Building CXX object CMakeFiles/test_inbox.dir/firmware/tests/test_inbox.cpp.o
+[ 83%] Linking CXX executable test_inbox
+[ 83%] Built target test_inbox
+[ 84%] Building CXX object CMakeFiles/test_bringup.dir/firmware/tests/test_bringup.cpp.o
+[ 85%] Linking CXX executable test_archive_task
+[ 85%] Built target test_archive_task
+[ 85%] Building CXX object CMakeFiles/test_mt_pki_fixture.dir/firmware/tests/test_mt_pki_fixture.cpp.o
+[ 86%] Linking CXX executable test_mt_pki_fixture
+[ 86%] Built target test_mt_pki_fixture
+[ 87%] Building CXX object CMakeFiles/test_pki_replay_file.dir/firmware/tests/test_pki_replay_file.cpp.o
+[ 88%] Linking CXX executable test_pki_replay_file
+[ 88%] Built target test_pki_replay_file
+[ 89%] Building CXX object CMakeFiles/test_fixture_vault.dir/firmware/tests/test_fixture_vault.cpp.o
+[ 90%] Linking CXX executable test_storage_task
+[ 90%] Built target test_storage_task
+[ 90%] Building CXX object CMakeFiles/test_mc_group_fixture.dir/firmware/tests/test_mc_group_fixture.cpp.o
+[ 91%] Linking CXX executable test_mc_group_fixture
+[ 91%] Built target test_mc_group_fixture
+[ 91%] Building CXX object CMakeFiles/test_fixture_scheduler.dir/firmware/tests/test_fixture_scheduler.cpp.o
+[ 91%] Linking CXX executable test_bringup
+[ 91%] Built target test_bringup
+[ 91%] Building CXX object CMakeFiles/test_direct_fixture_session.dir/firmware/tests/test_direct_fixture_session.cpp.o
+[ 92%] Linking CXX executable test_fixture_scheduler
+[ 93%] Linking CXX executable test_fixture_vault
+[ 93%] Built target test_fixture_scheduler
+[ 93%] Built target test_fixture_vault
+[ 94%] Building CXX object CMakeFiles/test_fixture_dispatch.dir/firmware/tests/test_fixture_dispatch.cpp.o
+[ 94%] Building CXX object CMakeFiles/test_outgoing_id_file.dir/firmware/tests/test_outgoing_id_file.cpp.o
+[ 95%] Linking CXX executable test_direct_fixture_session
+[ 95%] Built target test_direct_fixture_session
+[ 95%] Linking CXX executable test_fixture_vault_codec
+[ 96%] Built target test_fixture_vault_codec
+[ 98%] Built target meshable_pager_simulator
+[ 99%] Linking CXX executable test_fixture_dispatch
+[ 99%] Built target test_fixture_dispatch
+[100%] Linking CXX executable test_outgoing_id_file
+[100%] Built target test_outgoing_id_file
+Verified CTest inventory: 59 cases
+Internal ctest changing into directory: /tmp/m144gcc
+Test project /tmp/m144gcc
+      Start 58: fixture_vault_codec_contract
+      Start 26: native_config_negative_stub_contract
+      Start  6: archive_shelf_integration
+ 1/59 Test  #6: archive_shelf_integration .......................   Passed    7.28 sec
+      Start 21: workspace_host_contract
+ 2/59 Test #58: fixture_vault_codec_contract ....................   Passed   11.17 sec
+      Start 52: fixture_vault_integration
+ 3/59 Test #21: workspace_host_contract .........................   Passed    4.31 sec
+      Start 43: storage_record_mutation_contract
+ 4/59 Test #43: storage_record_mutation_contract ................   Passed    1.48 sec
+      Start  3: storage_revalidation_integration
+ 5/59 Test  #3: storage_revalidation_integration ................   Passed    0.18 sec
+      Start 57: outgoing_id_file_integration
+ 6/59 Test #26: native_config_negative_stub_contract ............   Passed   13.37 sec
+      Start 49: mt_plaintext_data_contract
+ 7/59 Test #57: outgoing_id_file_integration ....................   Passed    0.23 sec
+      Start 45: model_workspace_properties
+ 8/59 Test #49: mt_plaintext_data_contract ......................   Passed    0.15 sec
+      Start 36: native_mounted_fat_stub_integration
+ 9/59 Test #45: model_workspace_properties ......................   Passed    0.12 sec
+      Start  7: storage_task_handoff_integration
+10/59 Test #36: native_mounted_fat_stub_integration .............   Passed    0.10 sec
+      Start 50: mt_pki_fixture_contract
+11/59 Test #50: mt_pki_fixture_contract .........................   Passed    0.09 sec
+      Start 51: pki_replay_file_integration
+12/59 Test  #7: storage_task_handoff_integration ................   Passed    0.13 sec
+      Start 40: model_inbox_properties
+13/59 Test #40: model_inbox_properties ..........................   Passed    0.07 sec
+      Start 55: direct_fixture_session_integration
+14/59 Test #51: pki_replay_file_integration .....................   Passed    0.10 sec
+      Start 37: mounted_vfs_fault_injection
+15/59 Test #37: mounted_vfs_fault_injection .....................   Passed    0.07 sec
+      Start  4: archive_task_integration
+16/59 Test #55: direct_fixture_session_integration ..............   Passed    0.07 sec
+      Start 19: pager_io_host_contract
+17/59 Test  #4: archive_task_integration ........................   Passed    0.03 sec
+      Start 35: native_idf_prepared_sd_platform_stub_contract
+18/59 Test #35: native_idf_prepared_sd_platform_stub_contract ...   Passed    0.00 sec
+      Start  8: messaging_contract
+19/59 Test #19: pager_io_host_contract ..........................   Passed    0.03 sec
+      Start  5: archive_seal_task_integration
+20/59 Test  #5: archive_seal_task_integration ...................   Passed    0.01 sec
+      Start 23: native_idf_portable_contract
+21/59 Test #23: native_idf_portable_contract ....................   Passed    0.01 sec
+      Start  2: storage_worker_integration
+22/59 Test  #8: messaging_contract ..............................   Passed    0.02 sec
+      Start 59: ingress_provenance_integration
+23/59 Test #59: ingress_provenance_integration ..................   Passed    0.01 sec
+      Start 48: wire_frame_contract
+24/59 Test  #2: storage_worker_integration ......................   Passed    0.01 sec
+      Start 56: fixture_dispatch_outcome_integration
+25/59 Test #48: wire_frame_contract .............................   Passed    0.01 sec
+      Start  9: inbox_contract
+26/59 Test #56: fixture_dispatch_outcome_integration ............   Passed    0.01 sec
+      Start 22: sd_initialize_host_contract
+27/59 Test #22: sd_initialize_host_contract .....................   Passed    0.00 sec
+      Start 18: quadrature_host_contract
+28/59 Test  #9: inbox_contract ..................................   Passed    0.01 sec
+      Start 53: mc_group_fixture_contract
+29/59 Test #18: quadrature_host_contract ........................   Passed    0.01 sec
+      Start 54: fixture_scheduler_integration
+30/59 Test #53: mc_group_fixture_contract .......................   Passed    0.01 sec
+      Start  1: archive_browser_contract
+31/59 Test #54: fixture_scheduler_integration ...................   Passed    0.01 sec
+      Start 47: mounted_directory_integration
+32/59 Test  #1: archive_browser_contract ........................   Passed    0.01 sec
+      Start 25: native_entry_invalid_clock_stub_contract
+33/59 Test #25: native_entry_invalid_clock_stub_contract ........   Passed    0.01 sec
+      Start 24: native_entry_stub_contract
+34/59 Test #47: mounted_directory_integration ...................   Passed    0.01 sec
+      Start 44: workspace_lifecycle_integration
+35/59 Test #24: native_entry_stub_contract ......................   Passed    0.01 sec
+      Start 15: pager_shell_host_contract
+36/59 Test #44: workspace_lifecycle_integration .................   Passed    0.01 sec
+      Start 32: idf_sd_session_stub_contract
+37/59 Test #15: pager_shell_host_contract .......................   Passed    0.01 sec
+      Start 17: button_debounce_host_contract
+38/59 Test #32: idf_sd_session_stub_contract ....................   Passed    0.01 sec
+      Start 42: model_airtime_properties
+39/59 Test #17: button_debounce_host_contract ...................   Passed    0.01 sec
+      Start 30: idf_spi_stub_contract
+40/59 Test #42: model_airtime_properties ........................   Passed    0.01 sec
+      Start 38: idf_keyboard_stub_contract
+41/59 Test #30: idf_spi_stub_contract ...........................   Passed    0.01 sec
+      Start 13: power_monitor_host_contract
+42/59 Test #38: idf_keyboard_stub_contract ......................   Passed    0.01 sec
+      Start 16: energy_runtime_host_contract
+43/59 Test #13: power_monitor_host_contract .....................   Passed    0.01 sec
+      Start 12: fuel_gauge_host_contract
+44/59 Test #16: energy_runtime_host_contract ....................   Passed    0.00 sec
+      Start 46: network_controls_integration
+45/59 Test #12: fuel_gauge_host_contract ........................   Passed    0.01 sec
+      Start 41: model_countdown_properties
+46/59 Test #46: network_controls_integration ....................   Passed    0.00 sec
+      Start 34: idf_sd_detect_stub_contract
+47/59 Test #41: model_countdown_properties ......................   Passed    0.01 sec
+      Start 27: native_bus_media_host_contract
+48/59 Test #34: idf_sd_detect_stub_contract .....................   Passed    0.01 sec
+      Start 39: regional_admission_synthetic_contract
+49/59 Test #27: native_bus_media_host_contract ..................   Passed    0.01 sec
+      Start 29: idf_power_stub_contract
+50/59 Test #39: regional_admission_synthetic_contract ...........   Passed    0.01 sec
+      Start 28: idf_clock_stub_contract
+51/59 Test #29: idf_power_stub_contract .........................   Passed    0.01 sec
+      Start 31: idf_raw_sd_stub_contract
+52/59 Test #28: idf_clock_stub_contract .........................   Passed    0.01 sec
+      Start 10: bringup_host_contract
+53/59 Test #31: idf_raw_sd_stub_contract ........................   Passed    0.01 sec
+54/59 Test #10: bringup_host_contract ...........................   Passed    0.01 sec
+      Start 14: wire_power_host_contract
+      Start 20: sd_settings_host_contract
+55/59 Test #14: wire_power_host_contract ........................   Passed    0.01 sec
+      Start 33: idf_offline_sd_board_stub_contract
+56/59 Test #20: sd_settings_host_contract .......................   Passed    0.01 sec
+      Start 11: charger_probe_host_contract
+57/59 Test #33: idf_offline_sd_board_stub_contract ..............   Passed    0.01 sec
+58/59 Test #11: charger_probe_host_contract .....................   Passed    0.01 sec
+59/59 Test #52: fixture_vault_integration .......................   Passed    3.96 sec
+
+100% tests passed, 0 tests failed out of 59
+
+Label Time Summary:
+host        =   1.68 sec*proc (5 tests)
+model       =   0.20 sec*proc (4 tests)
+mutation    =   1.48 sec*proc (1 test)
+
+Total Test time (real) =  15.14 sec
+Meshtastic [simulated] demo-channel: Hello Meshtastic
+MeshCore [simulated] demo-channel: Hello MeshCore
+[simulated incoming] demo-peer: Simulated reply
+No radio transmissions performed.
++ /tmp/m144gcc/meshable_pager_simulator
+Pager simulator end-to-end scenario passed (synthetic data only).
++ /tmp/m144gcc/meshable_pager_simulator
+Screen-off/Energy Saver end-to-end scenario passed (synthetic data only).
++ /tmp/m144gcc/meshable_pager_simulator
+Countdown, screen-off RX, separate tone and acknowledgment passed (synthetic only).
++ /tmp/m144gcc/meshable_pager_simulator
+TX deferral, uncertainty, release lock, continued RX and explicit recovery passed (synthetic only).
++ /tmp/m144gcc/meshable_pager_simulator
+Queued outbox browse, review/cancel and no-transmit scenario passed (synthetic only).
++ /tmp/m144gcc/meshable_pager_simulator
+Exact queued-to-draft review, stale ID rejection, continued RX and explicit new review passed.
++ /tmp/m144gcc/meshable_pager_simulator
+Cross-network inbox browsing, filter and reply-to-draft scenario passed (synthetic data only).
++ /tmp/m144gcc/meshable_pager_simulator
++ /tmp/m144gcc/meshable_pager_simulator
+Sender scope and read-only loaded archive filtering scenarios passed.
+Mounted state ownership: second process and backup denied while live; stopped-owner backup passed.
+Mounted state pathname replacement: live RX, unsaved RAM, unavailable UI and no redirected writes passed.
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-state-qc0v67qo
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-state-qc0v67qo
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-state-qc0v67qo
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-state-qc0v67qo
+SD-surrogate separate-process save/restore and recovery passed.
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-storage-worker-1_hzz6_m
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-storage-worker-1_hzz6_m
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-storage-worker-1_hzz6_m
+Storage worker interleaving/restart and unsupported intact schema guards passed.
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-storage-loss-task-as2n5yym
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-storage-loss-task-as2n5yym
+Synthetic media loss during executor handoff: no stale publication, background RX, inspected restart passed.
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-dlfnamrj
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-dlfnamrj
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-dlfnamrj
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-dlfnamrj
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-dlfnamrj
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-dlfnamrj
+Storage task handoff, media exclusion, screen-off service and restart passed.
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-kjx997yx
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-kjx997yx
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-kjx997yx
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-kjx997yx
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-kjx997yx
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-kjx997yx
+Exact baseline recheck, stale load/recheck rejection, threaded and menu paths, explicit save/restart passed.
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-recheck-conflict-cplnyhm9/state
+Real-file changed same-generation tentative reload refused without overwriting either RAM or disk.
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-workspace-bucqonks
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-workspace-bucqonks
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-workspace-bucqonks
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-workspace-bucqonks
+Workspace separate-process persistence, no replay, and recovery passed.
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-restored-5yevflaw
+Offline backup and restore followed by application recovery passed.
++ /tmp/m144gcc/meshable_pager_simulator
+SD initialization offer and explicit confirmation scenario passed (no media changes).
++ /tmp/m144gcc/meshable_pager_simulator
++ /tmp/m144gcc/meshable_pager_simulator
+Native workspace navigation and native initialization review scenarios passed.
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-contact-sl929x4e
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-contact-sl929x4e
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-contact-sl929x4e
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-contact-sl929x4e
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-contact-sl929x4e
+Standalone contact create/rename, explicit persistence and no-transmit scenarios passed.
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-workspace-lifecycle-ktskfprd
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-workspace-lifecycle-ktskfprd
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-workspace-lifecycle-ktskfprd
+Workspace lifecycle removal, draft replacement and restart/no-replay scenarios passed.
++ /tmp/m144gcc/meshable_pager_simulator
+Network transition review, control center, mute and editor preservation scenario passed.
++ /tmp/m144gcc/meshable_pager_simulator
+Public PKI fixture ingress, screen-off runtime, archive, alert, replay, and switch discard passed; no TX.
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-replay-7jymrit7/state
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-replay-7jymrit7/state
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-replay-7jymrit7/state
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-replay-7jymrit7/restored
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-replay-7jymrit7/state
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-replay-7jymrit7/state
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-replay-7jymrit7/state
+Persistent public fixture ledger: explicit setup, restart, backup/restore, and torn-state rejection passed.
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-vault-8r884rkq/state
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-vault-8r884rkq/state
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-vault-8r884rkq/state
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-vault-8r884rkq/restored
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-vault-8r884rkq/state
+Public encrypted vault: explicit setup, staged edits, restart, lock, network/sleep gating, backup/restore and torn record rejection passed.
++ /tmp/m144gcc/meshable_pager_simulator
+Public MeshCore group: active-network receive, replay, screen-off timed local loopback, archive, expiry and transition cancellation passed; no RF.
++ /tmp/m144gcc/meshable_pager_simulator
++ /tmp/m144gcc/meshable_pager_simulator
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-direct-ff2ruwyq
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-direct-ff2ruwyq
++ /tmp/m144gcc/meshable_pager_simulator
++ /tmp/m144gcc/meshable_pager_simulator
+Checked local fixture sinks: retained charge, rejected and uncertain outcomes, no false match or second group publication passed.
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-outid-q4lg8ljx
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-outid-q4lg8ljx
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-outid-q4lg8ljx
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-outid-restored-w8fhj0uc
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-outid-q4lg8ljx
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-sink-custody-ssgnj8d7
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-sink-custody-ssgnj8d7
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-outid-exclusion-uwvbaij3
+Public MT outgoing reservations: explicit init, independent Python digest, cancel/exit/restart, exact backup/restore and torn rejection passed.
+Public MT direct outgoing, exact admitted bytes, early/wrong/duplicate/late routing, lifecycle cancellation and persistent receive replay passed; no RF or delivery.
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-origin-2sta2usc
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-origin-2sta2usc
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-origin-2sta2usc
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-origin-restored-9ca5wvtv
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-origin-2sta2usc
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-origin-2sta2usc
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-origin-2sta2usc
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-shelf-restored-_3ttgw2j
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-origin-2sta2usc
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-origin-2sta2usc
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-origin-2sta2usc
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-origin-2sta2usc
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-seal-task-_n_t81bh
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-seal-task-_n_t81bh
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-seal-task-_n_t81bh
++ /tmp/m144gcc/meshable_pager_simulator --state-dir /tmp/meshable-seal-task-_n_t81bh
+Archive seal task: cancel-first review, stale predispatch, history-only owned snapshot, threaded completion and exit/restart passed.
+Typed dual-protocol provenance: v1/v2 persistence, restart, exact backup and no-reply/no-replay passed.
+Offline immutable archive shelf: verified history-only seal, separate reviewed clear, paged search, restart/backup and torn rejection passed.
+Archive snapshot: capability menu, exact scope/filter, read-only navigation, sleep/network/media closure and corrupt capture rejection passed.
+Archive task: shared ticketed capture, held/automatic modes, away/back and sleep discard, media exclusion and exit drain passed.
++ /tmp/m144gcc/meshable_frame_inspector mc 0945aabbccddeeff0011223344
++ /tmp/m144gcc/meshable_frame_inspector mt 78563412efcdab9004030201bb123456aa
++ /tmp/m144gcc/meshable_frame_inspector mt-data 0801120548656c6c6f3d04030201488001
++ /tmp/m144gcc/meshable_frame_inspector mt-routing 0805120218003504030201
+Offline wire, text and routing fixture inspector passed; no RF or message publication.
+Queued public MT fixture: positive/negative, malformed and duplicate ingress, deadline, grant/session retirement, busy/refusal/uncertainty, persistent no-reuse and no fallback passed.
+queued public fixture: published commands and expected observations passed
+adapter reports: published commands and expected observations passed
+task return: published commands and expected observations passed
+selective history: published commands and expected observations passed
+settings reload review: published commands and expected observations passed
+workspace reload: published commands and expected observations passed
+receive health: published commands and expected observations passed
+tx hold: published commands and expected observations passed
+tx results: published commands and expected observations passed
+compose: published commands and expected observations passed
+inbox: published commands and expected observations passed
+paused draft: published commands and expected observations passed
+edit queued: published commands and expected observations passed
+read cleanup: published commands and expected observations passed
+saver: published commands and expected observations passed
+workspace: published commands and expected observations passed
+sender history: published commands and expected observations passed
+contact conversation: published commands and expected observations passed
+conversation draft: published commands and expected observations passed
+archive page: published commands and expected observations passed
+storage loss: published commands and expected observations passed
+sender label: published commands and expected observations passed
+tx grant continuity: stale review and exact uncertain retirement passed
+semantic recovery: published read-only inspection of CRC-valid damaged peer passed
+6 recorded interface screens and 44 guided checkpoints match the host simulator

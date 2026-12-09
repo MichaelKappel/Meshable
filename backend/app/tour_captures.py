@@ -55,7 +55,7 @@ CAPTURES = (('home',
   '\n'
   'Confirm: sender view | Select reply | Dismiss: actions\n'
   'Unread | Unread MT:1 MC:1 (RAM)\n'
-  'Messaging + message alerts independent of display\n'
+  'Save draft key: review copy to RAM history\n'
   'Energy Saver OFF | Screen on'),
  ('draft',
   'Pause and resume a draft',
@@ -115,7 +115,165 @@ CAPTURES = (('home',
   'Saver shortcut: toggle | Screen off: shortcut\n'
   'Messaging + message alerts independent of display\n'
   'Energy Saver OFF | Screen on'))
-LESSON_CAPTURES = (('draft',
+LESSON_CAPTURES = (('tx-hold',
+  'Hold outgoing queues without disconnecting',
+  '/docs/messaging#tx-hold',
+  (('Queue and hold a message',
+    'networks\n'
+    'mc\n'
+    'compose mc\n'
+    'to peer\n'
+    'text Held example\n'
+    'review\n'
+    'confirm\n'
+    'outbox\n'
+    'type p\n'
+    'pump\n'
+    'frame',
+    'TX HOLD blocks new application admission on both networks; no attempt was made.',
+    'meshable. | Energy Saver OFF | MeshCore | TX HOLD\n'
+    'Battery 50% | MT:0 MC:1 In:0\n'
+    'Queued outbox | 1/1 | RAM only\n'
+    '#1 MeshCore | Not submitted\n'
+    'peer\n'
+    '\n'
+    'Held example\n'
+    '\n'
+    '\n'
+    'Select reviews cancellation; wheel browses\n'
+    'Dismiss: review move to draft\n'
+    'P: review resume | R: results\n'
+    'Last attempt: none this session\n'
+    'Energy Saver OFF | Screen on'),
+   ('Receive while held and screen off',
+    'screen-off\nreceive mc peer Incoming while held\ntick\nwake\nframe',
+    'The hold remains and the incoming message is retained; no radio proof.',
+    'meshable. | Energy Saver OFF | MeshCore | TX HOLD\n'
+    'Battery 50% | MT:0 MC:1 In:1\n'
+    'Queued outbox | 1/1 | RAM only\n'
+    '#1 MeshCore | Not submitted\n'
+    'peer\n'
+    '\n'
+    'Held example\n'
+    '\n'
+    '\n'
+    'Select reviews cancellation; wheel browses\n'
+    'Dismiss: review move to draft\n'
+    'P: review resume | R: results\n'
+    'Last attempt: none this session\n'
+    'Energy Saver OFF | Screen on'),
+   ('Open the resume review',
+    'type p\nframe',
+    'Keep held is selected first. Both queue counts and the active network are visible.',
+    'meshable. | Energy Saver OFF | MeshCore | TX HOLD\n'
+    'Battery 50% | MT:0 MC:1 In:1\n'
+    'Resume outgoing queue on both networks?\n'
+    'Review current queue and network\n'
+    'Queued MT:0 MC:1 | RAM only\n'
+    'Active: MeshCore\n'
+    'Active queue may submit on the next tick\n'
+    'Other queue may submit when its network is active\n'
+    '\n'
+    'Keep held (safe)\n'
+    'Resume both queues\n'
+    '\n'
+    'No resend of retired IDs; no delivery promise\n'
+    'Energy Saver OFF | Screen on'),
+   ('Explicitly resume and inspect result',
+    'next\nselect\npump\ntype r\nframe',
+    'Only the queued ID is submitted to the synthetic adapter; acceptance is not delivery.',
+    'meshable. | Energy Saver OFF | MeshCore\n'
+    'Battery 50% | MT:0 MC:0 In:1\n'
+    'TX results | 1/1 | RAM only\n'
+    '#1 MeshCore\n'
+    'Adapter accepted; delivery unknown\n'
+    '\n'
+    'Busy deferrals: 0\n'
+    '\n'
+    'Older results omitted: 0\n'
+    'No destination or body retained here\n'
+    'Wheel: browse | Back: queued outbox\n'
+    '\n'
+    'Read only; no ACK or resend action\n'
+    'Energy Saver OFF | Screen on')),
+  'Does TX HOLD guarantee radio silence?',
+  'No. It only stops new application queue admission.',
+  'Yes. It stops all adapter traffic.'),
+ ('tx-results',
+  'Understand local send results',
+  '/docs/messaging#tx-results',
+  (('Queue a synthetic message',
+    'networks\nmc\ncompose mc\nto peer\ntext Example\nreview\nconfirm\noutbox\nframe',
+    'The local ID is not a radio delivery receipt.',
+    'meshable. | Energy Saver OFF | MeshCore\n'
+    'Battery 50% | MT:0 MC:1 In:0\n'
+    'Queued outbox | 1/1 | RAM only\n'
+    '#1 MeshCore | Not submitted\n'
+    'peer\n'
+    '\n'
+    'Example\n'
+    '\n'
+    '\n'
+    'Select reviews cancellation; wheel browses\n'
+    'Dismiss: review move to draft\n'
+    'P: hold TX | R: results\n'
+    'Last attempt: none this session\n'
+    'Energy Saver OFF | Screen on'),
+   ('Observe a busy deferral',
+    'tx-busy mc\npump\nframe',
+    'The item remains queued; no acceptance occurred.',
+    'meshable. | Energy Saver OFF | MeshCore\n'
+    'Battery 50% | MT:0 MC:1 In:0\n'
+    'Queued outbox | 1/1 | RAM only\n'
+    '#1 MeshCore | Not submitted\n'
+    'peer\n'
+    '\n'
+    'Example\n'
+    '\n'
+    '\n'
+    'Select reviews cancellation; wheel browses\n'
+    'Dismiss: review move to draft\n'
+    'Busy deferrals: 1 | R: results | P: hold\n'
+    'Last attempt #1: deferred; not accepted\n'
+    'Energy Saver OFF | Screen on'),
+   ('Inspect local acceptance',
+    'pump\ntype r\nframe',
+    'Adapter acceptance does not prove RF delivery.',
+    'meshable. | Energy Saver OFF | MeshCore\n'
+    'Battery 50% | MT:0 MC:0 In:0\n'
+    'TX results | 1/1 | RAM only\n'
+    '#1 MeshCore\n'
+    'Adapter accepted; delivery unknown\n'
+    '\n'
+    'Busy deferrals: 1\n'
+    '\n'
+    'Older results omitted: 0\n'
+    'No destination or body retained here\n'
+    'Wheel: browse | Back: queued outbox\n'
+    '\n'
+    'Read only; no ACK or resend action\n'
+    'Energy Saver OFF | Screen on'),
+   ('Return without replay',
+    'back\nframe',
+    'The queue is empty; viewing a result cannot resend.',
+    'meshable. | Energy Saver OFF | MeshCore\n'
+    'Battery 50% | MT:0 MC:0 In:0\n'
+    'Queued outbox | 0/0 | RAM only\n'
+    '\n'
+    'No queued messages\n'
+    '\n'
+    '\n'
+    '\n'
+    '\n'
+    '\n'
+    'Back: networks\n'
+    'P: hold TX | R: results\n'
+    'Last attempt #1: submitted; not delivered\n'
+    'Energy Saver OFF | Screen on')),
+  'Does adapter acceptance prove the recipient got the message?',
+  'No. Delivery remains unknown.',
+  'Yes. It is a recipient ACK.'),
+ ('draft',
   'Keep an unfinished draft',
   '/docs/messaging#pause-draft',
   (('Create a MeshCore draft',
@@ -207,7 +365,7 @@ LESSON_CAPTURES = (('draft',
     '\n'
     'Confirm: sender view | Select reply | Dismiss: actions\n'
     'Unread | Unread MT:1 MC:1 (RAM)\n'
-    'Messaging + message alerts independent of display\n'
+    'Save draft key: review copy to RAM history\n'
     'Energy Saver OFF | Screen on'),
    ('Open local actions',
     'dismiss\nframe',
@@ -280,7 +438,7 @@ LESSON_CAPTURES = (('draft',
     '\n'
     'Select reviews cancellation; wheel browses\n'
     'Dismiss: review move to draft\n'
-    'Cannot retract submitted or uncertain messages\n'
+    'P: hold TX | R: results\n'
     'Last attempt: none this session\n'
     'Energy Saver OFF | Screen on'),
    ('Review the exact queued ID',
@@ -355,7 +513,7 @@ LESSON_CAPTURES = (('draft',
     '\n'
     'Confirm: sender view | Select reply | Dismiss: actions\n'
     'Unread | Unread MT:1 MC:1 (RAM)\n'
-    'Messaging + message alerts independent of display\n'
+    'Save draft key: review copy to RAM history\n'
     'Energy Saver OFF | Screen on'),
    ('Mark just the selected message read',
     'dismiss\nnext\nselect\nframe',
@@ -406,7 +564,7 @@ LESSON_CAPTURES = (('draft',
     '\n'
     'Confirm: sender view | Select reply | Dismiss: actions\n'
     'Unread | Unread MT:1 MC:0 (RAM)\n'
-    'Messaging + message alerts independent of display\n'
+    'Save draft key: review copy to RAM history\n'
     'Energy Saver OFF | Screen on')),
   'Does cleanup erase an unread arrival or saved archive copy?',
   'No. Only reviewed already-read RAM matches are removed.',
@@ -463,7 +621,7 @@ LESSON_CAPTURES = (('draft',
     '\n'
     'Confirm: sender view | Select reply | Dismiss: actions\n'
     'Unread | Unread MT:1 MC:0 (RAM)\n'
-    'Messaging + message alerts independent of display\n'
+    'Save draft key: review copy to RAM history\n'
     'ENERGY SAVER ON | Screen on'),
    ('Return home and disable Saver',
     'back\nsaver\nframe',
@@ -503,7 +661,7 @@ LESSON_CAPTURES = (('draft',
     '\n'
     'Confirm: sender view | Select reply | Dismiss: actions\n'
     'Unread | Unread MT:1 MC:1 (RAM)\n'
-    'Messaging + message alerts independent of display\n'
+    'Save draft key: review copy to RAM history\n'
     'Energy Saver OFF | Screen on'),
    ('Open the label-only editor',
     'dismiss\nprevious\nselect\nframe',
@@ -537,7 +695,7 @@ LESSON_CAPTURES = (('draft',
     '\n'
     'Confirm: sender view | Select reply | Dismiss: actions\n'
     'Unread | Unread MT:1 MC:1 (RAM)\n'
-    'Messaging + message alerts independent of display\n'
+    'Save draft key: review copy to RAM history\n'
     'Energy Saver OFF | Screen on'),
    ('Find by label',
     'type R\ntype o\nframe',
@@ -554,7 +712,7 @@ LESSON_CAPTURES = (('draft',
     '\n'
     'Confirm: sender view | Select reply | Dismiss: actions\n'
     'Unread | Unread MT:1 MC:1 (RAM)\n'
-    'Messaging + message alerts independent of display\n'
+    'Save draft key: review copy to RAM history\n'
     'Energy Saver OFF | Screen on')),
   'Does a local label authenticate a sender?',
   'No. It is unverified metadata for the exact network/address.',
@@ -619,7 +777,7 @@ LESSON_CAPTURES = (('draft',
     '\n'
     '\n'
     'Confirm: new draft | Back: contacts\n'
-    'RX: Select reply | No clear-all in this view\n'
+    'Discard: one | Select: reply | No clear-all\n'
     'Local label (unverified): Trail\n'
     'Energy Saver OFF | Screen on'),
    ('Start an empty draft',
@@ -641,4 +799,163 @@ LESSON_CAPTURES = (('draft',
     'Energy Saver OFF | Screen on')),
   'Does a conversation draft resend retained messages?',
   'No. It starts with an empty body.',
-  'Yes. It resends the last queued message.'))
+  'Yes. It resends the last queued message.'),
+ ('selective-history',
+  'Retain a message without recording everything',
+  '/docs/messaging#selective-history',
+  (('Review the selected inbox entry',
+    'receive mc same Keep this\nreceive mt same Other message\ninbox\ndraft-save-key\nframe',
+    'Keep inbox only is selected first; continuous recording remains off.',
+    'meshable. | Energy Saver OFF | Offline\n'
+    'Battery 50% | MT:0 MC:0 In:2\n'
+    'Copy selected inbox message to RAM history?\n'
+    'MeshCore | Sender unverified\n'
+    'same\n'
+    '\n'
+    'Keep this\n'
+    '\n'
+    '\n'
+    'Keep inbox only (safe)\n'
+    'Copy to RAM history (may duplicate)\n'
+    'Explicit SD save needed; unread unchanged\n'
+    '\n'
+    'Energy Saver OFF | Screen on'),
+   ('Copy to RAM history',
+    'next\nselect\nhistory-view\nframe',
+    'The selected entry is copied with network and provenance; no SD save.',
+    'meshable. | Energy Saver OFF | Offline\n'
+    'Battery 50% | MT:0 MC:0 In:2\n'
+    'History | archived, not live inbox/outbox\n'
+    'Find: \n'
+    '1/1 | MeshCore | RX\n'
+    'same\n'
+    '\n'
+    'Keep this\n'
+    '\n'
+    '\n'
+    'Wheel / Type filter | Confirm scope | Losses: 0\n'
+    'Discard: one | Dismiss: all | Select: reply\n'
+    'Messaging + message alerts independent of display\n'
+    'Energy Saver OFF | Screen on'),
+   ('Review one history entry',
+    'discard\nframe',
+    'Cancel is selected first. Discard here means a single reviewed row.',
+    'meshable. | Energy Saver OFF | Offline\n'
+    'Battery 50% | MT:0 MC:0 In:2\n'
+    'Remove ONE reviewed history entry | RAM only\n'
+    'MeshCore | Sender unverified\n'
+    'same\n'
+    '\n'
+    'Keep this\n'
+    '\n'
+    '\n'
+    'Cancel (safe)\n'
+    'Remove one from RAM\n'
+    'Saver shortcut: toggle | Screen off: shortcut\n'
+    'Other copies unaffected; not secure erase\n'
+    'Energy Saver OFF | Screen on'),
+   ('Remove only the reviewed row',
+    'next\nconfirm\nframe',
+    'The loaded history is empty, while the inbox remains intact. Explicit save is separate.',
+    'meshable. | Energy Saver OFF | Offline\n'
+    'Battery 50% | MT:0 MC:0 In:2\n'
+    'History | archived, not live inbox/outbox\n'
+    'Find: \n'
+    'No selected match; type or turn wheel\n'
+    '\n'
+    '\n'
+    '\n'
+    '\n'
+    '\n'
+    '\n'
+    'Back: exit scope/view | Dismiss: review clear all\n'
+    'Messaging + message alerts independent of display\n'
+    'Energy Saver OFF | Screen on')),
+  'Does removing a RAM history row erase old journal slots?',
+  'No. Old slots and other copies are unaffected.',
+  'Yes. It securely erases every copy.'),
+ ('adapter-reports',
+  'Inspect adapter reports without assuming delivery',
+  '/docs/messaging#adapter-reports',
+  (('Track a synthetic submission',
+    'networks\n'
+    'mc\n'
+    'tx-track mc\n'
+    'compose mc\n'
+    'to peer\n'
+    'text Example\n'
+    'review\n'
+    'confirm\n'
+    'pump\n'
+    'outbox\n'
+    'type r\n'
+    'frame',
+    'The adapter accepted the item; an independently correlated report is pending.',
+    'meshable. | Energy Saver OFF | MeshCore\n'
+    'Battery 50% | MT:0 MC:0 In:0\n'
+    'TX results | 1/1 | RAM only\n'
+    '#1 MeshCore\n'
+    'Adapter accepted; delivery unknown\n'
+    'Awaiting adapter report\n'
+    'Busy deferrals: 0\n'
+    '\n'
+    'Older results omitted: 0\n'
+    'No destination or body retained here\n'
+    'Wheel: browse | Back: queued outbox\n'
+    '\n'
+    'Read only; no ACK or resend action\n'
+    'Energy Saver OFF | Screen on'),
+   ('Service a report while the screen is off',
+    'screen-off\ntx-report mc response\ntick\nwake\nframe',
+    'The report is retained after wake, but does not prove delivery.',
+    'meshable. | Energy Saver OFF | MeshCore\n'
+    'Battery 50% | MT:0 MC:0 In:0\n'
+    'TX results | 1/1 | RAM only\n'
+    '#1 MeshCore\n'
+    'Adapter accepted; delivery unknown\n'
+    'Adapter response; not delivery proof\n'
+    'Busy deferrals: 0\n'
+    '\n'
+    'Older results omitted: 0\n'
+    'No destination or body retained here\n'
+    'Wheel: browse | Back: queued outbox\n'
+    '\n'
+    'Read only; no ACK or resend action\n'
+    'Energy Saver OFF | Screen on'),
+   ('Reject a conflicting duplicate',
+    'tx-report mc timeout\ntick\nframe',
+    'The first matched observation remains unchanged; no new queue item is created.',
+    'meshable. | Energy Saver OFF | MeshCore\n'
+    'Battery 50% | MT:0 MC:0 In:0\n'
+    'TX results | 1/1 | RAM only\n'
+    '#1 MeshCore\n'
+    'Adapter accepted; delivery unknown\n'
+    'Adapter response; not delivery proof\n'
+    'Busy deferrals: 0\n'
+    '\n'
+    'Older results omitted: 0\n'
+    'No destination or body retained here\n'
+    'Wheel: browse | Back: queued outbox\n'
+    '\n'
+    'Read only; no ACK or resend action\n'
+    'Energy Saver OFF | Screen on'),
+   ('Return to the empty queue',
+    'back\nframe',
+    'Read-only observation never sends or replays a message.',
+    'meshable. | Energy Saver OFF | MeshCore\n'
+    'Battery 50% | MT:0 MC:0 In:0\n'
+    'Queued outbox | 0/0 | RAM only\n'
+    '\n'
+    'No queued messages\n'
+    '\n'
+    '\n'
+    '\n'
+    '\n'
+    '\n'
+    'Back: networks\n'
+    'P: hold TX | R: results\n'
+    'Last attempt #1: submitted; not delivered\n'
+    'Energy Saver OFF | Screen on')),
+  'Does a synthetic adapter report establish radio delivery?',
+  'No. It is a local test observation only.',
+  'Yes. It proves recipient delivery.'))

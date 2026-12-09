@@ -1,0 +1,51 @@
+-- The CXX compiler identification is Clang 17.0.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/local/swift/usr/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found OpenSSL: /usr/lib/x86_64-linux-gnu/libcrypto.so (found suitable version "3.5.7", minimum required is "3.0") found components: Crypto
+-- Configuring done (1.9s)
+-- Generating done (0.4s)
+-- Build files have been written to: /tmp/m145ubsan
+[ 16%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[ 16%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[ 33%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/wire_frame.cpp.o
+[ 50%] Linking CXX static library libdualmesh_core.a
+[ 50%] Built target dualmesh_core
+[ 66%] Building CXX object CMakeFiles/meshable_host_sealed_workspace.dir/simulator/sealed_workspace.cpp.o
+[ 83%] Linking CXX static library libmeshable_host_sealed_workspace.a
+[ 83%] Built target meshable_host_sealed_workspace
+[100%] Building CXX object CMakeFiles/test_sealed_workspace.dir/firmware/tests/test_sealed_workspace.cpp.o
+[100%] Linking CXX executable test_sealed_workspace
+[100%] Built target test_sealed_workspace
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_storage_worker.dir/firmware/tests/test_storage_worker.cpp.o
+[100%] Linking CXX executable test_storage_worker
+[100%] Built target test_storage_worker
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_storage_revalidation.dir/firmware/tests/test_storage_revalidation.cpp.o
+[100%] Linking CXX executable test_storage_revalidation
+[100%] Built target test_storage_revalidation
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_mounted_directory.dir/firmware/tests/test_mounted_directory.cpp.o
+[100%] Linking CXX executable test_mounted_directory
+[100%] Built target test_mounted_directory
+Internal ctest changing into directory: /tmp/m145ubsan
+Test project /tmp/m145ubsan
+    Start  2: storage_worker_integration
+1/4 Test  #2: storage_worker_integration .........   Passed    0.01 sec
+    Start  3: storage_revalidation_integration
+2/4 Test  #3: storage_revalidation_integration ...   Passed    0.08 sec
+    Start 47: mounted_directory_integration
+3/4 Test #47: mounted_directory_integration ......   Passed    0.01 sec
+    Start 59: sealed_workspace_integration
+4/4 Test #59: sealed_workspace_integration .......   Passed    0.06 sec
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =   0.18 sec
+FINAL_EXIT=0

@@ -23,7 +23,7 @@ struct PanelOwner final:PreparedPanelOwner {
 struct Clock final:PanelClock {
     std::uint64_t t{};unsigned calls{},cut{},kind{};
     std::optional<std::uint64_t> micros() noexcept override{
-        ++calls;if(calls==cut){if(kind==0)return {};if(kind==1)return t-2;t+=200;}return t++;
+        ++calls;if(calls==cut){if(kind==0)return {};if(kind==1)return t-2;if(kind==3)return UINT64_MAX;t+=200;}return t++;
     }
 };
 struct Transfer {bool data;std::vector<std::uint8_t> bytes;};
@@ -84,7 +84,7 @@ static int check_panel(){
     fail_at=lose_at=0;
     // One outer preflight, three observations per command/data phase, then
     // outer release. Missing/backward/late samples must stop further phases.
-    for(unsigned kind=0;kind<3;++kind)for(unsigned cut=2;cut<=20;++cut){
+    for(unsigned kind=0;kind<4;++kind)for(unsigned cut=2;cut<=20;++cut){
         PanelOwner o;active=&o;SpiGate g;Clock c;c.t=100;c.cut=cut;c.kind=kind;
         IdfPanel p(o,&o.dev,{0,49,480,320},g,c);GatedPanel gp(p,g,c,100);transfers.clear();
         CHECK(gp.write(0,4,pixels.data())==PixelWrite::fault&&g.faulted());
@@ -208,10 +208,10 @@ static int check_radio_probe(){
     // operation. A pending accepted descriptor may drain, never publish.
     unsigned observations=0;
     {RadioOwner o;SpiGate g;Clock c;c.t=100;IdfLr1121Probe p(o,&o.dev,g,c,17);CHECK(p.start(1000));o.dev.ready=true;o.dev.response=version;o.dev.response_size=sizeof(version);for(unsigned i=0;i<4;++i)p.step();CHECK(p.state()==State::complete);observations=c.calls;}
-    for(unsigned kind=0;kind<3;++kind)for(unsigned cut=1;cut<=observations;++cut){
+    for(unsigned kind=0;kind<4;++kind)for(unsigned cut=1;cut<=observations;++cut){
         RadioOwner o;SpiGate g;Clock c;c.t=100;c.cut=cut;c.kind=kind;IdfLr1121Probe p(o,&o.dev,g,c,17);o.dev.ready=true;o.dev.response=version;o.dev.response_size=sizeof(version);
         // A late first observation sets the initial baseline, not a missed deadline.
-        if(cut==1&&kind!=0)continue;
+        if(cut==1&&(kind==1||kind==2))continue;
         if(kind==2)c.t=950; // the test clock's late jump is 200 us; use 100 us budget
         (void)p.start(kind==2?100:1000);for(unsigned i=0;i<6;++i)p.step();
         CHECK(p.state()==State::fault&&!p.version()&&g.faulted()&&!p.queued()&&!o.dev.pending);
@@ -266,7 +266,7 @@ static int check_radio_probe(){
     // Inject clock loss/backward/expiry at every observation of the explicit
     // status/error inspection, including the newly checked idle boundary.
     unsigned diagnostic_observations=0;
-    for(unsigned kind=0;kind<4;++kind){
+    for(unsigned kind=0;kind<5;++kind){
         for(unsigned cut=1;cut<=(kind==0?1:diagnostic_observations);++cut){
             RadioOwner o;SpiGate g;Clock c;c.t=100;IdfLr1121Probe p(o,&o.dev,g,c,17);
             CHECK(p.start(1000));o.dev.ready=true;o.dev.response=version;o.dev.response_size=sizeof(version);
@@ -379,7 +379,7 @@ int main(){
     CHECK(wrong.poll(rx,3)==Result::fault&&wrong_gate.busy()&&wrong_dev.pending);
     // Every post-submit/result observation can fail. The exact descriptor is
     // drained when returned, but its uncertain RX bytes are never published.
-    for(unsigned kind=0;kind<3;++kind)for(unsigned cut=2;cut<=4;++cut){
+    for(unsigned kind=0;kind<4;++kind)for(unsigned cut=2;cut<=4;++cut){
         IdfSpi t;SpiGate g;Clock c;c.t=100;c.cut=cut;c.kind=kind;FakeSpiDevice d;std::uint8_t out[]={7,8,9};
         CHECK(t.start(g,SpiClient::radio,&d,tx,3,c,100)==(cut==2?Result::fault:Result::pending));
         CHECK(g.busy()&&d.pending);d.ready=true;
@@ -398,6 +398,19 @@ int main(){
         CHECK(!t.queued()&&!g.busy()&&!d.pending&&out[0]==7&&out[1]==8&&out[2]==9);
         CHECK(t.start(g,SpiClient::radio,&d,tx,3,c,100)==Result::rejected&&d.queues==1);
     }
+    // Unknown initial samples must fault before any hardware submission, and
+    // the reserved sentinel is never a representable absolute deadline.
+    {IdfSpi t;SpiGate g;Clock c;c.cut=1;c.kind=3;FakeSpiDevice d;
+     CHECK(t.start(g,SpiClient::radio,&d,tx,3,c,100)==Result::fault&&g.faulted()&&!d.queues);}
+    {IdfSpi t;SpiGate g;Clock c;FakeSpiDevice d;
+     CHECK(t.start(g,SpiClient::radio,&d,tx,3,c,100,0,UINT64_MAX)==Result::fault&&g.faulted()&&!d.queues);}
+    {RadioOwner o;SpiGate g;Clock c;c.cut=1;c.kind=3;IdfLr1121Probe p(o,&o.dev,g,c,17);
+     CHECK(!p.start(100)&&g.faulted()&&!o.dev.queues);}
+    {RadioOwner o;SpiGate g;Clock c;c.t=UINT64_MAX-100;IdfLr1121Probe p(o,&o.dev,g,c,17);
+     CHECK(!p.start(100)&&g.may_suspend()&&!o.dev.queues);}
+    {PanelOwner o;active=&o;SpiGate g;Clock c;c.t=UINT64_MAX-100;Strip pixels{};
+     IdfPanel p(o,&o.dev,{0,49,480,320},g,c);GatedPanel gp(p,g,c,100);transfers.clear();
+     CHECK(gp.write(0,4,pixels.data())==PixelWrite::fault&&g.faulted()&&transfers.empty());}
     CHECK(check_panel()==EXIT_SUCCESS);
     CHECK(check_radio_probe()==EXIT_SUCCESS);
     CHECK(check_dispatcher()==EXIT_SUCCESS);

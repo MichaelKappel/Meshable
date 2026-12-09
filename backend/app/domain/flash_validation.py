@@ -18,6 +18,32 @@ def unique(pairs):
     return obj
 
 
+def validate_image(data):
+    """Bounded unsigned ESP32-S3 image envelope, not executable or silicon validation."""
+    if not 24 <= len(data) <= LIMIT or data[0] != 0xe9 or data[12:14] != b'\x09\x00':
+        raise ValueError('Invalid ESP32-S3 image header')
+    if not 1 <= data[1] <= 16 or data[2] > 3 or data[3] >> 4 > 7 or data[3] & 15 not in (0, 1, 2, 15) or data[23] not in (0, 1):
+        raise ValueError('Invalid image header fields')
+    cursor, checksum = 24, 0xef
+    for _ in range(data[1]):
+        if cursor + 8 > len(data):
+            raise ValueError('Truncated segment header')
+        address, size = struct.unpack_from('<II', data, cursor)
+        cursor += 8
+        if size % 4 or size > len(data) - cursor or address + size > 2**32:
+            raise ValueError('Invalid segment extent')
+        for value in memoryview(data)[cursor:cursor + size]:
+            checksum ^= value
+        cursor += size
+    footer = cursor | 15
+    end = footer + 1
+    if len(data) != end + 32 * data[23] or any(data[cursor:footer]) or data[footer] != checksum:
+        raise ValueError('Invalid image padding, checksum or trailing bytes')
+    if data[23] and hashlib.sha256(memoryview(data)[:end]).digest() != data[end:]:
+        raise ValueError('Invalid appended image SHA-256')
+    return bool(data[23])
+
+
 def partition_factory(data, table_offset):
     if not data or len(data) > 4096 or len(data) % 32:
         raise ValueError('Invalid partition table length')
@@ -86,8 +112,8 @@ def unpack_candidate(raw):
         data = raw[cursor:cursor+p['bytes']]; cursor += p['bytes']
         if len(data)!=p['bytes'] or hashlib.sha256(data).hexdigest()!=p['sha256']:
             raise ValueError('File size or SHA-256 mismatch')
-        if p['file'] != NAMES[1] and (len(data)<24 or data[0]!=0xe9 or data[12:14]!=b'\x09\x00'):
-            raise ValueError('Invalid ESP32-S3 image header')
+        if p['file'] != NAMES[1]:
+            validate_image(data)
         files[p['file']] = data
     if cursor != len(raw):
         raise ValueError('Unexpected upload tail')

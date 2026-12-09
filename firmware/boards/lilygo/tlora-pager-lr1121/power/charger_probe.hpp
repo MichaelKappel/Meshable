@@ -18,6 +18,9 @@ static_assert(candidate_limit_ma * 105U < board_ceiling_ma * 100U);
 class RegisterIo {
 public:
     virtual ~RegisterIo() = default;
+    // Host fixtures are continuously prepared by construction. Native ports
+    // must override to invalidate staged and cached observations on owner loss.
+    virtual bool observation_current() noexcept { return true; }
     virtual bool read(std::uint8_t reg, std::uint8_t& value) noexcept = 0;
     virtual bool write(std::uint8_t reg, std::uint8_t value) noexcept = 0;
 };

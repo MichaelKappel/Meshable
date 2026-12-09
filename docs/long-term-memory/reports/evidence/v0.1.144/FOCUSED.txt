@@ -1,0 +1,161 @@
+[ 12%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[ 25%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/wire_frame.cpp.o
+[ 25%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[ 37%] Linking CXX static library libdualmesh_core.a
+[ 37%] Built target dualmesh_core
+[ 37%] Building CXX object CMakeFiles/meshable_host_pki_fixture.dir/simulator/mc_group_fixture.cpp.o
+[ 50%] Building CXX object CMakeFiles/meshable_host_pki_fixture.dir/simulator/mt_pki_fixture.cpp.o
+[ 62%] Linking CXX static library libmeshable_host_pki_fixture.a
+[ 75%] Built target meshable_host_pki_fixture
+[ 87%] Building CXX object CMakeFiles/meshable_pager_simulator.dir/simulator/pager.cpp.o
+[100%] Linking CXX executable meshable_pager_simulator
+[100%] Built target meshable_pager_simulator
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_messaging.dir/firmware/tests/test_messaging.cpp.o
+[100%] Linking CXX executable test_messaging
+[100%] Built target test_messaging
+20000 deterministic queue/hold/ledger model operations passed
+Messaging contract checks passed
+Traceback (most recent call last):
+  File "/tmp/mesh144/tools/check_manual_examples.py", line 175, in <module>
+    check(parser.parse_args().simulator.resolve())
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/mesh144/tools/check_manual_examples.py", line 80, in check
+    raise RuntimeError(f'Manual scenario {name} failed:\n{result.stdout}\n{result.stderr}')
+RuntimeError: Manual scenario queued public fixture failed:
+Meshable Pager application simulator; no device access or RF.
+Commands: home, timer, control-center, networks, mt, mc, offline, compose mt|mc, to ADDRESS, text MESSAGE, focus to|text, type CHAR, backspace, review, edit, confirm (inbox: sender scope then retained history; contacts: actions; linked contact history: blank draft), back (pause editor / return to inbox), resume, discard (review), inbox, dismiss (review inbox or queued-to-draft actions), discard (review draft, read-inbox cleanup or one history entry), receive mt|mc SENDER TEXT, pki-fixture HEX (Linux public test identity only), mc-group-fixture HEX, mc-group-schedule DELAY_MS TIMESTAMP NAME: TEXT, mc-group-status, mc-group-cancel (public local loopback only), mt-direct-schedule DELAY_MS ID TEXT, mt-direct-next DELAY_MS TEXT, mt-direct-id-init INITIALIZE PUBLIC OUTGOING, mt-direct-id-status, mt-direct-status, mt-direct-cancel (public local fixture only), fixture-sink-reject, fixture-sink-uncertain (one-shot local test fault), pki-provider, vault-status, vault-init INITIALIZE PUBLIC VAULT, vault-open PUBLIC FIXTURE, vault-edit mt|mc NUMBER, vault-save, vault-lock [DISCARD PUBLIC EDITS], pki-ledger-status, pki-ledger-init INITIALIZE PUBLIC FIXTURE, power, diagnostics, poll, advance MS, pump, gauge-fail, charger-fail, outbox, stop-fail mt|mc, tx-busy mt|mc, tx-uncertain mt|mc, tx-grant-change mt|mc, tx-grant-drift mt|mc, tx-track mt|mc, tx-fixture LOCAL_ID WIRE_ID (public MT fixture), tx-report mt|mc response|negative|timeout (synthetic only), saver, screen-off, wake, tick, frame, alert-fail, settings, previous, next, select, back, save, reload, settings-recheck, workspace-recheck, workspace-reload, storage-hold, storage-step, storage-run, storage-status, storage-launch, storage-join, storage-task-on, storage-task-off, storage-loss, archive-on, archive-off, archive-seal SEAL HISTORY, archive-browse, archive-find all|mt|mc PAGE [QUERY], history, contact mt|mc PEER LABEL, contacts, draft-save, draft-open, draft-clear, workspace, history-view, contacts-view, draft-save-key (inbox: review copy to history), workspace-save, workspace-status, history-clear, sd-demo unsupported|unformatted|error|corrupt|ready|absent, sd-review, sd-cancel, sd-confirm ERASE SD, quit
+
+meshable. [SIMULATION] HOME | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0 | Unread MT:0 MC:0
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] NETWORKS | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0 | Unread MT:0 MC:0
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] NETWORKS | Meshtastic | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0 | Unread MT:0 MC:0
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] COMPOSE | Meshtastic | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0 | Unread MT:0 MC:0
+Draft Meshtastic to 
+
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] COMPOSE | Meshtastic | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0 | Unread MT:0 MC:0
+Draft Meshtastic to public-fixture-peer
+
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] COMPOSE | Meshtastic | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0 | Unread MT:0 MC:0
+Draft Meshtastic to public-fixture-peer
+X
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] REVIEW (queue only) | Meshtastic | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0 | Unread MT:0 MC:0
+Draft Meshtastic to public-fixture-peer
+X
+Queued #1 (not delivered)
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] HOME | Meshtastic | Battery 50% (synthetic)
+Queued MT:1 MC:0 | Inbox pending:0 | Unread MT:0 MC:0
+Public MT queue fixture armed | local #1 | request 16909060; no RF
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] HOME | Meshtastic | Battery 50% (synthetic)
+Queued MT:1 MC:0 | Inbox pending:0 | Unread MT:0 MC:0
+Public MT encoded fixture: 8877665544332211040302010b00000010f208b35be61ad7f5f0fd2a5004030201
+Public MT queue fixture admitted | local #1 | request 16909060; no RF
+Outcome #1: submitted; not delivered
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] HOME | Meshtastic | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0 | Unread MT:0 MC:0
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] OUTBOX | Meshtastic | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0 | Unread MT:0 MC:0
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] TX RESULTS | Meshtastic | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0 | Unread MT:0 MC:0
+meshable. | Energy Saver OFF | Meshtastic
+Battery 50% | MT:0 MC:0 In:0
+TX results | 1/1 | RAM only
+#1 Meshtastic
+Adapter accepted; delivery unknown
+Awaiting public MT fixture routing
+Busy deferrals: 0
+
+Older results omitted: 0
+No destination or body retained here
+Wheel: browse | Back: queued outbox
+
+Read only; no ACK or resend action
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] TX RESULTS | Meshtastic | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0 | Unread MT:0 MC:0
+Energy Saver OFF | Screen off
+PKI fixture: verified test routing (not delivery)
+Request 16909060 | reason 3 | no delivery update
+Matched public MT fixture routing; no delivery update
+Public MT queue fixture report staged; no delivery proof
+Energy Saver OFF | Screen off
+Energy Saver OFF | Screen off
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] TX RESULTS | Meshtastic | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0 | Unread MT:0 MC:0
+meshable. | Energy Saver OFF | Meshtastic
+Battery 50% | MT:0 MC:0 In:0
+TX results | 1/1 | RAM only
+#1 Meshtastic
+Adapter accepted; delivery unknown
+Public MT fixture negative response
+Busy deferrals: 0
+
+Older results omitted: 0
+No destination or body retained here
+Wheel: browse | Back: queued outbox
+
+Read only; no ACK or resend action
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] TX RESULTS | Meshtastic | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0 | Unread MT:0 MC:0
+PKI fixture: fixture replay
+Rejected or not due
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] TX RESULTS | Meshtastic | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0 | Unread MT:0 MC:0
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] TX RESULTS | Meshtastic | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0 | Unread MT:0 MC:0
+meshable. | Energy Saver OFF | Meshtastic
+Battery 50% | MT:0 MC:0 In:0
+TX results | 1/1 | RAM only
+#1 Meshtastic
+Adapter accepted; delivery unknown
+Public MT fixture negative response
+Busy deferrals: 0
+
+Older results omitted: 0
+No destination or body retained here
+Wheel: browse | Back: queued outbox
+
+Read only; no ACK or resend action
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] TX RESULTS | Meshtastic | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0 | Unread MT:0 MC:0
+
+

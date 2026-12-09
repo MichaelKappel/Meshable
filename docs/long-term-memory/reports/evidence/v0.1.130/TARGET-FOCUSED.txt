@@ -1,0 +1,16 @@
+Internal ctest changing into directory: <local-build>/gcc-release
+Test project <local-build>/gcc-release
+    Start  8: messaging_contract
+1/5 Test  #8: messaging_contract .........................   Passed    0.00 sec
+    Start 16: energy_runtime_host_contract
+2/5 Test #16: energy_runtime_host_contract ...............   Passed    0.00 sec
+    Start 23: native_idf_portable_contract
+3/5 Test #23: native_idf_portable_contract ...............   Passed    0.00 sec
+    Start 24: native_entry_stub_contract
+4/5 Test #24: native_entry_stub_contract .................   Passed    0.00 sec
+    Start 25: native_entry_invalid_clock_stub_contract
+5/5 Test #25: native_entry_invalid_clock_stub_contract ...   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 5
+
+Total Test time (real) =   0.01 sec

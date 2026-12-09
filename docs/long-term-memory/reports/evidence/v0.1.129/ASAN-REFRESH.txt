@@ -1,0 +1,133 @@
+[ 60%] Built target dualmesh_core
+[100%] Built target test_native_probe
+[ 60%] Built target dualmesh_core
+[100%] Built target test_native_entry
+Internal ctest changing into directory: <local-build>/clang-asan
+Test project <local-build>/clang-asan
+      Start  1: archive_browser_contract
+ 1/59 Test  #1: archive_browser_contract ........................   Passed    0.01 sec
+      Start  2: storage_worker_integration
+ 2/59 Test  #2: storage_worker_integration ......................   Passed    0.01 sec
+      Start  3: storage_revalidation_integration
+ 3/59 Test  #3: storage_revalidation_integration ................   Passed    0.08 sec
+      Start  4: archive_task_integration
+ 4/59 Test  #4: archive_task_integration ........................   Passed    0.04 sec
+      Start  5: archive_seal_task_integration
+ 5/59 Test  #5: archive_seal_task_integration ...................   Passed    0.02 sec
+      Start  6: archive_shelf_integration
+ 6/59 Test  #6: archive_shelf_integration .......................   Passed    1.39 sec
+      Start  7: storage_task_handoff_integration
+ 7/59 Test  #7: storage_task_handoff_integration ................   Passed    0.09 sec
+      Start  8: messaging_contract
+ 8/59 Test  #8: messaging_contract ..............................   Passed    0.02 sec
+      Start  9: inbox_contract
+ 9/59 Test  #9: inbox_contract ..................................   Passed    0.03 sec
+      Start 10: bringup_host_contract
+10/59 Test #10: bringup_host_contract ...........................   Passed    0.02 sec
+      Start 11: charger_probe_host_contract
+11/59 Test #11: charger_probe_host_contract .....................   Passed    0.02 sec
+      Start 12: fuel_gauge_host_contract
+12/59 Test #12: fuel_gauge_host_contract ........................   Passed    0.01 sec
+      Start 13: power_monitor_host_contract
+13/59 Test #13: power_monitor_host_contract .....................   Passed    0.01 sec
+      Start 14: wire_power_host_contract
+14/59 Test #14: wire_power_host_contract ........................   Passed    0.01 sec
+      Start 15: pager_shell_host_contract
+15/59 Test #15: pager_shell_host_contract .......................   Passed    0.01 sec
+      Start 16: energy_runtime_host_contract
+16/59 Test #16: energy_runtime_host_contract ....................   Passed    0.01 sec
+      Start 17: button_debounce_host_contract
+17/59 Test #17: button_debounce_host_contract ...................   Passed    0.01 sec
+      Start 18: quadrature_host_contract
+18/59 Test #18: quadrature_host_contract ........................   Passed    0.01 sec
+      Start 19: pager_io_host_contract
+19/59 Test #19: pager_io_host_contract ..........................   Passed    0.07 sec
+      Start 20: sd_settings_host_contract
+20/59 Test #20: sd_settings_host_contract .......................   Passed    0.01 sec
+      Start 21: workspace_host_contract
+21/59 Test #21: workspace_host_contract .........................   Passed    1.03 sec
+      Start 22: sd_initialize_host_contract
+22/59 Test #22: sd_initialize_host_contract .....................   Passed    0.01 sec
+      Start 23: native_idf_portable_contract
+23/59 Test #23: native_idf_portable_contract ....................   Passed    0.03 sec
+      Start 24: native_entry_stub_contract
+24/59 Test #24: native_entry_stub_contract ......................   Passed    0.02 sec
+      Start 25: native_entry_invalid_clock_stub_contract
+25/59 Test #25: native_entry_invalid_clock_stub_contract ........   Passed    0.01 sec
+      Start 26: native_config_negative_stub_contract
+26/59 Test #26: native_config_negative_stub_contract ............   Passed    7.91 sec
+      Start 27: native_bus_media_host_contract
+27/59 Test #27: native_bus_media_host_contract ..................   Passed    0.01 sec
+      Start 28: idf_clock_stub_contract
+28/59 Test #28: idf_clock_stub_contract .........................   Passed    0.01 sec
+      Start 29: idf_power_stub_contract
+29/59 Test #29: idf_power_stub_contract .........................   Passed    0.01 sec
+      Start 30: idf_spi_stub_contract
+30/59 Test #30: idf_spi_stub_contract ...........................   Passed    0.01 sec
+      Start 31: idf_raw_sd_stub_contract
+31/59 Test #31: idf_raw_sd_stub_contract ........................   Passed    0.01 sec
+      Start 32: idf_sd_session_stub_contract
+32/59 Test #32: idf_sd_session_stub_contract ....................   Passed    0.01 sec
+      Start 33: idf_offline_sd_board_stub_contract
+33/59 Test #33: idf_offline_sd_board_stub_contract ..............   Passed    0.01 sec
+      Start 34: idf_sd_detect_stub_contract
+34/59 Test #34: idf_sd_detect_stub_contract .....................   Passed    0.01 sec
+      Start 35: native_idf_prepared_sd_platform_stub_contract
+35/59 Test #35: native_idf_prepared_sd_platform_stub_contract ...   Passed    0.03 sec
+      Start 36: native_mounted_fat_stub_integration
+36/59 Test #36: native_mounted_fat_stub_integration .............   Passed    0.22 sec
+      Start 37: mounted_vfs_fault_injection
+37/59 Test #37: mounted_vfs_fault_injection .....................   Passed    0.04 sec
+      Start 38: idf_keyboard_stub_contract
+38/59 Test #38: idf_keyboard_stub_contract ......................   Passed    0.01 sec
+      Start 39: regional_admission_synthetic_contract
+39/59 Test #39: regional_admission_synthetic_contract ...........   Passed    0.01 sec
+      Start 40: model_inbox_properties
+40/59 Test #40: model_inbox_properties ..........................   Passed    0.10 sec
+      Start 41: model_countdown_properties
+41/59 Test #41: model_countdown_properties ......................   Passed    0.01 sec
+      Start 42: model_airtime_properties
+42/59 Test #42: model_airtime_properties ........................   Passed    0.01 sec
+      Start 43: storage_record_mutation_contract
+43/59 Test #43: storage_record_mutation_contract ................   Passed    0.57 sec
+      Start 44: workspace_lifecycle_integration
+44/59 Test #44: workspace_lifecycle_integration .................   Passed    0.01 sec
+      Start 45: model_workspace_properties
+45/59 Test #45: model_workspace_properties ......................   Passed    0.11 sec
+      Start 46: network_controls_integration
+46/59 Test #46: network_controls_integration ....................   Passed    0.01 sec
+      Start 47: mounted_directory_integration
+47/59 Test #47: mounted_directory_integration ...................   Passed    0.02 sec
+      Start 48: wire_frame_contract
+48/59 Test #48: wire_frame_contract .............................   Passed    0.03 sec
+      Start 49: mt_plaintext_data_contract
+49/59 Test #49: mt_plaintext_data_contract ......................   Passed    0.18 sec
+      Start 50: mt_pki_fixture_contract
+50/59 Test #50: mt_pki_fixture_contract .........................   Passed    0.07 sec
+      Start 51: pki_replay_file_integration
+51/59 Test #51: pki_replay_file_integration .....................   Passed    0.07 sec
+      Start 52: fixture_vault_integration
+52/59 Test #52: fixture_vault_integration .......................   Passed    3.30 sec
+      Start 53: mc_group_fixture_contract
+53/59 Test #53: mc_group_fixture_contract .......................   Passed    0.02 sec
+      Start 54: fixture_scheduler_integration
+54/59 Test #54: fixture_scheduler_integration ...................   Passed    0.02 sec
+      Start 55: direct_fixture_session_integration
+55/59 Test #55: direct_fixture_session_integration ..............   Passed    0.05 sec
+      Start 56: fixture_dispatch_outcome_integration
+56/59 Test #56: fixture_dispatch_outcome_integration ............   Passed    0.02 sec
+      Start 57: outgoing_id_file_integration
+57/59 Test #57: outgoing_id_file_integration ....................   Passed    0.10 sec
+      Start 58: fixture_vault_codec_contract
+58/59 Test #58: fixture_vault_codec_contract ....................   Passed    5.76 sec
+      Start 59: ingress_provenance_integration
+59/59 Test #59: ingress_provenance_integration ..................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 59
+
+Label Time Summary:
+host        =   0.81 sec*proc (5 tests)
+model       =   0.23 sec*proc (4 tests)
+mutation    =   0.57 sec*proc (1 test)
+
+Total Test time (real) =  21.77 sec

@@ -1,0 +1,1 @@
+Queued public MT fixture: positive/negative, malformed and duplicate ingress, deadline, grant/session retirement, busy/refusal/uncertainty, persistent no-reuse and no fallback passed.

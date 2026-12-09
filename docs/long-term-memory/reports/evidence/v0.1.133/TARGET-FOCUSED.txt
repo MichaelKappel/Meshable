@@ -1,0 +1,23 @@
+Storage worker capture/dispatch/publication, interleaved RX, stale tokens, media and failure contracts passed
+128 competing cancellation/acquisition outcomes: 0 acquired, 128 revoked
+Storage task: revoked authorization, 100 live runtime ticks during real gated VFS write, stale load, deferred discard, delayed save/reload publication and replaced-directory inhibition passed
+33 prepared FAT owner scenarios: two successful direct/MBR workflows, 30 denied/fault cases and one CRC-valid semantic recovery; SDK doubles and independent POSIX journal/task path
+settings reload review: published commands and expected observations passed
+workspace reload: published commands and expected observations passed
+receive health: published commands and expected observations passed
+tx hold: published commands and expected observations passed
+tx results: published commands and expected observations passed
+compose: published commands and expected observations passed
+inbox: published commands and expected observations passed
+paused draft: published commands and expected observations passed
+edit queued: published commands and expected observations passed
+read cleanup: published commands and expected observations passed
+saver: published commands and expected observations passed
+workspace: published commands and expected observations passed
+sender history: published commands and expected observations passed
+contact conversation: published commands and expected observations passed
+conversation draft: published commands and expected observations passed
+archive page: published commands and expected observations passed
+storage loss: published commands and expected observations passed
+sender label: published commands and expected observations passed
+semantic recovery: published read-only inspection of CRC-valid damaged peer passed

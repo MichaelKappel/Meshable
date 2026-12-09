@@ -1,6 +1,7 @@
 #pragma once
 #include <DualMeshCore.h>
 #include "workspace.hpp"
+#include "receive_health.hpp"
 #include "archive_browser.hpp"
 #include "../power/power_monitor.hpp"
 #include <optional>
@@ -8,17 +9,19 @@
 namespace meshable::pager_app {
 // Flagship application controller; renderer and key mapper are separate.
 // Single caller; no dynamic allocation, hardware access or background threads.
-enum class Screen { home, networks, compose, review, inbox, power, diagnostics, settings, workspace, history, contacts, contact_edit, sd_initialize, outbox, countdown, workspace_remove, draft_replace, archive_shelf };
+enum class Screen { home, networks, compose, review, inbox, power, diagnostics, settings, workspace, history, contacts, contact_edit, sd_initialize, outbox, countdown, workspace_remove, draft_replace, archive_shelf, tx_results };
 enum class DraftSave { rejected, captured, review };
-enum class RemoveKind { contact, draft, history };
+enum class RemoveKind { contact, draft, history, history_entry };
 enum class Field { destination, body };
 enum class ContactField { network, peer, label };
 enum class ContactEditError { none, incomplete, duplicate, changed, full, invalid };
-enum class ArchiveResult : std::uint8_t { not_attempted, unavailable, disabled, retained, rejected };
+enum class DiagnosticPage : std::uint8_t { summary, meshtastic, meshcore, alerts };
 struct ConversationDraftReview {std::uint64_t draft{}, navigation{};};
+struct QueueResumeReview {dualmesh::TxResumeReview core{};std::uint64_t navigation{};};
 struct OutboxEditReview {std::uint32_t id{};std::uint64_t navigation{};};
 struct InboxCleanupReview {std::array<std::uint32_t,dualmesh::inbox_capacity> ids{};std::size_t count{};std::uint64_t navigation{};};
 struct InboxReview {std::uint32_t id{};std::uint64_t navigation{};bool unread{},unread_only{};};
+struct HistoryCaptureReview {InboxReview inbox{};std::uint64_t workspace{};};
 struct Status {
     Screen screen;
     std::optional<dualmesh::Network> active;
@@ -27,6 +30,7 @@ struct Status {
     std::uint32_t inbox_rejected;
     std::optional<dualmesh::Outcome> last_tx_attempt;
     std::size_t mt_unread{},mc_unread{};
+    bool tx_held{};
 };
 class Shell final {
 public:
@@ -36,14 +40,22 @@ public:
     Shell& operator=(const Shell&) = delete;
     Status status() const noexcept {
         return {screen_, messages_.active_network(), messages_.release_pending(),
-            messages_.pending(dualmesh::Network::meshtastic), messages_.pending(dualmesh::Network::meshcore), inbox_.pending(), inbox_.rejected(), messages_.last_attempt(), inbox_.unread(dualmesh::Network::meshtastic), inbox_.unread(dualmesh::Network::meshcore)};
+            messages_.pending(dualmesh::Network::meshtastic), messages_.pending(dualmesh::Network::meshcore), inbox_.pending(), inbox_.rejected(), messages_.last_attempt(), inbox_.unread(dualmesh::Network::meshtastic), inbox_.unread(dualmesh::Network::meshcore),messages_.tx_held()};
+    }
+    DiagnosticPage diagnostic_page() const noexcept {return diagnostic_page_;}
+    bool cycle_diagnostics(bool forward) noexcept {
+        if(screen_!=Screen::diagnostics)return false;
+        const auto i=static_cast<unsigned>(diagnostic_page_);
+        diagnostic_page_=static_cast<DiagnosticPage>((i+(forward?1:3))%4);return true;
     }
     bool open(Screen screen) noexcept {
         if ((draft_network_&&!draft_paused_) || (draft_paused_&&(screen==Screen::workspace||screen==Screen::history||screen==Screen::contacts||screen==Screen::sd_initialize)) || (screen_==Screen::contact_edit || screen_==Screen::workspace_remove) || (screen != Screen::home && screen != Screen::networks &&
-            screen != Screen::inbox && screen != Screen::power && screen != Screen::diagnostics && screen != Screen::settings && screen != Screen::workspace && screen != Screen::history && screen != Screen::contacts && screen != Screen::sd_initialize && screen != Screen::outbox && screen != Screen::countdown)) return false;
+            screen != Screen::inbox && screen != Screen::power && screen != Screen::diagnostics && screen != Screen::settings && screen != Screen::workspace && screen != Screen::history && screen != Screen::contacts && screen != Screen::sd_initialize && screen != Screen::outbox && screen != Screen::tx_results && screen != Screen::countdown)) return false;
         close_archive();set_screen(screen);
+        if(screen==Screen::diagnostics)diagnostic_page_=DiagnosticPage::summary;
         outbox_selection_=0;outbox_review_=false;
         if(screen==Screen::outbox){dualmesh::Message m{};if(messages_.queued_at(0,m))outbox_selection_=m.id;}
+        if(screen==Screen::tx_results){dualmesh::TerminalRecord t{};tx_selection_=messages_.terminal_at(0,t)?t.id:0;}
         reset_inbox_view();
         if (screen==Screen::inbox) select_first_match();
         history_query_={}; history_selection_=0; history_scope_network_.reset();history_scope_peer_={};history_saved_query_={};
@@ -179,6 +191,10 @@ public:
         return receipt;
     }
     const Workspace* workspace()const noexcept{return workspace_;}
+    bool replace_saved_workspace(const Workspace& snapshot)noexcept{
+        if(!workspace_||screen_!=Screen::workspace||draft_network_||messages_.active_network()||messages_.release_pending())return false;
+        workspace_->replace_saved(snapshot);return true;
+    }
     bool archive_toggle()noexcept{if(!workspace_)return false;workspace_->set_recording(!workspace_->recording());return true;}
     DraftSave prepare_draft_save()noexcept{
         if(!workspace_||!draft_network_||(screen_!=Screen::compose&&screen_!=Screen::review))return DraftSave::rejected;
@@ -306,6 +322,10 @@ public:
             const auto* c=workspace_->contact(index);if(!c)return false;remove_contact_=*c;
         }else if(kind==RemoveKind::draft){if(screen_!=Screen::workspace||!workspace_->draft())return false;}
         else if(kind==RemoveKind::history){if(screen_!=Screen::history||history_linked()||!workspace_->history_size())return false;}
+        else if(kind==RemoveKind::history_entry){
+            if(!read_history()||(history_from_contact()&&!history_contact_current()))return false;
+            remove_history_index_=history_selection_;
+        }
         else return false;
         remove_kind_=kind;remove_revision_=workspace_->revision();remove_count_=workspace_->history_size();
         remove_return_=screen_;set_screen(Screen::workspace_remove);return true;
@@ -313,10 +333,13 @@ public:
     RemoveKind remove_kind()const noexcept{return remove_kind_;}
     const Contact& remove_contact()const noexcept{return remove_contact_;}
     std::size_t remove_count()const noexcept{return remove_count_;}
+    const HistoryEntry* remove_history_entry()const noexcept{
+        return remove_kind_==RemoveKind::history_entry&&remove_current()?workspace_->history(remove_history_index_):nullptr;
+    }
     bool remove_current()const noexcept{return screen_==Screen::workspace_remove&&workspace_&&workspace_->matches_revision(remove_revision_);}
     bool cancel_remove()noexcept{
         if(screen_!=Screen::workspace_remove)return false;
-        set_screen(remove_return_);remove_contact_={};remove_revision_=0;remove_count_=0;return true;
+        set_screen(remove_return_);remove_contact_={};remove_revision_=0;remove_count_=0;remove_history_index_=history_capacity;return true;
     }
     bool confirm_remove()noexcept{
         if(!remove_current())return false;
@@ -324,6 +347,7 @@ public:
         if(remove_kind_==RemoveKind::contact)ok=workspace_->remove_contact(remove_contact_.network,remove_contact_.peer.view());
         else if(remove_kind_==RemoveKind::draft)workspace_->clear_draft();
         else if(remove_kind_==RemoveKind::history)workspace_->clear_history();
+        else if(remove_kind_==RemoveKind::history_entry)ok=workspace_->remove_history(remove_history_index_);
         else return false;
         (void)cancel_remove();if(screen_==Screen::contacts)refresh_contact_view();if(screen_==Screen::history)select_first_history();return ok;
     }
@@ -335,6 +359,41 @@ public:
     }
     void discard() noexcept { close_archive();draft_network_.reset(); draft_paused_=false; destination_ = {}; text_ = {}; set_screen(Screen::home); }
     // Queue-only view. Copy-out access and stable IDs, no implicit activation.
+    bool hold_outbox() noexcept {
+        if(screen_!=Screen::outbox||outbox_review_)return false;
+        messages_.hold_tx();return true;
+    }
+    std::optional<QueueResumeReview> review_queue_resume()const noexcept {
+        if(screen_!=Screen::outbox||outbox_review_||!navigation_current(navigation_revision_))return {};
+        const auto review=messages_.review_tx_resume();
+        if(!review)return {};
+        return QueueResumeReview{*review,navigation_revision_};
+    }
+    bool queue_resume_current(QueueResumeReview review)const noexcept {
+        return screen_==Screen::outbox&&!outbox_review_&&navigation_current(review.navigation)&&messages_.tx_resume_current(review.core);
+    }
+    bool resume_outbox(QueueResumeReview review)noexcept {
+        return queue_resume_current(review)&&messages_.resume_tx(review.core);
+    }
+    std::size_t tx_result_count() const noexcept {return messages_.terminal_count();}
+    std::uint32_t tx_results_evicted() const noexcept {return messages_.terminal_evicted();}
+    std::size_t tx_result_position() const noexcept {
+        dualmesh::TerminalRecord t{};
+        for(std::size_t i=0;messages_.terminal_at(i,t);++i)if(t.id==tx_selection_)return i+1;
+        return 0;
+    }
+    bool read_tx_result(dualmesh::TerminalRecord& out) const noexcept {
+        const auto p=tx_result_position();return screen_==Screen::tx_results&&p&&messages_.terminal_at(p-1,out);
+    }
+    bool browse_tx_results(bool forward) noexcept {
+        if(screen_!=Screen::tx_results)return false;
+        const auto count=tx_result_count(),p=tx_result_position();
+        if(!count)return false;
+        dualmesh::TerminalRecord t{};
+        if(!messages_.terminal_at(p?(forward?p%count:(p+count-2)%count):(forward?0:count-1),t))return false;
+        tx_selection_=t.id;return true;
+    }
+    std::optional<std::uint32_t> outbox_deferrals() const noexcept {return messages_.queued_deferrals(outbox_selection_);}
     bool read_outbox(dualmesh::Message& message) const noexcept {
         return screen_==Screen::outbox&&messages_.find_queued(outbox_selection_,message);
     }
@@ -368,7 +427,7 @@ public:
         if(!outbox_edit_current(review)||!read_outbox(m)||m.id!=review.id)return false;
         // Single-owner event loop: exact ID removal and no-fail fixed-buffer
         // editor assignment are one local operation, with no adapter call.
-        if(!messages_.cancel(m.id))return false;
+        if(!messages_.return_to_draft(m.id))return false;
         draft_network_=m.network;draft_paused_=false;destination_=m.destination;text_=m.text;field_=Field::body;
         outbox_selection_=0;outbox_review_=false;set_screen(Screen::compose);return true;
     }
@@ -404,6 +463,22 @@ public:
         if(screen_!=Screen::inbox||!navigation_current(review.navigation)||review.unread_only!=inbox_unread_only_)return false;
         if(!review.id)return inbox_unread_only_&&!read(message);
         return read(message)&&message.local_id==review.id&&message.unread==review.unread;
+    }
+    // Explicit opt-in copy, independent of continuous recording. History has
+    // no stable RX IDs: repeat copies may be duplicates. No implicit save,
+    // read receipt, inbox removal or loss-counter increment on refusal.
+    std::optional<HistoryCaptureReview> review_history_capture()const noexcept{
+        if(!workspace_||workspace_->history_size()>=history_capacity||!workspace_->matches_revision(workspace_->revision()))return {};
+        const auto review=review_inbox();if(!review||!review->id)return {};
+        return HistoryCaptureReview{*review,workspace_->revision()};
+    }
+    bool history_capture_current(HistoryCaptureReview review)const noexcept{
+        return workspace_&&workspace_->history_size()<history_capacity&&workspace_->matches_revision(review.workspace)&&review.inbox.id&&inbox_review_current(review.inbox);
+    }
+    bool capture_history(HistoryCaptureReview review)noexcept{
+        dualmesh::IncomingMessage msg{};
+        if(!history_capture_current(review)||!read(msg))return false;
+        return workspace_->append_history(history_kind(msg.origin),msg.network,msg.sender.view(),msg.text.view());
     }
     bool mark_inbox(InboxReview review) noexcept {
         if(!review.id||!inbox_review_current(review))return false;
@@ -691,8 +766,9 @@ private:
     Workspace* workspace_{};
     ArchiveBrowser* archive_{};
     Screen screen_{Screen::home};
+    DiagnosticPage diagnostic_page_{DiagnosticPage::summary};
     dualmesh::FixedText<32> inbox_query_{};
-    std::uint32_t inbox_selection_{},outbox_selection_{};
+    std::uint32_t inbox_selection_{},outbox_selection_{},tx_selection_{};
     bool inbox_unread_only_{};
     bool history_from_inbox_{};
     std::optional<Contact> history_contact_;
@@ -717,7 +793,7 @@ private:
     Contact remove_contact_{};
     Screen remove_return_{Screen::workspace};
     std::uint64_t remove_revision_{};
-    std::size_t remove_count_{};
+    std::size_t remove_count_{},remove_history_index_{history_capacity};
     Contact contact_edit_{};
     bool contact_captured_{};
     std::optional<Contact> contact_original_;

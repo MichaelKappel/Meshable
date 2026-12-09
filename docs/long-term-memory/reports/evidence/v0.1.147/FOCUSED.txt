@@ -1,0 +1,15 @@
+test_acquisition_failure_does_not_install_or_build (tools.test_native_build_host.WorkshopTests.test_acquisition_failure_does_not_install_or_build) ... ok
+test_first_build_failure_never_stages_candidate (tools.test_native_build_host.WorkshopTests.test_first_build_failure_never_stages_candidate) ... ok
+test_fixed_export_preserves_arguments_and_separates_streams (tools.test_native_build_host.WorkshopTests.test_fixed_export_preserves_arguments_and_separates_streams) ... ok
+test_pin_failure_does_not_source_or_install (tools.test_native_build_host.WorkshopTests.test_pin_failure_does_not_source_or_install) ... ok
+test_repeat_and_diagnostics_before_candidate (tools.test_native_build_host.WorkshopTests.test_repeat_and_diagnostics_before_candidate) ... ok
+test_requires_explicit_authority_and_separate_empty_work (tools.test_native_build_host.WorkshopTests.test_requires_explicit_authority_and_separate_empty_work) ... ok
+test_inspection_rejects_tampered_receipt_before_tool_invocation (tools.test_inspect_native_artifacts.OfflineInspectionTests.test_inspection_rejects_tampered_receipt_before_tool_invocation) ... ok
+test_report_binds_images_receipt_and_logs_and_reports_missing_symbol (tools.test_inspect_native_artifacts.OfflineInspectionTests.test_report_binds_images_receipt_and_logs_and_reports_missing_symbol) ... ok
+test_selected_compiler_and_nm_bound_to_receipt (tools.test_inspect_native_artifacts.OfflineInspectionTests.test_selected_compiler_and_nm_bound_to_receipt) ... ok
+test_supported_commands_never_access_serial (tools.test_inspect_native_artifacts.OfflineInspectionTests.test_supported_commands_never_access_serial) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 1.046s
+
+OK

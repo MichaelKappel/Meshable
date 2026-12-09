@@ -43,7 +43,7 @@ public:
     }
 };
 enum class BaselineCheck { unavailable, no_baseline, changed, invalid, unsupported, matched, stale };
-enum class SettingsStatus { unsaved, loaded, dirty, load_requested, save_requested, saved, recovered, missing, unavailable, invalid, failed, unsupported, baseline_requested, baseline_checked };
+enum class SettingsStatus { unsaved, loaded, dirty, load_requested, save_requested, saved, recovered, missing, unavailable, invalid, failed, unsupported, baseline_requested, baseline_checked, reload_canceled };
 // Tokens are session-local; the dispatcher must own and serialize all state.
 enum class SettingsOperation { load, save, revalidate };
 struct SettingsRequest {std::uint64_t id{};SettingsOperation operation{};SettingsBlob blob{};};
@@ -53,13 +53,15 @@ public:
     SettingsStatus status()const noexcept{return status_;}
     BaselineCheck baseline_check()const noexcept{return baseline_check_;}
     bool changes_pending()const noexcept{return dirty_;}
+    std::uint64_t revision()const noexcept{return revision_;}
+    bool revision_current(std::uint64_t r)const noexcept{return revision_!=UINT64_MAX&&revision_==r;}
     std::optional<SettingsRequest> request()const noexcept{return request_;}
     bool current(const SettingsRequest& r)const noexcept{
         return request_&&request_->id==r.id&&request_->operation==r.operation&&request_->blob==r.blob;
     }
     bool replace(const PreferencesState& state)noexcept{
         if(!state.valid())return false;
-        if(!(state==value_)){value_=state;dirty_=true;status_=retired_?SettingsStatus::unavailable:SettingsStatus::dirty;request_.reset();}
+        if(!(state==value_)){advance_revision();value_=state;dirty_=true;status_=retired_?SettingsStatus::unavailable:SettingsStatus::dirty;request_.reset();}
         return true;
     }
     // A completion may publish only for the exact outstanding request. Edits,
@@ -73,7 +75,7 @@ public:
         }
         if(result!=StorageRead::ok&&result!=StorageRead::recovered){status_=result==StorageRead::unsupported?SettingsStatus::unsupported:result==StorageRead::invalid?SettingsStatus::invalid:result==StorageRead::missing?SettingsStatus::missing:SettingsStatus::unavailable;return false;}
         PreferencesState state{};if(!decode_settings(blob,state)){status_=SettingsStatus::invalid;return false;}
-        value_=state;dirty_=false;status_=result==StorageRead::recovered?SettingsStatus::recovered:SettingsStatus::loaded;return true;
+        advance_revision();value_=state;dirty_=false;status_=result==StorageRead::recovered?SettingsStatus::recovered:SettingsStatus::loaded;return true;
     }
     bool complete_revalidation(const SettingsRequest& r,BaselineCheck result)noexcept{
         if(r.operation!=SettingsOperation::revalidate||!current(r))return false;
@@ -83,10 +85,14 @@ public:
     bool request_revalidation()noexcept{return begin(SettingsOperation::revalidate);}
     // Compatibility synchronous owner path; ordinary runtime uses StorageWorker.
     bool load(SettingsPort& port)noexcept{return request_load()&&service_load(port);}
-    void storage_unavailable()noexcept{request_.reset();status_=SettingsStatus::unavailable;baseline_check_=BaselineCheck::unavailable;}
+    void storage_unavailable()noexcept{advance_revision();request_.reset();status_=SettingsStatus::unavailable;baseline_check_=BaselineCheck::unavailable;}
     void retire_storage()noexcept{retired_=true;storage_unavailable();}
     bool request_load()noexcept{return begin(SettingsOperation::load);}
     bool request_save()noexcept{return begin(SettingsOperation::save);}
+    bool cancel_load(const SettingsRequest& r)noexcept{
+        if(r.operation!=SettingsOperation::load||!current(r))return false;
+        request_.reset();advance_revision();status_=SettingsStatus::reload_canceled;return true;
+    }
     bool service_load(SettingsPort& port)noexcept{
         if(!request_||request_->operation!=SettingsOperation::load)return false;
         const auto r=*request_;SettingsBlob blob{};const auto result=port.read(blob);return complete(r,result,blob);
@@ -100,10 +106,12 @@ public:
 private:
     bool begin(SettingsOperation op)noexcept{
         if(retired_||request_||sequence_==UINT64_MAX)return false;
+        advance_revision();
         request_=SettingsRequest{++sequence_,op,encode_settings(value_)};
         status_=op==SettingsOperation::save?SettingsStatus::save_requested:op==SettingsOperation::revalidate?SettingsStatus::baseline_requested:SettingsStatus::load_requested;return true;
     }
     PreferencesState value_{};SettingsStatus status_{SettingsStatus::unsaved};bool dirty_{},retired_{};BaselineCheck baseline_check_{BaselineCheck::unavailable};
-    std::uint64_t sequence_{};std::optional<SettingsRequest> request_;
+    void advance_revision()noexcept{if(revision_!=UINT64_MAX)++revision_;}
+    std::uint64_t sequence_{},revision_{};std::optional<SettingsRequest> request_;
 };
 }

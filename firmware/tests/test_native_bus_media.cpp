@@ -58,6 +58,13 @@ int main(){
     SpiGate stale;grant=stale.begin(SpiClient::sd,512,512,1,100);CHECK(!stale.complete({grant.id+1,SpiClient::sd},true,2)&&stale.busy());
     SpiGate failed;grant=failed.begin(SpiClient::nfc,4,512,4,100);CHECK(!failed.complete(grant,false,5)&&failed.busy());
     SpiGate clock;CHECK(!clock.begin(SpiClient::radio,0,512,5,10).id);CHECK(!clock.observe(4)&&clock.faulted());
+    // UINT64_MAX denotes unknown time, not a deadline or successful release.
+    {SpiGate g;CHECK(!g.begin(SpiClient::sd,1,1,UINT64_MAX,1).id&&g.faulted()&&!g.may_suspend());}
+    {SpiGate g;CHECK(!g.begin(SpiClient::display,1,1,UINT64_MAX-5,5).id&&!g.busy());
+     const auto t=g.begin(SpiClient::display,1,1,UINT64_MAX-5,4);CHECK(t.id);
+     CHECK(!g.complete(t,true,UINT64_MAX)&&g.faulted()&&!g.busy());}
+    {SpiGate g;auto t=g.begin(SpiClient::radio,1,1,1,10);CHECK(t.id);
+     CHECK(!g.observe(UINT64_MAX)&&g.busy()&&!g.complete(t,true,2)&&!g.busy()&&g.faulted());}
     Media media;const VolumeExtent extent{100,4096,5000};
     CHECK(inspect_exfat(media,media,1,extent)==ExfatResult::unknown);fixture(media);
     CHECK(inspect_exfat(media,media,1,extent)==ExfatResult::boot_regions_valid&&media.reads==24);

@@ -1,0 +1,14 @@
++ node backend/tests/check_deployment_check.js
+Deployment comparison: actual manifest digest, match/version/build/mixed, malformed inventory, limits, UI, async invalidation passed.
++ node backend/tests/check_file.js
+Local file checks passed: known SHA-256, match, mismatch, invalid reference, size limits, read error, stale selection, insecure context.
++ node backend/tests/check_flash_plan.js
+Private flash plan: matching-hash malformed images and partition layouts rejected; browser MD5 not checked. No hardware or release proof.
++ node backend/tests/check_installer.js
+Installer checks passed: two browser capability scenarios, locked API, network/HTTP failures, unexpected states, stale request cancellation and retry.
++ node backend/tests/check_learn.js
+Guided practice: bounds, independent lessons, restart, no-JS-compatible malformed fallback passed.
++ node backend/tests/check_manual.js
+Manual search: case, whitespace, multiword, no-match, hostile text, reset and missing nodes passed.
++ node backend/tests/check_support.js
+Local report: required fields, review, literal hostile text, invalidation, bounds, unknown area, clear and missing nodes passed.

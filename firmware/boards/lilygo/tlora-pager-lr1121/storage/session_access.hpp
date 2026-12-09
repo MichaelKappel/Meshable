@@ -15,6 +15,12 @@ struct MountedIdentity {
 class MountedMediaPort {
 public:
     virtual ~MountedMediaPort()=default;
+    // Optional continuous custody evidence for executor-only publication.
+    // Pure, bounded, non-I/O observation. Zero means unknown. An unchanged
+    // nonzero epoch proves uninterrupted card, namespace, electrical and
+    // authorization custody, including transient loss, reset and clock/I2C
+    // uncertainty. Never recycle epochs within this owner's lifetime.
+    virtual std::uint64_t publication_epoch()const noexcept{return 0;}
     virtual bool claim()noexcept=0; // nonblocking exclusive logical ownership
     virtual bool observe(MountedIdentity&)noexcept=0; // positive fresh evidence, not cached presence
     // Exact owned namespace/leaf check, pure and immutable during this session.
@@ -38,14 +44,14 @@ public:
     SessionAccess& operator=(const SessionAccess&)=delete;
     ~SessionAccess(){if(held_)invalidate();} // logical inhibition only; owner must outlive session
     bool acquire(std::uint64_t lease)noexcept override{
-        if(held_||invalid_||!expected_.usable()||lease!=expected_.generation||!port_.claim())return false;
+        if(held_||invalid_||!expected_.usable()||lease!=expected_.generation||!custody_current()||!port_.claim())return false;
         held_=true;write_used_=writing_=false;
         if(!valid(lease)){release(lease);return false;}return true;
     }
     bool valid(std::uint64_t lease)noexcept override{
-        if(!held_||invalid_||lease!=expected_.generation)return false;
+        if(!held_||invalid_||lease!=expected_.generation||!custody_current())return false;
         MountedIdentity current{};
-        if(!port_.observe(current)||!expected_.same(current)){invalidate();return false;}return true;
+        if(!port_.observe(current)||!expected_.same(current)||!custody_current()){invalidate();return false;}return true;
     }
     bool release(std::uint64_t lease)noexcept override{
         if(!held_||lease!=expected_.generation)return false;
@@ -53,14 +59,39 @@ public:
         const bool current=valid(lease);const bool released=port_.relinquish();held_=writing_=false;
         if(!current||!released){invalidate();return false;}return true;
     }
-    // Coordinator-only, after the executor has joined and all clients are
-    // excluded. A fresh read-only claim/release is required before publishing
-    // a delayed completion. This is point-in-time identity, not a media lock
-    // over the subsequent UI update.
+    // Exclusively owned fresh claim/release. Legacy coordinator or authorized
+    // executor only. This is point-in-time identity, not a media lock.
     bool verify_idle()noexcept{
         if(held_||!acquire(expected_.generation)){invalidate();return false;}
         return release(expected_.generation);
     }
+    std::uint64_t publication_epoch()const noexcept{
+        if(held_||invalid_||!expected_.usable())return 0;
+        const auto epoch=port_.publication_epoch();
+        return publication_session_epoch_&&epoch!=publication_session_epoch_?0:epoch;
+    }
+    // Idle coordinator only, without an outstanding executor. Bind the first
+    // positive epoch for this session lifetime, even before a request.
+    bool guard_idle_publication()noexcept{
+        const auto epoch=publication_epoch();
+        if(execution_epoch_||!epoch){invalidate();return false;}
+        publication_session_epoch_=epoch;return true;
+    }
+    // Executor binds the same admission epoch before touching any journal.
+    bool begin_publication(std::uint64_t epoch)noexcept{
+        if(execution_epoch_||!epoch||publication_epoch()!=epoch){invalidate();return false;}
+        publication_session_epoch_=execution_epoch_=epoch;return true;
+    }
+    // Called only by the exclusively authorized executor. Preserve the full
+    // fresh claim/observe/release sequence, then bracket it with continuity.
+    bool verify_publication(std::uint64_t epoch)noexcept{
+        const bool verified=epoch&&execution_epoch_==epoch&&publication_epoch()==epoch&&verify_idle()&&publication_epoch()==epoch;
+        execution_epoch_=0;
+        if(!verified)invalidate();
+        return verified;
+    }
+    // Logical fault latch only; no media access or cleanup on the coordinator.
+    void reject_publication()noexcept{invalidate();}
     bool permits_path(const char* path)const noexcept{return path&&!invalid_&&expected_.usable()&&port_.permits_path(path);}
     bool authorize_replace(const char* path)noexcept{
         if(write_used_||writing_||!permits_path(path)||!valid(expected_.generation))return false;
@@ -83,7 +114,14 @@ public:
         if(held_&&lease==expected_.generation)invalidate();
     }
 private:
+    bool custody_current()noexcept{
+        // Once bound, the session epoch remains authoritative even outside an
+        // executor operation. Legacy unbound host clients keep fresh checks.
+        const auto expected=execution_epoch_?execution_epoch_:publication_session_epoch_;
+        if(!expected||port_.publication_epoch()==expected)return true;
+        invalidate();return false;
+    }
     void invalidate()noexcept {if(!invalid_){invalid_=true;port_.recovery_required();}}
-    MountedMediaPort& port_;const MountedIdentity expected_;bool held_{},invalid_{},write_used_{},writing_{};
+    MountedMediaPort& port_;const MountedIdentity expected_;std::uint64_t publication_session_epoch_{},execution_epoch_{};bool held_{},invalid_{},write_used_{},writing_{};
 };
 }

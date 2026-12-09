@@ -1,0 +1,2 @@
+20000 deterministic queue/hold/ledger model operations passed
+Messaging contract checks passed

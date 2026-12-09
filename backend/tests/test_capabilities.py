@@ -75,3 +75,12 @@ class CapabilityTests(unittest.TestCase):
         self.assertIn('not evidence of a passing run or authorization', body)
         self.assertIn('/docs/developer#compile-check', self.portal.page('/contribute'))
         self.assertEqual(self.portal.release_status(), {'releases': [], 'flashing_enabled': False})
+
+    def test_complete_flagship_vision_is_not_install_support(self):
+        page = self.portal.page('/devices')
+        self.assertIn('id="flagship-vision"', page)
+        for i in range(1,21):
+            self.assertEqual(page.count(f'id="cap-vision-{i:02d}"'), 1)
+        self.assertIn('All physical capabilities remain unvalidated', page)
+        self.assertIn('/devices#flagship-vision', self.portal.page('/'))
+        self.assertFalse(self.portal.release_status()['flashing_enabled'])

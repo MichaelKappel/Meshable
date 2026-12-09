@@ -283,3 +283,49 @@ Back: [pointer ledger](../../.uai/long-term-memory.uai).
 - [Prepared radio continuity and SPI output custody](reports/prepared-radio-continuity-proof.md#implemented-contract)
 
 - [Prepared display continuity and staged Git quality gate](reports/quality-checkin-proof.md#implemented-contract)
+
+- [Prepared shared I2C observation continuity](reports/prepared-i2c-observations-proof.md#implemented-contract)
+
+- [Bounded local outgoing results and flagship vision](reports/local-tx-results-proof.md#implemented-contract)
+
+- [Outgoing queue hold, reviewed resumption and full product vision](reports/queue-hold-proof.md#implemented-contract)
+
+- [Reception health and alert lifecycle](reports/reception-health-proof.md#implemented-contract)
+
+- [Checked workspace reload](reports/workspace-reload-proof.md#implemented-contract)
+
+- [Reviewed settings reload](reports/settings-reload-review-proof.md#implemented-contract)
+
+- [Selective history management](reports/selective-history-proof.md#implemented-contract)
+
+- [Prepared SD and shared I2C continuity](reports/prepared-sd-i2c-continuity-proof.md#implemented-contract)
+
+- [Shared SPI clock and custody](reports/shared-spi-clock-custody-proof.md#implemented-contract)
+
+- [TX grant continuity](reports/tx-grant-continuity-proof.md#implemented-contract)
+
+- [Storage task return](reports/storage-task-return-proof.md#implemented-contract)
+
+- [Native storage dispatch](reports/native-storage-dispatch-proof.md#implemented-contract)
+
+- [Executor media publication](reports/executor-media-publication-proof.md#implemented-contract)
+
+- [Idle storage custody](reports/idle-storage-custody-proof.md#implemented-contract)
+
+- [Compile-candidate envelope proof](reports/candidate-envelope-proof.md#implemented-contract)
+
+- [Adapter report correlation proof](reports/adapter-report-correlation-proof.md#implemented-contract)
+
+- [Queued public fixture correlation proof](reports/queued-public-fixture-proof.md#implemented-contract)
+
+- [Authenticated workspace candidate proof](reports/authenticated-workspace-proof.md#implemented-contract)
+
+- [Native sealed workspace provider candidate proof](reports/native-sealed-provider-proof.md#implemented-contract)
+
+- [Private native build workshop proof](reports/private-native-workshop-proof.md#implemented-contract)
+
+- [External sealed workspace checkpoint proof](reports/anchored-workspace-proof.md#implemented-contract)
+
+- [Persistent host checkpoint and recovery triage proof](reports/persistent-checkpoint-proof.md#implemented-contract)
+
+- [Native acceptance blocker and real primitive evidence](reports/native-acceptance-blocker-proof.md#implemented-contract)

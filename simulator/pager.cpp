@@ -9,6 +9,8 @@
 #include <limits>
 #include <filesystem>
 #include <thread>
+#include <functional>
+#include <charconv>
 #if defined(__linux__)
 #include "mounted_state.hpp"
 #include "archive_shelf.hpp"
@@ -17,6 +19,7 @@
 #endif
 #include "storage/sd_initialize.hpp"
 #include "storage/storage_worker.hpp"
+#include "storage_executor.hpp"
 #ifdef MESHABLE_HOST_PKI_FIXTURE
 #include "mt_pki_fixture.hpp"
 #include "pki_replay_file.hpp"
@@ -41,23 +44,38 @@ void print_safe(std::string_view s) {
 class SimAdapter final : public IProtocol {
 public:
     // Explicit synthetic admission: this adapter cannot emit RF.
-    std::uint32_t tx_epoch() const noexcept override { return 1; }
+    std::uint32_t tx_epoch() const noexcept override { return epoch; }
+    std::uint32_t epoch{1};bool drift_on_submit{};
     Error admit_tx(const Message&) noexcept override { return Error::none; }
 
     Network n_; bool active_{};
 public:
-    bool fail_stop{};
+    bool fail_stop{}, track_next{};
+    // Explicit host-only destination; never fall through to unencoded acceptance.
+    static constexpr std::string_view fixture_destination="public-fixture-peer";
+#ifdef MESHABLE_HOST_PKI_FIXTURE
+    std::function<Error(const Message&,SubmissionTag,std::uint64_t&)> fixture_submit;
+    std::optional<ProtocolReport> fixture_report;
+#endif
+    std::optional<ProtocolReport> tracked, pending_report;
+    bool stage_report(ReportKind kind) noexcept {if(!active_||!tracked||pending_report)return false;pending_report=*tracked;pending_report->kind=kind;return true;}
     Error next_submit{Error::none};
     explicit SimAdapter(Network n):n_(n){}
     Network network() const noexcept override { return n_; }
     bool start() noexcept override { return active_=true; }
-    bool stop() noexcept override { pending_rx_.reset();if(fail_stop)return false;active_=false;return true; }
+    bool stop() noexcept override { pending_rx_.reset();pending_report.reset();tracked.reset();track_next=false;
+#ifdef MESHABLE_HOST_PKI_FIXTURE
+        fixture_report.reset();
+#endif
+        if(fail_stop)return false;
+        active_=false;return true; }
     bool can_stage() const noexcept {return active_&&!pending_rx_;}
     bool stage(const DecodedMessage& decoded) noexcept {
         if(!can_stage()||!decoded.sender.valid_nonempty()||!decoded.text.valid_nonempty()||
             !valid_ingress_origin(n_,decoded.sender.view(),decoded.origin))return false;
         pending_rx_=decoded;return true;
     }
+    void advance_epoch() noexcept { if(epoch&&epoch!=UINT32_MAX)++epoch;else epoch=0; }
     void clear_receive() noexcept {pending_rx_.reset();}
 private:
     std::optional<DecodedMessage> pending_rx_;
@@ -66,8 +84,34 @@ public:
         if(!active_||!pending_rx_)return ServiceState::idle;
         out=*pending_rx_;pending_rx_.reset();return ServiceState::received;
     } // synthetic adapter
+    ServiceState service_with_report(DecodedMessage& out,ProtocolReport& report) noexcept override {
+        const auto rx=service(out);if(rx!=ServiceState::idle)return rx;
+#ifdef MESHABLE_HOST_PKI_FIXTURE
+        if(active_&&fixture_report){report=*fixture_report;fixture_report.reset();return ServiceState::reported;}
+#endif
+        if(!active_||!pending_report)return ServiceState::idle;
+        report=*pending_report;pending_report.reset();return ServiceState::reported;
+    }
+    Error submit_tracked(const Message& m,SubmissionTag tag,SubmissionTracking& tracking) noexcept override {
+        tracking={};auto& key=tracking.key;
+        key=0;
+        if(m.destination.view()==fixture_destination){
+            if(!active_)return Error::offline;
+            if(drift_on_submit){drift_on_submit=false;advance_epoch();return Error::uncertain;}
+            if(next_submit!=Error::none){const auto e=next_submit;next_submit=Error::none;return e;}
+#ifdef MESHABLE_HOST_PKI_FIXTURE
+            if(fixture_submit){const auto result=fixture_submit(m,tag,key);if(result==Error::none&&key)tracking.origin=ReportOrigin::public_mt_fixture;return result;}
+#endif
+            return Error::invalid;
+        }
+        auto e=submit(m);
+        if(track_next&&e==Error::none){track_next=false;key=std::uint64_t(m.id)+100;tracked=ProtocolReport{tag,key,ReportKind::response};}
+        return e;
+    }
     Error submit(const Message& m) noexcept override {
         if(!active_)return Error::offline;
+        if(m.destination.view()==fixture_destination)return Error::invalid;
+        if(drift_on_submit){drift_on_submit=false;advance_epoch();std::cout<<"SIMULATED grant changed during submission\n";return Error::none;}
         if(next_submit!=Error::none){const auto e=next_submit;next_submit=Error::none;return e;}
         std::cout << "SIMULATED adapter accepted " << name(n_) << " #" << m.id << '\n'; return Error::none;
     }
@@ -95,7 +139,7 @@ public:
 const char* screen_name(Screen s) {
     switch(s){case Screen::home:return "HOME";case Screen::networks:return "NETWORKS";
     case Screen::compose:return "COMPOSE";case Screen::review:return "REVIEW (queue only)";
-    case Screen::inbox:return "INBOX";case Screen::power:return "POWER";case Screen::diagnostics:return "DIAGNOSTICS";case Screen::settings:return "SETTINGS";case Screen::workspace:return "WORKSPACE";case Screen::history:return "HISTORY";case Screen::archive_shelf:return "ARCHIVE SNAPSHOT";case Screen::contacts:return "CONTACTS";case Screen::contact_edit:return "CONTACT EDIT";case Screen::sd_initialize:return "SD INITIALIZATION REVIEW";case Screen::outbox:return "OUTBOX";case Screen::countdown:return "COUNTDOWN";case Screen::workspace_remove:return "LOCAL REMOVE REVIEW";case Screen::draft_replace:return "SAVED DRAFT REPLACEMENT REVIEW";}
+    case Screen::inbox:return "INBOX";case Screen::power:return "POWER";case Screen::diagnostics:return "DIAGNOSTICS";case Screen::settings:return "SETTINGS";case Screen::workspace:return "WORKSPACE";case Screen::history:return "HISTORY";case Screen::archive_shelf:return "ARCHIVE SNAPSHOT";case Screen::contacts:return "CONTACTS";case Screen::contact_edit:return "CONTACT EDIT";case Screen::sd_initialize:return "SD INITIALIZATION REVIEW";case Screen::outbox:return "OUTBOX";case Screen::tx_results:return "TX RESULTS";case Screen::countdown:return "COUNTDOWN";case Screen::workspace_remove:return "LOCAL REMOVE REVIEW";case Screen::draft_replace:return "SAVED DRAFT REPLACEMENT REVIEW";}
     return "UNKNOWN";
 }
 void render(Shell& ui,pager_monitor::Millis now) {
@@ -128,7 +172,7 @@ public:
     ToneState poll() noexcept override {return ToneState::finished;}
     bool cancel() noexcept override {return true;}
 };
-void help(){std::cout << "Commands: home, timer, control-center, networks, mt, mc, offline, compose mt|mc, to ADDRESS, text MESSAGE, focus to|text, type CHAR, backspace, review, edit, confirm (inbox: sender scope then retained history; contacts: actions; linked contact history: blank draft), back (pause editor / return to inbox), resume, discard (review), inbox, dismiss (review inbox or queued-to-draft actions), discard (review draft or read-inbox cleanup), receive mt|mc SENDER TEXT, pki-fixture HEX (Linux public test identity only), mc-group-fixture HEX, mc-group-schedule DELAY_MS TIMESTAMP NAME: TEXT, mc-group-status, mc-group-cancel (public local loopback only), mt-direct-schedule DELAY_MS ID TEXT, mt-direct-next DELAY_MS TEXT, mt-direct-id-init INITIALIZE PUBLIC OUTGOING, mt-direct-id-status, mt-direct-status, mt-direct-cancel (public local fixture only), fixture-sink-reject, fixture-sink-uncertain (one-shot local test fault), pki-provider, vault-status, vault-init INITIALIZE PUBLIC VAULT, vault-open PUBLIC FIXTURE, vault-edit mt|mc NUMBER, vault-save, vault-lock [DISCARD PUBLIC EDITS], pki-ledger-status, pki-ledger-init INITIALIZE PUBLIC FIXTURE, power, diagnostics, poll, advance MS, pump, gauge-fail, charger-fail, outbox, stop-fail mt|mc, tx-busy mt|mc, tx-uncertain mt|mc, saver, screen-off, wake, tick, frame, alert-fail, settings, previous, next, select, back, save, reload, settings-recheck, workspace-recheck, storage-hold, storage-step, storage-run, storage-status, storage-launch, storage-join, storage-task-on, storage-task-off, storage-loss, archive-on, archive-off, archive-seal SEAL HISTORY, archive-browse, archive-find all|mt|mc PAGE [QUERY], history, contact mt|mc PEER LABEL, contacts, draft-save, draft-open, draft-clear, workspace, history-view, contacts-view, draft-save-key, workspace-save, workspace-status, history-clear, sd-demo unsupported|unformatted|error|corrupt|ready|absent, sd-review, sd-cancel, sd-confirm ERASE SD, quit\n";}
+void help(){std::cout << "Commands: home, timer, control-center, networks, mt, mc, offline, compose mt|mc, to ADDRESS, text MESSAGE, focus to|text, type CHAR, backspace, review, edit, confirm (inbox: sender scope then retained history; contacts: actions; linked contact history: blank draft), back (pause editor / return to inbox), resume, discard (review), inbox, dismiss (review inbox or queued-to-draft actions), discard (review draft, read-inbox cleanup or one history entry), receive mt|mc SENDER TEXT, pki-fixture HEX (Linux public test identity only), mc-group-fixture HEX, mc-group-schedule DELAY_MS TIMESTAMP NAME: TEXT, mc-group-status, mc-group-cancel (public local loopback only), mt-direct-schedule DELAY_MS ID TEXT, mt-direct-next DELAY_MS TEXT, mt-direct-id-init INITIALIZE PUBLIC OUTGOING, mt-direct-id-status, mt-direct-status, mt-direct-cancel (public local fixture only), fixture-sink-reject, fixture-sink-uncertain (one-shot local test fault), pki-provider, vault-status, vault-init INITIALIZE PUBLIC VAULT, vault-open PUBLIC FIXTURE, vault-edit mt|mc NUMBER, vault-save, vault-lock [DISCARD PUBLIC EDITS], pki-ledger-status, pki-ledger-init INITIALIZE PUBLIC FIXTURE, power, diagnostics, poll, advance MS, pump, gauge-fail, charger-fail, outbox, stop-fail mt|mc, tx-busy mt|mc, tx-uncertain mt|mc, tx-grant-change mt|mc, tx-grant-drift mt|mc, tx-track mt|mc, tx-fixture LOCAL_ID WIRE_ID (public MT fixture), tx-report mt|mc response|negative|timeout (synthetic only), saver, screen-off, wake, tick, frame, alert-fail, settings, previous, next, select, back, save, reload, settings-recheck, workspace-recheck, workspace-reload, storage-hold, storage-step, storage-run, storage-status, storage-launch, storage-join, storage-task-on, storage-task-off, storage-loss, archive-on, archive-off, archive-seal SEAL HISTORY, archive-browse, archive-find all|mt|mc PAGE [QUERY], history, contact mt|mc PEER LABEL, contacts, draft-save, draft-open, draft-clear, workspace, history-view, contacts-view, draft-save-key (inbox: review copy to history), workspace-save, workspace-status, history-clear, sd-demo unsupported|unformatted|error|corrupt|ready|absent, sd-review, sd-cancel, sd-confirm ERASE SD, quit\n";}
 int main(int argc,char** argv){
     if(argc!=1&&(argc!=3||std::string_view(argv[1])!="--state-dir"||!std::filesystem::is_directory(argv[2]))){std::cerr<<"Use --state-dir EXISTING_PRIVATE_DIRECTORY\n";return 2;}
 #if defined(__linux__)
@@ -176,7 +220,7 @@ int main(int argc,char** argv){
 #if defined(__linux__)
     bool loss_pending=false,loss_reported=false;
 #endif
-    std::thread storage_thread;
+    meshable::simulator::StorageExecutor storage_executor(worker);
     auto tap=[&](Action action){auto r=controls.key(1,true,action);controls.key(1,false,action);return r;};
     std::cout << "Meshable Pager application simulator; no device access or RF.\n";help();
     auto sample_power=[&]{auto result=ui.poll(now);for(unsigned i=1;i<15&&result==pager_monitor::Poll::sampling;++i)result=ui.poll(now);return result;};
@@ -198,6 +242,53 @@ int main(int argc,char** argv){
     using LocalSink=meshable::simulator::FixtureScheduler::SinkResult;
     LocalSink next_sink=LocalSink::accepted;
     auto take_sink_fault=[&]() noexcept {const auto fault=next_sink;next_sink=LocalSink::accepted;return fault;};
+    // One explicit queue-to-wire mapping at a time, sharing the existing
+    // scheduler, authenticated receiver, ID custody and checked local sink.
+    struct FixtureArm {SubmissionTag tag;std::uint32_t wire_id;};
+    std::optional<FixtureArm> fixture_arm,fixture_wait;
+    auto fixture_current=[&](const FixtureArm& a) noexcept {
+        return messages.active_network()==Network::meshtastic&&messages.matches_lifecycle(a.tag.lifecycle)&&
+               mt.tx_epoch()!=0&&mt.tx_epoch()==a.tag.epoch;
+    };
+    auto direct_sink=[&](const meshable::simulator::FixtureScheduler::Attempt& a) noexcept {
+        const auto fault=take_sink_fault();if(fault!=LocalSink::accepted)return fault;
+        std::cout<<"Public MT encoded fixture: ";constexpr char hex[]="0123456789abcdef";
+        for(std::size_t i=0;i<a.frame.length;++i){auto b=a.frame.bytes[i];std::cout<<hex[b>>4]<<hex[b&15];}std::cout<<'\n'<<std::flush;
+        return std::cout.good()?LocalSink::accepted:LocalSink::uncertain;
+    };
+    auto finish_fixture=[&](ReportKind kind) noexcept {
+        if(!fixture_wait)return;
+        if(fixture_current(*fixture_wait)&&!mt.fixture_report){
+            mt.fixture_report=ProtocolReport{fixture_wait->tag,fixture_wait->wire_id,kind,ReportOrigin::public_mt_fixture};
+            std::cout<<"Public MT queue fixture report staged; no delivery proof\n";
+        }
+        fixture_wait.reset();
+    };
+    auto retire_fixture=[&]() noexcept {
+        fixture_arm.reset();
+        if(fixture_wait){direct.cancel();fixture_wait.reset();}
+        mt.fixture_report.reset();
+    };
+    mt.fixture_submit=[&](const Message& m,SubmissionTag tag,std::uint64_t& key) noexcept {
+        using D=meshable::simulator::DirectFixtureSession;
+        key=0;
+        if(!fixture_arm||fixture_arm->tag.id!=m.id||fixture_arm->tag.lifecycle!=tag.lifecycle||fixture_arm->tag.epoch!=tag.epoch||
+           !fixture_current(*fixture_arm))return Error::invalid;
+        // A joined storage executor is a prerequisite for persistent ID custody.
+        // Busy is safe here: no ID or sink has been touched.
+        if(storage_executor.outstanding())return Error::busy;
+        const auto arm=*fixture_arm;fixture_arm.reset();
+        if(fixture_wait||mt.fixture_report||direct.busy()||now>UINT64_MAX/1000)return Error::invalid;
+        if(!direct.schedule(arm.wire_id,m.text.view(),messages.active_network(),tag.lifecycle,now*1000,0))return Error::transport;
+        meshable::simulator::FixtureScheduler::Attempt attempt{};
+        if(!direct.service(messages.active_network(),tag.lifecycle,now*1000,true,attempt,direct_sink)){
+            const auto state=direct.state();direct.cancel();
+            return state==D::State::sink_uncertain?Error::uncertain:Error::transport;
+        }
+        fixture_wait=arm;key=arm.wire_id;
+        std::cout<<"Public MT queue fixture admitted | local #"<<m.id<<" | request "<<key<<"; no RF\n";
+        return Error::none;
+    };
     auto stage_mc_group=[&](const wire::Frame& frame){
         meshable::simulator::mc_group::Result result{};
         const auto status=mc_group_receiver.accept(frame,result);
@@ -209,13 +300,15 @@ int main(int argc,char** argv){
 #endif
     auto poll_state=[&]{
         // Every mounted-media client remains excluded until the executor joins.
-        if(storage_thread.joinable())return;
+        if(storage_executor.outstanding())return;
 #if defined(__linux__)
         if(owner&&loss_pending){owner->recovery_required();loss_pending=false;}
         if(owner&&!owner->poll()&&!loss_reported){
             loss_reported=true;
 #ifdef MESHABLE_HOST_PKI_FIXTURE
-            pki_receiver.inhibit();mt.clear_receive();mc.clear_receive();direct.inhibit_ids();scheduler.cancel();
+            pki_receiver.inhibit();mt.clear_receive();mc.clear_receive();
+            if(fixture_wait||mt.fixture_report)mt.advance_epoch();
+            retire_fixture();direct.inhibit_ids();scheduler.cancel();
             if(fixture_vault){if(fixture_vault->dirty())std::cout<<"Public vault edits discarded on storage loss\n";fixture_vault->block();}
 #endif
             std::cout<<"Storage session retired; RAM retained; disk outcome may be uncertain\n";
@@ -240,6 +333,9 @@ int main(int argc,char** argv){
         if(!c->published){std::cout<<"Storage completion stale; live RAM retained\n";return false;}
         if(c->kind==Worker::Kind::settings_revalidate||c->kind==Worker::Kind::workspace_revalidate){
             std::cout<<baseline_check_text(c->baseline)<<'\n';
+        }else if(c->kind==Worker::Kind::workspace_load){
+            if(c->verified)workspace_status=controls.workspace_status()==WorkspaceStatus::recovered?StorageRead::recovered:StorageRead::ok;
+            std::cout<<(c->verified?"Workspace reloaded; no disk write":"Workspace reload not applied; RAM retained")<<'\n';
         }else if(c->kind==Worker::Kind::workspace_save){
             workspace_save_failed=!c->verified;
             if(c->verified)workspace_status=StorageRead::ok;
@@ -248,21 +344,21 @@ int main(int argc,char** argv){
         return c->verified;
     };
     auto launch_storage=[&](){
-        if(storage_thread.joinable()||!worker.authorize(controls))return false;
+        if(storage_executor.outstanding()||!worker.authorize(controls))return false;
         const auto ticket=worker.authorized_ticket();
         if(!ticket){std::cout<<"Storage request stale before launch\n";return false;}
-        try {storage_thread=std::thread([&,ticket=*ticket]{(void)worker.execute(ticket);});}
+        try {if(!storage_executor.launch(*ticket)){worker.retire_media(controls);std::cout<<"Storage executor unavailable; no fallback\n";return false;}}
         catch(const std::system_error&){worker.retire_media(controls);std::cout<<"Storage executor unavailable; no fallback\n";return false;}
         std::cout<<"Storage executor launched; join required before media access\n";return true;
     };
     auto join_storage=[&](){
-        if(!storage_thread.joinable())return false;
-        storage_thread.join();poll_state();std::cout<<"Storage executor joined; publication remains explicit\n";return true;
+        if(!storage_executor.outstanding())return false;
+        (void)storage_executor.wait_and_collect();poll_state();std::cout<<"Storage executor joined; publication remains explicit\n";return true;
     };
     auto collect_storage=[&](){
-        // Only join automatically after the release-published completion. The
+        // Only collect automatically after the executor return, not just journal completion. The
         // host still services ticks at input boundaries; this is not a timer task.
-        if(task_mode&&!hold_storage&&storage_thread.joinable()&&worker.phase()==Worker::Phase::completed){
+        if(task_mode&&!hold_storage&&storage_executor.returned()){
             (void)join_storage();(void)publish_storage();
         }
     };
@@ -275,15 +371,15 @@ int main(int argc,char** argv){
         collect_storage();poll_state();
         // Public vault/replay and simulated media maintenance share the owner.
         // They cannot access it until the exact outstanding executor is joined.
-        if(storage_thread.joinable()&&(cmd.rfind("vault-",0)==0||cmd.rfind("pki-",0)==0||cmd.rfind("mt-direct-",0)==0||cmd.rfind("sd-",0)==0||cmd=="archive-seal"||cmd=="archive-find"||cmd=="archive-browse"||cmd=="storage-step"||cmd=="storage-run"||cmd=="storage-launch"||cmd=="storage-task-on"||cmd=="storage-task-off")){
+        if(storage_executor.outstanding()&&(cmd.rfind("vault-",0)==0||cmd.rfind("pki-",0)==0||cmd.rfind("mt-direct-",0)==0||cmd=="tx-fixture"||cmd.rfind("sd-",0)==0||cmd=="archive-seal"||cmd=="archive-find"||cmd=="archive-browse"||cmd=="storage-step"||cmd=="storage-run"||cmd=="storage-launch"||cmd=="storage-task-on"||cmd=="storage-task-off")){
             std::cout<<"Storage executor owns media; join first\n";continue;
         }
         // UI commands cannot bypass the wake guard. Synthetic background inputs
         // and service calls remain available while display is off.
-        if(!controls.awake() && cmd!="wake" && cmd!="receive" && cmd!="pki-fixture" && cmd!="mc-group-fixture" && cmd!="tick" && cmd!="poll" && cmd!="advance" && cmd!="pump" && cmd!="frame" && cmd!="gauge-fail" && cmd!="charger-fail" && cmd!="alert-fail" && cmd!="stop-fail" && cmd!="tx-busy" && cmd!="tx-uncertain" && cmd!="storage-step" && cmd!="storage-run" && cmd!="storage-status" && cmd!="storage-loss" && cmd!="storage-join"){
+        if(!controls.awake() && cmd!="wake" && cmd!="receive" && cmd!="pki-fixture" && cmd!="mc-group-fixture" && cmd!="tick" && cmd!="poll" && cmd!="advance" && cmd!="pump" && cmd!="frame" && cmd!="gauge-fail" && cmd!="charger-fail" && cmd!="alert-fail" && cmd!="stop-fail" && cmd!="tx-busy" && cmd!="tx-uncertain" && cmd!="tx-grant-change" && cmd!="tx-grant-drift" && cmd!="tx-report" && cmd!="storage-step" && cmd!="storage-run" && cmd!="storage-status" && cmd!="storage-loss" && cmd!="storage-join"){
             std::cout << "Screen off: wake first\n";continue;
         }
-        if(controls.overlay()!=Overlay::none && cmd!="select" && cmd!="confirm" && cmd!="next" && cmd!="previous" && cmd!="back" && cmd!="control-center" && cmd!="saver" && cmd!="screen-off" && cmd!="wake" && cmd!="frame" && cmd!="tick" && cmd!="receive" && cmd!="pki-fixture" && cmd!="mc-group-fixture" && cmd!="advance" && cmd!="pump" && cmd!="poll" && cmd!="stop-fail" && cmd!="tx-busy" && cmd!="tx-uncertain" && cmd!="alert-fail" && cmd!="gauge-fail" && cmd!="charger-fail" && cmd!="storage-loss" && cmd!="storage-join"){
+        if(controls.overlay()!=Overlay::none && cmd!="select" && cmd!="confirm" && cmd!="next" && cmd!="previous" && cmd!="back" && cmd!="control-center" && cmd!="saver" && cmd!="screen-off" && cmd!="wake" && cmd!="frame" && cmd!="tick" && cmd!="receive" && cmd!="pki-fixture" && cmd!="mc-group-fixture" && cmd!="advance" && cmd!="pump" && cmd!="poll" && cmd!="stop-fail" && cmd!="tx-busy" && cmd!="tx-uncertain" && cmd!="tx-grant-change" && cmd!="tx-grant-drift" && cmd!="tx-report" && cmd!="alert-fail" && cmd!="gauge-fail" && cmd!="charger-fail" && cmd!="storage-loss" && cmd!="storage-join"){
             std::cout<<"Close overlay before direct diagnostic command\n";continue;
         }
 #ifdef MESHABLE_HOST_PKI_FIXTURE
@@ -295,7 +391,8 @@ int main(int argc,char** argv){
             auto kind=arg=="unsupported"?K::unsupported:arg=="unformatted"?K::unformatted:arg=="error"?K::io_error:arg=="corrupt"?K::corrupt_state:arg=="ready"?K::supported:K::absent;
             worker.discard();media={kind,++lease};initialize.observe(media);controls.observe_media(media);ok=true;
 #ifdef MESHABLE_HOST_PKI_FIXTURE
-            direct.inhibit_ids();scheduler.cancel();
+            if(fixture_wait||mt.fixture_report)mt.advance_epoch();
+            retire_fixture();direct.inhibit_ids();scheduler.cancel();
 #endif
             std::cout<<(initialize.offered()?"SIMULATED SD: Initialize card? (erases data)":"SIMULATED SD: No initialization offered")<<'\n';
         }
@@ -312,7 +409,7 @@ int main(int argc,char** argv){
         else if(cmd=="focus"){input>>arg;ok=(arg=="to"||arg=="text")&&ui.focus(arg=="to"?Field::destination:Field::body);}
         else if(cmd=="type"){
             std::getline(input>>std::ws,arg);if(ui.status().screen==Screen::sd_initialize){ok=true;for(char c:arg){auto r=controls.key(1,true,Action::character,c);controls.key(1,false,Action::character,c);if(r!=ActionResult::accepted)ok=false;}}
-            else if(ui.status().screen==Screen::contacts){if(arg.size()==1){auto r=controls.key(1,true,Action::character,arg[0]);controls.key(1,false,Action::character);ok=r==ActionResult::accepted;}}
+            else if(ui.status().screen==Screen::contacts||ui.status().screen==Screen::outbox||ui.status().screen==Screen::workspace){if(arg.size()==1){auto r=controls.key(1,true,Action::character,arg[0]);controls.key(1,false,Action::character);ok=r==ActionResult::accepted;}}
             else ok=arg.size()==1&&ui.type(arg[0]);}
         else if(cmd=="backspace")ok=ui.status().screen==Screen::contacts?tap(Action::erase)==ActionResult::accepted:ui.backspace();
         else if(cmd=="review")ok=ui.review();
@@ -396,7 +493,7 @@ int main(int argc,char** argv){
         else if(cmd=="mt-direct-status"){
             std::cout<<"MT direct fixture: "<<direct.status()<<" | request "<<direct.request()<<" | reason "<<unsigned(direct.reason())<<" | no RF or delivery\n";ok=true;
         }
-        else if(cmd=="mt-direct-cancel")ok=direct.cancel();
+        else if(cmd=="mt-direct-cancel")ok=!fixture_wait&&direct.cancel();
         else if(cmd=="mt-direct-schedule"||cmd=="mt-direct-next"){
             std::string delay_arg,id_arg,body;input>>delay_arg;
             if(cmd=="mt-direct-schedule")input>>id_arg;else id_arg=std::to_string(direct.next_id());
@@ -406,10 +503,22 @@ int main(int argc,char** argv){
                 std::uint64_t n=0;for(char c:str){if(c<'0'||c>'9'||n>(max-static_cast<unsigned>(c-'0'))/10)return false;n=n*10+static_cast<unsigned>(c-'0');}out=n;return true;
             };
             std::uint64_t delay=0,id=0;
-            if(now<=UINT64_MAX/1000&&number(delay_arg,60000,delay)&&number(id_arg,UINT32_MAX,id))
+            if(!fixture_wait&&!fixture_arm&&now<=UINT64_MAX/1000&&number(delay_arg,60000,delay)&&number(id_arg,UINT32_MAX,id))
                 ok=direct.schedule(static_cast<std::uint32_t>(id),body,messages.active_network(),messages.lifecycle_revision(),now*1000,delay*1000);
             if(ok)std::cout<<"Public MT direct fixture scheduled; no RF or delivery promise\n";
             else std::cout<<"Public MT direct fixture not scheduled | "<<direct.id_status()<<" | highest "<<direct.highest_id()<<"; committed IDs are not reused\n";
+        }
+        else if(cmd=="tx-fixture"){
+            std::string local,wire_id,extra;input>>local>>wire_id;
+            auto number=[](const std::string& v,std::uint32_t& n){const auto r=std::from_chars(v.data(),v.data()+v.size(),n);return r.ec==std::errc{}&&r.ptr==v.data()+v.size()&&n;};
+            std::uint32_t id{},request{};Message queued{};
+            if(!(input>>extra)&&number(local,id)&&number(wire_id,request)&&!fixture_arm&&!fixture_wait&&!mt.fixture_report&&!direct.busy()&&
+               messages.active_network()==Network::meshtastic&&mt.tx_epoch()&&messages.lifecycle_revision()!=UINT64_MAX&&
+               messages.find_queued(id,queued)&&queued.network==Network::meshtastic&&queued.tx_epoch==mt.tx_epoch()&&queued.destination.view()==SimAdapter::fixture_destination&&
+               direct.next_id()&&request>=direct.next_id()){
+                fixture_arm=FixtureArm{{id,messages.lifecycle_revision(),mt.tx_epoch()},request};ok=true;
+                std::cout<<"Public MT queue fixture armed | local #"<<id<<" | request "<<request<<"; no RF\n";
+            }
         }
         else if(cmd=="pki-fixture"){
             using namespace meshable::simulator::pki;
@@ -422,7 +531,7 @@ int main(int argc,char** argv){
                 const auto status=ingress.status;
                 std::cout<<"PKI fixture: "<<status_name(status)<<'\n';
                 if(status==meshable::simulator::pki::Status::text){ok=mt.stage(result.text);}
-                else if(status==meshable::simulator::pki::Status::routing){std::cout<<"Request "<<result.routing.request_id<<" | reason "<<unsigned(result.routing.reason)<<" | no delivery update\n";if(ingress.matched)std::cout<<"Matched public MT fixture routing; no delivery update\n";ok=true;}
+                else if(status==meshable::simulator::pki::Status::routing){std::cout<<"Request "<<result.routing.request_id<<" | reason "<<unsigned(result.routing.reason)<<" | no delivery update\n";if(ingress.matched){std::cout<<"Matched public MT fixture routing; no delivery update\n";if(fixture_wait&&fixture_wait->wire_id==result.routing.request_id)finish_fixture(result.routing.reason==0?ReportKind::response:ReportKind::negative);}ok=true;}
             }
         }
 #endif
@@ -436,13 +545,7 @@ int main(int argc,char** argv){
             S::Attempt attempt{};
             if(now>UINT64_MAX/1000){direct.cancel();scheduler.uncertain();}
             else if(messages.active_network()==Network::meshtastic){
-                auto sink=[&](const S::Attempt& a) noexcept {
-                    const auto fault=take_sink_fault();if(fault!=LocalSink::accepted)return fault;
-                    std::cout<<"Public MT encoded fixture: ";constexpr char hex[]="0123456789abcdef";
-                    for(std::size_t i=0;i<a.frame.length;++i){auto b=a.frame.bytes[i];std::cout<<hex[b>>4]<<hex[b&15];}std::cout<<'\n'<<std::flush;
-                    return std::cout.good()?LocalSink::accepted:LocalSink::uncertain;
-                };
-                if(direct.service(messages.active_network(),messages.lifecycle_revision(),now*1000,!storage_thread.joinable(),attempt,sink)){
+                if(direct.service(messages.active_network(),messages.lifecycle_revision(),now*1000,!storage_executor.outstanding(),attempt,direct_sink)){
                     std::cout<<"Public MT direct fixture admitted | request "<<direct.request()<<" | "<<attempt.frame.length<<" bytes; no RF\n";
                 }
                 (void)scheduler.advance(now*1000);
@@ -457,9 +560,9 @@ int main(int argc,char** argv){
                 else if(state==S::State::stale||state==S::State::expired||state==S::State::rejected)std::cout<<"Public MC local loopback canceled or rejected\n";
             }
 #endif
-            auto t=runtime.tick(now);ok=true;if(t.transmit!=PumpState::idle)std::cout << "Runtime TX #" << t.outcome.id << ": " << frame_delivery(t.outcome.delivery) << "\n";}
+            auto t=runtime.tick(now);ok=true;if(t.transmit==PumpState::held)std::cout << "Runtime TX held; no submission attempted\n";else if(t.transmit!=PumpState::idle)std::cout << "Runtime TX #" << t.outcome.id << ": " << frame_delivery(t.outcome.delivery) << "\n";}
         else if(cmd=="alert-fail"){tone.fail=!tone.fail;ok=true;}
-        else if(cmd=="frame"){auto f=make_frame(ui,controls,now,runtime.alert_failures(),alert.failures(),runtime.suppressed_alerts());if(f.blank)std::cout << "[SCREEN OFF]\n";else for(auto& row:f.lines)std::cout << row.data() << '\n';ok=true;}
+        else if(cmd=="frame"){auto f=make_frame(ui,controls,now,runtime.alert_failures(),alert.failures(),runtime.suppressed_alerts(),&runtime.receive_health(),runtime.alert_lifecycle());if(f.blank)std::cout << "[SCREEN OFF]\n";else for(auto& row:f.lines)std::cout << row.data() << '\n';ok=true;}
         else if(cmd=="settings")ok=ui.open(Screen::settings);
         else if(cmd=="workspace")ok=ui.open(Screen::workspace);
         else if(cmd=="history-view")ok=ui.open(Screen::history);
@@ -469,16 +572,17 @@ int main(int argc,char** argv){
         else if(cmd=="select")ok=tap(Action::select)==ActionResult::accepted;
         else if(cmd=="back")ok=tap(Action::back)==ActionResult::accepted;
         else if(cmd=="save")ok=controls.settings().request_save();
-        else if(cmd=="reload")ok=controls.settings().request_load();
+        else if(cmd=="reload")ok=controls.request_settings_reload();
         else if(cmd=="settings-recheck")ok=controls.settings().request_revalidation();
         else if(cmd=="workspace-recheck")ok=controls.request_workspace_save(true);
+        else if(cmd=="workspace-reload")ok=controls.request_workspace_reload();
         else if(cmd=="storage-hold"){hold_storage=true;ok=true;}
         else if(cmd=="storage-run"){hold_storage=false;ok=true;}
         else if(cmd=="storage-task-on"&&worker.phase()==Worker::Phase::idle){task_mode=true;ok=true;std::cout<<"Storage task mode enabled\n";}
         else if(cmd=="storage-task-off"&&worker.phase()==Worker::Phase::idle){task_mode=false;ok=true;std::cout<<"Storage cooperative mode enabled\n";}
         else if(cmd=="storage-launch"&&hold_storage&&worker.phase()==Worker::Phase::captured)ok=launch_storage();
         else if(cmd=="storage-join"){
-            if(storage_thread.joinable())ok=join_storage();
+            if(storage_executor.outstanding())ok=join_storage();
             else {std::cout<<"No outstanding executor\n";ok=true;}
         }
 #if defined(__linux__)
@@ -492,7 +596,7 @@ int main(int argc,char** argv){
         }
 #endif
         else if(cmd=="storage-status"){
-            if(storage_thread.joinable())std::cout<<"Storage worker: executor-owned | join required\n";
+            if(storage_executor.outstanding())std::cout<<"Storage worker: executor-owned | join required\n";
             else std::cout<<"Storage worker: "<<(worker.retired()?"retired":worker.phase()==Worker::Phase::idle?"idle":worker.phase()==Worker::Phase::captured?"captured":"completed")<<(hold_storage?" | held":" | automatic")<<'\n';
             ok=true;
         }
@@ -548,24 +652,32 @@ int main(int argc,char** argv){
         else if(cmd=="diagnostics")ok=ui.open(Screen::diagnostics);
         else if(cmd=="poll")ok=sample_power()==pager_monitor::Poll::sampled;
         else if(cmd=="advance"){std::uint64_t ms{}; if(input>>arg && arg.find_first_not_of("0123456789")==std::string::npos){std::istringstream number(arg);if(number>>ms && ms<=std::numeric_limits<std::uint64_t>::max()-now){now+=ms;ok=true;}}}
-        else if(cmd=="pump"){Outcome o{};const auto state=messages.pump_step(o);ok=state!=PumpState::idle;if(ok)std::cout << "Outcome #" << o.id << ": " << frame_delivery(o.delivery) << '\n';}
+        else if(cmd=="pump"){Outcome o{};const auto state=messages.pump_step(o);ok=state!=PumpState::idle;if(state==PumpState::held)std::cout << "TX held; no submission attempted\n";else if(ok)std::cout << "Outcome #" << o.id << ": " << frame_delivery(o.delivery) << '\n';}
         else if(cmd=="gauge-fail"){ports.gauge_fail=!ports.gauge_fail;ok=true;}
         else if(cmd=="charger-fail"){ports.charger_fail=!ports.charger_fail;ok=true;}
         else if(cmd=="stop-fail"){input>>arg;auto n=parse_network(arg);if(n){auto& a=*n==Network::meshcore?mc:mt;a.fail_stop=!a.fail_stop;ok=true;}}
+        else if(cmd=="tx-grant-change"||cmd=="tx-grant-drift"){input>>arg;auto n=parse_network(arg);if(n){auto& a=*n==Network::meshcore?mc:mt;if(cmd=="tx-grant-change"){a.advance_epoch();std::cout<<"SIMULATED TX grant changed\n";}else a.drift_on_submit=true;ok=true;}}
+        else if(cmd=="tx-track"){input>>arg;auto n=parse_network(arg);if(n&&messages.active_network()==n){auto& a=*n==Network::meshcore?mc:mt;a.track_next=true;ok=true;}}
+        else if(cmd=="tx-report"){std::string kind,extra;input>>arg>>kind;auto n=parse_network(arg);if(n&&!(input>>extra)&&(kind=="response"||kind=="negative"||kind=="timeout")){auto& a=*n==Network::meshcore?mc:mt;ok=a.stage_report(kind=="response"?ReportKind::response:kind=="negative"?ReportKind::negative:ReportKind::timeout);if(ok)std::cout<<"SIMULATED report staged; no delivery proof\n";}}
         else if(cmd=="tx-busy"||cmd=="tx-uncertain"){input>>arg;auto n=parse_network(arg);if(n){auto& a=*n==Network::meshcore?mc:mt;a.next_submit=cmd=="tx-busy"?Error::busy:Error::uncertain;ok=true;}}
         if(controls.initialization_requested()){
-            const auto request=controls.take_initialization(media,!storage_thread.joinable()&&!messages.active_network()&&!messages.release_pending());
+            const auto request=controls.take_initialization(media,!storage_executor.outstanding()&&!messages.active_network()&&!messages.release_pending());
             std::cout<<(request?"SIMULATED native initialization request; no media changed":"Native initialization rejected")<<'\n';
         }
-        if(!storage_thread.joinable())(void)worker.capture(controls);
-        if(!hold_storage&&!storage_thread.joinable()){
+        if(!storage_executor.outstanding())(void)worker.capture(controls);
+        if(!hold_storage&&!storage_executor.outstanding()){
             if(worker.phase()==Worker::Phase::captured){if(task_mode)ok=launch_storage()&&ok;else{(void)worker.dispatch(controls);poll_state();}}
-            if(!storage_thread.joinable()&&worker.phase()==Worker::Phase::completed){const bool applied=publish_storage();if(cmd=="save"||cmd=="reload"||cmd=="settings-recheck"||cmd=="workspace-recheck"||cmd=="archive-browse"||cmd=="archive-seal")ok=ok&&applied;}
+            if(!storage_executor.outstanding()&&worker.phase()==Worker::Phase::completed){const bool applied=publish_storage();if(cmd=="save"||cmd=="reload"||cmd=="settings-recheck"||cmd=="workspace-recheck"||cmd=="workspace-reload"||cmd=="archive-browse"||cmd=="archive-seal")ok=ok&&applied;}
         }
 #ifdef MESHABLE_HOST_PKI_FIXTURE
-        if(now<=UINT64_MAX/1000)direct.advance(messages.active_network(),messages.lifecycle_revision(),now*1000);else {direct.cancel();scheduler.uncertain();}
+        if(fixture_arm){Message q{};if(!fixture_current(*fixture_arm)||!messages.find_queued(fixture_arm->tag.id,q))fixture_arm.reset();}
+        if(fixture_wait&&!fixture_current(*fixture_wait))retire_fixture();
+        if(now<=UINT64_MAX/1000)direct.advance(messages.active_network(),messages.lifecycle_revision(),now*1000);
+        else {if(fixture_wait||mt.fixture_report)mt.advance_epoch();retire_fixture();direct.cancel();scheduler.uncertain();}
+        if(fixture_wait&&direct.state()==meshable::simulator::DirectFixtureSession::State::expired)finish_fixture(ReportKind::timeout);
+        if(fixture_wait&&direct.state()!=meshable::simulator::DirectFixtureSession::State::awaiting){mt.advance_epoch();retire_fixture();}
         if(prior_lifecycle!=messages.lifecycle_revision()){
-            direct.cancel();
+            retire_fixture();direct.cancel();
             if(scheduler.pending_for(Network::meshcore)&&scheduler.cancel())std::cout<<"Public MC local loopback canceled on network transition\n";
             const auto active=messages.active_network();
             if(active&&now<=UINT64_MAX/1000)(void)scheduler.configure(*active==Network::meshcore?meshable::simulator::group_profile():meshable::simulator::direct_profile(),now*1000);
@@ -580,7 +692,7 @@ int main(int argc,char** argv){
         std::cout << (controls.energy().mode==EnergyMode::saver?"ENERGY SAVER ON":"Energy Saver OFF") << " | " << (controls.awake()?"Screen on":"Screen off") << '\n';
         if(controls.awake())render(ui,now);
     }
-    if(storage_thread.joinable()){storage_thread.join();worker.discard();std::cout<<"Storage executor drained on exit; completion not published\n";}
+    if(storage_executor.outstanding()){(void)storage_executor.wait_and_collect();worker.discard();std::cout<<"Storage executor drained on exit; completion not published\n";}
     ui.close_archive();
     if(messages.shutdown()!=Error::none){std::cout << "Simulated release remains uncertain\n";return 1;}
     return 0;

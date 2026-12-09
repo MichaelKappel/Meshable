@@ -19,7 +19,7 @@ public:
     PixelWrite write(std::size_t y,std::size_t height,const Pixel* pixels) noexcept override {
         if(!pixels||!height||height>strip_rows||y>=pager_app::Frame::height||height>pager_app::Frame::height-y||!budget_)return PixelWrite::fault;
         const auto before=clock_.micros();
-        if(!before||budget_>UINT64_MAX-*before){gate_.inhibit();return PixelWrite::fault;}
+        if(!before||!pager_bus::representable_spi_deadline(*before,budget_)){gate_.inhibit();return PixelWrite::fault;}
         if(!gate_.observe(*before))return PixelWrite::fault;
         constexpr auto limit=strip_rows*pager_app::Frame::width*sizeof(Pixel);
         const auto bytes=height*pager_app::Frame::width*sizeof(Pixel);

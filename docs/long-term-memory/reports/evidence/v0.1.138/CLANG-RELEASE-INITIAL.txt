@@ -1,0 +1,431 @@
+-- The CXX compiler identification is Clang 17.0.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/local/swift/usr/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found OpenSSL: /usr/lib/x86_64-linux-gnu/libcrypto.so (found suitable version "3.5.7", minimum required is "3.0") found components: Crypto
+-- Configuring done (0.7s)
+-- Generating done (0.1s)
+-- Build files have been written to: <local-build>
+[  0%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[  1%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[  2%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/wire_frame.cpp.o
+[  3%] Linking CXX static library libdualmesh_core.a
+[  3%] Built target dualmesh_core
+[  4%] Building CXX object CMakeFiles/dualmesh_simulator.dir/simulator/main.cpp.o
+[  4%] Linking CXX executable dualmesh_simulator
+[  4%] Built target dualmesh_simulator
+[  5%] Building CXX object CMakeFiles/meshable_host_pki_fixture.dir/simulator/mt_pki_fixture.cpp.o
+[  6%] Building CXX object CMakeFiles/meshable_host_pki_fixture.dir/simulator/fixture_vault.cpp.o
+[  6%] Building CXX object CMakeFiles/meshable_host_pki_fixture.dir/simulator/mc_group_fixture.cpp.o
+[  7%] Linking CXX static library libmeshable_host_pki_fixture.a
+[  7%] Built target meshable_host_pki_fixture
+[  8%] Building CXX object CMakeFiles/meshable_pager_simulator.dir/simulator/pager.cpp.o
+[  9%] Linking CXX executable meshable_pager_simulator
+[  9%] Built target meshable_pager_simulator
+[ 10%] Building CXX object CMakeFiles/test_archive_browser.dir/firmware/tests/test_archive_browser.cpp.o
+[ 11%] Linking CXX executable test_archive_browser
+[ 11%] Built target test_archive_browser
+[ 12%] Building CXX object CMakeFiles/test_storage_worker.dir/firmware/tests/test_storage_worker.cpp.o
+[ 13%] Linking CXX executable test_storage_worker
+[ 13%] Built target test_storage_worker
+[ 14%] Building CXX object CMakeFiles/test_storage_revalidation.dir/firmware/tests/test_storage_revalidation.cpp.o
+[ 14%] Linking CXX executable test_storage_revalidation
+[ 14%] Built target test_storage_revalidation
+[ 15%] Building CXX object CMakeFiles/test_archive_task.dir/firmware/tests/test_archive_task.cpp.o
+[ 16%] Linking CXX executable test_archive_task
+[ 16%] Built target test_archive_task
+[ 16%] Building CXX object CMakeFiles/test_archive_shelf.dir/firmware/tests/test_archive_shelf.cpp.o
+[ 17%] Linking CXX executable test_archive_shelf
+[ 17%] Built target test_archive_shelf
+[ 18%] Building CXX object CMakeFiles/test_storage_task.dir/firmware/tests/test_storage_task.cpp.o
+[ 19%] Linking CXX executable test_storage_task
+[ 19%] Built target test_storage_task
+[ 20%] Building CXX object CMakeFiles/test_messaging.dir/firmware/tests/test_messaging.cpp.o
+[ 21%] Linking CXX executable test_messaging
+[ 21%] Built target test_messaging
+[ 22%] Building CXX object CMakeFiles/test_inbox.dir/firmware/tests/test_inbox.cpp.o
+[ 23%] Linking CXX executable test_inbox
+[ 23%] Built target test_inbox
+[ 24%] Building CXX object CMakeFiles/test_bringup.dir/firmware/tests/test_bringup.cpp.o
+[ 24%] Linking CXX executable test_bringup
+[ 24%] Built target test_bringup
+[ 25%] Building CXX object CMakeFiles/test_charger_probe.dir/firmware/tests/test_charger_probe.cpp.o
+[ 26%] Linking CXX executable test_charger_probe
+[ 26%] Built target test_charger_probe
+[ 27%] Building CXX object CMakeFiles/test_fuel_gauge.dir/firmware/tests/test_fuel_gauge.cpp.o
+[ 28%] Linking CXX executable test_fuel_gauge
+[ 28%] Built target test_fuel_gauge
+[ 29%] Building CXX object CMakeFiles/test_power_monitor.dir/firmware/tests/test_power_monitor.cpp.o
+[ 30%] Linking CXX executable test_power_monitor
+[ 30%] Built target test_power_monitor
+[ 31%] Building CXX object CMakeFiles/test_wire_power.dir/firmware/tests/test_wire_power.cpp.o
+[ 32%] Linking CXX executable test_wire_power
+[ 32%] Built target test_wire_power
+[ 33%] Building CXX object CMakeFiles/test_pager_shell.dir/firmware/tests/test_pager_shell.cpp.o
+[ 33%] Linking CXX executable test_pager_shell
+[ 33%] Built target test_pager_shell
+[ 34%] Building CXX object CMakeFiles/test_energy_runtime.dir/firmware/tests/test_energy_runtime.cpp.o
+[ 35%] Linking CXX executable test_energy_runtime
+[ 35%] Built target test_energy_runtime
+[ 36%] Building CXX object CMakeFiles/test_button_debounce.dir/firmware/tests/test_button_debounce.cpp.o
+[ 37%] Linking CXX executable test_button_debounce
+[ 37%] Built target test_button_debounce
+[ 38%] Building CXX object CMakeFiles/test_quadrature.dir/firmware/tests/test_quadrature.cpp.o
+[ 38%] Linking CXX executable test_quadrature
+[ 38%] Built target test_quadrature
+[ 39%] Building CXX object CMakeFiles/test_pager_io.dir/firmware/tests/test_pager_io.cpp.o
+[ 40%] Linking CXX executable test_pager_io
+[ 40%] Built target test_pager_io
+[ 41%] Building CXX object CMakeFiles/test_sd_settings.dir/firmware/tests/test_sd_settings.cpp.o
+[ 42%] Linking CXX executable test_sd_settings
+[ 42%] Built target test_sd_settings
+[ 42%] Building CXX object CMakeFiles/test_workspace.dir/firmware/tests/test_workspace.cpp.o
+[ 43%] Linking CXX executable test_workspace
+[ 43%] Built target test_workspace
+[ 43%] Building CXX object CMakeFiles/test_sd_initialize.dir/firmware/tests/test_sd_initialize.cpp.o
+[ 44%] Linking CXX executable test_sd_initialize
+[ 44%] Built target test_sd_initialize
+[ 45%] Building CXX object CMakeFiles/test_native_probe.dir/firmware/tests/test_native_probe.cpp.o
+[ 46%] Linking CXX executable test_native_probe
+[ 46%] Built target test_native_probe
+[ 47%] Building CXX object CMakeFiles/test_native_entry.dir/firmware/tests/test_native_entry.cpp.o
+[ 48%] Building CXX object CMakeFiles/test_native_entry.dir/firmware/native-idf/main/main.cpp.o
+[ 48%] Linking CXX executable test_native_entry
+[ 48%] Built target test_native_entry
+[ 49%] Building CXX object CMakeFiles/test_native_bus_media.dir/firmware/tests/test_native_bus_media.cpp.o
+[ 50%] Linking CXX executable test_native_bus_media
+[ 50%] Built target test_native_bus_media
+[ 51%] Building CXX object CMakeFiles/test_idf_clock.dir/firmware/tests/test_idf_clock.cpp.o
+[ 52%] Linking CXX executable test_idf_clock
+[ 52%] Built target test_idf_clock
+[ 52%] Building CXX object CMakeFiles/test_idf_power.dir/firmware/tests/test_idf_power.cpp.o
+[ 53%] Linking CXX executable test_idf_power
+[ 53%] Built target test_idf_power
+[ 53%] Building CXX object CMakeFiles/test_idf_spi.dir/firmware/tests/test_idf_spi.cpp.o
+[ 54%] Linking CXX executable test_idf_spi
+[ 54%] Built target test_idf_spi
+[ 55%] Building CXX object CMakeFiles/test_idf_raw_sd.dir/firmware/tests/test_idf_raw_sd.cpp.o
+[ 55%] Linking CXX executable test_idf_raw_sd
+[ 55%] Built target test_idf_raw_sd
+[ 56%] Building CXX object CMakeFiles/test_idf_sd_session.dir/firmware/tests/test_idf_sd_session.cpp.o
+[ 57%] Linking CXX executable test_idf_sd_session
+[ 57%] Built target test_idf_sd_session
+[ 58%] Building CXX object CMakeFiles/test_idf_offline_sd_board.dir/firmware/tests/test_idf_offline_sd_board.cpp.o
+[ 59%] Linking CXX executable test_idf_offline_sd_board
+[ 59%] Built target test_idf_offline_sd_board
+[ 60%] Building CXX object CMakeFiles/test_idf_sd_detect.dir/firmware/tests/test_idf_sd_detect.cpp.o
+[ 61%] Linking CXX executable test_idf_sd_detect
+[ 61%] Built target test_idf_sd_detect
+[ 62%] Building CXX object CMakeFiles/test_idf_prepared_sd_platform.dir/firmware/tests/test_idf_prepared_sd_platform.cpp.o
+[ 63%] Linking CXX executable test_idf_prepared_sd_platform
+[ 63%] Built target test_idf_prepared_sd_platform
+[ 64%] Building CXX object CMakeFiles/test_idf_mounted_fat.dir/firmware/tests/test_idf_mounted_fat.cpp.o
+[ 65%] Linking CXX executable test_idf_mounted_fat
+[ 65%] Built target test_idf_mounted_fat
+[ 66%] Building CXX object CMakeFiles/test_vfs_faults.dir/firmware/tests/test_vfs_faults.cpp.o
+[ 66%] Linking CXX executable test_vfs_faults
+[ 66%] Built target test_vfs_faults
+[ 66%] Building CXX object CMakeFiles/test_idf_keyboard.dir/firmware/tests/test_idf_keyboard.cpp.o
+[ 67%] Linking CXX executable test_idf_keyboard
+[ 67%] Built target test_idf_keyboard
+[ 68%] Building CXX object CMakeFiles/test_regional_admission.dir/firmware/tests/test_regional_admission.cpp.o
+[ 69%] Linking CXX executable test_regional_admission
+[ 69%] Built target test_regional_admission
+[ 70%] Building CXX object CMakeFiles/test_model_properties.dir/firmware/tests/test_model_properties.cpp.o
+[ 70%] Linking CXX executable test_model_properties
+[ 70%] Built target test_model_properties
+[ 71%] Building CXX object CMakeFiles/test_record_mutations.dir/firmware/tests/test_record_mutations.cpp.o
+[ 72%] Linking CXX executable test_record_mutations
+[ 72%] Built target test_record_mutations
+[ 73%] Building CXX object CMakeFiles/test_workspace_lifecycle.dir/firmware/tests/test_workspace_lifecycle.cpp.o
+[ 74%] Linking CXX executable test_workspace_lifecycle
+[ 74%] Built target test_workspace_lifecycle
+[ 75%] Building CXX object CMakeFiles/test_workspace_model.dir/firmware/tests/test_workspace_model.cpp.o
+[ 76%] Linking CXX executable test_workspace_model
+[ 76%] Built target test_workspace_model
+[ 77%] Building CXX object CMakeFiles/test_network_controls.dir/firmware/tests/test_network_controls.cpp.o
+[ 78%] Linking CXX executable test_network_controls
+[ 78%] Built target test_network_controls
+[ 79%] Building CXX object CMakeFiles/test_mounted_directory.dir/firmware/tests/test_mounted_directory.cpp.o
+[ 80%] Linking CXX executable test_mounted_directory
+[ 80%] Built target test_mounted_directory
+[ 81%] Building CXX object CMakeFiles/meshable_frame_inspector.dir/simulator/frame_inspector.cpp.o
+[ 82%] Linking CXX executable meshable_frame_inspector
+[ 82%] Built target meshable_frame_inspector
+[ 83%] Building CXX object CMakeFiles/test_wire_frame.dir/firmware/tests/test_wire_frame.cpp.o
+[ 84%] Linking CXX executable test_wire_frame
+[ 84%] Built target test_wire_frame
+[ 85%] Building CXX object CMakeFiles/test_mt_data.dir/firmware/tests/test_mt_data.cpp.o
+[ 86%] Linking CXX executable test_mt_data
+[ 86%] Built target test_mt_data
+[ 86%] Building CXX object CMakeFiles/test_mt_pki_fixture.dir/firmware/tests/test_mt_pki_fixture.cpp.o
+[ 87%] Linking CXX executable test_mt_pki_fixture
+[ 87%] Built target test_mt_pki_fixture
+[ 88%] Building CXX object CMakeFiles/test_pki_replay_file.dir/firmware/tests/test_pki_replay_file.cpp.o
+[ 89%] Linking CXX executable test_pki_replay_file
+[ 89%] Built target test_pki_replay_file
+[ 90%] Building CXX object CMakeFiles/test_fixture_vault.dir/firmware/tests/test_fixture_vault.cpp.o
+[ 91%] Linking CXX executable test_fixture_vault
+[ 91%] Built target test_fixture_vault
+[ 91%] Building CXX object CMakeFiles/test_mc_group_fixture.dir/firmware/tests/test_mc_group_fixture.cpp.o
+[ 92%] Linking CXX executable test_mc_group_fixture
+[ 92%] Built target test_mc_group_fixture
+[ 92%] Building CXX object CMakeFiles/test_fixture_scheduler.dir/firmware/tests/test_fixture_scheduler.cpp.o
+[ 93%] Linking CXX executable test_fixture_scheduler
+[ 93%] Built target test_fixture_scheduler
+[ 93%] Building CXX object CMakeFiles/test_direct_fixture_session.dir/firmware/tests/test_direct_fixture_session.cpp.o
+[ 94%] Linking CXX executable test_direct_fixture_session
+[ 94%] Built target test_direct_fixture_session
+[ 95%] Building CXX object CMakeFiles/test_fixture_dispatch.dir/firmware/tests/test_fixture_dispatch.cpp.o
+[ 96%] Linking CXX executable test_fixture_dispatch
+[ 96%] Built target test_fixture_dispatch
+[ 96%] Building CXX object CMakeFiles/test_outgoing_id_file.dir/firmware/tests/test_outgoing_id_file.cpp.o
+[ 97%] Linking CXX executable test_outgoing_id_file
+[ 97%] Built target test_outgoing_id_file
+[ 98%] Building CXX object CMakeFiles/test_fixture_vault_codec.dir/firmware/tests/test_fixture_vault_codec.cpp.o
+[ 98%] Linking CXX executable test_fixture_vault_codec
+[ 98%] Built target test_fixture_vault_codec
+[ 99%] Building CXX object CMakeFiles/test_ingress_provenance.dir/firmware/tests/test_ingress_provenance.cpp.o
+[100%] Linking CXX executable test_ingress_provenance
+[100%] Built target test_ingress_provenance
+Internal ctest changing into directory: <local-build>
+Test project <local-build>
+      Start  1: archive_browser_contract
+      Start  2: storage_worker_integration
+ 1/59 Test  #1: archive_browser_contract ........................   Passed    0.00 sec
+      Start  3: storage_revalidation_integration
+ 2/59 Test  #2: storage_worker_integration ......................   Passed    0.01 sec
+      Start  4: archive_task_integration
+ 3/59 Test  #4: archive_task_integration ........................   Passed    0.01 sec
+      Start  5: archive_seal_task_integration
+ 4/59 Test  #5: archive_seal_task_integration ...................   Passed    0.01 sec
+      Start  6: archive_shelf_integration
+ 5/59 Test  #3: storage_revalidation_integration ................   Passed    0.07 sec
+      Start  7: storage_task_handoff_integration
+ 6/59 Test  #7: storage_task_handoff_integration ................   Passed    0.12 sec
+      Start  8: messaging_contract
+ 7/59 Test  #8: messaging_contract ..............................   Passed    0.01 sec
+      Start  9: inbox_contract
+ 8/59 Test  #9: inbox_contract ..................................   Passed    0.01 sec
+      Start 10: bringup_host_contract
+ 9/59 Test #10: bringup_host_contract ...........................   Passed    0.00 sec
+      Start 11: charger_probe_host_contract
+10/59 Test #11: charger_probe_host_contract .....................   Passed    0.00 sec
+      Start 12: fuel_gauge_host_contract
+11/59 Test #12: fuel_gauge_host_contract ........................   Passed    0.00 sec
+      Start 13: power_monitor_host_contract
+12/59 Test #13: power_monitor_host_contract .....................   Passed    0.00 sec
+      Start 14: wire_power_host_contract
+13/59 Test #14: wire_power_host_contract ........................   Passed    0.00 sec
+      Start 15: pager_shell_host_contract
+14/59 Test #15: pager_shell_host_contract .......................   Passed    0.00 sec
+      Start 16: energy_runtime_host_contract
+15/59 Test #16: energy_runtime_host_contract ....................   Passed    0.02 sec
+      Start 17: button_debounce_host_contract
+16/59 Test #17: button_debounce_host_contract ...................   Passed    0.00 sec
+      Start 18: quadrature_host_contract
+17/59 Test #18: quadrature_host_contract ........................   Passed    0.01 sec
+      Start 19: pager_io_host_contract
+18/59 Test #19: pager_io_host_contract ..........................   Passed    0.01 sec
+      Start 20: sd_settings_host_contract
+19/59 Test #20: sd_settings_host_contract .......................   Passed    0.00 sec
+      Start 21: workspace_host_contract
+20/59 Test #21: workspace_host_contract .........................   Passed    1.22 sec
+      Start 22: sd_initialize_host_contract
+21/59 Test #22: sd_initialize_host_contract .....................   Passed    0.00 sec
+      Start 23: native_idf_portable_contract
+22/59 Test #23: native_idf_portable_contract ....................   Passed    0.01 sec
+      Start 24: native_entry_stub_contract
+23/59 Test #24: native_entry_stub_contract ......................   Passed    0.00 sec
+      Start 25: native_entry_invalid_clock_stub_contract
+24/59 Test #25: native_entry_invalid_clock_stub_contract ........   Passed    0.00 sec
+      Start 26: native_config_negative_stub_contract
+25/59 Test  #6: archive_shelf_integration .......................   Passed    1.51 sec
+      Start 27: native_bus_media_host_contract
+26/59 Test #27: native_bus_media_host_contract ..................   Passed    0.00 sec
+      Start 28: idf_clock_stub_contract
+27/59 Test #28: idf_clock_stub_contract .........................   Passed    0.00 sec
+      Start 29: idf_power_stub_contract
+28/59 Test #29: idf_power_stub_contract .........................   Passed    0.00 sec
+      Start 30: idf_spi_stub_contract
+29/59 Test #30: idf_spi_stub_contract ...........................   Passed    0.00 sec
+      Start 31: idf_raw_sd_stub_contract
+30/59 Test #31: idf_raw_sd_stub_contract ........................   Passed    0.00 sec
+      Start 32: idf_sd_session_stub_contract
+31/59 Test #32: idf_sd_session_stub_contract ....................   Passed    0.00 sec
+      Start 33: idf_offline_sd_board_stub_contract
+32/59 Test #33: idf_offline_sd_board_stub_contract ..............   Passed    0.00 sec
+      Start 34: idf_sd_detect_stub_contract
+33/59 Test #34: idf_sd_detect_stub_contract .....................   Passed    0.00 sec
+      Start 35: native_idf_prepared_sd_platform_stub_contract
+34/59 Test #35: native_idf_prepared_sd_platform_stub_contract ...   Passed    0.00 sec
+      Start 36: native_mounted_fat_stub_integration
+35/59 Test #36: native_mounted_fat_stub_integration .............   Passed    0.10 sec
+      Start 37: mounted_vfs_fault_injection
+36/59 Test #37: mounted_vfs_fault_injection .....................   Passed    0.07 sec
+      Start 38: idf_keyboard_stub_contract
+37/59 Test #38: idf_keyboard_stub_contract ......................   Passed    0.00 sec
+      Start 39: regional_admission_synthetic_contract
+38/59 Test #39: regional_admission_synthetic_contract ...........   Passed    0.00 sec
+      Start 40: model_inbox_properties
+39/59 Test #40: model_inbox_properties ..........................   Passed    0.03 sec
+      Start 41: model_countdown_properties
+40/59 Test #41: model_countdown_properties ......................   Passed    0.01 sec
+      Start 42: model_airtime_properties
+41/59 Test #42: model_airtime_properties ........................   Passed    0.01 sec
+      Start 43: storage_record_mutation_contract
+42/59 Test #43: storage_record_mutation_contract ................   Passed    0.66 sec
+      Start 44: workspace_lifecycle_integration
+43/59 Test #44: workspace_lifecycle_integration .................   Passed    0.00 sec
+      Start 45: model_workspace_properties
+44/59 Test #45: model_workspace_properties ......................   Passed    0.06 sec
+      Start 46: network_controls_integration
+45/59 Test #46: network_controls_integration ....................   Passed    0.00 sec
+      Start 47: mounted_directory_integration
+46/59 Test #47: mounted_directory_integration ...................   Passed    0.01 sec
+      Start 48: wire_frame_contract
+47/59 Test #48: wire_frame_contract .............................   Passed    0.01 sec
+      Start 49: mt_plaintext_data_contract
+48/59 Test #49: mt_plaintext_data_contract ......................   Passed    0.11 sec
+      Start 50: mt_pki_fixture_contract
+49/59 Test #50: mt_pki_fixture_contract .........................   Passed    0.05 sec
+      Start 51: pki_replay_file_integration
+50/59 Test #51: pki_replay_file_integration .....................   Passed    0.04 sec
+      Start 52: fixture_vault_integration
+51/59 Test #52: fixture_vault_integration .......................   Passed    2.43 sec
+      Start 53: mc_group_fixture_contract
+52/59 Test #53: mc_group_fixture_contract .......................   Passed    0.01 sec
+      Start 54: fixture_scheduler_integration
+53/59 Test #54: fixture_scheduler_integration ...................   Passed    0.01 sec
+      Start 55: direct_fixture_session_integration
+54/59 Test #55: direct_fixture_session_integration ..............   Passed    0.03 sec
+      Start 56: fixture_dispatch_outcome_integration
+55/59 Test #56: fixture_dispatch_outcome_integration ............   Passed    0.01 sec
+      Start 57: outgoing_id_file_integration
+56/59 Test #57: outgoing_id_file_integration ....................   Passed    0.11 sec
+      Start 58: fixture_vault_codec_contract
+57/59 Test #26: native_config_negative_stub_contract ............   Passed    8.24 sec
+      Start 59: ingress_provenance_integration
+58/59 Test #59: ingress_provenance_integration ..................   Passed    0.00 sec
+59/59 Test #58: fixture_vault_codec_contract ....................   Passed    5.29 sec
+
+100% tests passed, 0 tests failed out of 59
+
+Label Time Summary:
+host        =   0.76 sec*proc (5 tests)
+model       =   0.10 sec*proc (4 tests)
+mutation    =   0.66 sec*proc (1 test)
+
+Total Test time (real) =  10.62 sec
+task return: published commands and expected observations passed
+selective history: published commands and expected observations passed
+Traceback (most recent call last):
+  File "<local-build>/tools/check_manual_examples.py", line 170, in <module>
+    check(parser.parse_args().simulator.resolve())
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-build>/tools/check_manual_examples.py", line 78, in check
+    raise RuntimeError(f'Manual scenario {name} failed:\n{result.stdout}\n{result.stderr}')
+RuntimeError: Manual scenario settings reload review failed:
+Meshable Pager application simulator; no device access or RF.
+Commands: home, timer, control-center, networks, mt, mc, offline, compose mt|mc, to ADDRESS, text MESSAGE, focus to|text, type CHAR, backspace, review, edit, confirm (inbox: sender scope then retained history; contacts: actions; linked contact history: blank draft), back (pause editor / return to inbox), resume, discard (review), inbox, dismiss (review inbox or queued-to-draft actions), discard (review draft, read-inbox cleanup or one history entry), receive mt|mc SENDER TEXT, pki-fixture HEX (Linux public test identity only), mc-group-fixture HEX, mc-group-schedule DELAY_MS TIMESTAMP NAME: TEXT, mc-group-status, mc-group-cancel (public local loopback only), mt-direct-schedule DELAY_MS ID TEXT, mt-direct-next DELAY_MS TEXT, mt-direct-id-init INITIALIZE PUBLIC OUTGOING, mt-direct-id-status, mt-direct-status, mt-direct-cancel (public local fixture only), fixture-sink-reject, fixture-sink-uncertain (one-shot local test fault), pki-provider, vault-status, vault-init INITIALIZE PUBLIC VAULT, vault-open PUBLIC FIXTURE, vault-edit mt|mc NUMBER, vault-save, vault-lock [DISCARD PUBLIC EDITS], pki-ledger-status, pki-ledger-init INITIALIZE PUBLIC FIXTURE, power, diagnostics, poll, advance MS, pump, gauge-fail, charger-fail, outbox, stop-fail mt|mc, tx-busy mt|mc, tx-uncertain mt|mc, tx-grant-change mt|mc, tx-grant-drift mt|mc, saver, screen-off, wake, tick, frame, alert-fail, settings, previous, next, select, back, save, reload, settings-recheck, workspace-recheck, workspace-reload, storage-hold, storage-step, storage-run, storage-status, storage-launch, storage-join, storage-task-on, storage-task-off, storage-loss, archive-on, archive-off, archive-seal SEAL HISTORY, archive-browse, archive-find all|mt|mc PAGE [QUERY], history, contact mt|mc PEER LABEL, contacts, draft-save, draft-open, draft-clear, workspace, history-view, contacts-view, draft-save-key (inbox: review copy to history), workspace-save, workspace-status, history-clear, sd-demo unsupported|unformatted|error|corrupt|ready|absent, sd-review, sd-cancel, sd-confirm ERASE SD, quit
+
+meshable. [SIMULATION] HOME | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0 | Unread MT:0 MC:0
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] SETTINGS | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0 | Unread MT:0 MC:0
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] SETTINGS | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0 | Unread MT:0 MC:0
+Settings storage operation verified
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] SETTINGS | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0 | Unread MT:0 MC:0
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] SETTINGS | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0 | Unread MT:0 MC:0
+Rejected or not due
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] SETTINGS | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0 | Unread MT:0 MC:0
+meshable. | Energy Saver OFF | Offline
+Battery 50% | MT:0 MC:0 In:0
+Replace unsaved settings from SD?
+Current RAM preferences will be replaced
+Brightness 25% | Volume 60%
+Mute OFF | Saver OFF | Key light ON
+Saved values may change alert and power intent
+
+
+Keep RAM (safe)
+Reload saved preferences
+
+Read only; navigation or sleep cancels
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] SETTINGS | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0 | Unread MT:0 MC:0
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] SETTINGS | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0 | Unread MT:0 MC:0
+meshable. | Energy Saver OFF | Offline
+Battery 50% | MT:0 MC:0 In:0
+Device settings | select to change
+> Brightness: 25%
+  Alert volume: 60%
+  Keyboard light: ON
+  Explicit mute: OFF
+  Save settings to SD
+  Reload settings from SD
+  Recheck saved baseline (keep RAM)
+Unsaved changes
+RAM changes; explicit SD save required
+Messaging + message alerts independent of display
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] SETTINGS | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0 | Unread MT:0 MC:0
+Rejected or not due
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] SETTINGS | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0 | Unread MT:0 MC:0
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] SETTINGS | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0 | Unread MT:0 MC:0
+Settings storage operation verified
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] SETTINGS | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0 | Unread MT:0 MC:0
+meshable. | Energy Saver OFF | Offline
+Battery 50% | MT:0 MC:0 In:0
+Device settings | select to change
+> Brightness: 100%
+  Alert volume: 60%
+  Keyboard light: ON
+  Explicit mute: OFF
+  Save settings to SD
+  Reload settings from SD
+  Recheck saved baseline (keep RAM)
+Loaded
+Back: return | Saver independent of mute
+Messaging + message alerts independent of display
+Energy Saver OFF | Screen on
+
+meshable. [SIMULATION] SETTINGS | OFFLINE | Battery 50% (synthetic)
+Queued MT:0 MC:0 | Inbox pending:0 | Unread MT:0 MC:0
+
+

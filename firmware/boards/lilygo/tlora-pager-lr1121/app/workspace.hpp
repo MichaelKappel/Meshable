@@ -41,6 +41,8 @@ public:
             contact_count_=other.contact_count_;draft_=other.draft_;recording_=other.recording_;dropped_=other.dropped_;advance_draft_revision();contacts_changed();}
         return *this;
     }
+    // Reload is a new durable snapshot, not a reset of session loss accounting.
+    void replace_saved(const Workspace& other)noexcept{const auto lost=dropped_;*this=other;dropped_=lost;}
     std::uint64_t revision()const noexcept{return revision_;}
     bool matches_revision(std::uint64_t revision)const noexcept{return revision_!=UINT64_MAX&&revision_==revision;}
     std::uint64_t contact_revision()const noexcept{return contact_revision_;}
@@ -97,6 +99,13 @@ public:
         return false;
     }
     void clear_draft()noexcept{if(draft_){draft_.reset();advance_draft_revision();changed();}}
+    // Single selected history row; caller binds the reviewed revision. No
+    // reset of recording, loss accounting, contacts or draft. Disk unchanged.
+    bool remove_history(std::size_t index)noexcept{
+        if(index>=history_count_)return false;
+        for(std::size_t i=index+1;i<history_count_;++i)history_[i-1]=history_[i];
+        history_[--history_count_]={};history_changed();return true;
+    }
     // Explicit local clear only; disk remains unchanged until a later save.
     void clear_history()noexcept{for(auto& e:history_)e=HistoryEntry{};if(history_count_){history_count_=0;history_changed();}dropped_=0;}
     void reset()noexcept{clear_history();for(auto& e:contacts_)e=Contact{};contact_count_=0;draft_.reset();advance_draft_revision();recording_=false;contacts_changed();}

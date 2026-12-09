@@ -1,0 +1,7 @@
+test_auth_private_paths_and_tls (test_admin.AdminTests.test_auth_private_paths_and_tls) ... ok
+test_duplicate_or_compressed_zip_refused (test_admin.AdminTests.test_duplicate_or_compressed_zip_refused) ... ok
+test_exact_zip_import (test_admin.AdminTests.test_exact_zip_import) ... ok
+test_inspect_and_revalidate_corrupt_storage (test_admin.AdminTests.test_inspect_and_revalidate_corrupt_storage) ... ok
+test_invalid_and_cross_origin (test_admin.AdminTests.test_invalid_and_cross_origin) ... ok
+test_matching_hashes_do_not_admit_malformed_images_or_tables (test_admin.AdminTests.test_matching_hashes_do_not_admit_malformed_images_or_tables) ... ok
+test_signed_review_exact_binding_and_no_promotion (test_admin.AdminTests.test_signed_review_exact_binding_and_no_promotion) ... 

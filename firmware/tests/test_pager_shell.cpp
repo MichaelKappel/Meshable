@@ -255,6 +255,33 @@ int main() {
         CHECK(bad.error==Error::none&&s.open(Screen::outbox)&&!s.review_outbox_edit()&&queue.pending()==1);
         CHECK(queue.shutdown()==Error::none);
     }
+    // Read-only results retain exact selection across independent completions.
+    {
+        Adapter x(Network::meshtastic),y(Network::meshcore);MessagingService q(x,y);Inbox rx;Workspace ws;
+        Shell s(q,rx,monitor,&ws);Controller c(s);
+        auto key=[&](Action a,char ch=0){auto v=c.key(8,true,a,ch);c.key(8,false,a);return v;};
+        const auto a=q.enqueue(Network::meshcore,"private peer","private body");
+        CHECK(s.open(Screen::outbox)&&key(Action::select)==ActionResult::accepted);
+        CHECK(key(Action::character,'r')==ActionResult::rejected&&s.outbox_cancel_armed());
+        CHECK(key(Action::back)==ActionResult::accepted&&key(Action::character,'r')==ActionResult::accepted);
+        CHECK(s.status().screen==Screen::tx_results&&s.tx_result_count()==0);
+        CHECK(key(Action::confirm)==ActionResult::rejected&&q.pending()==1);
+        CHECK(q.cancel(a.id)&&s.tx_result_position()==0&&c.rotate(true)==ActionResult::accepted);
+        dualmesh::TerminalRecord t{};CHECK(s.read_tx_result(t)&&t.id==a.id);
+        for(unsigned i=0;i<terminal_capacity;++i){
+            auto b=q.enqueue(Network::meshtastic,"private peer","private body");CHECK(q.cancel(b.id));
+            if(i+1<terminal_capacity)CHECK(s.read_tx_result(t)&&t.id==a.id);
+        }
+        CHECK(!s.read_tx_result(t)&&s.tx_result_position()==0&&s.tx_results_evicted()==1);
+        auto f=make_frame(s,c,0);CHECK(std::string_view(f.lines[4].data()).find("aged out")!=std::string_view::npos);
+        CHECK(c.rotate(true)==ActionResult::accepted&&s.tx_result_position()==1);
+        f=make_frame(s,c,0);CHECK(std::string_view(f.lines[4].data())=="Removed from local queue");
+        for(const auto& row:f.lines){CHECK(std::string_view(row.data()).find("private peer")==std::string_view::npos);CHECK(std::string_view(row.data()).find("private body")==std::string_view::npos);}
+        CHECK(key(Action::select)==ActionResult::rejected&&key(Action::dismiss)==ActionResult::rejected&&q.pending()==0);
+        c.sleep();CHECK(key(Action::back)==ActionResult::consumed&&s.status().screen==Screen::tx_results);
+        CHECK(key(Action::back)==ActionResult::accepted&&s.status().screen==Screen::outbox);
+        CHECK(x.submissions==0&&y.submissions==0&&ws.history_size()==0);
+    }
     // One RAM draft may pause across inbox/network navigation, with no overwrite,
     // no implicit queue, and fresh review required on resume.
     CHECK(app.compose(Network::meshcore)&&app.set_destination("draft-peer")&&app.set_text("preserved text")&&app.focus(Field::body));
@@ -421,6 +448,37 @@ int main() {
       CHECK(sh.type('z')&&!sh.read_history()&&std::string_view(make_frame(sh,c,0).lines[3].data()).find("FULL | Lost 1")!=std::string_view::npos);
       CHECK(w.history_size()==history_capacity&&m.pending()==0&&sh.open(Screen::workspace));
       CHECK(std::string_view(make_frame(sh,c,0).lines[6].data()).find("FULL 16/16 | Lost 1")!=std::string_view::npos);
+    }
+    // Explicit selected copy and deletion are separate from recording and disk.
+    { Adapter a(Network::meshtastic),b(Network::meshcore);MessagingService m(a,b);Inbox in;Port p;pager_monitor::Monitor mon(p,p);Workspace w;Shell sh(m,in,mon,&w);Controller c(sh);
+      auto press=[&](Action action){const auto result=c.key(4,true,action);c.key(4,false,action);return result;};
+      CHECK(in.receive(Network::meshcore,"same","keep")==Error::none&&in.receive(Network::meshtastic,"same","other")==Error::none&&sh.open(Screen::inbox));
+      IncomingMessage msg{};CHECK(sh.read(msg));const auto original=msg.local_id;
+      CHECK(press(Action::save_draft)==ActionResult::accepted&&c.history_capture_current()&&c.overlay_focus()==0);
+      CHECK(press(Action::select)==ActionResult::accepted&&w.history_size()==0);
+      CHECK(press(Action::save_draft)==ActionResult::accepted&&c.rotate(true)==ActionResult::accepted);
+      CHECK(in.set_unread(original,false)&&!c.history_capture_current()&&press(Action::select)==ActionResult::rejected&&w.history_size()==0);
+      CHECK(in.set_unread(original,true)&&press(Action::save_draft)==ActionResult::accepted&&c.rotate(true)==ActionResult::accepted);
+      CHECK(w.put_contact(Network::meshcore,"same","label")&&!c.history_capture_current()&&press(Action::select)==ActionResult::rejected);
+      CHECK(press(Action::save_draft)==ActionResult::accepted&&c.rotate(true)==ActionResult::accepted&&press(Action::select)==ActionResult::accepted);
+      CHECK(w.history_size()==1&&!w.recording()&&w.history(0)->body.view()=="keep"&&w.history(0)->network==Network::meshcore&&in.find(original,msg)&&msg.unread&&c.workspace_changes_pending()&&!c.workspace_save_requested());
+      CHECK(sh.browse_inbox(true)&&press(Action::save_draft)==ActionResult::accepted&&c.rotate(true)==ActionResult::accepted&&press(Action::select)==ActionResult::accepted&&w.history_size()==2);
+      CHECK(in.receive(Network::meshtastic,pki_fixture_label,"fixture",IngressOrigin::public_pki_fixture)==Error::none&&sh.browse_inbox(true));
+      CHECK(press(Action::save_draft)==ActionResult::accepted&&c.rotate(true)==ActionResult::accepted&&press(Action::select)==ActionResult::accepted&&w.history(2)->kind==HistoryKind::public_pki);
+      CHECK(sh.open(Screen::history)&&sh.read_history()->body.view()=="keep"&&press(Action::discard)==ActionResult::accepted&&sh.remove_kind()==RemoveKind::history_entry&&c.focus_index()==0);
+      CHECK(press(Action::select)==ActionResult::accepted&&w.history_size()==3&&sh.status().screen==Screen::history);
+      CHECK(press(Action::discard)==ActionResult::accepted&&c.rotate(true)==ActionResult::accepted);
+      CHECK(w.append_history(HistoryKind::received,Network::meshcore,"same","arrived")&&!sh.remove_current()&&press(Action::select)==ActionResult::rejected&&w.history_size()==4);
+      CHECK(press(Action::back)==ActionResult::accepted&&sh.open(Screen::history)&&sh.enter_history_scope()&&sh.history_matches_count()==2);
+      CHECK(press(Action::discard)==ActionResult::accepted&&c.rotate(true)==ActionResult::accepted&&press(Action::confirm)==ActionResult::accepted);
+      CHECK(w.history_size()==3&&w.history(0)->network==Network::meshtastic&&w.history(1)->kind==HistoryKind::public_pki&&sh.history_scope()&&sh.read_history()->body.view()=="arrived"&&in.pending()==3&&w.contact_size()==1&&m.pending()==0);
+      CHECK(press(Action::discard)==ActionResult::accepted&&c.rotate(true)==ActionResult::accepted);c.sleep();CHECK(sh.status().screen==Screen::history&&w.history_size()==3);
+      CHECK(press(Action::select)==ActionResult::consumed&&sh.open(Screen::inbox));
+      CHECK(press(Action::save_draft)==ActionResult::accepted&&c.rotate(true)==ActionResult::accepted);c.input_fault();CHECK(c.overlay()==Overlay::none&&w.history_size()==3&&c.recover_input(true));
+      w.set_recording(true);while(w.history_size()<history_capacity)CHECK(w.append_history(HistoryKind::received,Network::meshcore,"fill","row"));
+      CHECK(!w.add_history(HistoryKind::received,Network::meshcore,"fill","miss")&&w.dropped()==1&&press(Action::save_draft)==ActionResult::rejected);
+      CHECK(sh.open(Screen::history)&&press(Action::discard)==ActionResult::accepted&&c.rotate(true)==ActionResult::accepted&&press(Action::confirm)==ActionResult::accepted&&w.dropped()==1&&w.recording()&&w.history_size()==history_capacity-1);
+      CHECK(!c.workspace_save_requested()&&m.pending()==0&&a.submissions==0&&b.submissions==0);
     }
     return EXIT_SUCCESS;
 }

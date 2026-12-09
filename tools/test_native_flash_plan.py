@@ -7,10 +7,18 @@ import unittest
 from native_flash_plan import inspect, partition_factory
 
 
+def synthetic_image():
+    img = bytearray(24)
+    img[0], img[1], img[2], img[3], img[12], img[23] = 0xe9, 1, 2, 0x4f, 9, 1
+    img += struct.pack('<II', 0x3fc80000, 4) + b'\x01\x02\x03\x04'
+    img += bytes(15 - len(img) % 16) + bytes([0xef ^ 1 ^ 2 ^ 3 ^ 4])
+    return bytes(img) + hashlib.sha256(img).digest()
+
+
 def fixture(build, config):
     (build/'bootloader').mkdir(); (build/'partition_table').mkdir()
     config.write_text(config.read_text()+'CONFIG_PARTITION_TABLE_OFFSET=0x8000\n')
-    img=bytearray(24); img[0]=0xe9; struct.pack_into('<H',img,12,9)
+    img=synthetic_image()
     (build/'bootloader/bootloader.bin').write_bytes(img)
     (build/'meshable_native_probe.bin').write_bytes(img)
     (build/'meshable_native_probe.map').write_text('Synthetic map format fixture, NOT linker evidence\n')
@@ -21,6 +29,21 @@ def fixture(build, config):
     (build/'flasher_args.json').write_text(json.dumps(obj)); return obj
 
 class FlashPlanTests(unittest.TestCase):
+    def test_complete_image_envelope(self):
+        from app.domain.flash_validation import validate_image
+        image = synthetic_image()
+        self.assertTrue(validate_image(image))
+        no_digest = bytearray(image[:-32]); no_digest[23] = 0
+        self.assertFalse(validate_image(no_digest))
+        for offset in (1, 2, 12, 23, 28, 36, 47, 79):
+            bad = bytearray(image); bad[offset] ^= 0xff
+            with self.subTest(offset=offset), self.assertRaises(ValueError):
+                validate_image(bad)
+        for n in range(len(image)):
+            with self.subTest(length=n), self.assertRaises(ValueError):
+                validate_image(image[:n])
+        with self.assertRaises(ValueError): validate_image(image + b'\x00')
+
     def test_layout_and_tampering(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); b=root/'build'; b.mkdir(); c=root/'sdkconfig'; c.write_text('')
@@ -38,4 +61,4 @@ class FlashPlanTests(unittest.TestCase):
             f.write_text(json.dumps(dict(obj,write_flash_args=obj['write_flash_args']+['--erase-all'])))
             with self.assertRaisesRegex(ValueError,'options'): inspect(b,c)
             f.write_text(json.dumps(obj)); p=b/'bootloader/bootloader.bin'; p.write_bytes(p.read_bytes()+b'\x00'*0x8000)
-            with self.assertRaisesRegex(ValueError,'Overlapping'): inspect(b,c)
+            with self.assertRaisesRegex(ValueError,'trailing|Overlapping'): inspect(b,c)

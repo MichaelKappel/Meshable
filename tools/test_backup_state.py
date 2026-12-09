@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from backup_state import backup, restore, verify, FILES, MANIFEST
+from backup_state import backup, restore, verify, FILES, SEALED_FILES, MANIFEST
 
 
 class BackupTests(unittest.TestCase):
@@ -65,6 +65,24 @@ class BackupTests(unittest.TestCase):
         for name in names:
             self.assertEqual((self.source/name).read_bytes(),(self.target/name).read_bytes())
         self.assertFalse((self.target/'meshable-archive-8.bin').exists())
+
+    def test_sealed_workspace_pair_exact_copy_and_no_mixed_domain(self):
+        for name in FILES[:3]:
+            (self.source / name).unlink(missing_ok=True)
+        for name, data in zip(SEALED_FILES, (b'ciphertext', b'torn ciphertext')):
+            (self.source / name).write_bytes(data)
+        (self.source / 'external-key-not-a-state-record').write_bytes(b'public-test-sentinel')
+        self.assertEqual(backup(self.source, self.backup), 2)
+        self.assertEqual(set(verify(self.backup)), set(SEALED_FILES))
+        self.assertEqual(restore(self.backup, self.target), 2)
+        self.assertEqual({p.name for p in self.target.iterdir()}, set(SEALED_FILES))
+        self.assertEqual((self.target / SEALED_FILES[1]).read_bytes(), b'torn ciphertext')
+
+    def test_mixed_legacy_and_sealed_workspace_denied_before_copy(self):
+        (self.source / SEALED_FILES[0]).write_bytes(b'ciphertext')
+        with self.assertRaises(ValueError):
+            backup(self.source, self.backup)
+        self.assertEqual(list(self.backup.iterdir()), [])
 
     def test_tampered_backup_rejected_before_restore(self):
         backup(self.source, self.backup)

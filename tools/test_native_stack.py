@@ -40,6 +40,15 @@ class NativeStackTests(unittest.TestCase):
             alternate.unlink();p.unlink();p.symlink_to(component/'inbox.cpp.su')
             with self.assertRaisesRegex(ValueError, 'unsafe'): check_stack_reports(build)
 
+    def test_crypto_reports_required(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base=Path(tmp)/'build-record';synthetic(base);build=base/'build'
+            for unit in ('sealed_workspace.cpp','idf_sealed_probe.cpp'):
+                p=build/STACK_COMPONENT/(unit+'.su');raw=p.read_bytes();p.unlink()
+                with self.subTest(unit=unit), self.assertRaisesRegex(ValueError,'Incomplete'):check_stack_reports(build)
+                p.write_bytes(raw)
+            self.assertEqual(set(check_stack_reports(build)),STACK_UNITS)
+
     def test_receipt_tampering_and_type_mismatch(self):
         with tempfile.TemporaryDirectory() as tmp:
             base=Path(tmp)/'first'; obj=synthetic(base)

@@ -41,7 +41,24 @@ def check(executable):
         shelf_dir.mkdir(mode=0o700)
         loss_dir = Path(workspace)/"storage-loss"
         loss_dir.mkdir(mode=0o700)
+        reload_dir = Path(workspace)/"workspace-reload"
+        reload_dir.mkdir(mode=0o700)
+        settings_dir = Path(workspace)/"settings-review"
+        settings_dir.mkdir(mode=0o700)
+        selective_dir = Path(workspace)/"selective-history"
+        selective_dir.mkdir(mode=0o700)
+        executor_dir = Path(workspace)/"task-return"
+        executor_dir.mkdir(mode=0o700)
         scenarios = (
+            ('queued public fixture', block('messaging', -1), (), ('Public MT queue fixture admitted | local #1 | request 16909060', 'Awaiting public MT fixture routing', 'Public MT queue fixture report staged; no delivery proof', 'Public MT fixture negative response', 'Adapter accepted; delivery unknown')),
+            ('adapter reports', block('messaging', -2), (), ('Awaiting adapter report', 'SIMULATED report staged; no delivery proof', 'Adapter response; not delivery proof', 'Adapter accepted; delivery unknown')),
+            ('task return', block('storage', 8), ('--state-dir', str(executor_dir)), ('executor-owned | join required', 'Storage executor joined; publication remains explicit', 'Workspace snapshot saved; newer RAM edits retained', 'Workspace saved and read back', 'SIMULATED tone start MeshCore accepted', 'History 2 | Contacts 0')),
+            ('selective history', block('messaging', 10), ('--state-dir', str(selective_dir)), ('Copy selected inbox message to RAM history?', 'Keep inbox only (safe)', 'Remove ONE reviewed history entry', 'Remove one from RAM', 'Workspace saved and read back', 'History 1 | Contacts 0')),
+            ('settings reload review', block('storage', 7), ('--state-dir', str(settings_dir)), ('Replace unsaved settings from SD?', 'Keep RAM (safe)', 'Brightness: 25%', 'Unsaved changes', 'Brightness: 100%', 'Loaded')),
+            ('workspace reload', block('storage', 6), ('--state-dir', str(reload_dir)), ('Workspace saved and read back', 'Workspace reloaded; no disk write', 'Contact MeshCore public Demo', 'History 0 | Contacts 1')),
+            ('receive health', block('controls', 1), (), ('Meshtastic RX | runtime RAM counts', 'MeshCore RX | runtime RAM counts', 'Inbox retained: 1 | Missed: 0', 'Inbox retained: 2 | Missed: 0', 'RAM history: 2 | Of missed: 0', 'Not RF loss, durable save or audible proof', 'Alert queue | runtime RAM counts', 'Accepted: 3 | Pending:', 'RX + timer requests; not audible proof')),
+            ('tx hold', block('messaging', 9), (), ('TX HOLD', 'TX held; no submission attempted', 'Runtime TX held; no submission attempted', 'SIMULATED alert request MeshCore accepted', 'Keep held (safe)', 'Adapter accepted; delivery unknown')),
+            ('tx results', block('messaging', 8), (), ('Busy deferrals: 1 | R: results', 'Adapter accepted; delivery unknown', 'Acceptance uncertain; no replay', 'TX results | 2/2 | RAM only')),
             ('compose', block('messaging', 0), (), ('Queued #1 (not delivered)', 'Outcome #1: submitted; not delivered')),
             ('inbox', block('messaging', 1) + '\nback', (), ('Unread MT:1 MC:1', 'Meshtastic from peer: hello [Unread]')),
             ('paused draft', block('messaging', 2), (), ('Draft paused (RAM only)', 'Meshtastic from other: Incoming while paused', 'Draft MeshCore to peer', 'Keep this draft', 'Discard unsent RAM draft?', 'Keep draft (safe)')),
@@ -61,7 +78,40 @@ def check(executable):
                                     capture_output=True, check=True, timeout=15)
             if 'Rejected or not due' in result.stdout or any(item not in result.stdout for item in expected):
                 raise RuntimeError(f'Manual scenario {name} failed:\n{result.stdout}\n{result.stderr}')
-            if name == 'paused draft' and ('Queued #' in result.stdout or 'SIMULATED adapter accepted' in result.stdout):
+            if name == 'task return':
+                restarted = subprocess.run([str(executable), *args], input='history\nworkspace-status\nquit\n', text=True, capture_output=True, check=True, timeout=15)
+                if (result.stdout.count('Storage executor launched') != 2 or result.stdout.count('Storage executor joined') != 2 or
+                        'Archived RX MeshCore peer: baseline' not in restarted.stdout or 'Archived RX MeshCore peer: while-saving' not in restarted.stdout or
+                        'History 2 | Contacts 0' not in restarted.stdout or 'Queued #' in result.stdout+restarted.stdout or 'Rejected or not due' in restarted.stdout):
+                    raise RuntimeError('Persistent task workflow or restart failed: '+restarted.stdout)
+            if name == 'selective history':
+                restarted = subprocess.run([str(executable), *args], input='history\nworkspace-status\nquit\n', text=True, capture_output=True, check=True, timeout=15)
+                if ('Keep this' not in restarted.stdout or 'Remove this' in restarted.stdout or 'History 1 | Contacts 0' not in restarted.stdout or
+                        'Queued #' in result.stdout+restarted.stdout or 'SIMULATED adapter accepted' in result.stdout+restarted.stdout or 'Rejected or not due' in restarted.stdout):
+                    raise RuntimeError('Selective history restart/no-replay contract failed: '+restarted.stdout)
+            if name == 'settings reload review':
+                before = {p.name: (p.read_bytes(), p.stat().st_mtime_ns) for p in settings_dir.glob('meshable-prefs-*.bin')}
+                reviewed = subprocess.run([str(executable), *args], input='settings\nselect\nreload\nframe\nnext\nselect\nframe\nquit\n', text=True, capture_output=True, check=True, timeout=15)
+                after = {p.name: (p.read_bytes(), p.stat().st_mtime_ns) for p in settings_dir.glob('meshable-prefs-*.bin')}
+                if not before or before != after or 'Rejected or not due' in reviewed.stdout or 'Brightness: 100%' not in reviewed.stdout or 'Keep RAM (safe)' not in reviewed.stdout:
+                    raise RuntimeError('Settings read-only review contract failed: '+reviewed.stdout)
+            if name == 'workspace reload':
+                before = {p.name: (p.read_bytes(), p.stat().st_mtime_ns) for p in reload_dir.glob('meshable-workspace-*.bin')}
+                restarted = subprocess.run([str(executable), *args], input='workspace\nworkspace-reload\ncontacts\nquit\n', text=True, capture_output=True, check=True, timeout=15)
+                after = {p.name: (p.read_bytes(), p.stat().st_mtime_ns) for p in reload_dir.glob('meshable-workspace-*.bin')}
+                if not before or before != after or 'Workspace reloaded; no disk write' not in restarted.stdout or 'Contact MeshCore public Demo' not in restarted.stdout or 'Rejected or not due' in restarted.stdout or 'Queued #' in result.stdout+restarted.stdout:
+                    raise RuntimeError('Reload read-only/restart contract failed: '+restarted.stdout)
+            if name == 'queued public fixture':
+                if result.stdout.count('Public MT queue fixture admitted') != 1 or result.stdout.count('Public MT queue fixture report staged') != 1 or 'SIMULATED adapter accepted' in result.stdout or 'SIMULATED tone start' in result.stdout:
+                    raise RuntimeError('Public queue fixture provenance/no replay contract failed: '+result.stdout)
+            if name == 'adapter reports':
+                if result.stdout.count('SIMULATED adapter accepted')!=1 or result.stdout.count('Queued #')!=1 or 'Adapter reported timeout' in result.stdout or result.stdout.count('Adapter response; not delivery proof')!=2:
+                    raise RuntimeError('Report duplicate or no replay contract failed: '+result.stdout)
+            if name == 'tx hold':
+                before, _, after = result.stdout.partition('Keep held (safe)')
+                if 'SIMULATED adapter accepted' in before or after.count('SIMULATED adapter accepted') != 1 or 'Outcome #0' in result.stdout:
+                    raise RuntimeError('Held queue attempted submission or fabricated an outcome: ' + result.stdout)
+            if name == 'paused draft'  and ('Queued #' in result.stdout or 'SIMULATED adapter accepted' in result.stdout):
                 raise RuntimeError('Paused draft scenario unexpectedly queued or submitted a message')
             if name == 'edit queued' and (result.stdout.count('Queued #') != 1 or 'SIMULATED adapter accepted' in result.stdout):
                 raise RuntimeError('Return-to-draft unexpectedly requeued or submitted')
@@ -86,6 +136,16 @@ def check(executable):
                 if 'Rejected or not due' in restarted.stdout or any(item not in restarted.stdout for item in ('Contact MeshCore same Trail', 'Local label (unverified): Trail', '1/1 | MeshCore')) or 'Queued #' in restarted.stdout:
                     raise RuntimeError('Persisted label/history lookup or no-replay contract failed: ' + restarted.stdout)
             print(f'{name}: published commands and expected observations passed')
+
+        # Negative workflow: exactly one stale review must be rejected, then
+        # a fresh resume and an authorization loss during submit retire one ID.
+        grant = subprocess.run([str(executable)],input=block('messaging',11)+'\nquit\n',text=True,capture_output=True,check=True,timeout=15)
+        if (grant.stdout.count('Rejected or not due')!=1 or grant.stdout.count('SIMULATED grant changed during submission')!=1 or
+                grant.stdout.count('Outcome #1: uncertain; not retried')!=1 or 'Queue, network or TX grant changed' not in grant.stdout or
+                'Acceptance uncertain; no replay' not in grant.stdout or 'SIMULATED adapter accepted' in grant.stdout or
+                'TX RESULTS | OFFLINE' not in grant.stdout):
+            raise RuntimeError('TX grant continuity scenario failed: '+grant.stdout)
+        print('tx grant continuity: stale review and exact uncertain retirement passed')
 
         # An isolated synthetic two-slot workspace, never an actual user file.
         # Create both records using the real simulator, then inject a CRC-valid

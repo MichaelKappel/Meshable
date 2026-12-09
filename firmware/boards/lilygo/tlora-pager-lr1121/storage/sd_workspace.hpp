@@ -14,6 +14,12 @@ public:
     virtual ~WorkspaceSlots()=default;
     virtual SlotState read(unsigned,WorkspaceRecord&)noexcept=0;
     virtual bool replace(unsigned,const WorkspaceRecord&)noexcept=0;
+    // Optional additional physical-record identity for an authenticated envelope.
+    // Calls are serialized with the journal; remember only after accepted observation.
+    virtual bool pair_valid() const noexcept {return true;}
+    virtual bool same_observation(unsigned) const noexcept {return true;}
+    virtual void remember_observation() noexcept {}
+    virtual void forget_observation() noexcept {}
 };
 inline std::uint32_t workspace_word(const WorkspaceRecord& r,std::size_t p)noexcept{
     std::uint32_t v=0;for(unsigned i=0;i<4;++i)v|=std::uint32_t(r[p+i])<<(8*i);return v;
@@ -121,18 +127,31 @@ class SdWorkspace final {
 public:
     explicit SdWorkspace(WorkspaceSlots& io)noexcept:io_(io){}
     void invalidate_observation()noexcept{observed_=false;}
-    void forget_baseline()noexcept{observed_=known_=false;}
+    void forget_baseline()noexcept{observed_=known_=pending_=false;io_.forget_observation();}
     StorageRead load(Workspace& live)noexcept{
-        forget_baseline();
-        if(!io_.begin()){observed_=false;return StorageRead::unavailable;}
-        const auto result=load_locked();
+        if(pending_)return StorageRead::unavailable;
+        forget_baseline();const auto result=read_candidate(live);finish_candidate(true);return result;
+    }
+    // Only the serialized coordinator adopts a tentative read after validating
+    // its live request. The scan bytes remain owned by this journal until finish.
+    StorageRead read_candidate(Workspace& out)noexcept{
+        if(pending_)return StorageRead::unavailable;
+        observed_=false;
+        if(!io_.begin())return StorageRead::unavailable;
+        pending_scan_=scan();const auto result=classify(pending_scan_);
         if(!io_.end()){forget_baseline();return StorageRead::unavailable;}
-        if(result==StorageRead::ok||result==StorageRead::recovered)live=scratch_;
+        pending_=true;pending_clean_=result==StorageRead::ok||result==StorageRead::missing;
+        if(result==StorageRead::ok||result==StorageRead::recovered)out=scratch_;
         return result;
+    }
+    void finish_candidate(bool accepted)noexcept{
+        if(!pending_){if(accepted)forget_baseline();return;}
+        if(accepted){if(pending_clean_)remember(pending_scan_);else forget_baseline();}
+        pending_=false;
     }
     BaselineCheck revalidate()noexcept{
         observed_=false;
-        if(!known_)return BaselineCheck::no_baseline;
+        if(pending_||!known_)return BaselineCheck::no_baseline;
         if(!io_.begin())return BaselineCheck::unavailable;
         const auto s=scan();const auto result=s.uncertain?BaselineCheck::unavailable:s.unsupported?BaselineCheck::unsupported:
             s.invalid||s.conflict?BaselineCheck::invalid:!matches(s)?BaselineCheck::changed:BaselineCheck::matched;
@@ -142,19 +161,21 @@ public:
     bool save(const Workspace& live)noexcept{
         // Failed acquisition cannot distinguish contention from lost continuity.
         // A new verified observation is required even for a later no-op.
-        if(!io_.begin()){observed_=false;return false;}
+        if(pending_||!io_.begin()){observed_=false;return false;}
         const bool result=save_locked(live);
         const bool released=io_.end();
         if(!released)forget_baseline();else if(!result)observed_=false;
         return released&&result;
     }
 private:
-    StorageRead load_locked()noexcept{
-        observed_=false;auto s=scan();if(s.uncertain)return StorageRead::unavailable;if(s.unsupported)return StorageRead::unsupported;if(s.conflict)return StorageRead::invalid;
-        if(s.latest<0){if(s.invalid)return StorageRead::invalid;remember(s);return StorageRead::missing;}
+    template<class S> StorageRead classify(const S& s)noexcept{
+        if(s.uncertain)return StorageRead::unavailable;
+        if(s.unsupported)return StorageRead::unsupported;
+        if(s.conflict)return StorageRead::invalid;
+        if(s.latest<0)return s.invalid?StorageRead::invalid:StorageRead::missing;
         if(!decode_workspace(records_[s.latest],scratch_))return StorageRead::invalid;
         if(s.invalid){scratch_.set_recording(false);return StorageRead::recovered;}
-        remember(s);return StorageRead::ok;
+        return StorageRead::ok;
     }
     bool save_locked(const Workspace& live)noexcept{
         const auto s=scan();if(s.uncertain||s.unsupported||s.invalid||s.conflict||!observed_||!matches(s))return false;
@@ -177,20 +198,23 @@ private:
     struct Scan {int latest{-1};bool uncertain{},invalid{},conflict{},unsupported{};SlotState states[2]{SlotState::missing,SlotState::missing};};
     // Full observed slot inventory, not a checksum-only identity, MAC or media lease.
     bool same_slot(const Scan& s,unsigned i)const noexcept{
-        return baseline_states_[i]==s.states[i]&&
+        return io_.same_observation(i)&&baseline_states_[i]==s.states[i]&&
             (s.states[i]==SlotState::missing||(s.states[i]==SlotState::ok&&baseline_[i]==records_[i]));
     }
     bool matches(const Scan& s)const noexcept{return same_slot(s,0)&&same_slot(s,1);}
     void remember(const Scan& s)noexcept{
         observed_=known_=!s.uncertain&&!s.unsupported&&!s.invalid&&!s.conflict;
+        if(known_)io_.remember_observation();else io_.forget_observation();
         for(unsigned i=0;i<2;++i){baseline_states_[i]=s.states[i];if(s.states[i]==SlotState::ok)baseline_[i]=records_[i];else baseline_[i].fill(0);}
     }
     Scan scan()noexcept{
         Scan s{};for(unsigned i=0;i<2;++i){auto state=io_.read(i,records_[i]);s.states[i]=state;if(state==SlotState::missing)continue;if(slot_read_uncertain(state)){s.uncertain=true;continue;}if(state==SlotState::ok&&unsupported_workspace_record(records_[i])){s.unsupported=true;continue;}if(state!=SlotState::ok||!validate_record(records_[i])){s.invalid=true;continue;}
             if(s.latest<0||workspace_word(records_[i],8)>workspace_word(records_[s.latest],8))s.latest=static_cast<int>(i);
             else if(workspace_word(records_[i],8)==workspace_word(records_[s.latest],8)&&records_[i]!=records_[s.latest])s.conflict=true;
-        }return s;
+        }
+        if(!s.uncertain&&!s.unsupported&&!s.invalid&&!s.conflict&&!io_.pair_valid())s.uncertain=true;
+        return s;
     }
-    WorkspaceSlots& io_;WorkspaceRecord records_[2]{},buffer_{},baseline_[2]{};Workspace scratch_{};bool observed_{},known_{};SlotState baseline_states_[2]{};
+    WorkspaceSlots& io_;WorkspaceRecord records_[2]{},buffer_{},baseline_[2]{};Workspace scratch_{};bool observed_{},known_{},pending_{},pending_clean_{};Scan pending_scan_{};SlotState baseline_states_[2]{};
 };
 }

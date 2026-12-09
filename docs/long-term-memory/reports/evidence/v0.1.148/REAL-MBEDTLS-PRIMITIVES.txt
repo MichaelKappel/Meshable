@@ -1,0 +1,2 @@
+Real host Mbed TLS 3.6.5: HKDF and three SHA256 observations matched; AES-GCM reference via Python, not Mbed TLS GCM or target provider proof.
+Library SHA256: 026dc60704d3a2b3e8f93dba14c6a27566c2273ff918dd8febe3cdcbe8f505d9

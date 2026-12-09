@@ -10,7 +10,7 @@ struct PreparedSdConditions {
     std::uint64_t generation{}, edge_epoch{}, now_us{};
     bool authorized{}, continuity{}, sole_i2c{}, all_clients_quiescent{}, rails_verified{}, cs_safe{}, sdk_exclusive{};
     bool valid(std::uint64_t expected)const noexcept {
-        return expected&&generation==expected&&edge_epoch&&authorized&&continuity&&sole_i2c&&all_clients_quiescent&&rails_verified&&cs_safe&&sdk_exclusive;
+        return expected&&generation==expected&&edge_epoch&&now_us!=UINT64_MAX&&authorized&&continuity&&sole_i2c&&all_clients_quiescent&&rails_verified&&cs_safe&&sdk_exclusive;
     }
 };
 class PreparedSdOwner {
@@ -22,6 +22,10 @@ public:
     virtual PreparedSdConditions snapshot()noexcept=0;
     // Explicitly authorize the public fixture card and sole FAT/VFS namespace.
     virtual bool public_fat_window(std::uint64_t,const char*)noexcept{return false;}
+    // Independently latched full custody, not merely the sampled card edge.
+    // Must cover exact namespace, I2C preparation, clock/reset and every
+    // electrical/authorization loss. No bus reads, waits or recovery here.
+    virtual std::uint64_t publication_epoch(std::uint64_t,const char*)const noexcept{return 0;}
     // Must atomically recheck generation, edge epoch and electrical isolation
     // and release the external reservation only on success. No auto power cut.
     virtual bool finish_prepared(std::uint64_t generation,std::uint64_t epoch)noexcept=0;
@@ -54,18 +58,23 @@ public:
         if(state_!=State::held)return {};
         const auto before=owner_->snapshot();
         if(!accept(before)){latch_recovery();return {};}
-        const auto present=detector_->sample();
+        const auto present=detector_->sample_checked([&]()noexcept{return accept(owner_->snapshot());});
         const auto after=owner_->snapshot();
         if(present!=IdfSdDetect::Presence::present||!accept(after)){latch_recovery();return {};}
         return {generation_,true,true,true,true,true,true};
     }
     bool public_fat_window(std::uint64_t generation,const char* path)noexcept override {
-        return generation==generation_&&observe().valid(generation_)&&owner_->public_fat_window(generation,path)&&observe().valid(generation_);
+        if(generation!=generation_||!observe().valid(generation_))return false;
+        const bool permitted=owner_->public_fat_window(generation,path);
+        return observe().valid(generation_)&&permitted;
+    }
+    std::uint64_t publication_epoch(std::uint64_t generation,const char* path)const noexcept override{
+        return state_==State::held&&generation==generation_?owner_->publication_epoch(generation,path):0;
     }
     std::uint64_t monotonic_us()noexcept override {
         if(state_!=State::held)return UINT64_MAX;
         const auto evidence=owner_->snapshot();
-        if(!accept(evidence)){latch_recovery();return UINT64_MAX;}
+        if(!accept(evidence)||!detector_->prepared_current()){latch_recovery();return UINT64_MAX;}
         return last_;
     }
     bool finish(std::uint64_t generation)noexcept override {

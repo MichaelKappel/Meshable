@@ -1,0 +1,37 @@
+Archive SHA-256 and full/split inventory/bytes checked; 3104 files. Structural startup file access only, focused semantic inspection.
+memory-maintenance.uai: 15215 bytes
+identity.uai: 9528 bytes
+world-context.uai: 8056 bytes
+totem.uai: 3152 bytes
+taboo.uai: 458 bytes
+talisman.uai: 426 bytes
+index.uai: 2714 bytes
+system-profile.uai: 3864 bytes
+receiver-brief.uai: 22455 bytes
+context.uai: 5320 bytes
+overview.uai: 1383 bytes
+constraints.uai: 65901 bytes
+progress.uai: 41471 bytes
+decisions.uai: 25784 bytes
+memory.uai: 1318 bytes
+stack.uai: 29494 bytes
+architecture.uai: 88629 bytes
+coding-standards.uai: 25154 bytes
+operations.uai: 59298 bytes
+test-plan.uai: 61581 bytes
+owners.uai: 11316 bytes
+agent-instructions.uai: 15798 bytes
+open-questions.uai: 17400 bytes
+risk-register.uai: 53351 bytes
+style.uai: 28777 bytes
+credential-inventory.uai: 2388 bytes
+file-handoff.uai: 1844 bytes
+intake-outcome-ledger.uai: 3519 bytes
+next-actions.uai: 48116 bytes
+agent-pickup.uai: 24646 bytes
+long-term-memory.uai: 123569 bytes
+report-synthesis.uai: 18300 bytes
+next-recursive-prompt.uai: 25794 bytes
+Intake agent-file-handoff/Improvement/.gitkeep: placeholder
+Intake agent-file-handoff/Content/.gitkeep: placeholder
+Three predecessor prompt copies exact. No intake content.

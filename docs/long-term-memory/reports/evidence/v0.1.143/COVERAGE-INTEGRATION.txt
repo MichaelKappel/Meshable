@@ -1,0 +1,236 @@
++ <local-build>/meshable_pager_simulator
+Pager simulator end-to-end scenario passed (synthetic data only).
++ <local-build>/meshable_pager_simulator
+Screen-off/Energy Saver end-to-end scenario passed (synthetic data only).
++ <local-build>/meshable_pager_simulator
+Countdown, screen-off RX, separate tone and acknowledgment passed (synthetic only).
++ <local-build>/meshable_pager_simulator
+TX deferral, uncertainty, release lock, continued RX and explicit recovery passed (synthetic only).
++ <local-build>/meshable_pager_simulator
+Queued outbox browse, review/cancel and no-transmit scenario passed (synthetic only).
++ <local-build>/meshable_pager_simulator
+Exact queued-to-draft review, stale ID rejection, continued RX and explicit new review passed.
++ <local-build>/meshable_pager_simulator
+Cross-network inbox browsing, filter and reply-to-draft scenario passed (synthetic data only).
++ <local-build>/meshable_pager_simulator
++ <local-build>/meshable_pager_simulator
+Sender scope and read-only loaded archive filtering scenarios passed.
+Mounted state ownership: second process and backup denied while live; stopped-owner backup passed.
+Mounted state pathname replacement: live RX, unsaved RAM, unavailable UI and no redirected writes passed.
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-state-3525kesp
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-state-3525kesp
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-state-3525kesp
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-state-3525kesp
+SD-surrogate separate-process save/restore and recovery passed.
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-storage-worker-sn482lxs
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-storage-worker-sn482lxs
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-storage-worker-sn482lxs
+Storage worker interleaving/restart and unsupported intact schema guards passed.
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-storage-loss-task-rn0ay6m8
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-storage-loss-task-rn0ay6m8
+Synthetic media loss during executor handoff: no stale publication, background RX, inspected restart passed.
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-gy77b791
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-gy77b791
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-gy77b791
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-gy77b791
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-gy77b791
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-gy77b791
+Storage task handoff, media exclusion, screen-off service and restart passed.
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-q2f2_yxc
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-q2f2_yxc
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-q2f2_yxc
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-q2f2_yxc
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-q2f2_yxc
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-q2f2_yxc
+Exact baseline recheck, stale load/recheck rejection, threaded and menu paths, explicit save/restart passed.
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-recheck-conflict-ie7zs9ts/state
+Real-file changed same-generation tentative reload refused without overwriting either RAM or disk.
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-workspace-475g1hnf
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-workspace-475g1hnf
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-workspace-475g1hnf
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-workspace-475g1hnf
+Workspace separate-process persistence, no replay, and recovery passed.
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-restored-zr7rk2lq
+Offline backup and restore followed by application recovery passed.
++ <local-build>/meshable_pager_simulator
+SD initialization offer and explicit confirmation scenario passed (no media changes).
++ <local-build>/meshable_pager_simulator
++ <local-build>/meshable_pager_simulator
+Native workspace navigation and native initialization review scenarios passed.
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-contact-z3wbeasp
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-contact-z3wbeasp
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-contact-z3wbeasp
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-contact-z3wbeasp
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-contact-z3wbeasp
+Standalone contact create/rename, explicit persistence and no-transmit scenarios passed.
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-workspace-lifecycle-5fshpzo7
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-workspace-lifecycle-5fshpzo7
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-workspace-lifecycle-5fshpzo7
+Workspace lifecycle removal, draft replacement and restart/no-replay scenarios passed.
++ <local-build>/meshable_pager_simulator
+Network transition review, control center, mute and editor preservation scenario passed.
++ <local-build>/meshable_pager_simulator
+Public PKI fixture ingress, screen-off runtime, archive, alert, replay, and switch discard passed; no TX.
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-replay-hf6kkwwu/state
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-replay-hf6kkwwu/state
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-replay-hf6kkwwu/state
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-replay-hf6kkwwu/restored
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-replay-hf6kkwwu/state
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-replay-hf6kkwwu/state
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-replay-hf6kkwwu/state
+Persistent public fixture ledger: explicit setup, restart, backup/restore, and torn-state rejection passed.
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-vault-nu7vh57x/state
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-vault-nu7vh57x/state
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-vault-nu7vh57x/state
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-vault-nu7vh57x/restored
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-vault-nu7vh57x/state
+Public encrypted vault: explicit setup, staged edits, restart, lock, network/sleep gating, backup/restore and torn record rejection passed.
++ <local-build>/meshable_pager_simulator
+Public MeshCore group: active-network receive, replay, screen-off timed local loopback, archive, expiry and transition cancellation passed; no RF.
++ <local-build>/meshable_pager_simulator
++ <local-build>/meshable_pager_simulator
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-direct-bpe28kmg
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-direct-bpe28kmg
++ <local-build>/meshable_pager_simulator
++ <local-build>/meshable_pager_simulator
+Checked local fixture sinks: retained charge, rejected and uncertain outcomes, no false match or second group publication passed.
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-outid-eihyd0y6
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-outid-eihyd0y6
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-outid-eihyd0y6
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-outid-restored-somna6vk
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-outid-eihyd0y6
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-sink-custody-o6t2dka3
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-sink-custody-o6t2dka3
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-outid-exclusion-3vhdxifv
+Public MT outgoing reservations: explicit init, independent Python digest, cancel/exit/restart, exact backup/restore and torn rejection passed.
+Public MT direct outgoing, exact admitted bytes, early/wrong/duplicate/late routing, lifecycle cancellation and persistent receive replay passed; no RF or delivery.
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-origin-l75h1gn3
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-origin-l75h1gn3
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-origin-l75h1gn3
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-origin-restored-p9fev8t_
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-origin-l75h1gn3
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-origin-l75h1gn3
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-origin-l75h1gn3
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-shelf-restored-bmvam8j9
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-origin-l75h1gn3
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-origin-l75h1gn3
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-origin-l75h1gn3
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-origin-l75h1gn3
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-seal-task-brxzcr6q
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-seal-task-brxzcr6q
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-seal-task-brxzcr6q
++ <local-build>/meshable_pager_simulator --state-dir /tmp/meshable-seal-task-brxzcr6q
+Archive seal task: cancel-first review, stale predispatch, history-only owned snapshot, threaded completion and exit/restart passed.
+Typed dual-protocol provenance: v1/v2 persistence, restart, exact backup and no-reply/no-replay passed.
+Offline immutable archive shelf: verified history-only seal, separate reviewed clear, paged search, restart/backup and torn rejection passed.
+Archive snapshot: capability menu, exact scope/filter, read-only navigation, sleep/network/media closure and corrupt capture rejection passed.
+Archive task: shared ticketed capture, held/automatic modes, away/back and sleep discard, media exclusion and exit drain passed.
++ <local-build>/meshable_frame_inspector mc 0945aabbccddeeff0011223344
++ <local-build>/meshable_frame_inspector mt 78563412efcdab9004030201bb123456aa
++ <local-build>/meshable_frame_inspector mt-data 0801120548656c6c6f3d04030201488001
++ <local-build>/meshable_frame_inspector mt-routing 0805120218003504030201
+Offline wire, text and routing fixture inspector passed; no RF or message publication.
+adapter reports: published commands and expected observations passed
+task return: published commands and expected observations passed
+selective history: published commands and expected observations passed
+settings reload review: published commands and expected observations passed
+workspace reload: published commands and expected observations passed
+receive health: published commands and expected observations passed
+tx hold: published commands and expected observations passed
+tx results: published commands and expected observations passed
+compose: published commands and expected observations passed
+inbox: published commands and expected observations passed
+paused draft: published commands and expected observations passed
+edit queued: published commands and expected observations passed
+read cleanup: published commands and expected observations passed
+saver: published commands and expected observations passed
+workspace: published commands and expected observations passed
+sender history: published commands and expected observations passed
+contact conversation: published commands and expected observations passed
+conversation draft: published commands and expected observations passed
+archive page: published commands and expected observations passed
+storage loss: published commands and expected observations passed
+sender label: published commands and expected observations passed
+tx grant continuity: stale review and exact uncertain retirement passed
+semantic recovery: published read-only inspection of CRC-valid damaged peer passed
+6 recorded interface screens and 44 guided checkpoints match the host simulator
+   43/44     97.73% firmware/boards/lilygo/tlora-pager-lr1121/app/alert_queue.hpp
+   66/68     97.06% firmware/boards/lilygo/tlora-pager-lr1121/app/archive_browser.hpp
+  456/471    96.82% firmware/boards/lilygo/tlora-pager-lr1121/app/controller.hpp
+   32/32    100.00% firmware/boards/lilygo/tlora-pager-lr1121/app/countdown.hpp
+   10/10    100.00% firmware/boards/lilygo/tlora-pager-lr1121/app/energy.hpp
+  388/434    89.40% firmware/boards/lilygo/tlora-pager-lr1121/app/frame.hpp
+   16/16    100.00% firmware/boards/lilygo/tlora-pager-lr1121/app/input_gate.hpp
+   67/69     97.10% firmware/boards/lilygo/tlora-pager-lr1121/app/preferences.hpp
+   22/22    100.00% firmware/boards/lilygo/tlora-pager-lr1121/app/presentation.hpp
+   19/20     95.00% firmware/boards/lilygo/tlora-pager-lr1121/app/receive_health.hpp
+   48/49     97.96% firmware/boards/lilygo/tlora-pager-lr1121/app/runtime.hpp
+  558/564    98.94% firmware/boards/lilygo/tlora-pager-lr1121/app/shell.hpp
+   76/77     98.70% firmware/boards/lilygo/tlora-pager-lr1121/app/workspace.hpp
+   43/43    100.00% firmware/boards/lilygo/tlora-pager-lr1121/audio/pcm_alert.hpp
+  105/107    98.13% firmware/boards/lilygo/tlora-pager-lr1121/bringup/bringup.ino
+    2/2     100.00% firmware/boards/lilygo/tlora-pager-lr1121/bus/pager_pins.hpp
+   47/47    100.00% firmware/boards/lilygo/tlora-pager-lr1121/bus/spi_gate.hpp
+   32/32    100.00% firmware/boards/lilygo/tlora-pager-lr1121/bus/wire_power.hpp
+    6/6     100.00% firmware/boards/lilygo/tlora-pager-lr1121/display/brand_mark.hpp
+   20/20    100.00% firmware/boards/lilygo/tlora-pager-lr1121/display/gated_panel.hpp
+   70/70    100.00% firmware/boards/lilygo/tlora-pager-lr1121/display/raster.hpp
+   21/21    100.00% firmware/boards/lilygo/tlora-pager-lr1121/input/button_debounce.hpp
+   46/47     97.87% firmware/boards/lilygo/tlora-pager-lr1121/input/key_events.hpp
+   21/21    100.00% firmware/boards/lilygo/tlora-pager-lr1121/input/quadrature.hpp
+   29/29    100.00% firmware/boards/lilygo/tlora-pager-lr1121/power/charger_probe.hpp
+   36/36    100.00% firmware/boards/lilygo/tlora-pager-lr1121/power/fuel_gauge.hpp
+   69/69    100.00% firmware/boards/lilygo/tlora-pager-lr1121/power/power_monitor.hpp
+   33/33    100.00% firmware/boards/lilygo/tlora-pager-lr1121/storage/arduino_sd.hpp
+   40/40    100.00% firmware/boards/lilygo/tlora-pager-lr1121/storage/card_layout.hpp
+   32/32    100.00% firmware/boards/lilygo/tlora-pager-lr1121/storage/exfat_inspect.hpp
+   35/35    100.00% firmware/boards/lilygo/tlora-pager-lr1121/storage/fat32_inspect.hpp
+    1/1     100.00% firmware/boards/lilygo/tlora-pager-lr1121/storage/media_access.hpp
+   16/16    100.00% firmware/boards/lilygo/tlora-pager-lr1121/storage/sd_initialize.hpp
+   97/97    100.00% firmware/boards/lilygo/tlora-pager-lr1121/storage/sd_settings.hpp
+  144/144   100.00% firmware/boards/lilygo/tlora-pager-lr1121/storage/sd_workspace.hpp
+   59/60     98.33% firmware/boards/lilygo/tlora-pager-lr1121/storage/session_access.hpp
+  131/136    96.32% firmware/boards/lilygo/tlora-pager-lr1121/storage/storage_worker.hpp
+   25/25    100.00% firmware/boards/lilygo/tlora-pager-lr1121/storage/task_handoff.hpp
+   51/51    100.00% firmware/boards/lilygo/tlora-pager-lr1121/storage/vfs_sd.hpp
+    2/2     100.00% firmware/core/include/dualmesh/inbox.hpp
+   13/13    100.00% firmware/core/include/dualmesh/lora_airtime.hpp
+   49/51     96.08% firmware/core/include/dualmesh/messaging.hpp
+   68/68    100.00% firmware/core/include/dualmesh/regional_admission.hpp
+   69/69    100.00% firmware/core/src/inbox.cpp
+  172/173    99.42% firmware/core/src/messaging.cpp
+  169/169   100.00% firmware/core/src/wire_frame.cpp
+    9/9     100.00% firmware/native-idf/main/idf_clock.hpp
+   60/61     98.36% firmware/native-idf/main/idf_keyboard.hpp
+  109/109   100.00% firmware/native-idf/main/idf_lr1121_probe.hpp
+  154/155    99.35% firmware/native-idf/main/idf_mounted_fat.hpp
+   50/52     96.15% firmware/native-idf/main/idf_offline_sd_board.hpp
+   52/52    100.00% firmware/native-idf/main/idf_panel.hpp
+   16/16    100.00% firmware/native-idf/main/idf_power.hpp
+   23/23    100.00% firmware/native-idf/main/idf_prepared_i2c.hpp
+   44/46     95.65% firmware/native-idf/main/idf_prepared_sd_platform.hpp
+   18/18    100.00% firmware/native-idf/main/idf_raw_sd.hpp
+   21/21    100.00% firmware/native-idf/main/idf_sd_detect.hpp
+   84/86     97.67% firmware/native-idf/main/idf_sd_session.hpp
+   35/35    100.00% firmware/native-idf/main/idf_spi.hpp
+   39/39    100.00% firmware/native-idf/main/idf_storage_dispatch.hpp
+   18/18    100.00% firmware/native-idf/main/main.cpp
+  159/160    99.38% firmware/native-idf/main/native_probe.hpp
+HOST PRODUCTION LINE COVERAGE: 4445/4541 (97.89%); compiled lines only, not branch or target coverage
+   89/89    100.00% simulator/archive_shelf.hpp
+   76/78     97.44% simulator/direct_fixture_session.hpp
+   42/42    100.00% simulator/fixture_scheduler.hpp
+   37/37    100.00% simulator/fixture_vault.cpp
+    1/1     100.00% simulator/fixture_vault.hpp
+   63/63    100.00% simulator/fixture_vault_file.hpp
+   24/24    100.00% simulator/frame_inspector.cpp
+   23/25     92.00% simulator/main.cpp
+   57/58     98.28% simulator/mc_group_fixture.cpp
+    1/1     100.00% simulator/mc_group_fixture.hpp
+   69/72     95.83% simulator/mounted_state.hpp
+  108/111    97.30% simulator/mt_pki_fixture.cpp
+    9/9     100.00% simulator/mt_pki_fixture.hpp
+  440/447    98.43% simulator/pager.cpp
+   55/55    100.00% simulator/pki_replay_file.hpp
+   28/28    100.00% simulator/storage_executor.hpp
+HOST SIMULATOR LINE COVERAGE: 1122/1140 (98.42%); compiled lines only, not branch or target coverage

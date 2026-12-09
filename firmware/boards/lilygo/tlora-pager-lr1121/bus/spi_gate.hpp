@@ -4,6 +4,12 @@
 #include <limits>
 #include <optional>
 namespace meshable::pager_bus {
+// All SPI clients share a clock domain; the all-ones value is reserved
+// for unknown time, including legacy integer-valued SD clock ports.
+inline constexpr bool known_spi_time(std::uint64_t now)noexcept{return now!=std::numeric_limits<std::uint64_t>::max();}
+inline constexpr bool representable_spi_deadline(std::uint64_t now,std::uint64_t budget)noexcept{
+    return known_spi_time(now)&&budget&&budget<std::numeric_limits<std::uint64_t>::max()-now;
+}
 class SpiClock {
 public:
     virtual ~SpiClock()=default;
@@ -56,7 +62,7 @@ public:
     }
     void inhibit()noexcept{fault_=true;}
     SpiGrant begin(SpiClient client,std::size_t bytes,std::size_t max_bytes,std::uint64_t now,std::uint64_t budget_us,std::uint64_t lease=0)noexcept{
-        if(!clock(now)||fault_||busy()||!bytes||bytes>max_bytes||!budget_us||budget_us>std::numeric_limits<std::uint64_t>::max()-now)return {};
+        if(!clock(now)||fault_||busy()||!bytes||bytes>max_bytes||!representable_spi_deadline(now,budget_us))return {};
         if(radio_lease_){if(client!=SpiClient::radio||lease!=radio_lease_)return {};}
         else if(lease!=offline_lease_||(offline_lease_&&client!=SpiClient::sd))return {};
         if(radio_pending_&&client!=SpiClient::radio)return {};
@@ -74,7 +80,7 @@ public:
         active_={};return !fault_;
     }
 private:
-    bool clock(std::uint64_t now)noexcept{if(now<last_){fault_=true;return false;}last_=now;return true;}
+    bool clock(std::uint64_t now)noexcept{if(!known_spi_time(now)||now<last_){fault_=true;return false;}last_=now;return true;}
     SpiGrant active_{};std::uint64_t sequence_{},last_{},deadline_{},offline_lease_{},radio_lease_{};bool radio_pending_{},fault_{};
 };
 }

@@ -1,5 +1,5 @@
 #pragma once
-#include "driver/i2c_master.h"
+#include "idf_prepared_i2c.hpp"
 #include "input/key_events.hpp"
 #include <array>
 #include <optional>
@@ -16,8 +16,8 @@ public:
     IdfKeyboard()=default;
     IdfKeyboard(const IdfKeyboard&)=delete;
     IdfKeyboard& operator=(const IdfKeyboard&)=delete;
-    bool attach(i2c_master_dev_handle_t handle,pager_input::Events& events,bool verified_prepared)noexcept{
-        if(state_!=State::detached||!handle||!verified_prepared||events.fault())return false;
+    bool attach(pager_bus::PreparedI2cOwner& owner,i2c_master_dev_handle_t handle,pager_input::Events& events,bool verified_all_released)noexcept{
+        if(state_!=State::detached||!verified_all_released||events.fault()||!session_.bind(owner,handle))return false;
         handle_=handle;events_=&events;state_=State::config;revision_=events.revision();return true;
     }
     // Power/reset, lost ownership or bus uncertainty must invalidate this
@@ -31,7 +31,7 @@ public:
     Result poll_checked(Sample&& sample,std::uint64_t budget_ms)noexcept{
         if(state_==State::detached)return Result::detached;
         if(state_==State::fault)return Result::fault;
-        if(events_->fault())return fail();
+        if(events_->fault()||!session_.current())return fail();
         // Normal sleep/encoder actions between completed batches are allowed.
         // A change during capture invalidates the staged history.
         if(state_==State::config&&initialized_)revision_=events_->revision();
@@ -50,7 +50,7 @@ public:
             if(!budget_ms||!before||(last_time_&&*before<*last_time_)||events_->fault()||events_->revision()!=revision_)return false;
             const bool success=read(reg,value);
             const auto after=sample();
-            if(!after||*after<*before||*after-*before>budget_ms||!success||events_->fault()||events_->revision()!=revision_)return false;
+            if(!after||*after<*before||*after-*before>budget_ms||!success||!session_.current()||events_->fault()||events_->revision()!=revision_)return false;
             last_time_=after;return true;
         };
         std::uint8_t value{};
@@ -103,10 +103,10 @@ private:
     // quarantine rather than interpret it as an action or clear it.
     static bool key_only(std::uint8_t value)noexcept{return (value&0xfeu)==0;}
     bool read(std::uint8_t reg,std::uint8_t& value)noexcept{
-        return i2c_master_transmit_receive(handle_,&reg,1,&value,1,20)==ESP_OK;
+        return session_.read(handle_,reg,&value,1);
     }
     Result fail()noexcept{invalidate();return Result::fault;}
-    State state_{State::detached};i2c_master_dev_handle_t handle_{};pager_input::Events* events_{};
+    pager_bus::PreparedI2cSession session_;State state_{State::detached};i2c_master_dev_handle_t handle_{};pager_input::Events* events_{};
     std::optional<std::uint64_t> last_time_{};
     bool initialized_{};std::uint64_t revision_{},held_{},staged_held_{};
     std::array<std::uint8_t,10> buffer_{};std::size_t count_{},used_{};

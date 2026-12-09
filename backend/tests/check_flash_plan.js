@@ -1,15 +1,30 @@
 const assert=require('node:assert/strict');
-const {webcrypto}=require('node:crypto');
+const {webcrypto,createHash}=require('node:crypto');
 const {validate,verify}=require('../app/static/flash-plan.js');
+const digest=b=>createHash('sha256').update(b).digest('hex');
+function image(){
+  const b=Buffer.alloc(48);b[0]=0xe9;b[1]=1;b[2]=2;b[3]=0x4f;b[12]=9;b[23]=1;
+  b.writeUInt32LE(0x3fc80000,24);b.writeUInt32LE(4,28);b.set([1,2,3,4],32);b[47]=0xef^1^2^3^4;
+  return Buffer.concat([b,createHash('sha256').update(b).digest()]);
+}
+function table(){const b=Buffer.alloc(64,255);b.fill(0,0,32);b.writeUInt16LE(0x50aa,0);b.writeUInt32LE(0x10000,4);b.writeUInt32LE(0x180000,8);return b;}
+function fixture(data=[image(),table(),image()]){
+  const parts=['bootloader.bin','partition-table.bin','meshable_native_probe.bin'].map((file,i)=>({file,offset:[0,32768,65536][i],bytes:data[i].length,sha256:digest(data[i])}));
+  const files=parts.map((p,i)=>({name:p.file,size:p.bytes,arrayBuffer:async()=>Uint8Array.from(data[i]).buffer}));
+  const plan={schema:1,classification:'compile-only; not approved for flashing',device:'lilygo-tlora-pager-lr1121',chip:'ESP32-S3',flash_bytes:16777216,settings:{flash_mode:'dio',flash_size:'16MB',flash_freq:'80m'},parts};return {plan,files};
+}
 (async()=>{
-  const image=new Uint8Array(24);image[0]=0xe9;image[12]=9;
-  const files=['bootloader.bin','partition-table.bin','meshable_native_probe.bin'].map((name,i)=>({name,size:i===1?32:24,arrayBuffer:async()=>i===1?new Uint8Array(32).buffer:image.slice().buffer}));
-  const parts=await Promise.all(files.map(async(f,i)=>({file:f.name,offset:[0,32768,65536][i],bytes:f.size,sha256:Buffer.from(await webcrypto.subtle.digest('SHA-256',await f.arrayBuffer())).toString('hex')})));
-  const plan={schema:1,classification:'compile-only; not approved for flashing',device:'lilygo-tlora-pager-lr1121',chip:'ESP32-S3',flash_bytes:16777216,settings:{flash_mode:'dio',flash_size:'16MB',flash_freq:'80m'},parts};
+  const {plan,files}=fixture();
   assert.equal((await verify(plan,files,webcrypto.subtle)).length,3);
-  for(const mutation of [p=>p.classification='release',p=>p.parts[1].offset=0,p=>p.parts[2].file='../../app.bin',p=>p.parts[2].offset=65537,p=>p.parts[2].bytes=16777216,p=>p.parts[0].sha256='bad',p=>p.settings.erase_all=true]){const bad=structuredClone(plan);mutation(bad);assert.throws(()=>validate(bad));}
+  for(const mutation of [p=>p.classification='release',p=>p.parts[1].offset=0,p=>p.parts[2].file='../../app.bin',p=>p.parts[2].offset=65537,p=>p.parts[2].bytes=16777216,p=>p.parts[0].sha256='bad',p=>p.settings.erase_all=true,p=>p.parts[0].sha256=[p.parts[0].sha256]]){const bad=structuredClone(plan);mutation(bad);assert.throws(()=>validate(bad));}
   await assert.rejects(verify(plan,files.slice(0,2),webcrypto.subtle));
-  await assert.rejects(verify(plan,[{...files[0],arrayBuffer:async()=>new Uint8Array(24).buffer},...files.slice(1)],webcrypto.subtle),/SHA-256 mismatch/);
+  await assert.rejects(verify(plan,[{...files[0],arrayBuffer:async()=>new Uint8Array(files[0].size).buffer},...files.slice(1)],webcrypto.subtle),/SHA-256 mismatch/);
   await assert.rejects(verify(plan,[files[0],files[0],files[2]],webcrypto.subtle));
-  console.log('Private flash plan: valid synthetic files, mutation, bounds, overlap, missing, duplicate and hash mismatch checks passed. No hardware or release proof.');
+  for(const mutate of [b=>b.subarray(0,24),b=>{b[1]=0;return b;},b=>{b.writeUInt32LE(0xffffffff,28);return b;},b=>{b[36]=1;return b;},b=>{b[47]^=1;return b;},b=>{b[79]^=1;return b;},b=>Buffer.concat([b,Buffer.from([0])])]){
+    const f=fixture([mutate(image()),table(),image()]);await assert.rejects(verify(f.plan,f.files,webcrypto.subtle));
+  }
+  for(const mutate of [b=>{b[0]=0;return b;},b=>{b.writeUInt32LE(0x20000,4);return b;},b=>{b[63]=0;return b;},b=>b.subarray(0,32)]){
+    const f=fixture([image(),mutate(table()),image()]);await assert.rejects(verify(f.plan,f.files,webcrypto.subtle));
+  }
+  console.log('Private flash plan: matching-hash malformed images and partition layouts rejected; browser MD5 not checked. No hardware or release proof.');
 })().catch(e=>{console.error(e);process.exitCode=1});

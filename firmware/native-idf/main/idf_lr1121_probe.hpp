@@ -42,8 +42,8 @@ public:
     bool start(std::uint64_t budget)noexcept{
         if(state_!=State::ready||!handle_||!generation_||!budget)return false;
         const auto now=clock_->micros();
-        if(!now){fail();return false;}
-        if(budget>UINT64_MAX-*now)return false;
+        if(!now||!pager_bus::known_spi_time(*now)){fail();return false;}
+        if(!pager_bus::representable_spi_deadline(*now,budget))return false;
         const auto evidence=owner_->snapshot();
         if(!evidence.valid(handle_,generation_))return false;
         lease_=gate_->reserve_radio();if(!lease_)return false;
@@ -58,8 +58,8 @@ public:
         if(state_!=State::complete||!version_||diagnostic_attempted_||!budget)return false;
         if(!idle_current())return false;
         const auto now=clock_->micros();
-        if(!now||*now<last_){fail();return false;}
-        if(budget>UINT64_MAX-*now)return false;
+        if(!now||!pager_bus::known_spi_time(*now)||*now<last_){fail();return false;}
+        if(!pager_bus::representable_spi_deadline(*now,budget))return false;
         lease_=gate_->reserve_radio();if(!lease_)return false;
         diagnostic_attempted_=true;deadline_=*now+budget;last_=*now;state_=State::wait_status;
         return checked().has_value();

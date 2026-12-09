@@ -1,0 +1,13 @@
+idf.py: unavailable
+xtensa-esp32s3-elf-g++: unavailable
+xtensa-esp-elf-g++: unavailable
+docker: unavailable
+podman: unavailable
+skopeo: unavailable
+
+Official mirror:
+curl: (6) Could not resolve host: dl.espressif.com
+
+OCI registry DNS:
+
+SDK cache locations:

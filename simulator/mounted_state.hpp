@@ -6,8 +6,9 @@
 namespace meshable::simulator {
 class MountedDirectory final : public pager_storage::MountedMediaPort {
 public:
-    explicit MountedDirectory(const std::filesystem::path& root) : root_(std::filesystem::absolute(root).lexically_normal().string()) {
-        if(root_=="/"||root_.size()+1+sizeof("meshable-workspace-a.bin")>128)return;
+    enum class Domain { legacy, sealed_workspace };
+    explicit MountedDirectory(const std::filesystem::path& root,Domain domain=Domain::legacy) : root_(std::filesystem::absolute(root).lexically_normal().string()),domain_(domain) {
+        if(root_=="/"||root_.size()+1+(domain_==Domain::sealed_workspace?sizeof("meshable-sealed-workspace-a.bin"):sizeof("meshable-workspace-a.bin"))>128)return;
         fd_=::open(root_.c_str(),O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC);
         if(fd_<0)return;
         if(::flock(fd_,LOCK_EX|LOCK_NB)!=0||::fstat(fd_,&initial_)!=0||!current())return;
@@ -38,54 +39,53 @@ public:
         if(!path)return false;
         const std::string_view full(path),base(root_);
         if(full.size()<=base.size()||full.substr(0,base.size())!=base||full[base.size()]!='/')return false;
-        for(unsigned i=0;i<4;++i)if(full.substr(base.size()+1)==leaves_[i])return true;
+        if(domain_==Domain::sealed_workspace){for(auto* leaf:sealed_leaves)if(full.substr(base.size()+1)==leaf)return true;}
+        else for(unsigned i=0;i<4;++i)if(full.substr(base.size()+1)==leaves_[i])return true;
         return false;
     }
     bool authorize_replace(const char* path)noexcept override{return held_&&permits_path(path)&&poll();}
-    bool finish_replace()noexcept override{return held_&&poll();}
+    bool finish_replace()noexcept override{return held_&&poll()&&(domain_!=Domain::sealed_workspace||sync_directory());}
     bool missing(const char* path)noexcept override{
         if(!held_||!ready()||!current()||!path)return false;
-        for(const auto* leaf:leaves_){
-            const std::string_view full(path),base(root_);
-            if(full.size()!=base.size()+1+std::char_traits<char>::length(leaf)||full.substr(0,base.size())!=base||full[base.size()]!='/'||full.substr(base.size()+1)!=leaf)continue;
-            struct stat st{};return ::fstatat(fd_,leaf,&st,AT_SYMLINK_NOFOLLOW)<0&&errno==ENOENT;
-        }
-        return false;
+        if(!permits_path(path))return false;
+        const auto* leaf=path+root_.size()+1;
+        struct stat st{};return ::fstatat(fd_,leaf,&st,AT_SYMLINK_NOFOLLOW)<0&&errno==ENOENT;
     }
+    static constexpr const char* sealed_leaves[2]={"meshable-sealed-workspace-a.bin","meshable-sealed-workspace-b.bin"};
     // Two fixed public-fixture identifier domains; descriptor-relative under the same claim.
     enum class IdentifierDomain { incoming, outgoing };
     static constexpr const char* replay_leaf="meshable-pki-replay.bin";
     static constexpr const char* sequence_leaf="meshable-pki-outgoing.bin";
     int open_replay(int flags,IdentifierDomain domain=IdentifierDomain::incoming)noexcept {
-        const auto* leaf=identifier_leaf(domain);if(!leaf){errno=EINVAL;return -1;}
+        const auto* leaf=identifier_leaf(domain);if(!leaf||domain_!=Domain::legacy){errno=EINVAL;return -1;}
         if(flags!=O_RDONLY&&flags!=O_RDWR&&flags!=(O_RDWR|O_CREAT|O_EXCL)){errno=EINVAL;return -1;}
         if(!held_||!poll()){errno=EIO;return -1;}
         return ::openat(fd_,leaf,flags|O_NOFOLLOW|O_NONBLOCK|O_CLOEXEC,0600);
     }
     bool replay_missing(IdentifierDomain domain=IdentifierDomain::incoming)noexcept {
-        const auto* leaf=identifier_leaf(domain);if(!leaf)return false;
+        const auto* leaf=identifier_leaf(domain);if(!leaf||domain_!=Domain::legacy)return false;
         if(!held_||!poll())return false;
         struct stat st{};return ::fstatat(fd_,leaf,&st,AT_SYMLINK_NOFOLLOW)<0&&errno==ENOENT;
     }
     static constexpr const char* vault_leaves[2]={"meshable-vault-a.bin","meshable-vault-b.bin"};
     int open_vault(unsigned slot,int flags)noexcept {
-        if(slot>1||(flags!=O_RDONLY&&flags!=O_RDWR&&flags!=(O_RDWR|O_CREAT|O_EXCL))){errno=EINVAL;return -1;}
+        if(domain_!=Domain::legacy||slot>1||(flags!=O_RDONLY&&flags!=O_RDWR&&flags!=(O_RDWR|O_CREAT|O_EXCL))){errno=EINVAL;return -1;}
         if(!held_||!poll()){errno=EIO;return -1;}
         return ::openat(fd_,vault_leaves[slot],flags|O_NOFOLLOW|O_NONBLOCK|O_CLOEXEC,0600);
     }
     bool vault_missing(unsigned slot)noexcept {
-        if(slot>1||!held_||!poll())return false;
+        if(domain_!=Domain::legacy||slot>1||!held_||!poll())return false;
         struct stat st{};return ::fstatat(fd_,vault_leaves[slot],&st,AT_SYMLINK_NOFOLLOW)<0&&errno==ENOENT;
     }
     static constexpr unsigned archive_slots=8;
     static constexpr const char* archive_leaves[archive_slots]={"meshable-archive-0.bin","meshable-archive-1.bin","meshable-archive-2.bin","meshable-archive-3.bin","meshable-archive-4.bin","meshable-archive-5.bin","meshable-archive-6.bin","meshable-archive-7.bin"};
     int open_archive(unsigned slot,int flags)noexcept {
-        if(slot>=archive_slots||(flags!=O_RDONLY&&flags!=(O_RDWR|O_CREAT|O_EXCL))){errno=EINVAL;return -1;}
+        if(domain_!=Domain::legacy||slot>=archive_slots||(flags!=O_RDONLY&&flags!=(O_RDWR|O_CREAT|O_EXCL))){errno=EINVAL;return -1;}
         if(!held_||!poll()){errno=EIO;return -1;}
         return ::openat(fd_,archive_leaves[slot],flags|O_NOFOLLOW|O_NONBLOCK|O_CLOEXEC,0600);
     }
     bool archive_missing(unsigned slot)noexcept {
-        if(slot>=archive_slots||!held_||!poll())return false;
+        if(domain_!=Domain::legacy||slot>=archive_slots||!held_||!poll())return false;
         struct stat st{};return ::fstatat(fd_,archive_leaves[slot],&st,AT_SYMLINK_NOFOLLOW)<0&&errno==ENOENT;
     }
     bool sync_directory()noexcept {return held_&&poll()&&::fsync(fd_)==0&&poll();}
@@ -99,11 +99,18 @@ private:
         struct stat st{};return ::lstat(root_.c_str(),&st)==0&&S_ISDIR(st.st_mode)&&st.st_dev==initial_.st_dev&&st.st_ino==initial_.st_ino;
     }
     bool safe_slots()const noexcept{
-        for(const auto* leaf:leaves_){struct stat st{};if(::fstatat(fd_,leaf,&st,AT_SYMLINK_NOFOLLOW)==0){if(!S_ISREG(st.st_mode)||st.st_nlink!=1)return false;}else if(errno!=ENOENT)return false;}
-        for(const auto* leaf:archive_leaves){struct stat st{};if(::fstatat(fd_,leaf,&st,AT_SYMLINK_NOFOLLOW)==0){if(!S_ISREG(st.st_mode)||st.st_nlink!=1)return false;}else if(errno!=ENOENT)return false;}
+        // A sealed workspace has its own isolated directory. Never silently
+        // switch to a plaintext journal or admit a mixed backup domain.
+        auto allowed=[&](const char* leaf,bool permitted){struct stat st{};
+            if(::fstatat(fd_,leaf,&st,AT_SYMLINK_NOFOLLOW)==0)return permitted&&S_ISREG(st.st_mode)&&st.st_nlink==1;
+            return errno==ENOENT;
+        };
+        for(auto* leaf:leaves_)if(!allowed(leaf,domain_==Domain::legacy))return false;
+        for(auto* leaf:archive_leaves)if(!allowed(leaf,domain_==Domain::legacy))return false;
+        for(auto* leaf:sealed_leaves)if(!allowed(leaf,domain_==Domain::sealed_workspace))return false;
         return true;
     }
     static constexpr const char* leaves_[]={"meshable-prefs-a.bin","meshable-prefs-b.bin","meshable-workspace-a.bin","meshable-workspace-b.bin",replay_leaf,sequence_leaf,vault_leaves[0],vault_leaves[1]};
-    std::string root_;int fd_{-1};struct stat initial_{};pager_storage::MountedIdentity identity_{};bool ready_{},held_{},inhibited_{};
+    std::string root_;const Domain domain_;int fd_{-1};struct stat initial_{};pager_storage::MountedIdentity identity_{};bool ready_{},held_{},inhibited_{};
 };
 }

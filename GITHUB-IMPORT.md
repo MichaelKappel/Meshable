@@ -1,6 +1,6 @@
-# Meshable v0.1.127 — source-preview check-in candidate
+# Meshable v0.1.150 — unpublished local checkpoint
 
-The owner elected to perform the next source-only check-in after this cumulative development round on December 8, 2026. This package supersedes the earlier v0.1.124 source-preview candidate and retains all intervening v0.1.125 and v0.1.126 work. The owner alone performs the check-in; publication has not been observed. Canonical repository: https://github.com/MichaelKappel/Meshable.org. This is not a flashable firmware release or a deployment. No agent push or workflow dispatch was performed. G0/G1 and installer lock remain open/locked respectively.
+This is an unpublished local software continuation of the supplied v149 development package. Owner source publication is a separate operation, not requested for v0.1.150. Read-only connected GitHub returned earlier v124 prefix 3d72709f and failed push run 48175193861; historical public observations conflicted and exact remote identity remains unknown. Do not infer exact current remote byte parity. Canonical repository: https://github.com/MichaelKappel/Meshable.org. This is not a flashable firmware release or a deployment. No agent push or workflow dispatch was performed. G0/G1 and installer lock remain open/locked respectively.
 
 ## Replace the working tree safely
 

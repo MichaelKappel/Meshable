@@ -14,7 +14,10 @@ from app.interfaces.admin import verifier
 
 
 def candidate():
-    img=bytearray(24);img[0]=0xe9;img[12]=9
+    img=bytearray(24);img[0],img[1],img[2],img[3],img[12],img[23]=0xe9,1,2,0x4f,9,1
+    img+=struct.pack('<II',0x3fc80000,4)+b'\x01\x02\x03\x04'
+    img+=bytes(15-len(img)%16)+bytes([0xef ^ 1 ^ 2 ^ 3 ^ 4])
+    img+=hashlib.sha256(img).digest()
     table=struct.pack('<HBBII16sI',0x50aa,0,0,0x10000,0x180000,b'factory',0)+b'\xff'*32
     files=[bytes(img),table,bytes(img)]
     parts=[dict(file=n,offset=o,bytes=len(d),sha256=hashlib.sha256(d).hexdigest()) for n,o,d in zip(('bootloader.bin','partition-table.bin','meshable_native_probe.bin'),(0,0x8000,0x10000),files)]
@@ -52,6 +55,30 @@ class AdminTests(unittest.TestCase):
         self.assertEqual(obj['sha256'],hashlib.sha256(raw).hexdigest());self.assertFalse(obj['flashing_enabled'])
         self.assertEqual(self.request('/admin/download/'+obj['candidate'])[2],raw)
         self.assertEqual((self.base/obj['candidate']).read_bytes(),raw)
+        self.assertFalse(json.loads(self.request('/api/v1/releases')[2])['flashing_enabled'])
+
+    def test_matching_hashes_do_not_admit_malformed_images_or_tables(self):
+        from zipfile import ZipFile, ZIP_STORED
+        from app.domain.flash_validation import unpack_candidate
+        plan, original = unpack_candidate(candidate())
+        names = list(original)
+        cases = [(names[0], original[names[0]][:24]),
+                 (names[2], original[names[2]] + b'\x00'),
+                 (names[2], original[names[2]][:-1] + bytes([original[names[2]][-1] ^ 1])),
+                 (names[1], original[names[1]][:32]),
+                 (names[1], original[names[1]][:32] + b'\xeb\xeb' + b'\xff'*14 + bytes(16))]
+        for name, bad in cases:
+            with self.subTest(name=name, size=len(bad)):
+                files = dict(original, **{name: bad})
+                modified = dict(plan, parts=[dict(p, bytes=len(files[p['file']]), sha256=hashlib.sha256(files[p['file']]).hexdigest()) for p in plan['parts']])
+                raw = json.dumps(modified).encode()
+                self.assertEqual(self.request('/admin/api/candidates','POST',data=len(raw).to_bytes(4,'big')+raw+b''.join(files.values()))[0], '400 Bad Request')
+                out = io.BytesIO()
+                with ZipFile(out,'w',ZIP_STORED) as z:
+                    z.writestr('flash-plan.json',raw)
+                    for filename, data in files.items(): z.writestr(filename,data)
+                self.assertEqual(self.request('/admin/api/bundles','POST',data=out.getvalue(),operation='bundle-v1')[0], '400 Bad Request')
+        self.assertEqual(list(self.base.glob('candidate-*.zip')),[])
         self.assertFalse(json.loads(self.request('/api/v1/releases')[2])['flashing_enabled'])
 
     def test_auth_private_paths_and_tls(self):

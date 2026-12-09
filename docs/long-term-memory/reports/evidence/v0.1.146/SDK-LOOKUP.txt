@@ -1,0 +1,4 @@
+github.com: rc=2
+dl.espressif.com: rc=2
+deb.debian.org: rc=2
+IDF_PATH/idf.py absent (see NATIVE-PREFLIGHT). Local libmbedcrypto runtime present but development headers absent; no real Mbed TLS build.

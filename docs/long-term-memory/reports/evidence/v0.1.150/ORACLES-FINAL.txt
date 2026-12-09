@@ -1,0 +1,7 @@
+Public vault fixed vector verified; local API oracle, not independent underlying crypto
+Cross-API HKDF/AES-GCM and SHA-256 fingerprints and actual ciphertext backup/restore passed; underlying crypto provider may be shared.
+Actual C++ checkpoint bytes, Python fingerprint parsing, exact match and stale-media mismatch passed; no authentication or production rollback proof.
+Cross-API HKDF/AES-GCM and SHA-256 fingerprints and actual ciphertext backup/restore passed; underlying crypto provider may be shared.
+Actual C++ checkpoint bytes, Python fingerprint parsing, exact match and stale-media mismatch passed; no authentication or production rollback proof.
+16 synthetic backup leaves round-tripped exactly
+2 synthetic backup leaves round-tripped exactly

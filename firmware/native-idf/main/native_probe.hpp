@@ -4,6 +4,8 @@
 #include "storage/vfs_sd.hpp"
 #include "storage/session_access.hpp"
 #include "storage/storage_worker.hpp"
+#include "storage/task_handoff.hpp"
+#include "idf_storage_dispatch.hpp"
 #include "input/key_events.hpp"
 namespace meshable::native_probe {
 class Adapter final:public dualmesh::IProtocol {
@@ -14,7 +16,7 @@ public:
 
     dualmesh::Network n_;bool active_{};
 public:
-    bool incoming{}; dualmesh::Error next_submit{dualmesh::Error::none};
+    bool incoming{},report_pending{},track_next{}; dualmesh::ProtocolReport saved_report{}; dualmesh::Error next_submit{dualmesh::Error::none};
     explicit Adapter(dualmesh::Network n):n_(n){}
     dualmesh::Network network()const noexcept override{return n_;}
     bool start()noexcept override{active_=true;return true;}
@@ -22,6 +24,16 @@ public:
     dualmesh::ServiceState service(dualmesh::DecodedMessage& d)noexcept override{
         if(!active_||!incoming)return dualmesh::ServiceState::idle;
         incoming=false;d.sender.assign("native-probe");d.text.assign("synthetic");return dualmesh::ServiceState::received;
+    }
+    dualmesh::Error submit_tracked(const dualmesh::Message& m,dualmesh::SubmissionTag tag,dualmesh::SubmissionTracking& tracking) noexcept override {
+        tracking={};auto& key=tracking.key;
+        const auto e=submit(m);key=0;
+        if(e==dualmesh::Error::none&&track_next){track_next=false;key=std::uint64_t(m.id)+100;saved_report={tag,key,dualmesh::ReportKind::response};}
+        return e;
+    }
+    dualmesh::ServiceState service_with_report(dualmesh::DecodedMessage& d,dualmesh::ProtocolReport& report) noexcept override {
+        if(!active_||!report_pending)return service(d);
+        report_pending=false;report=saved_report;return dualmesh::ServiceState::reported;
     }
     dualmesh::Error submit(const dualmesh::Message&)noexcept override{if(!active_)return dualmesh::Error::offline;auto e=next_submit;next_submit=dualmesh::Error::none;return e;}
 };
@@ -80,7 +92,7 @@ inline bool run_with_clock(Sample sample) noexcept {
     workspace.set_recording(true);
     if(!shell.open(Screen::networks)||shell.select(Network::meshcore)!=Error::none)return false;
     if(controls.key(1,true,Action::toggle_saver)!=ActionResult::accepted)return false;
-    controls.key(1,false,Action::toggle_saver);controls.sleep();mc.incoming=true;
+    controls.key(1,false,Action::toggle_saver);controls.sleep();mc.incoming=true;mc.track_next=true;
     const auto queued=messages.enqueue(Network::meshcore,"peer","synthetic");
     bool clock_ok=true;
     auto timed_tick=[&](std::optional<pager_monitor::Millis> value){
@@ -93,6 +105,11 @@ inline bool run_with_clock(Sample sample) noexcept {
     const bool ok=queued.error==Error::none&&tick.protocol==ServiceState::received&&tick.receive_error==Error::none&&
         tick.processed&&tick.outcome.id==queued.id&&tick.outcome.delivery==Delivery::submitted&&frame.blank&&
         controls.energy().messaging&&controls.energy().message_sound&&alert.requests==1&&alert.services==1&&workspace.history_size()==1;
+    mc.report_pending=true;const auto observation=timed_tick(sample());
+    TerminalRecord observed{};
+    const bool report_ok=observation.protocol==ServiceState::reported&&!observation.processed&&!controls.awake()&&
+        alert.requests==1&&alert.services==2&&workspace.history_size()==1&&messages.pending()==0&&messages.terminal_at(0,observed)&&
+        observed.id==queued.id&&observed.kind==TerminalKind::submitted&&observed.observation==ProtocolObservation::response;
     // Exercise the same UI path in the compile-only native graph. The wake
     // key is consumed; filtering and reply open an editor, not radio work.
     controls.key(2,true,Action::select);controls.key(2,false,Action::select);
@@ -101,7 +118,7 @@ inline bool run_with_clock(Sample sample) noexcept {
     // The same compile-only graph exercises the reviewed paused-draft path.
     auto tap=[&](Action action){const auto result=controls.key(9,true,action);controls.key(9,false,action);return result;};
     const bool paused=tap(Action::back)==ActionResult::accepted&&shell.draft_paused();
-    render_frame(frame,shell,controls,*presentation_time);
+    if(!render_checked_frame(frame,shell,controls,sample()))return false;
     const bool display_ok=display_admission_probe<Sample>(frame);
     const bool resume_visible=!frame.blank&&std::string_view(frame.lines[12].data()).find("Resume MeshCore draft")!=std::string_view::npos;
     const bool draft=paused&&resume_visible&&tap(Action::resume_draft)==ActionResult::accepted&&shell.destination()=="native-probe"&&shell.draft_network()==Network::meshcore&&
@@ -132,6 +149,10 @@ inline bool run_with_clock(Sample sample) noexcept {
     mc.incoming=true;const auto muted=timed_tick(sample());
     const bool suppressed=muted.receive_error==Error::full&&muted.receive_alert_suppressed&&!muted.receive_alert_accepted&&
         runtime.suppressed_alerts()==1&&alert.requests==2&&workspace.history_size()==3&&!controls.awake();
+    const auto rx_health=runtime.receive_health().row(Network::meshcore);
+    const bool health_ok=rx_health.inbox_retained==1&&rx_health.inbox_missed==2&&rx_health.history_retained==3&&
+        rx_health.missed_history_retained==2&&rx_health.alert_accepted==2&&rx_health.alert_muted==1&&
+        runtime.receive_health().invalid_inputs()==0&&runtime.receive_health().protocol_faults()==0;
     const auto pending=messages.enqueue(Network::meshcore,"peer","deferred candidate");
     mc.next_submit=Error::busy;const auto deferred=timed_tick(sample());
     const bool retained=pending.error==Error::none&&deferred.transmit==PumpState::deferred&&!deferred.processed&&deferred.outcome.id==pending.id&&messages.pending()==1;
@@ -150,11 +171,46 @@ inline bool run_with_clock(Sample sample) noexcept {
     const bool button=input.attach_button(0,5,10,true)&&input.button_sample(true,1)==ActionResult::consumed&&
         !controls.awake()&&input.button_sample(true,6)==ActionResult::consumed&&controls.awake()&&
         input.button_sample(false,7)==ActionResult::consumed&&input.button_sample(false,12)==ActionResult::consumed;
+    // The actual compile-only graph checks metadata produced by the mandatory
+    // screen-off Runtime ticks, then browses it using the controller key path.
+    const auto results=controls.key(7,true,Action::character,'r');controls.key(7,false,Action::character);
+    TerminalRecord terminal{};
+    const bool results_ok=results==ActionResult::accepted&&shell.tx_result_count()==3&&
+        shell.read_tx_result(terminal)&&terminal.id==cancel.id&&terminal.kind==TerminalKind::cancelled&&
+        controls.rotate(true)==ActionResult::accepted&&shell.read_tx_result(terminal)&&terminal.id==pending.id&&
+        terminal.kind==TerminalKind::uncertain&&terminal.deferrals==1&&
+        controls.rotate(true)==ActionResult::accepted&&shell.read_tx_result(terminal)&&terminal.id==queued.id&&
+        terminal.kind==TerminalKind::submitted&&terminal.observation==ProtocolObservation::response&&tap(Action::back)==ActionResult::accepted&&messages.pending()==0;
+    const auto hold_key=[&](){auto r=controls.key(7,true,Action::character,'p');controls.key(7,false,Action::character);return r;};
+    const bool hold_started=messages.activate(Network::meshcore)==Error::none&&hold_key()==ActionResult::accepted&&messages.tx_held();
+    const auto held_message=messages.enqueue(Network::meshcore,"peer","held candidate");
+    controls.sleep();const auto held_tick=timed_tick(sample());
+    const bool hold_continues=held_tick.transmit==PumpState::held&&!held_tick.processed&&messages.pending()==1&&!controls.awake();
+    const bool hold_resumed=tap(Action::select)==ActionResult::consumed&&hold_key()==ActionResult::accepted&&controls.queue_resume_current()&&
+        controls.rotate(true)==ActionResult::accepted&&tap(Action::select)==ActionResult::accepted&&!messages.tx_held();
+    const auto after_hold=timed_tick(sample());
+    const bool hold_ok=hold_started&&held_message.error==Error::none&&hold_continues&&hold_resumed&&after_hold.processed&&after_hold.outcome.id==held_message.id&&messages.pending()==0;
+    workspace.set_recording(false);
+    const auto before_history=workspace.history_size();
+    const bool history_edit=shell.open(Screen::inbox)&&tap(Action::save_draft)==ActionResult::accepted&&controls.history_capture_current()&&
+        controls.rotate(true)==ActionResult::accepted&&tap(Action::select)==ActionResult::accepted&&workspace.history_size()==before_history+1&&
+        shell.open(Screen::history)&&tap(Action::discard)==ActionResult::accepted&&controls.rotate(true)==ActionResult::accepted&&
+        tap(Action::confirm)==ActionResult::accepted&&workspace.history_size()==before_history&&!workspace.recording()&&!controls.workspace_save_requested()&&messages.pending()==0;
     static pager_storage::StorageWorker storage(nullptr,nullptr);
-    const bool requested=controls.settings().request_save()&&storage.capture(controls)&&storage.dispatch(controls);
+    static pager_storage::TaskHandoff handoff(storage);
+    native_storage::IdfStorageDispatch detached(storage,nullptr,nullptr);
+    const bool dispatch_detached=!detached.attached()&&!detached.outstanding()&&
+        detached.service(controls).state==native_storage::IdfStorageDispatch::State::detached&&
+        detached.wait_once(0)==native_storage::IdfStorageDispatch::Execution::detached&&!detached.retire(controls);
+    const bool requested=controls.settings().request_save()&&storage.capture(controls)&&storage.authorize(controls);
+    const auto ticket=storage.authorized_ticket();
+    // Compile the exact notification/return boundary without native task creation.
+    const bool offered=requested&&ticket&&handoff.offer(*ticket)&&handoff.outstanding()&&!handoff.returned()&&!handoff.collect()&&
+        !handoff.execute(*ticket+1)&&handoff.execute(*ticket)&&!handoff.execute(*ticket)&&handoff.returned();
+    const auto returned=handoff.collect();
     const auto completion=storage.publish(controls);
-    const bool storage_detached=requested&&completion&&completion->published&&!completion->verified&&controls.settings().status()==SettingsStatus::failed;
-    return display_ok&&storage_detached&&button&&messages.shutdown()==Error::none&&ok&&browsed&&draft&&contact&&contact_history&&contact_draft&&independent&&suppressed&&retained&&no_replay&&queue_view&&clock_ok&&rotary;
+    const bool storage_detached=offered&&returned&&returned->ticket==*ticket&&returned->executed&&!handoff.outstanding()&&completion&&completion->published&&!completion->verified&&controls.settings().status()==SettingsStatus::failed;
+    return report_ok&&display_ok&&dispatch_detached&&storage_detached&&button&&messages.shutdown()==Error::none&&ok&&browsed&&draft&&contact&&contact_history&&contact_draft&&independent&&suppressed&&retained&&no_replay&&queue_view&&results_ok&&hold_ok&&health_ok&&history_edit&&clock_ok&&rotary;
 }
 inline bool run_once() noexcept {
     std::uint64_t now=0;

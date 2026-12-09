@@ -1,0 +1,56 @@
+-- The CXX compiler identification is Clang 17.0.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/local/swift/usr/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found OpenSSL: /usr/lib/x86_64-linux-gnu/libcrypto.so (found suitable version "3.5.7", minimum required is "3.0") found components: Crypto
+-- Configuring done (0.5s)
+-- Generating done (0.1s)
+-- Build files have been written to: /tmp/mesh148-ubsan
+[ 14%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[ 14%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[ 28%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/wire_frame.cpp.o
+[ 42%] Linking CXX static library libdualmesh_core.a
+[ 42%] Built target dualmesh_core
+[ 57%] Building CXX object CMakeFiles/meshable_host_sealed_workspace.dir/firmware/boards/lilygo/tlora-pager-lr1121/storage/sealed_workspace.cpp.o
+[ 57%] Building CXX object CMakeFiles/meshable_host_sealed_workspace.dir/simulator/sealed_workspace.cpp.o
+[ 71%] Linking CXX static library libmeshable_host_sealed_workspace.a
+[ 71%] Built target meshable_host_sealed_workspace
+[ 85%] Building CXX object CMakeFiles/test_sealed_workspace.dir/firmware/tests/test_sealed_workspace.cpp.o
+[100%] Linking CXX executable test_sealed_workspace
+[100%] Built target test_sealed_workspace
+[ 33%] Built target dualmesh_core
+[ 55%] Built target meshable_host_sealed_workspace
+[ 55%] Building CXX object CMakeFiles/meshable_native_crypto_stub.dir/firmware/native-idf/main/idf_sealed_probe.cpp.o
+[ 66%] Building CXX object CMakeFiles/meshable_native_crypto_stub.dir/firmware/tests/idf_crypto_stub/crypto.cpp.o
+[ 77%] Linking CXX static library libmeshable_native_crypto_stub.a
+[ 77%] Built target meshable_native_crypto_stub
+[ 88%] Building CXX object CMakeFiles/test_native_sealed_workspace.dir/firmware/tests/test_sealed_workspace.cpp.o
+[100%] Linking CXX executable test_native_sealed_workspace
+[100%] Built target test_native_sealed_workspace
+[ 33%] Built target dualmesh_core
+[ 55%] Built target meshable_host_sealed_workspace
+[ 77%] Built target meshable_native_crypto_stub
+[ 88%] Building CXX object CMakeFiles/test_native_entry.dir/firmware/native-idf/main/main.cpp.o
+[ 88%] Building CXX object CMakeFiles/test_native_entry.dir/firmware/tests/test_native_entry.cpp.o
+[100%] Linking CXX executable test_native_entry
+[100%] Built target test_native_entry
+Internal ctest changing into directory: /tmp/mesh148-ubsan
+Test project /tmp/mesh148-ubsan
+    Start 24: native_entry_stub_contract
+1/4 Test #24: native_entry_stub_contract .................   Passed    0.01 sec
+    Start 25: native_entry_invalid_clock_stub_contract
+2/4 Test #25: native_entry_invalid_clock_stub_contract ...   Passed    0.01 sec
+    Start 59: sealed_workspace_integration
+3/4 Test #59: sealed_workspace_integration ...............   Passed    0.06 sec
+    Start 60: native_sealed_workspace_stub_integration
+4/4 Test #60: native_sealed_workspace_stub_integration ...   Passed    0.06 sec
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =   0.13 sec
+FINAL_EXIT=0

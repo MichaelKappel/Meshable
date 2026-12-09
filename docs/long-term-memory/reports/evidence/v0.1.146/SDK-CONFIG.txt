@@ -1,0 +1,3 @@
+Read-only upstream source observation at requested pinned ESP-IDF commit 880a203ae603d08a94d06aa01e0d6761958e5e9e; not a local SDK checkout.
+components/mbedtls/port/include/mbedtls/esp_config.h blob 3d7e86f44be83906b3e9a2ddf878de3864d78de2: CONFIG_MBEDTLS_HKDF_C and CONFIG_MBEDTLS_GCM_C control respective macros; MD and SHA256 enabled.
+components/mbedtls/Kconfig blob 9d7e7502af50fa29b1c9baeb6d0917d0fe7406fc: AES default y; GCM default y depends on AES or Camellia; HKDF default n. No upstream code vendored.

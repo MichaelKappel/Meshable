@@ -1,0 +1,9 @@
+==== tools/check_direct_fixture_oracle.py
+8 local direct/routing fixture vectors checked/generated; not upstream captures
+==== tools/check_mc_group_oracle.py
+Public group fixed C++ vector and 157 local boundary vectors passed; local API, not upstream capture.
+==== tools/check_pki_fixture_oracle.py
+74 public synthetic PKI vectors checked/generated; no firmware capture or real credentials
+==== tools/check_plaintext_oracle.py
+usage: check_plaintext_oracle.py [-h] inspector
+check_plaintext_oracle.py: error: the following arguments are required: inspector

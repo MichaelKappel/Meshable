@@ -1,0 +1,25 @@
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found OpenSSL: /usr/lib/x86_64-linux-gnu/libcrypto.so (found suitable version "3.5.7", minimum required is "3.0") found components: Crypto
+CMake Error at CMakeLists.txt:480 (find_package):
+  Could not find a package configuration file provided by "MbedTLS"
+  (requested version 3.6) with any of the following names:
+
+    MbedTLSConfig.cmake
+    mbedtls-config.cmake
+
+  Add the installation prefix of "MbedTLS" to CMAKE_PREFIX_PATH or set
+  "MbedTLS_DIR" to a directory containing one of the above files.  If
+  "MbedTLS" provides a separate development package or SDK, be sure it has
+  been installed.
+
+
+-- Configuring incomplete, errors occurred!
+EXIT=1

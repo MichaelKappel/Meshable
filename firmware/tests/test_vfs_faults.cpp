@@ -45,6 +45,8 @@ extern "C" int __wrap_close(int fd){
 class Owner final:public MountedMediaPort {
 public:
     MountedIdentity identity{1,{1},true};bool held{},inhibited{};unsigned claims{},releases{},recoveries{};
+    std::uint64_t epoch{};
+    std::uint64_t publication_epoch()const noexcept override{return inhibited?0:epoch;}
     bool claim()noexcept override{if(held||inhibited)return false;held=true;++claims;return true;}
     bool observe(MountedIdentity& out)noexcept override{if(!held||inhibited)return false;out=identity;return true;}
     std::string root;
@@ -119,12 +121,26 @@ static bool replacement_surprise(Owner::Surprise surprise,bool workspace){
     else {const std::string expected="unexpected bytes";CHECK(bytes(target)==std::vector<char>(expected.begin(),expected.end()));}
     CHECK(!ps.begin()&&!ws.begin());return true;
 }
+// Once an idle native guard binds custody, direct journal clients must
+// still honor it between executor calls. The legacy unbound POSIX test
+// paths above deliberately do not claim continuous ownership.
+static bool bound_session_fault(bool during_claim){
+    Owner owner;owner.epoch=9;SessionAccess access(owner,owner.identity);
+    CHECK(access.guard_idle_publication()&&owner.claims==0);
+    if(during_claim)CHECK(access.acquire(1));
+    ++owner.epoch;
+    if(during_claim){CHECK(!access.release(1)&&owner.releases==1);}
+    else CHECK(!access.acquire(1)&&owner.claims==0);
+    CHECK(owner.inhibited&&owner.recoveries==1&&!access.guard_idle_publication());
+    owner.epoch=9;CHECK(!access.acquire(1)&&owner.recoveries==1);return true;
+}
 int main(){
+    for(bool during_claim:{false,true})if(!bound_session_fault(during_claim))return EXIT_FAILURE;
     for(auto f:{Fault::short_read,Fault::short_write,Fault::sync,Fault::close_after_write,Fault::readback})
         for(bool workspace:{false,true})if(!scenario(f,workspace))return EXIT_FAILURE;
     for(bool workspace:{false,true})if(!scenario(Fault::final_scan,workspace))return EXIT_FAILURE;
     for(auto surprise:{Owner::Surprise::create,Owner::Surprise::resize,Owner::Surprise::remove})
         for(bool workspace:{false,true})if(!replacement_surprise(surprise,workspace))return EXIT_FAILURE;
-    std::cout<<"18 fault scenarios passed: actual host calls, injected reported faults, sibling inhibition and old slots preserved\n";
+    std::cout<<"18 VFS fault scenarios and two bound-session custody cases passed: actual host calls, injected reported faults, sibling inhibition and old slots preserved\n";
     return EXIT_SUCCESS;
 }

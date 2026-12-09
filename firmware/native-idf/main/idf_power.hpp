@@ -1,5 +1,5 @@
 #pragma once
-#include "driver/i2c_master.h"
+#include "idf_prepared_i2c.hpp"
 #include "power/power_monitor.hpp"
 #include "bus/pager_pins.hpp"
 namespace meshable::pager_bus {
@@ -11,11 +11,13 @@ public:
     IdfPower()=default;
     IdfPower(const IdfPower&)=delete;
     IdfPower& operator=(const IdfPower&)=delete;
-    bool attach(i2c_master_dev_handle_t charger,i2c_master_dev_handle_t gauge)noexcept{
-        if(fault_||charger_||gauge_||!charger||!gauge||charger==gauge)return false;
+    bool attach(PreparedI2cOwner& owner,i2c_master_dev_handle_t charger,i2c_master_dev_handle_t gauge)noexcept{
+        if(!gauge||!session_.bind(owner,charger,gauge))return false;
         charger_=charger;gauge_=gauge;return true;
     }
-    void detach()noexcept{charger_=nullptr;gauge_=nullptr;}
+    // Terminal for this graph; cached observations must not survive retirement.
+    void detach()noexcept{session_.retire();charger_=nullptr;gauge_=nullptr;}
+    bool observation_current()noexcept override{return session_.current();}
     bool read(std::uint8_t reg,std::uint8_t& value)noexcept override{
         if(reg!=pager_power::identity_register&&reg!=pager_power::control_register&&reg!=pager_power::current_register)return false;
         std::uint8_t b{};if(!transfer(charger_,reg,&b,1))return false;value=b;return true;
@@ -29,9 +31,8 @@ public:
     }
 private:
     bool transfer(i2c_master_dev_handle_t dev,std::uint8_t reg,std::uint8_t* out,std::size_t count)noexcept{
-        if(!dev||fault_)return false;
-        if(i2c_master_transmit_receive(dev,&reg,1,out,count,20)!=ESP_OK){fault_=true;return false;}return true;
+        return session_.read(dev,reg,out,count);
     }
-    i2c_master_dev_handle_t charger_{},gauge_{};bool fault_{};
+    PreparedI2cSession session_;i2c_master_dev_handle_t charger_{},gauge_{};
 };
 }

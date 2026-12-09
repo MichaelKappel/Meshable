@@ -1,0 +1,43 @@
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found OpenSSL: /usr/lib/x86_64-linux-gnu/libcrypto.so (found suitable version "3.5.7", minimum required is "3.0") found components: Crypto
+-- Configuring done (1.6s)
+-- Generating done (0.3s)
+-- Build files have been written to: <local-build>
+[  0%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[ 25%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[ 50%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/wire_frame.cpp.o
+[ 75%] Linking CXX static library libdualmesh_core.a
+[ 75%] Built target dualmesh_core
+[100%] Building CXX object CMakeFiles/test_storage_revalidation.dir/firmware/tests/test_storage_revalidation.cpp.o
+[100%] Linking CXX executable test_storage_revalidation
+[100%] Built target test_storage_revalidation
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_archive_task.dir/firmware/tests/test_archive_task.cpp.o
+[100%] Linking CXX executable test_archive_task
+[100%] Built target test_archive_task
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_storage_task.dir/firmware/tests/test_storage_task.cpp.o
+[100%] Linking CXX executable test_storage_task
+[100%] Built target test_storage_task
+Internal ctest changing into directory: <local-build>
+Test project <local-build>
+    Start 3: storage_revalidation_integration
+1/4 Test #3: storage_revalidation_integration ...   Passed    0.30 sec
+    Start 4: archive_task_integration
+2/4 Test #4: archive_task_integration ...........   Passed    0.10 sec
+    Start 5: archive_seal_task_integration
+3/4 Test #5: archive_seal_task_integration ......   Passed    0.03 sec
+    Start 7: storage_task_handoff_integration
+4/4 Test #7: storage_task_handoff_integration ...   Passed    0.89 sec
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =   1.32 sec

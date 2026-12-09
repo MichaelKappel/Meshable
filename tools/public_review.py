@@ -18,6 +18,9 @@ FIXED = frozenset(('CMakeLists.txt', 'LICENSE', 'LICENSING.md', 'THIRD_PARTY_NOT
                    'GOVERNANCE.md', '.gitignore', '.gitattributes'))
 TOOLS = frozenset(('build_native_idf.py', 'verify_native_receipt.py', 'native_flash_plan.py',
                    'prepare_native_candidate.py', 'public_native_summary.py', 'compile_probe.py',
+                   'native_build_host.py', 'inspect_native_artifacts.py',
+                   'check_mbedcrypto_host_primitives.py', 'check_sealed_workspace_oracle.py',
+                   'inspect_checkpoint.py', 'check_checkpoint_oracle.py',
                    'verify_compile_receipt.py', 'backup_state.py', 'check_project.py',
                    'check_manual_examples.py', 'check_tour.py', 'check_browser.py', 'coverage_report.py',
                    'check_public_source.py', 'review_public_overlay.py'))

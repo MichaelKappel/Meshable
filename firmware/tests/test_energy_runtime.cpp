@@ -13,18 +13,23 @@ using namespace pager_app;
 class Adapter final : public IProtocol {
 public:
     // Explicit synthetic admission: this adapter cannot emit RF.
-    std::uint32_t tx_epoch() const noexcept override { return 1; }
+    std::uint32_t tx_epoch() const noexcept override { return epoch; }
+    std::uint32_t epoch{1};bool drift_on_submit{};
     Error admit_tx(const Message&) noexcept override { return Error::none; }
 
     Network n_;
 public:
-    bool running{}, fail_stop{}; unsigned submissions{}; Error next_submit{Error::none}; bool incoming{}; unsigned service_calls{};
+    bool running{}, fail_stop{}; unsigned submissions{}; Error next_submit{Error::none}; bool incoming{}, malformed{}; unsigned service_calls{};
     explicit Adapter(Network n):n_(n){}
     Network network() const noexcept override { return n_; }
     bool start() noexcept override { running=true; return true; }
     bool stop() noexcept override { if(fail_stop)return false; running=false;return true; }
-    ServiceState service(DecodedMessage& d) noexcept override {++service_calls;if(!incoming)return ServiceState::idle;incoming=false;d.sender.assign("p");d.text.assign("during TX deferral");return ServiceState::received;}
-    Error submit(const Message&) noexcept override { ++submissions;if(next_submit!=Error::none){auto e=next_submit;next_submit=Error::none;return e;}return running?Error::none:Error::offline; }
+    ServiceState service(DecodedMessage& d) noexcept override {++service_calls;if(!incoming)return ServiceState::idle;incoming=false;if(!malformed)d.sender.assign("p");d.text.assign("during TX deferral");return ServiceState::received;}
+    bool track{}; ProtocolReport saved{}; bool report_pending{};
+    Error submit_tracked(const Message& m,SubmissionTag tag,SubmissionTracking& tracking) noexcept override {
+        tracking={};auto& key=tracking.key;const auto e=submit(m);key=e==Error::none&&track?42:0;if(key)saved={tag,key,ReportKind::response};return e;}
+    ServiceState service_with_report(DecodedMessage& d,ProtocolReport& r) noexcept override {if(!report_pending)return service(d);report_pending=false;r=saved;return ServiceState::reported;}
+    Error submit(const Message&) noexcept override { ++submissions;if(drift_on_submit)++epoch;if(next_submit!=Error::none){auto e=next_submit;next_submit=Error::none;return e;}return running?Error::none:Error::offline; }
 };
 class Port final : public pager_power::RegisterIo, public pager_gauge::WordReader {
 public:
@@ -46,13 +51,128 @@ public:
 };
 class Tone final : public TonePort {
 public:
-    unsigned starts{}, polls{}, timer_starts{};bool start_fail{};ToneState state{ToneState::playing};Network last{};
+    unsigned starts{}, polls{}, timer_starts{};bool start_fail{},cancel_fail{};ToneState state{ToneState::playing};Network last{};
     bool start(Network n) noexcept override {++starts;last=n;return !start_fail;}
     bool start_timer() noexcept override {++timer_starts;return !start_fail;}
     ToneState poll() noexcept override {++polls;return state;}
-    bool cancel() noexcept override {return true;}
+    bool cancel() noexcept override {return !cancel_fail;}
 };
 int main(){
+    // A report is serviced while sleeping and held, but is neither RX nor an alert.
+    {
+        Adapter a(Network::meshtastic),b(Network::meshcore);MessagingService m(a,b);Inbox in;Port p;
+        pager_monitor::Monitor mon(p,p);Shell sh(m,in,mon);Controller ctl(sh);Alert sound;Runtime run(sh,ctl,m,in,sound);
+        b.track=true;CHECK(m.activate(Network::meshcore)==Error::none);auto id=m.enqueue(Network::meshcore,"peer","test").id;
+        CHECK(run.tick(0).outcome.id==id&&sh.open(Screen::tx_results));
+        CHECK(std::string_view(make_frame(sh,ctl,0).lines[5].data())=="Awaiting adapter report");
+        ctl.sleep();m.hold_tx();b.report_pending=true;auto t=run.tick(1);
+        CHECK(t.protocol==ServiceState::reported&&!t.processed&&sound.count==0&&sound.services==2&&!ctl.awake()&&m.pending()==0);
+        b.incoming=true;t=run.tick(2);CHECK(t.protocol==ServiceState::received&&t.receive_alert_accepted&&sound.count==1&&sound.services==3);
+        CHECK(ctl.key(1,true,Action::select)==ActionResult::consumed);ctl.key(1,false,Action::select);
+        CHECK(std::string_view(make_frame(sh,ctl,2).lines[4].data())=="Adapter accepted; delivery unknown"&&std::string_view(make_frame(sh,ctl,2).lines[5].data())=="Adapter response; not delivery proof");
+    }
+    // End-to-end logical hold: RX, alert, power and Saver are independent.
+    {
+        Adapter a(Network::meshtastic),b(Network::meshcore);MessagingService m(a,b);Inbox in;Port p;
+        pager_monitor::Monitor mon(p,p);Shell sh(m,in,mon);Controller ctl(sh);Alert sound;Runtime run(sh,ctl,m,in,sound);
+        auto press=[&](Action action,char c=0){auto result=ctl.key(1,true,action,c);ctl.key(1,false,action,c);return result;};
+        CHECK(sh.open(Screen::outbox)&&m.activate(Network::meshtastic)==Error::none);
+        CHECK(press(Action::character,'P')==ActionResult::accepted&&m.tx_held());
+        CHECK(std::string_view(make_frame(sh,ctl,0).lines[0].data()).find("TX HOLD")!=std::string_view::npos);
+        auto x=m.enqueue(Network::meshtastic,"p","held MT"),y=m.enqueue(Network::meshcore,"p","held MC");
+        CHECK(x.error==Error::none&&y.error==Error::none);
+        CHECK(press(Action::toggle_saver)==ActionResult::accepted);ctl.sleep();a.incoming=true;
+        auto t=run.tick(1);CHECK(t.transmit==PumpState::held&&!t.processed&&t.protocol==ServiceState::received&&t.receive_alert_accepted&&sound.count==1&&sound.services==1&&p.reads==1&&a.submissions==0&&!ctl.awake());
+        CHECK(press(Action::character,'p')==ActionResult::consumed&&m.tx_held()&&ctl.overlay()==Overlay::none);
+        CHECK(press(Action::character,'p')==ActionResult::accepted&&ctl.overlay()==Overlay::queue_resume_review&&ctl.queue_resume_current());
+        CHECK(std::string_view(make_frame(sh,ctl,1).lines[9].data())=="Keep held (safe)");
+        CHECK(press(Action::confirm)==ActionResult::rejected&&m.tx_held());
+        CHECK(press(Action::select)==ActionResult::accepted&&m.tx_held()&&ctl.overlay()==Overlay::none);
+        CHECK(press(Action::character,'p')==ActionResult::accepted&&ctl.rotate(true)==ActionResult::accepted);
+        CHECK(m.cancel(x.id)&&!ctl.queue_resume_current()&&press(Action::select)==ActionResult::rejected&&m.tx_held());
+        CHECK(press(Action::character,'p')==ActionResult::accepted&&ctl.rotate(true)==ActionResult::accepted);
+        CHECK(m.activate(Network::meshcore)==Error::none&&!ctl.queue_resume_current()&&press(Action::select)==ActionResult::rejected&&m.tx_held());
+        CHECK(press(Action::character,'p')==ActionResult::accepted&&ctl.rotate(true)==ActionResult::accepted);
+        ctl.input_fault();CHECK(ctl.overlay()==Overlay::none&&m.tx_held());CHECK(ctl.recover_input(true));
+        CHECK(press(Action::character,'p')==ActionResult::accepted&&ctl.rotate(true)==ActionResult::accepted);
+        ctl.sleep();CHECK(ctl.overlay()==Overlay::none&&m.tx_held());
+        CHECK(press(Action::select)==ActionResult::consumed&&m.tx_held());
+        CHECK(press(Action::character,'p')==ActionResult::accepted&&ctl.rotate(true)==ActionResult::accepted);
+        CHECK(press(Action::select)==ActionResult::accepted&&!m.tx_held()&&b.submissions==0);
+        t=run.tick(2);CHECK(t.processed&&t.outcome.id==y.id&&b.submissions==1&&a.submissions==0&&m.pending()==0);
+        CHECK(m.shutdown()==Error::none);
+    }
+
+    // Grant change on either adapter invalidates the visible resume review;
+    // post-submit loss retires that exact ID while RX and alerts still run.
+    {
+        Adapter a(Network::meshtastic),b(Network::meshcore);MessagingService m(a,b);Inbox in;Port p;
+        pager_monitor::Monitor mon(p,p);Shell sh(m,in,mon);Controller ctl(sh);Alert sound;Runtime run(sh,ctl,m,in,sound);
+        auto press=[&](Action action,char c=0){auto r=ctl.key(1,true,action,c);ctl.key(1,false,action,c);return r;};
+        CHECK(sh.open(Screen::outbox)&&m.activate(Network::meshcore)==Error::none);
+        CHECK(press(Action::character,'p')==ActionResult::accepted);
+        const auto x=m.enqueue(Network::meshcore,"p","pending");CHECK(x.error==Error::none);
+        CHECK(press(Action::character,'p')==ActionResult::accepted&&ctl.queue_resume_current());
+        ++a.epoch;CHECK(!ctl.queue_resume_current());
+        CHECK(std::string_view(make_frame(sh,ctl,0).lines[3].data())=="Queue, network or TX grant changed");
+        CHECK(ctl.rotate(true)==ActionResult::accepted&&press(Action::select)==ActionResult::rejected&&m.tx_held());
+        CHECK(press(Action::character,'p')==ActionResult::accepted&&ctl.rotate(true)==ActionResult::accepted&&press(Action::select)==ActionResult::accepted);
+        b.drift_on_submit=true;b.incoming=true;ctl.sleep();const auto result=run.tick(1);
+        CHECK(result.processed&&result.outcome.id==x.id&&result.outcome.delivery==Delivery::uncertain&&result.receive_error==Error::none&&result.receive_alert_accepted);
+        CHECK(!m.online()&&!ctl.awake()&&in.pending()==1&&sound.count==1&&sound.services==1&&b.submissions==1&&m.pending()==0);
+        CHECK(run.tick(2).transmit==PumpState::idle&&b.submissions==1&&sound.services==2);
+    }
+
+    // Reception health is a runtime-owned, network-qualified observation, not RF or durability evidence.
+    {
+        Adapter a(Network::meshtastic),b(Network::meshcore);MessagingService m(a,b);Inbox in;Port p;
+        pager_monitor::Monitor mon(p,p);Workspace w;Shell sh(m,in,mon,&w);Controller ctl(sh);Alert sound;Runtime run(sh,ctl,m,in,sound);
+        auto press=[&](Action action){auto r=ctl.key(1,true,action);ctl.key(1,false,action);return r;};
+        CHECK(run.receive(Network::meshtastic,"p","off").archive==ArchiveResult::disabled);
+        w.set_recording(true);
+        CHECK(sh.open(Screen::networks)&&m.activate(Network::meshcore)==Error::none);
+        ctl.sleep();b.incoming=true;CHECK(run.tick(1).protocol==ServiceState::received&&!ctl.awake());
+        for(std::size_t i=in.pending();i<inbox_capacity;++i)CHECK(in.receive(Network::meshtastic,"p","direct setup")==Error::none);
+        sound.fail=true;auto full=run.receive(Network::meshcore,"p","full");CHECK(full.error==Error::full&&full.archive==ArchiveResult::retained&&!full.alert_accepted);
+        CHECK(run.receive(Network::meshcore,"","invalid").error==Error::invalid);
+        CHECK(run.receive(static_cast<Network>(255),"p","invalid network").error==Error::invalid);
+        w.set_recording(false);CHECK(run.receive(Network::meshtastic,"p","full").archive==ArchiveResult::disabled);
+        b.malformed=true;b.incoming=true;CHECK(run.tick(2).protocol==ServiceState::fault&&!m.online());
+        auto mt=run.receive_health().row(Network::meshtastic),mc=run.receive_health().row(Network::meshcore);
+        CHECK(mt.inbox_retained==1&&mt.inbox_missed==1&&mt.history_disabled==2&&mt.alert_accepted==1&&mt.alert_rejected==1);
+        CHECK(mc.inbox_retained==1&&mc.inbox_missed==1&&mc.history_retained==2&&mc.missed_history_retained==1&&mc.alert_accepted==1&&mc.alert_rejected==1);
+        CHECK(run.receive_health().invalid_inputs()==2&&run.receive_health().protocol_faults()==1&&!run.receive_health().saturated());
+        CHECK(sh.open(Screen::diagnostics));CHECK(press(Action::select)==ActionResult::consumed&&sh.diagnostic_page()==DiagnosticPage::summary);
+        CHECK(press(Action::select)==ActionResult::accepted&&sh.diagnostic_page()==DiagnosticPage::meshtastic);
+        auto f=make_frame(sh,ctl,2,0,0,0,&run.receive_health());CHECK(std::string_view(f.lines[3].data())=="Inbox retained: 1 | Missed: 1");
+        CHECK(ctl.rotate(true)==ActionResult::accepted&&sh.diagnostic_page()==DiagnosticPage::meshcore);
+        f=make_frame(sh,ctl,2,0,0,0,&run.receive_health());CHECK(std::string_view(f.lines[4].data())=="RAM history: 2 | Of missed: 1");
+        CHECK(std::string_view(make_frame(sh,ctl,2).lines[3].data())=="Runtime observations unavailable");
+        CHECK(press(Action::back)==ActionResult::accepted&&sh.status().screen==Screen::home);
+        CHECK(sh.open(Screen::diagnostics)&&sh.diagnostic_page()==DiagnosticPage::summary);
+        // New runtime does not fabricate history from the inbox or workspace.
+        Runtime fresh(sh,ctl,m,in,sound);CHECK(fresh.receive_health().row(Network::meshcore).inbox_retained==0);
+        Shell no_workspace(m,in,mon);Controller other(no_workspace);Runtime r(no_workspace,other,m,in,sound);
+        CHECK(r.receive(Network::meshcore,"p","unavailable").archive==ArchiveResult::unavailable);
+        CHECK(r.receive_health().row(Network::meshcore).history_unavailable==1);
+    }
+
+    // Every accepted request belongs to exactly one pending, active or terminal bucket.
+    {
+        Tone port;AlertQueue q(port);
+        CHECK(q.request(Network::meshtastic)&&q.request_timer());q.service();
+        port.state=ToneState::finished;q.service();q.service();
+        CHECK(q.request(Network::meshcore));q.set_muted(true);q.set_muted(true);q.service();
+        auto a=*q.lifecycle();CHECK(a.accepted==3&&a.finished==1&&a.cancelled==1&&a.muted_discarded==1&&!a.active&&!a.pending);
+        q.set_muted(false);port.start_fail=true;CHECK(q.request_timer());q.service();port.start_fail=false;
+        CHECK(q.request(Network::meshcore));q.service();port.state=ToneState::failed;q.service();
+        CHECK(q.request(Network::meshtastic));q.service();CHECK(q.request_timer()&&q.request(Network::meshcore));
+        port.state=ToneState::uncertain;q.service();a=*q.lifecycle();
+        CHECK(a.accepted==8&&a.finished==1&&a.cancelled==1&&a.muted_discarded==1&&a.failed==2&&a.uncertain==1&&a.fault_discarded==2&&a.blocked&&!a.active&&!a.pending);
+        CHECK(!q.request_timer());q.set_muted(true);q.service();CHECK(q.lifecycle()->accepted==8&&q.lifecycle()->fault_discarded==2);
+        Tone other;AlertQueue cancel(other);CHECK(cancel.request(Network::meshcore));cancel.service();other.cancel_fail=true;cancel.set_muted(true);cancel.service();
+        CHECK(cancel.lifecycle()->uncertain==1&&cancel.lifecycle()->cancelled==0&&cancel.lifecycle()->blocked);
+    }
     Adapter mt(Network::meshtastic),mc(Network::meshcore);MessagingService messages(mt,mc);Inbox inbox;Port port;
     pager_monitor::Monitor monitor(port,port);Workspace workspace;workspace.set_recording(true);Shell shell(messages,inbox,monitor,&workspace);Controller controls(shell);Alert alert;
     Runtime runtime(shell,controls,messages,inbox,alert);
@@ -91,6 +211,7 @@ int main(){
     CHECK(retained.error==Error::full&&retained.alert_accepted&&retained.archive==ArchiveResult::retained&&workspace.history_size()==1&&inbox.rejected()==2&&!controls.awake());
     workspace.set_recording(false);const auto disabled=runtime.receive(Network::meshcore,"p","no archive");
     CHECK(disabled.error==Error::full&&disabled.alert_accepted&&disabled.archive==ArchiveResult::disabled&&workspace.history_size()==1&&inbox.rejected()==3);
+    CHECK(runtime.receive_health().row(Network::meshcore).history_rejected==1);
     const auto bad=runtime.receive(Network::meshcore,"","bad");CHECK(bad.error==Error::invalid&&bad.archive==ArchiveResult::not_attempted&&!bad.alert_accepted&&inbox.rejected()==3);
     workspace.set_recording(true);for(std::size_t i=workspace.history_size();i<history_capacity;++i)CHECK(workspace.add_history(HistoryKind::received,Network::meshcore,"p","fill"));
     CHECK(tap(Action::toggle_saver)==ActionResult::consumed&&controls.awake()); // wake is not toggle

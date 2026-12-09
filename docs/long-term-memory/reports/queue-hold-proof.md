@@ -1,0 +1,21 @@
+# Outgoing queue hold, reviewed resumption and full product vision
+
+Durable pointer: [ledger](../../../.uai/long-term-memory.uai).
+
+## Implemented contract
+
+Owner activated v129 and reiterated larger connected work, deep quality, full Meshable OS/Core/Flash/Meshable.org vision and full product filenames. Local v130 connects a portable session-only application submission gate, runtime, controller, exact reviewed resumption, SDK-double native graph, executable manual and ecosystem homepage. All 20 [flagship capability destinations](../decisions/flagship-capabilities.md#capability-inventory) remain goals, not physical claims. No schema change, new electrical owner, wire ACK, native protocol engine, automatic replay, or publication.
+
+A global RAM TX HOLD blocks new application admission/pump submissions for both networks. It is independent of active network, screen state, mute and Energy Saver; already accepted work and independent protocol servicing are not cancelled. No radio-silence or airplane-mode promise. The service returns held without incrementing attempts, busy counts or terminal history. Explicit resume requires a live session, current queue revision, matching network/lifecycle review and controller navigation review. Saturating revisions fail closed when exhausted. Queue mutation, activation/lifecycle changes, stale navigation, screen-off and input faults invalidate confirmation; safe default is Keep held. Existing queue cancellation, return-to-draft and bounded terminal ledger are retained. Reboot loses RAM hold and queue; no persistent lock, guarantee of external radio suppression, or retry of retired IDs.
+
+The simulator and compile-only SDK-double graph exercise receive and alerts while held, stale review and explicit resumption. The UI labels TX HOLD in the header and review, counts both networks and explains active/future activation. Nine guided lessons, 36 checkpoints and 16 executable manual workflows. Portal homepage now presents all four products and links the full flagship roadmap, with evidence status separate from goals.
+
+## Research disposition and alternatives
+
+Focused P04 MeshCore and P05 Meshtastic native integration delivery and persistence sections distinguish local adapter acceptance, actual RF events, protocol ACKs and reboot behavior. The application gate is selected over fake wire ACK correlation or disabling the radio, which would defeat independent reception and violate missing native ownership evidence. Exact upstream event provenance, production cryptography, persistence and ACK correlation remain unresolved. Maintain native-first build/ownership path and all hardware goals; this gate is not a substitute for genuine target work. Full semantic/visual/primary-source and redistribution-rights review incomplete. Original bytes preserved.
+
+## Verification
+
+Five host profiles 59/59 each, 295 executions. Release CTest rerun after adding independent 20000-operation model; model passes four deterministic seeds. Full simulator/inspector, 16 manual workflows, six frames/36 checkpoints per completed profile. Both seeded fuzzers 20000 runs each, targeted TSan 4/4, five fixture oracles, portal 81/81, seven JS suites passed. Coverage report: HOST PRODUCTION LINE COVERAGE: 3996/4079 (97.97%); compiled lines only, not branch or target coverage; HOST SIMULATOR LINE COVERAGE: 1076/1094 (98.35%); compiled lines only, not branch or target coverage;  Browser blocked by administrator policy; genuine SDK missing and direct Git DNS failed. Prior v129 verification historical. Exact loopback identity and installer lock passed. Tooling passed (see actual log).
+
+See [current progress](../../../.uai/progress.uai#verification) and [execution evidence](evidence/README.md). Incoming v129 complete and split checksums verified; prompt identical; intake placeholders only; ordered startup inventoried, protected and relevant source/research inspected, not exhaustive semantic review. Read-only connected GitHub returned older v124 commit 3d72709f and failed push run 48175193861 again; prior public v127 view conflicts; exact remote identity/cause unknown. No push, dispatch, deploy, device, flash or installer unlock. No comprehensive rights or secrets certification.

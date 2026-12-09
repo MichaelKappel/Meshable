@@ -1,0 +1,5 @@
+IDF_PATH present: False idf.py present: False
+github.com lookup timed out
+dl.espressif.com exit 2 
+deb.debian.org lookup timed out
+Mbed TLS shared library present; matching development package/CMake config absent. Official tarball retrieval via download bridge failed; no acquisition or actual Mbed TLS run.

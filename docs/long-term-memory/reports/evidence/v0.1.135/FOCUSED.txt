@@ -1,0 +1,36 @@
+-- Configuring done (0.0s)
+-- Generating done (0.1s)
+-- Build files have been written to: <local-build>
+[ 50%] Building CXX object CMakeFiles/test_idf_sd_detect.dir/firmware/tests/test_idf_sd_detect.cpp.o
+[100%] Linking CXX executable test_idf_sd_detect
+[100%] Built target test_idf_sd_detect
+[ 50%] Building CXX object CMakeFiles/test_idf_prepared_sd_platform.dir/firmware/tests/test_idf_prepared_sd_platform.cpp.o
+[100%] Linking CXX executable test_idf_prepared_sd_platform
+[100%] Built target test_idf_prepared_sd_platform
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_idf_mounted_fat.dir/firmware/tests/test_idf_mounted_fat.cpp.o
+[100%] Linking CXX executable test_idf_mounted_fat
+[100%] Built target test_idf_mounted_fat
+[ 75%] Built target dualmesh_core
+[ 75%] Building CXX object CMakeFiles/test_idf_keyboard.dir/firmware/tests/test_idf_keyboard.cpp.o
+[100%] Linking CXX executable test_idf_keyboard
+[100%] Built target test_idf_keyboard
+[  0%] Building CXX object CMakeFiles/test_idf_power.dir/firmware/tests/test_idf_power.cpp.o
+[100%] Linking CXX executable test_idf_power
+[100%] Built target test_idf_power
+Internal ctest changing into directory: <local-build>
+Test project <local-build>
+    Start 29: idf_power_stub_contract
+1/5 Test #29: idf_power_stub_contract .........................   Passed    0.00 sec
+    Start 34: idf_sd_detect_stub_contract
+2/5 Test #34: idf_sd_detect_stub_contract .....................   Passed    0.00 sec
+    Start 35: native_idf_prepared_sd_platform_stub_contract
+3/5 Test #35: native_idf_prepared_sd_platform_stub_contract ...   Passed    0.00 sec
+    Start 36: native_mounted_fat_stub_integration
+4/5 Test #36: native_mounted_fat_stub_integration .............   Passed    0.09 sec
+    Start 38: idf_keyboard_stub_contract
+5/5 Test #38: idf_keyboard_stub_contract ......................   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 5
+
+Total Test time (real) =   0.10 sec

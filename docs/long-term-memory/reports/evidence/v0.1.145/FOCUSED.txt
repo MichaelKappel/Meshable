@@ -1,0 +1,12 @@
+[ 16%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[ 33%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/wire_frame.cpp.o
+[ 33%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[ 50%] Linking CXX static library libdualmesh_core.a
+[ 50%] Built target dualmesh_core
+[ 66%] Building CXX object CMakeFiles/meshable_host_sealed_workspace.dir/simulator/sealed_workspace.cpp.o
+[ 83%] Linking CXX static library libmeshable_host_sealed_workspace.a
+[ 83%] Built target meshable_host_sealed_workspace
+[100%] Building CXX object CMakeFiles/test_sealed_workspace.dir/firmware/tests/test_sealed_workspace.cpp.o
+[100%] Linking CXX executable test_sealed_workspace
+[100%] Built target test_sealed_workspace
+Sealed workspace: authenticated envelope mutations, exact physical baseline, real VFS worker, restart and fail-closed domains passed

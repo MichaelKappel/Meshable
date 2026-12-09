@@ -14,12 +14,13 @@ inline constexpr Millis freshness_ms = 5000;
 inline constexpr Millis capture_window_ms = 1000;
 enum class State { unpolled, sampling, fresh, failed, stale, clock_error };
 enum class Flow { into_battery, out_of_battery, zero };
-enum class Poll { sampled, sampling, timed_out, not_due, clock_error };
+enum class Poll { sampled, sampling, timed_out, not_due, clock_error, unavailable };
 struct View {
     State gauge_state{State::unpolled}, charger_state{State::unpolled};
     std::optional<pager_gauge::Snapshot> battery;
     std::optional<pager_gauge::Error> gauge_error;
     std::optional<pager_power::Result> charger_observation;
+    bool transport_unavailable{};
     // Gauge current direction only: never implies USB presence or charge mode.
     std::optional<Flow> flow() const noexcept {
         if (!battery) return {};
@@ -42,6 +43,8 @@ public:
     template<class Sample>
     Poll poll_checked(Millis now,Sample&& completion) noexcept {
         if (!accept_time(now)) return Poll::clock_error;
+        if(!transport_current())return Poll::unavailable;
+        transport_unavailable_=false;
         if (!capturing_) {
             if(last_&&now-*last_<poll_interval_ms)return Poll::not_due;
             last_=now;capturing_=true;charger_capture_.reset();gauge_capture_.reset();
@@ -54,6 +57,7 @@ public:
         // A blocking SDK call is not cancelled; a late result is discarded.
         const auto finished=completion();
         if(!finished||!accept_time(*finished)){invalidate_clock();return Poll::clock_error;}
+        if(!transport_current())return Poll::unavailable;
         if(*finished-*last_>=capture_window_ms)return timeout();
         if(!complete)return Poll::sampling;
         charger_result_=*charger_capture_.result();gauge_result_=*gauge_capture_.result();
@@ -65,6 +69,13 @@ public:
         View v;
         if (!accept_time(now)) {
             v.gauge_state = v.charger_state = State::clock_error;
+            return v;
+        }
+        if(!transport_current()||transport_unavailable_){
+            v.transport_unavailable=true;
+            v.gauge_state=v.charger_state=State::failed;
+            v.gauge_error=pager_gauge::Error::io;
+            v.charger_observation=pager_power::Result::io_error;
             return v;
         }
         if (!last_) return v;
@@ -85,6 +96,14 @@ public:
         return v;
     }
 private:
+    bool transport_current() noexcept {
+        if(charger_.observation_current()&&gauge_.observation_current())return true;
+        // Drop all partial/cached results; a future fresh capture is required.
+        transport_unavailable_=true;capturing_=false;last_.reset();
+        charger_result_=pager_power::Result::io_error;
+        gauge_result_={pager_gauge::Error::io,{}};
+        return false;
+    }
     Poll timeout() noexcept {
         capturing_=false;
         charger_result_=pager_power::Result::sample_timeout;
@@ -103,6 +122,6 @@ private:
     pager_power::Result charger_result_{pager_power::Result::io_error};
     pager_gauge::Reading gauge_result_{pager_gauge::Error::not_ready, {}};
     pager_power::Inspection charger_capture_;pager_gauge::Capture gauge_capture_;
-    bool capturing_{},clock_fault_{};
+    bool capturing_{},clock_fault_{},transport_unavailable_{};
 };
 } // namespace meshable::pager_monitor

@@ -1,5 +1,6 @@
 """Synthetic receipt-format tests; NEVER evidence of native compilation."""
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -26,7 +27,7 @@ def synthetic_stack(build):
 
 def synthetic(base):
     base.mkdir(exist_ok=True); b=base/'build';b.mkdir();c=base/'sdkconfig'
-    c.write_text('CONFIG_IDF_TARGET="esp32s3"\nCONFIG_SPIRAM=y\nCONFIG_SPIRAM_MODE_QUAD=y\nCONFIG_ESPTOOLPY_FLASHSIZE_16MB=y\nCONFIG_APP_REPRODUCIBLE_BUILD=y\nCONFIG_FATFS_LFN_HEAP=y\nCONFIG_FATFS_MAX_LFN=64\nCONFIG_FATFS_VOLUME_COUNT=1\n')
+    c.write_text('CONFIG_IDF_TARGET="esp32s3"\nCONFIG_SPIRAM=y\nCONFIG_SPIRAM_MODE_QUAD=y\nCONFIG_ESPTOOLPY_FLASHSIZE_16MB=y\nCONFIG_APP_REPRODUCIBLE_BUILD=y\nCONFIG_FATFS_LFN_HEAP=y\nCONFIG_FATFS_MAX_LFN=64\nCONFIG_FATFS_VOLUME_COUNT=1\nCONFIG_MBEDTLS_AES_C=y\nCONFIG_MBEDTLS_GCM_C=y\nCONFIG_MBEDTLS_HKDF_C=y\n')
     fixture(b,c)
     synthetic_stack(b)
     elf=bytearray(52);elf[:6]=b'\x7fELF\x01\x01';struct.pack_into('<H',elf,18,94);(b/'meshable_native_probe.elf').write_bytes(elf)
@@ -61,7 +62,9 @@ class NativeRepeatTests(unittest.TestCase):
             write(b,dict(obj,sdk_tools_sha256='c'*64))
             with self.assertRaisesRegex(ValueError,'input mismatch'):compare_receipts(a,b)
             write(b,obj)
-            binfile=b/'build/meshable_native_probe.bin';binfile.write_bytes(binfile.read_bytes()+b'x')
+            binfile=b/'build/meshable_native_probe.bin'
+            altered=bytearray(binfile.read_bytes()[:-32]); altered[32]^=1; altered[-1]^=1
+            binfile.write_bytes(altered+hashlib.sha256(altered).digest())  # valid but different envelope
             obj['artifacts']=check_outputs(b/'build',b/'sdkconfig');write(b,obj)
             verify_receipt(b)
             out=p/'out';out.mkdir(mode=0o700)

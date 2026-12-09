@@ -13,12 +13,14 @@ namespace meshable::pager_storage {
 // ESP-IDF FAT VFS candidate. Only an already-mounted, positively identified FAT
 // volume can be supplied by the future physical owner. No mount or format here.
 // Single storage worker only; never execute in the radio/UI/audio task.
-template<class Port,class Blob> class VfsJournalSlots final:public Port {
+enum class JournalKind { settings, workspace, sealed_workspace };
+template<class Port,class Blob,JournalKind Kind=std::is_same_v<Blob,Record>?JournalKind::settings:JournalKind::workspace> class VfsJournalSlots final:public Port {
 public:
     VfsJournalSlots(SessionAccess& owner,std::uint64_t lease,const char* mount) noexcept:owner_(owner),lease_(lease) {
         if(!mount||mount[0]!='/'||!mount[1]){lease_=0;return;}
         for(unsigned i=0;i<2;++i){
-            const char* leaf=std::is_same_v<Blob,Record>? (i?"meshable-prefs-b.bin":"meshable-prefs-a.bin"):
+            const char* leaf=Kind==JournalKind::settings? (i?"meshable-prefs-b.bin":"meshable-prefs-a.bin"):
+                Kind==JournalKind::sealed_workspace?(i?"meshable-sealed-workspace-b.bin":"meshable-sealed-workspace-a.bin"):
                 (i?"meshable-workspace-b.bin":"meshable-workspace-a.bin");
             const int n=std::snprintf(paths_[i].data(),paths_[i].size(),"%s/%s",mount,leaf);
             if(n<0||static_cast<std::size_t>(n)>=paths_[i].size())lease_=0;

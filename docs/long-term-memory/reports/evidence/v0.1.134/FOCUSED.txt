@@ -1,0 +1,47 @@
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found OpenSSL: /usr/lib/x86_64-linux-gnu/libcrypto.so (found suitable version "3.5.7", minimum required is "3.0") found components: Crypto
+-- Configuring done (0.3s)
+-- Generating done (0.1s)
+-- Build files have been written to: <local-build>
+[ 25%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[ 50%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[ 50%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/wire_frame.cpp.o
+[ 75%] Linking CXX static library libdualmesh_core.a
+[ 75%] Built target dualmesh_core
+[100%] Building CXX object CMakeFiles/test_pager_shell.dir/firmware/tests/test_pager_shell.cpp.o
+[100%] Linking CXX executable test_pager_shell
+[100%] Built target test_pager_shell
+[ 60%] Built target dualmesh_core
+[100%] Building CXX object CMakeFiles/test_native_entry.dir/firmware/native-idf/main/main.cpp.o
+[100%] Building CXX object CMakeFiles/test_native_entry.dir/firmware/tests/test_native_entry.cpp.o
+[100%] Linking CXX executable test_native_entry
+[100%] Built target test_native_entry
+[ 37%] Built target dualmesh_core
+[ 50%] Building CXX object CMakeFiles/meshable_host_pki_fixture.dir/simulator/mt_pki_fixture.cpp.o
+[ 50%] Building CXX object CMakeFiles/meshable_host_pki_fixture.dir/simulator/mc_group_fixture.cpp.o
+[ 62%] Building CXX object CMakeFiles/meshable_host_pki_fixture.dir/simulator/fixture_vault.cpp.o
+[ 75%] Linking CXX static library libmeshable_host_pki_fixture.a
+[ 75%] Built target meshable_host_pki_fixture
+[ 87%] Building CXX object CMakeFiles/meshable_pager_simulator.dir/simulator/pager.cpp.o
+[100%] Linking CXX executable meshable_pager_simulator
+[100%] Built target meshable_pager_simulator
+Internal ctest changing into directory: <local-build>
+Test project <local-build>
+    Start 15: pager_shell_host_contract
+1/3 Test #15: pager_shell_host_contract ..................   Passed    0.00 sec
+    Start 24: native_entry_stub_contract
+2/3 Test #24: native_entry_stub_contract .................   Passed    0.00 sec
+    Start 25: native_entry_invalid_clock_stub_contract
+3/3 Test #25: native_entry_invalid_clock_stub_contract ...   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 3
+
+Total Test time (real) =   0.01 sec

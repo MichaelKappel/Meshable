@@ -6,10 +6,11 @@ using namespace meshable::pager_bus;
 #define CHECK(x) do {if(!(x)){std::cerr<<"Failed line "<<__LINE__<<'\n';return EXIT_FAILURE;}}while(false)
 struct Platform final:OfflineSdPlatform {
     OfflineSdEvidence evidence{7,true,true,true,true,true,true};
+    std::uint64_t now{1};
     bool claim_ok{true},finish_ok{true},held{};unsigned claims{},finishes{},faults{};
     bool claim(std::uint64_t g)noexcept override{++claims;if(!claim_ok||held||g!=evidence.generation)return false;held=true;return true;}
     OfflineSdEvidence observe()noexcept override{return evidence;}
-    std::uint64_t monotonic_us()noexcept override{return 1;}
+    std::uint64_t monotonic_us()noexcept override{return now;}
     bool finish(std::uint64_t g)noexcept override{++finishes;if(!finish_ok||g!=evidence.generation)return false;held=false;return true;}
     void latch_recovery()noexcept override{++faults;}
 };
@@ -43,5 +44,11 @@ int main(){
      x.finish_ok=false;CHECK(!session.release(7)&&owner.stage()==Stage::platform_finish&&x.held&&x.faults==1&&g.faulted()&&x.finishes==1);}
     {Platform x;SpiGate g;IdfOfflineSdBoard owner(x);IdfSdSession session(owner,g);CHECK(session.acquire(7));
      x.evidence.cs_safe=false;CHECK(!session.release(7)&&x.held&&x.faults==1&&!x.finishes);}
+    {Platform x;SpiGate g;IdfOfflineSdBoard owner(x);IdfSdSession session(owner,g);x.now=UINT64_MAX;const auto before=starts;
+     CHECK(!session.acquire(7)&&owner.stage()==Stage::claimed&&x.faults==1&&g.faulted()&&starts==before);}
+    {Platform x;SpiGate g;IdfOfflineSdBoard owner(x);IdfSdSession session(owner,g);active=&x;const auto before=host_starts;
+     during_start=[](){active->now=0;};CHECK(!session.acquire(7)&&owner.stage()==Stage::spi_start&&x.faults==1&&host_starts==before);during_start=nullptr;}
+    {Platform x;SpiGate g;IdfOfflineSdBoard owner(x);IdfSdSession session(owner,g);CHECK(session.acquire(7));x.now=UINT64_MAX;const auto before=removes;
+     CHECK(!session.release(7)&&g.faulted()&&x.faults==1&&removes==before&&!x.finishes);}
     return EXIT_SUCCESS;
 }

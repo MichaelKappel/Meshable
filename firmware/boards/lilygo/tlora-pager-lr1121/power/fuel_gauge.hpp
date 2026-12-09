@@ -12,6 +12,9 @@ inline constexpr std::uint8_t remaining = 0x10, full = 0x12, time_empty = 0x16, 
 class WordReader {
 public:
     virtual ~WordReader() = default;
+    // Host fixtures are continuously prepared by construction. Native ports
+    // must override to invalidate staged and cached observations on owner loss.
+    virtual bool observation_current() noexcept { return true; }
     // Return exactly two bytes, low then high, from a standard command.
     virtual bool read(std::uint8_t command, std::uint8_t& low, std::uint8_t& high) noexcept = 0;
 };

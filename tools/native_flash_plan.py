@@ -9,7 +9,7 @@ import struct
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"backend"))
-from app.domain.flash_validation import partition_factory
+from app.domain.flash_validation import partition_factory, validate_image
 
 TARGET = 'lilygo-tlora-pager-lr1121'
 CLASSIFICATION = 'compile-only; not approved for flashing'
@@ -33,11 +33,6 @@ def regular(base, rel, limit):
     if p.resolve() != p or not p.is_file() or not 0 < p.stat().st_size <= limit:
         raise ValueError('Missing, unsafe or oversized build file: ' + rel)
     return p
-
-
-def esp32s3_image(data):
-    return len(data) >= 24 and data[0] == 0xe9 and struct.unpack_from('<H', data, 12)[0] == 9
-
 
 
 def inspect(build, config):
@@ -65,8 +60,8 @@ def inspect(build, config):
         data = regular(build, rel, LIMIT).read_bytes()
         if offset % 4096 or offset+len(data)>LIMIT:
             raise ValueError('Unaligned or out-of-flash extent')
-        if rel != 'partition_table/partition-table.bin' and not esp32s3_image(data):
-            raise ValueError('Not an ESP32-S3 image header')
+        if rel != 'partition_table/partition-table.bin':
+            validate_image(data)
         content[rel] = (offset, data)
         parts.append({'file':FILES[rel], 'offset':offset, 'bytes':len(data), 'sha256':hashlib.sha256(data).hexdigest()})
     parts.sort(key=lambda p:p['offset'])

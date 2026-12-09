@@ -1,0 +1,1 @@
+{"schema": 1, "classification": "private compile-only observations; no physical or release approval", "status": "blocked-or-failed", "stage": "sdk-acquisition"}

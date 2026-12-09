@@ -62,6 +62,45 @@ python tools/native_flash_plan.py /absolute/private/native-evidence /absolute/pr
 
 The directory receives flash-plan.json, bootloader.bin, partition-table.bin and meshable_native_probe.bin. Open the local portal `/tools/flash-plan` to inspect hashes, sizes and offsets. Neither the files nor the plan authorize flashing or boot. Do not deploy them; the native probe is synthetic. No release signature, production partition policy, actual device check or serial transport exists. If any validation fails, discard only the failed private staging directory after inspection; do not change generated files to make them pass.
 
+## Private device-free build workshop
+
+For a vetted unprivileged Linux/WSL2 machine (not a shared hosting server), detach all devices and review the matching source and official SDK release first. Use a short ASCII path, outside the source tree, for an empty mode-700 directory. The new `tools/native_build_host.py` runs the same source/SDK pin checks, exported preflight, two independent clean build directories, receipt comparison, offline image/symbol inspection and allowlisted summary. It never enumerates serial devices or invokes flash/monitor. Its explicit `--device-free` flag is an operator assertion, not proof of physical isolation.
+
+For an already acquired, complete pinned SDK with matching installed/exportable tools:
+
+```sh
+umask 077
+mkdir -m 700 /absolute/private/meshable-build
+python3 tools/native_build_host.py /absolute/private/meshable-build --sdk /absolute/private/esp-idf --device-free
+```
+
+For an authorized network-connected build host with Git, Bash, Python and the vendor's documented prerequisites, use a different empty directory and explicitly opt in to upstream acquisition:
+
+```sh
+umask 077
+mkdir -m 700 /absolute/private/meshable-build-new
+python3 tools/native_build_host.py /absolute/private/meshable-build-new --acquire --device-free
+```
+
+The second route clones the official v5.5.6 tag recursively, verifies commit `880a203ae603d08a94d06aa01e0d6761958e5e9e`, cleanliness and submodules before running the SDK install script; its `IDF_TOOLS_PATH` is scoped to the private directory. Review [Espressif installation guidance](https://docs.espressif.com/projects/esp-idf/en/release-v5.5/esp32/get-started/linux-macos-setup.html) and upstream authenticity, dependencies and network policy separately. No automatic acquisition for `--sdk`. Neither route is a network sandbox, a full dependency attestation, a signature check, nor a guarantee that no devices are attached. No root account, no system package installation, no changes to the shared served host. If either route fails, preserve the directory; inspect the stage in `workshop-failed.json` and the corresponding private log. Use a new empty directory for a retry; use the existing `--complete-repeat` candidate workflow to reuse a verified first receipt only when applicable.
+
+Successful workshop output contains `first/`, `second/`, `repeat-comparison.json`, `summary.json`, per-stage logs and `workshop-result.json`. A summary alone is not sufficient: privately review the raw map, size, six `.su` reports and both `offline-inspection.json` records and logs. `tools/inspect_native_artifacts.py EVIDENCE_DIR` invokes the exported SDK Python esptool v4 `image_info --version 2` or v5 `image-info` on the local bootloader and app and the selected target compiler's sibling `nm --defined-only` on the ELF. It binds the resulting local diagnostics to exact receipt/image/log hashes; `--verify` rechecks the binding and symbol flags. Missing exact crypto symbols require map/linkage investigation, not assumed failure or success of runtime crypto. The tool records esptool module and nm hashes, not full dependency custody. The raw vendor image output needs human review; an exit code is not a second security certification. See [v4 image inspection](https://docs.espressif.com/projects/esptool/en/release-v4/esp32s3/esptool/basic-commands.html) and [v5 image inspection](https://docs.espressif.com/projects/esptool/en/latest/esp32s3/esptool/basic-commands.html).
+
+Optional `--candidate` uses the existing private candidate staging path only after the two receipts and offline inspection have passed. A candidate remains a diagnostic, not a release, and must not be used when the workshop fails or its evidence changes. Keep the exact logs and candidate private. The owner-authorized root compile-only workflow uses the same workshop without `--candidate` and publishes only the existing allowlisted summary or a fixed failure stage. The legacy selected-source workflow remains historical/compatibility. No workflow dispatch is authorized by these instructions.
+
+## Real host Mbed TLS provider experiment
+
+On a vetted Linux host with a reviewed Mbed TLS 3.6.x development package (CMake config and actual library; AES/GCM/HKDF enabled), the exact native provider and public vector can be tested against real host Mbed TLS instead of the API double. The normal CTest inventory remains unchanged; enable this additional test explicitly in a separate build:
+
+```sh
+cmake -S . -B /absolute/private/mbed-host -DMESHABLE_TEST_REAL_MBEDTLS=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build /absolute/private/mbed-host --target test_real_mbedtls_workspace
+ctest --test-dir /absolute/private/mbed-host -R '^real_host_mbedtls_workspace_integration$' --no-tests=error --output-on-failure
+python tools/check_sealed_workspace_oracle.py /absolute/private/mbed-host/test_real_mbedtls_workspace
+```
+
+This host test uses the existing OpenSSL RNG only for synthetic test entropy, while Mbed TLS performs HKDF/GCM and zeroization. API-double fault injection is not part of the real-library path. CMake requires the real Mbed TLS target and fails if missing; it never silently substitutes a stub. Record the reviewed package/version/digest and actual linked dependency privately; successful host verification still does not prove the ESP-IDF fork, target ABI, native runtime, entropy, key custody or hardware. Current local configuration attempt is blocked by absent development headers and CMake package. Do not install or repair system libraries silently.
+
 ## One-file private admin handoff
 
 After exporting the pinned SDK, from the private source root create a separate empty private directory (mode 700 on POSIX), then run:
@@ -189,3 +228,75 @@ The existing read-only LR1121 probe retires explicitly. A clean idle retirement 
 ## Prepared radio continuity and queued result custody
 
 The existing PreparedRadioOwner now returns a coherent snapshot rather than a Boolean handle check. The logical probe admits the exact handle and generation, nonzero stable continuity epoch, known continuity, reviewed rails/SPI/NSS/BUSY conditions, awake inspection and exclusive dispatcher. The future electrical owner must change the epoch on any transient preparation loss and mark continuity unknown on overflow, reset or wrap. The probe checks the same epoch through both read operations, BUSY observations and serviced idle state, preserving existing terminal retirement. Invalid output destination during queued SPI completion inhibits the bus and drains only an exact accepted descriptor, without RX publication. No concrete GPIO owner, reset, wake, RF, measured scheduler or physical acceptance. See [proof](../../docs/long-term-memory/reports/prepared-radio-continuity-proof.md#implemented-contract).
+
+## Prepared shared I2C observation continuity
+
+`IdfKeyboard` and `IdfPower` now require the same external serialized `PreparedI2cOwner` contract, not an unqualified handle or Boolean preparation. A nonzero exact-handle epoch must cover every transient preparation loss; charger and gauge must agree. The shared session checks both sides of each bounded synchronous read and stages its output. Unknown/changed preparation or SDK failure inhibits the session and requests external recovery; no automatic reset, reattach or rail change. Keyboard staging and UI revision checks remain; the power monitor revalidates at poll admission, completion and cached view, discarding both observations on owner loss. The logical UI distinguishes transport unavailability from stale or invalid gauge data. Host SDK-double integration verifies input quarantine and independent synthetic reception/alerts. No electrical owner, target compilation, physical timing or recovery proof. See [shared I2C proof](../../docs/long-term-memory/reports/prepared-i2c-observations-proof.md#implemented-contract).
+
+## Reviewed outgoing queue hold
+
+The application can hold both RAM queues from Outbox using P, without stopping active-network receive, timers or alerts. Resume requires a current queue/lifecycle/navigation review, with Keep held selected by default. Not RF silence, persistent state or recall; the actual native compile and hardware acceptance remain open.
+
+The compile-only graph checks runtime-owned decoded reception accounting through screen-off success, inbox saturation, independent RAM history retention and mute suppression. This is SDK-double evidence only; no RF loss, physical audio, durable save or genuine target proof. See [reception health proof](../../docs/long-term-memory/reports/reception-health-proof.md#implemented-contract).
+
+The prepared FAT SDK-double path exercises ticketed offline clean-RAM workspace reload through the existing owner. No genuine target, physical media or crypto proof. [Reload evidence](../../docs/long-term-memory/reports/workspace-reload-proof.md#implemented-contract).
+
+The prepared FAT SDK-double path exercises reviewed preference reload and canceled read publication without sector writes. No physical storage or native SDK proof. [Settings evidence](../../docs/long-term-memory/reports/settings-reload-review-proof.md#implemented-contract).
+
+The compile-only SDK-double probe exercises selective inbox retention and reviewed individual history removal. The portable workspace schema and explicit save path are unchanged; no physical input, storage or native SDK proof. [Selective history evidence](../../docs/long-term-memory/reports/selective-history-proof.md#implemented-contract).
+
+## Prepared SD-detect continuity
+
+SD detect binds the exact externally prepared I2C handle and nonzero epoch; every expander read checks independent offline SD authority before and after, including generation, edge epoch and monotonic time. Unknown/changed preparation, invalid level or clock and read/configuration faults suppress presence and further traffic. Clock checks do not read the expander. Shared keyboard/power/detect tests invalidate uncertain observations; offline SPI/FAT session and late journal completion retire on authority loss. Preserve live RAM; no rollback, physical owner, format, auto recovery, RF or hardware authority. The detector lazily binds under the prepared owner, rejects unknown/invalid polarity and never rebinds after fault. The owner must report every transient preparation loss and every SD removal/authorization loss (including restoration) independently; no physical edge capture is implemented. Faulted sessions must be reconstructed only after verified recovery. [Evidence](../../docs/long-term-memory/reports/prepared-sd-i2c-continuity-proof.md#implemented-contract).
+
+## Shared SPI clock and custody
+
+Reserve UINT64_MAX for unknown SPI time; reject unknown or unrepresentable deadlines across SPI gate, radio inspection, display strips and SD lifecycle. Revalidate raw exclusive media custody after identity inspection and before/after FAT permission; distinguish denial from authority loss and retire uncertain sessions. Known accepted descriptors may drain without publishing uncertain bytes. Preserve live RAM and independent services; no rollback, format, auto recovery, RF or hardware authority. Additional checks may increase I2C traffic; target timing remains unmeasured. The actual owner must report transient loss and restoration independently. Additional custody checks can increase I2C traffic; measure target latency before acceptance. Faulted sessions require verified recovery. [Evidence](../../docs/long-term-memory/reports/shared-spi-clock-custody-proof.md#implemented-contract).
+
+## TX grant continuity
+
+Capture both network TX authorization epochs in resume review and revalidate the active grant after submission. Changed epoch retires the exact affected ID: reported acceptance becomes uncertain, definitive rejection remains failed, and busy cannot retry under a changed grant. Request checked shutdown; failed release remains quarantined. Preserve no replay and independent RX/alerts. No RF, ACK or delivery proof; actual serialized authority must capture transient loss. [Evidence](../../docs/long-term-memory/reports/tx-grant-continuity-proof.md#implemented-contract).
+
+## Storage task return
+
+Exact-ticket offer, serialized execution and coordinator collection gate storage capture, direct execution, media access and completion publication. Persistent lazy host executor replaces per-operation threads; revoked and duplicate tickets cannot execute a replacement. Journal, archive capture/seal and prepared FAT SDK-double share the boundary; preserve checked publication, RAM, independent synthetic RX/alerts and no replay. No actual FreeRTOS task, target timing, physical durability or production encryption proof. [Evidence](../../docs/long-term-memory/reports/storage-task-return-proof.md#implemented-contract).
+
+## Native storage notification dispatch
+
+Detached FreeRTOS notification dispatch binds distinct externally owned coordinator/executor handles, transfers exact StorageWorker tickets, preserves occupied-slot offers, rejects stale wakes and collects exact revoked/completed returns before checked publication. Prepared FAT SDK-double save/reload/revalidation/retirement and gated real POSIX settings read with screen-off synthetic RX and independent alert service are tested. No task creation, physical scheduling, electrical owner, target latency, physical durability or production encryption proof. The external scheduler must own notification slot zero exclusively for the executor, never call from an ISR, and prevent graph/task replacement until all outstanding calls and notifications drain. In the preceding milestone, `service()` could still perform synchronous idle custody I/O; the following executor publication contract supersedes that behavior for native dispatch. No cross-core latency bound or notification-delivery guarantee; an unavailable executor inhibits the graph, not a fallback synchronous path. No task startup or termination added to app_main; the probe checks only detached behavior without a second large StorageWorker allocation. [Evidence](../../docs/long-term-memory/reports/native-storage-dispatch-proof.md#implemented-contract).
+
+## Executor-owned media publication
+
+Native dispatch permanently requires executor-owned fresh media verification and nonzero continuous custody evidence bound to the exact mount/session and request. SessionAccess checks the bound epoch during journal access and the executor performs the fresh idle claim, identity verification and release. The coordinator collects the exact ticket and rechecks the same epoch and current request without CID, I2C or filesystem I/O. Unknown or changed custody retires the session; no synchronous fallback, write rollback or physical recovery. The external physical owner is still absent. The Linux surrogate retains fresh synchronous publication checks. The external owner must positively attest continuous custody from mount through admission, journal and collection, including namespace exclusivity and every transient loss, with zero on unknown or overflow. No task creation, electrical preparation, RTOS timing or actual FAT implementation proof. Existing fresh observations remain required and the pure epoch cannot replace them. The owner must serialize mutable media state and latch faults without coordinator I/O; physical teardown remains separately authorized. [Evidence](../../docs/long-term-memory/reports/executor-media-publication-proof.md#implemented-contract).
+
+## Idle and direct-client storage custody
+
+Native dispatch now binds and checks continuous storage custody on idle service even before a request; unknown or changed custody retires the session without coordinator media I/O. Once bound, SessionAccess and native FAT direct clients also check the same epoch around fresh identity, claim, journal and sector operations, and reject unsafe teardown. Outstanding tasks retain exclusive owner access until exact return; no polling of mutable media state during execution. Preserve RAM and existing fresh checks, no automatic remount, rebind, rollback or physical recovery. A legacy public fixture mount lacking a positive epoch keeps its fresh-check path but cannot qualify for native executor publication. Actual external custody owner remains absent. The external scheduler must call service in the coordinator context, including when no user request exists, and must independently report transient losses. No bound on actual detection delay is measured. Existing direct public fixture mounts without a continuous epoch remain legacy diagnostic-only. Read-only checked return, no automatic recovery, no physical hot-swap proof. [Evidence](../../docs/long-term-memory/reports/idle-storage-custody-proof.md#implemented-contract).
+
+## Compile-candidate envelope validation
+
+Native layout inspection and private candidate intake now share a bounded unsigned ESP32-S3 image envelope checker: segment count/extents, zero padding, XOR checksum and appended SHA-256 when present, exact EOF. Signed or other trailing formats are outside this compile-probe profile. The browser checks the same image envelope and partition structure, but does not recompute partition MD5. Run pinned esptool image-info on both genuine images during G0 review and compare with the actual build plan. No executable-code, secure-boot, silicon, recovery or flash approval follows from envelope consistency. See [candidate envelope evidence](../../docs/long-term-memory/reports/candidate-envelope-proof.md#implemented-contract).
+
+## Adapter report correlation (compile-only)
+
+Bounded terminal observations now correlate opt-in adapter reports to exact local ID, network, adapter key, lifecycle and authorization epoch. Response, negative response and timeout are separate from original submission; duplicate, stale, malformed and evicted reports cannot overwrite results or trigger replay. Pending reports retire when session/grant authority ends. Screen-off service, independent RX/alerts, local result UI, simulator practice and native compile-only synthetic graph exercise the contract. Actual wire/peer/timer mapping, authenticated delivery, target compilation and physical ownership remain absent. See [engineering proof](../../docs/long-term-memory/reports/adapter-report-correlation-proof.md#implemented-contract). No actual native adapter or device authority.
+
+## Authenticated workspace candidate boundary
+
+Linux host tests now exercise a separate sealed workspace journal through the existing controller and storage worker, with AES-256-GCM and per-record HKDF-SHA256 keys, exact encrypted baseline and ciphertext-only backup. This provider is not linked into ESP-IDF, Arduino or the normal simulator. The optional physical observation hooks default to the existing plaintext behavior. No production key provisioning or migration is authorized. Native provider selection, entropy and reset behavior, key custody, anti-rollback and measured RAM/stack, FAT write durability and safe recovery remain open.
+
+## Native authenticated workspace crypto candidate
+
+The shared sealed workspace v1 envelope and A/B journal are compiled with a Mbed TLS provider and an isolated one-shot public-vector diagnostic. AES, GCM and HKDF are required in generated sdkconfig; HKDF defaults off at the pinned commit, so sdkconfig.defaults enables it explicitly. The native receipt now requires six component stack reports including `sealed_workspace.cpp` and `idf_sealed_probe.cpp`; use the matching source and receipt reader. No change to existing workspace record bytes. The native provider never implicitly calls a device RNG: an externally reviewed serialized entropy owner must supply 44 bytes for each new record. The one-shot diagnostic uses only public deterministic inputs and is never provisioning material. Large crypto scratch is owned by the cipher, not nested on the entry stack; review real map and call-chain/heap measurements before considering target execution. Serialized retirement wipes the owned key and crypto scratch after outstanding tasks and tentative publications drain; no reactivation, no key storage, no physical storage binding. Host tests of the Mbed TLS API shape use an OpenSSL-backed double; actual Mbed TLS headers/library and Xtensa compilation remain unverified. See the [native crypto proof](../../docs/long-term-memory/reports/native-sealed-provider-proof.md#implemented-contract). Do not boot or flash.
+
+### External sealed workspace checkpoint
+
+The optional shared journal constructor binds an external per-vault checkpoint owner. The public compile-only crypto probe now also compares the complete encrypted vector SHA-256. A separate installed host Mbed TLS library can be reviewed with `python tools/check_mbedcrypto_host_primitives.py /absolute/path/to/libmbedcrypto`; this exercises only public HKDF and SHA-256 one-shot APIs (no guessed GCM context layout). It does not replace the real provider build or target evidence. The witness used by host VFS tests is synthetic, not a trusted persistent owner. The independently durable checkpoint store, provisioning and recovery policy, power-loss behavior and target resources remain open. No physical storage activation.
+
+### Persistent host checkpoint and offline triage
+
+The [persistent host checkpoint proof](../../docs/long-term-memory/reports/persistent-checkpoint-proof.md#implemented-contract) connects the existing anchored journal to a private Linux POSIX checkpoint fixture and fresh process reopening. No trusted production owner or native activation. The offline inspector compares ciphertext fingerprints without keys or recovery authority. Do not store production keys or checkpoints on the removable medium. The actual pinned workshop again stopped before SDK execution; use a reviewed network-enabled build host or complete offline SDK.
+
+## Real library observations and G1 evidence (current continuation)
+
+On a reviewed host, run `python tools/check_mbedcrypto_host_primitives.py /absolute/path/to/libmbedcrypto --require-gcm-self-test` to add the installed library's own documented GCM self-test to the existing HKDF/SHA-256 public observations. The library owns its context; do not guess ABI layouts or load user data. Requested missing or failed self-test is an error. Inspect verbose output for actual cases and skips. The real C++ Mbed TLS provider and the ESP-IDF build remain distinct, unverified dependencies. See the [G1 source review and genuine primitive evidence](../../docs/long-term-memory/reports/native-acceptance-blocker-proof.md#implemented-contract). No hardware activity or release authorization.

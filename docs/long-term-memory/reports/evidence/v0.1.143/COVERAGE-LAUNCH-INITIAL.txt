@@ -1,0 +1,6 @@
++ <local-build>/dualmesh_simulator
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+  File "<source-root>/tools/check_project.py", line 147, in check_simulator
+    raise ValueError('Pager simulator integration scenario failed')
+ValueError: Pager simulator integration scenario failed

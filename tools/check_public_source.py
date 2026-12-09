@@ -19,6 +19,9 @@ def main():
         run([binary(build, 'dualmesh_simulator')])
         check_simulator(binary(build, 'meshable_pager_simulator'))
         check_wire_inspector(binary(build, 'meshable_frame_inspector'))
+        if sys.platform.startswith('linux'):
+            for target in ('test_sealed_workspace', 'test_native_sealed_workspace'):
+                run([sys.executable, ROOT/'tools/check_checkpoint_oracle.py', binary(build, target)])
         run([sys.executable, ROOT/'tools/check_manual_examples.py', binary(build, 'meshable_pager_simulator')])
         run([sys.executable, ROOT/'tools/check_tour.py', binary(build, 'meshable_pager_simulator')])
     run([sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-v'], ROOT/'backend')

@@ -1,0 +1,5 @@
+Pinned SDK source lookup (device free):
+fatal: unable to access 'https://github.com/espressif/esp-idf.git/': Could not resolve host: github.com
+
+Espressif mirror HTTPS HEAD:
+curl: (6) Could not resolve host: dl.espressif.com

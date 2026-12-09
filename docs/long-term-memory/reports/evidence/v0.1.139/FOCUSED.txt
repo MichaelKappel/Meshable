@@ -1,0 +1,31 @@
+[ 40%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[ 40%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/wire_frame.cpp.o
+[ 40%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[ 60%] Linking CXX static library libdualmesh_core.a
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_idf_mounted_fat.dir/firmware/tests/test_idf_mounted_fat.cpp.o
+[100%] Linking CXX executable test_idf_mounted_fat
+[100%] Built target test_idf_mounted_fat
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_native_entry.dir/firmware/tests/test_native_entry.cpp.o
+[100%] Building CXX object CMakeFiles/test_native_entry.dir/firmware/native-idf/main/main.cpp.o
+[100%] Linking CXX executable test_native_entry
+[100%] Built target test_native_entry
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_storage_task.dir/firmware/tests/test_storage_task.cpp.o
+[100%] Linking CXX executable test_storage_task
+[100%] Built target test_storage_task
+Internal ctest changing into directory: <local-build>
+Test project <local-build>
+    Start  7: storage_task_handoff_integration
+1/4 Test  #7: storage_task_handoff_integration ...........   Passed    0.05 sec
+    Start 24: native_entry_stub_contract
+2/4 Test #24: native_entry_stub_contract .................   Passed    0.00 sec
+    Start 25: native_entry_invalid_clock_stub_contract
+3/4 Test #25: native_entry_invalid_clock_stub_contract ...   Passed    0.00 sec
+    Start 36: native_mounted_fat_stub_integration
+4/4 Test #36: native_mounted_fat_stub_integration ........   Passed    0.04 sec
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =   0.10 sec

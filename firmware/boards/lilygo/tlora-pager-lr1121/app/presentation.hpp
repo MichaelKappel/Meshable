@@ -11,13 +11,13 @@ struct LoopResult { TickResult runtime; bool panel_ok; bool peripheral_ok{true};
 // UI remains usable with unknown battery data; mandatory services still run.
 inline bool render_checked_frame(Frame& frame,Shell& shell,Controller& controls,
         std::optional<pager_monitor::Millis> now,std::uint32_t alert_failures=0,
-        std::uint32_t tone_failures=0,std::uint32_t suppressed=0) noexcept {
+        std::uint32_t tone_failures=0,std::uint32_t suppressed=0,const ReceiveHealth* health=nullptr,std::optional<AlertLifecycle> alerts={}) noexcept {
     if(now&&!controls.energy_clock_fault()&&shell.observe_time(*now)){
-        render_frame(frame,shell,controls,std::optional<pager_monitor::Millis>{*now},alert_failures,tone_failures,suppressed);
+        render_frame(frame,shell,controls,std::optional<pager_monitor::Millis>{*now},alert_failures,tone_failures,suppressed,health,alerts);
         return true;
     }
     controls.invalidate_clock();shell.invalidate_clock();
-    render_frame(frame,shell,controls,std::nullopt,alert_failures,tone_failures,suppressed);
+    render_frame(frame,shell,controls,std::nullopt,alert_failures,tone_failures,suppressed,health,alerts);
     return false;
 }
 class PresentationLoop final {
@@ -42,7 +42,7 @@ public:
         auto result=runtime_.tick_checked(now,sample);
         const bool peripheral_ok=service();
         const auto presented=result.local_clock_valid?sample():std::optional<pager_monitor::Millis>{};
-        if(!render_checked_frame(frame_,shell_,controls_,presented,runtime_.alert_failures(),tone_failures,runtime_.suppressed_alerts())){
+        if(!render_checked_frame(frame_,shell_,controls_,presented,runtime_.alert_failures(),tone_failures,runtime_.suppressed_alerts(),&runtime_.receive_health(),runtime_.alert_lifecycle())){
             result.local_clock_valid=false;result.power=pager_monitor::Poll::clock_error;
         }
         return {result,panel_.service(frame_),peripheral_ok};

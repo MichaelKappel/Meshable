@@ -1,0 +1,14 @@
+Native compile failed or blocked: ESP-IDF is not installed/exported (IDF_PATH and idf.py required)
+preflight_exit=1
+fatal: unable to access 'https://github.com/espressif/esp-idf.git/': Could not resolve host: github.com
+github_exit=128
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+  0     0    0     0    0     0      0      0 --:--:--  0:00:01 --:--:--     0
+  0     0    0     0    0     0      0      0 --:--:--  0:00:02 --:--:--     0
+  0     0    0     0    0     0      0      0 --:--:--  0:00:03 --:--:--     0
+  0     0    0     0    0     0      0      0 --:--:--  0:00:04 --:--:--     0
+  0     0    0     0    0     0      0      0 --:--:--  0:00:05 --:--:--     0curl: (6) Could not resolve host: dl.espressif.com
+mirror_exit=6

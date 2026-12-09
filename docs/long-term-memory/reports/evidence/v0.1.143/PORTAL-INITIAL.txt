@@ -1,0 +1,14 @@
+...........................F...................................................................
+======================================================================
+FAIL: test_complete_canonical_reference (test_handbook.HandbookTests.test_complete_canonical_reference)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<source-root>/backend/tests/test_handbook.py", line 40, in test_complete_canonical_reference
+    self.assertEqual(self.html.count('class="screen-capture"'),46)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 50 != 46
+
+----------------------------------------------------------------------
+Ran 95 tests in 16.579s
+
+FAILED (failures=1)

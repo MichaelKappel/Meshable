@@ -24,7 +24,7 @@ CACHE_TOOLS = {'cc':'CMAKE_C_COMPILER', 'cxx':'CMAKE_CXX_COMPILER',
 TOOL_NAMES = frozenset((*CACHE_TOOLS, 'python', 'idf'))
 MAP = 'meshable_native_probe.map'
 STACK_COMPONENT = 'esp-idf/main/CMakeFiles/__idf_main.dir'
-STACK_UNITS = frozenset(('main.cpp', 'messaging.cpp', 'inbox.cpp', 'wire_frame.cpp'))
+STACK_UNITS = frozenset(('main.cpp', 'messaging.cpp', 'inbox.cpp', 'wire_frame.cpp', 'sealed_workspace.cpp', 'idf_sealed_probe.cpp'))
 STACK_LIMIT = 4 * 1024 * 1024
 STACK_MODES = ('static', 'dynamic,bounded', 'dynamic')
 
@@ -64,6 +64,7 @@ def inventory():
               (p.suffix in ('.h','.cpp','.hpp','.txt','.cmake','.yml','.yaml','.csv') or p.name == 'sdkconfig.defaults')]
     paths += [ROOT / p for p in ('CMakeLists.txt','tools/build_native_idf.py','tools/verify_native_receipt.py',
               'tools/compile_probe.py','tools/native_flash_plan.py','tools/prepare_native_candidate.py',
+              'tools/native_build_host.py','tools/inspect_native_artifacts.py',
               'backend/app/domain/flash_validation.py','backend/app/domain/candidate_review.py')]
     for p in paths:
         if p.resolve() != p or not p.is_file():
@@ -77,7 +78,8 @@ def check_outputs(build, config):
     config = regular(config.parent.resolve(), config.name, 2*1024*1024)
     text = config.read_text()
     for flag in ('CONFIG_IDF_TARGET="esp32s3"', 'CONFIG_SPIRAM=y', 'CONFIG_SPIRAM_MODE_QUAD=y',
-                 'CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y', 'CONFIG_APP_REPRODUCIBLE_BUILD=y', 'CONFIG_FATFS_LFN_HEAP=y', 'CONFIG_FATFS_MAX_LFN=64', 'CONFIG_FATFS_VOLUME_COUNT=1'):
+                 'CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y', 'CONFIG_APP_REPRODUCIBLE_BUILD=y', 'CONFIG_FATFS_LFN_HEAP=y', 'CONFIG_FATFS_MAX_LFN=64', 'CONFIG_FATFS_VOLUME_COUNT=1',
+                 'CONFIG_MBEDTLS_AES_C=y', 'CONFIG_MBEDTLS_GCM_C=y', 'CONFIG_MBEDTLS_HKDF_C=y'):
         name=flag.split('=',1)[0]
         values=[line for line in text.splitlines() if line.startswith(name+'=') or line=='# '+name+' is not set']
         if values != [flag]:
@@ -123,7 +125,7 @@ def stack_report(data):
 
 
 def check_stack_reports(build):
-    """Require the four project component reports; ignore unrelated SDK units.
+    """Require all six project component reports; ignore unrelated SDK units.
 
     The configured GCC/CMake report layout must be observed on a real SDK host.
     Reject uncertain, duplicate or unsafe paths, rather than guessing a report.

@@ -1,0 +1,43 @@
+[ 37%] Built target dualmesh_core
+[ 75%] Built target meshable_host_pki_fixture
+[ 87%] Building CXX object CMakeFiles/meshable_pager_simulator.dir/simulator/pager.cpp.o
+[100%] Linking CXX executable meshable_pager_simulator
+[100%] Built target meshable_pager_simulator
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_storage_task.dir/firmware/tests/test_storage_task.cpp.o
+[100%] Linking CXX executable test_storage_task
+[100%] Built target test_storage_task
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_native_probe.dir/firmware/tests/test_native_probe.cpp.o
+[100%] Linking CXX executable test_native_probe
+[100%] Built target test_native_probe
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_native_entry.dir/firmware/native-idf/main/main.cpp.o
+[ 80%] Linking CXX executable test_native_entry
+[100%] Built target test_native_entry
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_idf_mounted_fat.dir/firmware/tests/test_idf_mounted_fat.cpp.o
+[100%] Linking CXX executable test_idf_mounted_fat
+[100%] Built target test_idf_mounted_fat
+Internal ctest changing into directory: <local-build>
+Test project <local-build>
+    Start  7: storage_task_handoff_integration
+1/5 Test  #7: storage_task_handoff_integration ...........Subprocess aborted***Exception:   0.00 sec
+Failed line 76: !c.settings().load(prefs)&&c.settings().status()==SettingsStatus::missing
+
+    Start 23: native_idf_portable_contract
+2/5 Test #23: native_idf_portable_contract ...............   Passed    0.00 sec
+    Start 24: native_entry_stub_contract
+3/5 Test #24: native_entry_stub_contract .................   Passed    0.00 sec
+    Start 25: native_entry_invalid_clock_stub_contract
+4/5 Test #25: native_entry_invalid_clock_stub_contract ...   Passed    0.00 sec
+    Start 36: native_mounted_fat_stub_integration
+5/5 Test #36: native_mounted_fat_stub_integration ........   Passed    0.04 sec
+
+80% tests passed, 1 tests failed out of 5
+
+Total Test time (real) =   0.05 sec
+
+The following tests FAILED:
+	  7 - storage_task_handoff_integration (Subprocess aborted)
+Errors while running CTest

@@ -10,6 +10,7 @@ public:
     virtual bool request_timer() noexcept { return false; } // separate local event
     virtual void set_muted(bool muted) noexcept = 0; // suppress queued/new alerts; cancel active on service
     virtual void service() noexcept = 0;
+    virtual std::optional<AlertLifecycle> lifecycle() const noexcept {return {};}
 };
 struct TickResult {
     pager_monitor::Poll power;
@@ -56,6 +57,7 @@ public:
             const auto rx=receive(source,decoded.sender.view(),decoded.text.view(),decoded.origin);
             result.receive_error=rx.error;result.receive_archive=rx.archive;result.receive_alert_accepted=rx.alert_accepted;result.receive_alert_suppressed=rx.alert_suppressed;
         }
+        if(result.protocol==dualmesh::ServiceState::fault)health_.protocol_fault();
         if(result.protocol!=dualmesh::ServiceState::fault) {
             result.transmit=messages_.pump_step(result.outcome);
             result.processed=result.transmit==dualmesh::PumpState::completed;
@@ -82,18 +84,22 @@ public:
         const auto error = inbox_.receive(network,sender,text,origin);
         // Invalid decoded input must never enter archive or audio. Capacity
         // failures must not suppress independent opt-in archive and alerts.
-        if (error != dualmesh::Error::none && error != dualmesh::Error::full && error != dualmesh::Error::exhausted) return {error,false};
+        if (error != dualmesh::Error::none && error != dualmesh::Error::full && error != dualmesh::Error::exhausted) {health_.observe(network,error,ArchiveResult::not_attempted,false,false);return {error,false};}
         const auto archive=shell_.archive_received(network,sender,text,origin);
         const bool muted = !controls_.energy().message_sound;
         alert_.set_muted(muted);
-        if(muted){if(suppressed_!=UINT32_MAX)++suppressed_;return {error,false,archive,true};}
+        if(muted){if(suppressed_!=UINT32_MAX)++suppressed_;health_.observe(network,error,archive,false,true);return {error,false,archive,true};}
         const bool accepted = alert_.request(network);
         if (!accepted && alert_failures_ != UINT32_MAX) ++alert_failures_;
+        health_.observe(network,error,archive,accepted,false);
         return {error,accepted,archive};
     }
+    std::optional<AlertLifecycle> alert_lifecycle() const noexcept {return alert_.lifecycle();}
+    const ReceiveHealth& receive_health() const noexcept {return health_;}
     std::uint32_t alert_failures() const noexcept { return alert_failures_; }
     std::uint32_t suppressed_alerts() const noexcept { return suppressed_; }
 private:
+    ReceiveHealth health_{};
     Shell& shell_; Controller& controls_; dualmesh::MessagingService& messages_;
     dualmesh::Inbox& inbox_; MessageAlert& alert_; std::uint32_t alert_failures_{},suppressed_{};
 };

@@ -2,7 +2,7 @@
 record: dualmesh.long-term-memory
 review_state: inspected; human review pending
 
-Pointer ledger only. Durable target: [docs index](../docs/long-term-memory/index.md). Current ledger: Meshable OS 0.1.127 source-preview check-in candidate; stable legacy record IDs retained; remote remains at earlier observed head, local archive not tied to verified remote tree. Recompute hashes after reviewing changed bodies. Prior reports retained as historical evidence.
+Pointer ledger only. Durable target: [docs index](../docs/long-term-memory/index.md). Current ledger: Meshable OS 0.1.150 unpublished local continuation; stable legacy record IDs retained; remote remains at earlier observed head, local archive not tied to verified remote tree. Recompute hashes after reviewing changed bodies. Prior reports retained as historical evidence.
 
 stable_id: dualmesh.distribution
 path: docs/long-term-memory/decisions/distribution.md
@@ -734,7 +734,7 @@ supersedes: current status only; prior evidence retained
 
 stable_id: dualmesh.execution-log-inventory
 path: docs/long-term-memory/reports/evidence/README.md
-sha256: d836be500ee6a5eb549f00c0b5b73ff9aba9d4a14ee132959affe83b1def4a9c
+sha256: 5c1f74b7b12e881ac1dce30c90d269ed6d66a3d8d9c89f57ffd61231b70d3782
 label: [Exact historical execution logs](../docs/long-term-memory/reports/evidence/README.md#exact-log-inventory)
 routing_summary: Byte-preserved prior and current pre-package execution logs; fresh extraction log resides in outer handoff until next round
 authority: verified incoming manifests and actual current executions
@@ -1734,3 +1734,256 @@ authority: inspected source, SDK-double tests and local Git/host evidence
 truth_boundary: no actual electrical owner, target or physical acceptance or remote publication
 review_status: human review pending
 source_identity: Meshable 0.1.127 source-preview check-in candidate
+
+
+stable_id: dualmesh.prepared-i2c-observations-proof
+path: docs/long-term-memory/reports/prepared-i2c-observations-proof.md
+sha256: 9d359d2907d88929add2775bd55ba8ff7182e69849da1fee11586d196e379cd6
+label: [Prepared shared I2C observation continuity](../docs/long-term-memory/reports/prepared-i2c-observations-proof.md#implemented-contract)
+routing_summary: exact shared preparation epoch, keyboard quarantine, power cache invalidation and independent logical service
+authority: inspected source and local SDK-double tests
+truth_boundary: no electrical owner, target, physical or remote publication proof
+review_status: human review pending
+source_identity: Meshable 0.1.128 unpublished checkpoint
+
+
+stable_id: dualmesh.local-tx-results-proof
+path: docs/long-term-memory/reports/local-tx-results-proof.md
+sha256: ddeb2bb6310c0b85cbc7dcfd5d3cbf19f52fffe538604063d1bfc4322c9ea535
+label: [Bounded local outgoing results and flagship vision](../docs/long-term-memory/reports/local-tx-results-proof.md#implemented-contract)
+routing_summary: session metadata, exact ID busy and terminal dispositions, read-only navigation, full capability roadmap
+authority: inspected implementation and local host/SDK-double evidence
+truth_boundary: no wire ACK, persistence, genuine SDK, physical or publication proof
+review_status: human review pending
+source_identity: Meshable 0.1.129 unpublished checkpoint
+
+
+stable_id: dualmesh.queue-hold-proof
+path: docs/long-term-memory/reports/queue-hold-proof.md
+sha256: f08289c9e5d1ba74c2ed482ef5ddaabe8f7d6b4cb92de04542dc28d9cc81fd86
+label: [Outgoing queue hold and reviewed resumption](../docs/long-term-memory/reports/queue-hold-proof.md#implemented-contract)
+routing_summary: both network queues, session-only application admission, stale review, independent receive, full product vision
+authority: inspected implementation and local host/SDK-double tests
+truth_boundary: no radio silence, actual ACK, persistent hold, native SDK, physical or publication proof
+review_status: human review pending
+source_identity: Meshable 0.1.130 unpublished checkpoint
+
+
+stable_id: dualmesh.reception-health-proof
+path: docs/long-term-memory/reports/reception-health-proof.md
+sha256: 13d1889cb2149eac61fbd344a97a19c35466f0a99d4379eb63f82a06c48e2989
+label: [Reception health and alert lifecycle](../docs/long-term-memory/reports/reception-health-proof.md#implemented-contract)
+routing_summary: decoded-event network counters, missed/history overlap, alert queue retirement, read-only diagnostics
+authority: inspected implementation and host/SDK-double evidence
+truth_boundary: no RF loss, durability, audible proof, actual target, hardware or publication
+review_status: human review pending
+source_identity: Meshable 0.1.131 unpublished checkpoint
+
+
+stable_id: dualmesh.workspace-reload-proof
+path: docs/long-term-memory/reports/workspace-reload-proof.md
+sha256: ace6f4ea82c82e2c49f52a31e98fadb5efad786463fd63dee1386b9bf1db22f7
+label: [Checked workspace reload](../docs/long-term-memory/reports/workspace-reload-proof.md#implemented-contract)
+routing_summary: clean offline reload, candidate read, exact delayed publication, media retirement
+authority: inspected implementation and host/SDK-double evidence
+truth_boundary: no automatic replay or write, target, physical media, production crypto or publication proof
+review_status: human review pending
+source_identity: Meshable 0.1.132 unpublished checkpoint
+
+
+stable_id: dualmesh.settings-reload-review-proof
+path: docs/long-term-memory/reports/settings-reload-review-proof.md
+sha256: ec26ae709895acff47090fc9f4e95a6367bddb723b3d6cd68b1f2a9ca22a71c2
+label: [Reviewed settings reload](../docs/long-term-memory/reports/settings-reload-review-proof.md#implemented-contract)
+routing_summary: Keep-first settings review, exact delayed publication, canceled read write-baseline rejection
+authority: inspected implementation and host/SDK-double evidence
+truth_boundary: no new schema, physical media, production crypto, target or publication proof
+review_status: human review pending
+source_identity: Meshable 0.1.133 unpublished checkpoint
+
+
+stable_id: dualmesh.selective-history-proof
+path: docs/long-term-memory/reports/selective-history-proof.md
+sha256: 8546ede91f9f30097b4c51d2ef70febb2a92e67718ae1ad62801397b0b2ab4db
+label: [Selective history management](../docs/long-term-memory/reports/selective-history-proof.md#implemented-contract)
+routing_summary: Reviewed selected inbox retention and exact individual history removal, no implicit save or recording change
+authority: inspected implementation and host/SDK-double evidence
+truth_boundary: no new schema, secure erase, production crypto, physical media, target or publication proof
+review_status: human review pending
+source_identity: Meshable 0.1.134 unpublished checkpoint
+
+
+stable_id: dualmesh.prepared-sd-i2c-continuity-proof
+path: docs/long-term-memory/reports/prepared-sd-i2c-continuity-proof.md
+sha256: 5ea621df6baee48b512620199dc939adca1f3cee78555326f7c56a8dd5fe3db1
+label: [Prepared SD and shared I2C continuity](../docs/long-term-memory/reports/prepared-sd-i2c-continuity-proof.md#implemented-contract)
+routing_summary: exact prepared SD-detect I2C custody and per-register offline authority, read-free clock and checked late publication
+authority: inspected implementation and host/SDK-double evidence
+truth_boundary: no electrical owner, hardware timing, native target, physical media durability or release proof
+review_status: human review pending
+source_identity: Meshable 0.1.135 unpublished checkpoint
+
+
+stable_id: dualmesh.shared-spi-clock-custody-proof
+path: docs/long-term-memory/reports/shared-spi-clock-custody-proof.md
+sha256: cfa28857f0ec338d8c53ad03367bed11f29d117191faa1ef2d13da67565919e8
+label: [Shared SPI clock and custody](../docs/long-term-memory/reports/shared-spi-clock-custody-proof.md#implemented-contract)
+routing_summary: shared SPI sentinel and deadline checks, raw SD and FAT authority revalidation
+authority: inspected implementation and host/SDK-double evidence
+truth_boundary: no electrical owner, hardware timing, native target, physical media durability or release proof
+review_status: human review pending
+source_identity: Meshable 0.1.136 unpublished checkpoint
+
+
+stable_id: dualmesh.tx-grant-continuity-proof
+path: docs/long-term-memory/reports/tx-grant-continuity-proof.md
+sha256: 37b2a680304683d74296ef21b415d31a55d95a455d43262bb70f9a83d8dfab0e
+label: [TX grant continuity](../docs/long-term-memory/reports/tx-grant-continuity-proof.md#implemented-contract)
+routing_summary: both adapter TX grant epochs, post-submit drift, exact retirement and checked release
+authority: inspected implementation and host/SDK-double evidence
+truth_boundary: no actual RF, ACK, delivery, electrical owner or native target proof
+review_status: human review pending
+source_identity: Meshable 0.1.137 unpublished checkpoint
+
+
+stable_id: dualmesh.storage-task-return-proof
+path: docs/long-term-memory/reports/storage-task-return-proof.md
+sha256: 2c91df58e551ae4491f16d03786baad6ca955cdb8912f2e0b45b9b9eed88c1da
+label: [Storage task return](../docs/long-term-memory/reports/storage-task-return-proof.md#implemented-contract)
+routing_summary: exact ticket transfer and return, persistent host executor and checked storage publication
+authority: inspected implementation and host/SDK-double evidence
+truth_boundary: no actual RTOS scheduling, electrical owner, physical durability or native target proof
+review_status: human review pending
+source_identity: Meshable 0.1.138 unpublished checkpoint
+
+
+stable_id: dualmesh.native-storage-dispatch-proof
+path: docs/long-term-memory/reports/native-storage-dispatch-proof.md
+sha256: 96c912e1daaa776885381d3b728239d4911e6fe6f684a417f0a9eff54d80001b
+label: [Native storage dispatch](../docs/long-term-memory/reports/native-storage-dispatch-proof.md#implemented-contract)
+routing_summary: native notification dispatch with exact role and ticket custody, stale wake rejection and checked journal publication
+authority: inspected implementation and host/SDK-double evidence
+truth_boundary: no actual RTOS scheduling, electrical owner, physical durability or native target proof
+review_status: human review pending
+source_identity: Meshable 0.1.139 unpublished checkpoint
+
+
+stable_id: dualmesh.executor-media-publication-proof
+path: docs/long-term-memory/reports/executor-media-publication-proof.md
+sha256: cb08924a46725d3058ccfd880d281e62a99cdb50a9cdfcc23ebcdc51421edeec
+label: [Executor media publication](../docs/long-term-memory/reports/executor-media-publication-proof.md#implemented-contract)
+routing_summary: exact mount epoch, executor fresh media verification and no coordinator media I/O, checked publication and retirement
+authority: inspected implementation and host/SDK-double evidence
+truth_boundary: no actual continuous electrical owner, native RTOS scheduling, physical durability, target timing or target build proof
+review_status: human review pending
+source_identity: Meshable 0.1.140 unpublished checkpoint
+
+
+stable_id: dualmesh.idle-storage-custody-proof
+path: docs/long-term-memory/reports/idle-storage-custody-proof.md
+sha256: 3d74f4c7339b07fc907394de97c164fd7403f7bd09f4dce220543062601baa59
+label: [Idle storage custody](../docs/long-term-memory/reports/idle-storage-custody-proof.md#implemented-contract)
+routing_summary: idle coordinator custody binding and retirement, direct session and FAT bound epoch checks, no media I/O in coordinator
+authority: inspected implementation and host/SDK-double evidence
+truth_boundary: no actual continuous electrical owner, native RTOS scheduling, physical durability, target timing or target build proof
+review_status: human review pending
+source_identity: Meshable 0.1.141 unpublished checkpoint
+
+
+stable_id: dualmesh.candidate-envelope-proof
+path: docs/long-term-memory/reports/candidate-envelope-proof.md
+sha256: bbd469cb3422579173f66988b96ad53ee2449f5df3cc21b23575e4b90a26fd65
+label: [Compile-candidate envelope](../docs/long-term-memory/reports/candidate-envelope-proof.md#implemented-contract)
+routing_summary: bounded unsigned ESP32-S3 image envelopes in build staging and private intake; browser partition structure
+authority: inspected implementation, synthetic fixtures and local tests; explicit owner Totem amendment
+truth_boundary: no actual native build, executable/secure boot or physical/release proof; browser MD5 not checked
+review_status: human review pending
+source_identity: Meshable 0.1.142 unpublished checkpoint
+
+
+stable_id: dualmesh.adapter-report-correlation-proof
+path: docs/long-term-memory/reports/adapter-report-correlation-proof.md
+sha256: df8a3f0e7eaf6befede0c811b9e21471c7ffaeaba864dcf13fac753f83c2344a
+label: [Adapter report correlation](../docs/long-term-memory/reports/adapter-report-correlation-proof.md#implemented-contract)
+routing_summary: exact bounded local adapter report correlation, screen-off service and separate observation UI
+authority: inspected implementation, synthetic runtime/SDK-double and local host tests
+truth_boundary: no actual wire/peer/timer authority, native build, RF or delivery proof
+review_status: human review pending
+source_identity: Meshable 0.1.143 unpublished checkpoint
+
+
+stable_id: dualmesh.queued-public-fixture-proof
+path: docs/long-term-memory/reports/queued-public-fixture-proof.md
+sha256: eb0fe86d8a071395e7d176fe90e8e8f8014111d733e4a06753ea4877ef3cba28
+label: [Queued public fixture correlation](../docs/long-term-memory/reports/queued-public-fixture-proof.md#implemented-contract)
+routing_summary: exact queued public fixture frame admission, routing ingress and timer correlation with explicit diagnostic provenance
+authority: inspected implementation, public local vectors and host tests
+truth_boundary: no actual RF, target build, production peer trust, native protocol or delivery proof
+review_status: human review pending
+source_identity: Meshable 0.1.144 unpublished checkpoint
+
+
+stable_id: dualmesh.authenticated-workspace-proof
+path: docs/long-term-memory/reports/authenticated-workspace-proof.md
+sha256: 5b91395a174a811190c2a3f466aba9875c00031d74be635d8e7bcde530b7081d
+label: [Authenticated workspace candidate](../docs/long-term-memory/reports/authenticated-workspace-proof.md#implemented-contract)
+routing_summary: separate host authenticated workspace A/B journal, exact ciphertext baseline, checked worker and ciphertext backup
+authority: inspected implementation and local host integration/API oracle
+truth_boundary: no production key/entropy/rollback, private data, native provider, physical durability or release proof
+review_status: human review pending
+source_identity: Meshable 0.1.145 unpublished checkpoint
+
+
+stable_id: dualmesh.native-sealed-provider-proof
+path: docs/long-term-memory/reports/native-sealed-provider-proof.md
+sha256: e78cb463323d20a8129f6980a2ed800e171763dd2222d374ebe4f49c9ce4163f
+label: [Native sealed workspace provider candidate](../docs/long-term-memory/reports/native-sealed-provider-proof.md#implemented-contract)
+routing_summary: shared sealed journal, explicit provider, candidate native Mbed TLS source, public probe, config and receipt resource gate
+authority: inspected source, local host and API-double integration, pinned upstream configuration observation
+truth_boundary: no genuine target build or Mbed TLS run, production key or entropy, anti-rollback, physical or release proof
+review_status: human review pending
+source_identity: Meshable 0.1.146 unpublished checkpoint
+
+
+stable_id: dualmesh.private-native-workshop-proof
+path: docs/long-term-memory/reports/private-native-workshop-proof.md
+sha256: cbad598e59c2f8da7a5d9902ca94862b696f94e8acad7588852cf323ae1f0bf1
+label: [Private native build workshop](../docs/long-term-memory/reports/private-native-workshop-proof.md#implemented-contract)
+routing_summary: reviewed private SDK acquisition/reuse, repeat-build and offline artifact diagnostics, manual root CI reuse, explicit real Mbed TLS test route
+authority: inspected source, local host/tool regression and explicit blocked dependency attempts
+truth_boundary: no genuine target build or actual Mbed TLS, G1, key lifecycle, physical or release proof
+review_status: human review pending
+source_identity: Meshable 0.1.147 unpublished checkpoint
+
+
+stable_id: dualmesh.anchored-workspace-proof
+path: docs/long-term-memory/reports/anchored-workspace-proof.md
+sha256: a5998e2a2f1aecc590e90d69fcb2ca969d9abcd18ae560f51c27abff41d3dbc5
+label: [External sealed workspace checkpoint](../docs/long-term-memory/reports/anchored-workspace-proof.md#implemented-contract)
+routing_summary: external exact ciphertext-pair checkpoint, checked advance/release/readback, actual host Mbed TLS one-shot observations, real blocked workshop
+authority: inspected source, host VFS and compiler/tool regression, actual reviewed host library primitive and blocked SDK acquisition
+truth_boundary: synthetic witness, no actual native provider build, physical or durable production key/rollback owner, protocol or release proof
+review_status: human review pending
+source_identity: Meshable 0.1.148 unpublished checkpoint
+
+
+stable_id: dualmesh.persistent-checkpoint-proof
+path: docs/long-term-memory/reports/persistent-checkpoint-proof.md
+sha256: 4800351fdc01e4aabb909b1e8f77cf5069eab2a6144ad374ab9b7425f3dd5795
+label: [Persistent host checkpoint and recovery triage](../docs/long-term-memory/reports/persistent-checkpoint-proof.md#implemented-contract)
+routing_summary: persistent POSIX host checkpoint, checked sync and readback, fresh process and exclusion tests, independent read-only triage and actual byte oracle
+authority: inspected source, host VFS and compiler/tool regression, actual reviewed host library primitive and blocked SDK acquisition
+truth_boundary: cooperating host fixture, not trusted production custody, no actual native provider build, physical recovery, protocol or release proof
+review_status: human review pending
+source_identity: Meshable 0.1.149 unpublished checkpoint
+
+
+stable_id: dualmesh.native-acceptance-blocker-proof
+path: docs/long-term-memory/reports/native-acceptance-blocker-proof.md
+sha256: d1694ec9375285d8448d4da891916befc405f6fc86e1c4a42c971e895ac46f4c
+label: [Native acceptance blocker and real primitive evidence](../docs/long-term-memory/reports/native-acceptance-blocker-proof.md#implemented-contract)
+routing_summary: actual blocked workshop, library-owned GCM self-test, source-level G1 reconciliation and evidence return
+authority: actual host library and compiler/test logs, read-only pinned board source, mutable vendor docs
+truth_boundary: no genuine native compilation, actual Meshable native provider, physical acceptance, production custody, protocol or release proof
+review_status: human review pending
+source_identity: Meshable 0.1.150 unpublished checkpoint

@@ -1,0 +1,6 @@
+Workshop blocked or failed; inspect private stage evidence. No release approval.
+{"schema": 1, "classification": "private compile-only observations; no physical or release approval", "status": "blocked-or-failed", "stage": "sdk-acquisition"}
+COMMAND ["git", "clone", "--branch", "v5.5.6", "--recursive", "https://github.com/espressif/esp-idf.git", "/tmp/mesh148-final-workshop-qBH2/esp-idf"]
+Cloning into '/tmp/mesh148-final-workshop-qBH2/esp-idf'...
+fatal: unable to access 'https://github.com/espressif/esp-idf.git/': Could not resolve host: github.com
+FINAL_EXIT=1

@@ -1,0 +1,11 @@
+test_cli_requires_acknowledgment (test_inspect_checkpoint.CheckpointTriageTests.test_cli_requires_acknowledgment) ... ok
+test_corruption_or_missing (test_inspect_checkpoint.CheckpointTriageTests.test_corruption_or_missing) ... ok
+test_domains_pending_and_links (test_inspect_checkpoint.CheckpointTriageTests.test_domains_pending_and_links) ... ok
+test_empty_and_invalid_generation (test_inspect_checkpoint.CheckpointTriageTests.test_empty_and_invalid_generation) ... ok
+test_lock_permissions_no_mutation (test_inspect_checkpoint.CheckpointTriageTests.test_lock_permissions_no_mutation) ... ok
+test_matching_and_stale (test_inspect_checkpoint.CheckpointTriageTests.test_matching_and_stale) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.737s
+
+OK

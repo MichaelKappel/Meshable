@@ -21,6 +21,7 @@ public:
     virtual bool claim(std::uint64_t generation)noexcept=0;
     virtual OfflineSdEvidence observe()noexcept=0;
     virtual bool public_fat_window(std::uint64_t,const char*)noexcept{return false;}
+    virtual std::uint64_t publication_epoch(std::uint64_t,const char*)const noexcept{return 0;}
     virtual std::uint64_t monotonic_us()noexcept=0;
     // Called only after SDK device removal, host deinit and SPI bus free.
     // Must prove electrical idle/isolation, and release atomically on success.
@@ -71,9 +72,17 @@ public:
         return true;
     }
     bool public_fat_window(std::uint64_t generation,const char* path)noexcept override {
-        return exclusive(generation)&&platform_->public_fat_window(generation,path)&&exclusive(generation);
+        if(!exclusive(generation))return false;
+        const bool permitted=platform_->public_fat_window(generation,path);
+        return exclusive(generation)&&permitted;
     }
-    std::uint64_t monotonic_us()noexcept override{return platform_?platform_->monotonic_us():0;}
+    std::uint64_t publication_epoch(std::uint64_t generation,const char* path)const noexcept override{
+        return state_==State::ready&&generation==generation_?platform_->publication_epoch(generation,path):0;
+    }
+    std::uint64_t monotonic_us()noexcept override{if(!platform_||(state_!=State::reserved&&state_!=State::ready))return UINT64_MAX;
+        const auto now=platform_->monotonic_us();
+        if(now==UINT64_MAX||now<last_){recovery_required();return UINT64_MAX;}
+        last_=now;return now;}
     bool relinquish(std::uint64_t generation)noexcept override {
         if(!exclusive(generation))return false;
         // Device removal happened in the session. Never free a live bus or
@@ -90,7 +99,7 @@ public:
         if(state_!=State::fault){state_=State::fault;if(platform_)platform_->latch_recovery();}
     }
 private:
-    bool fresh()noexcept{return platform_->observe().valid(generation_);}
-    OfflineSdPlatform* platform_{};State state_{State::idle};Stage stage_{Stage::none};std::uint64_t generation_{};
+    bool fresh()noexcept{return platform_->observe().valid(generation_)&&monotonic_us()!=UINT64_MAX;}
+    OfflineSdPlatform* platform_{};State state_{State::idle};Stage stage_{Stage::none};std::uint64_t generation_{},last_{};
 };
 }

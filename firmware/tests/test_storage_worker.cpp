@@ -134,6 +134,84 @@ int main(){
         co.storage_unavailable();CHECK(job.discard());CHECK(co.settings().request_revalidation()&&!go().verified&&co.settings().baseline_check()==BaselineCheck::no_baseline);
         CHECK(co.request_workspace_save(true)&&!go().verified&&co.workspace_baseline_check()==BaselineCheck::no_baseline);
     }
+    // Offline clean-RAM reload is explicit, tentative and read-only. A stale
+    // load must not install the newly observed pair as write authority.
+    {
+        Radio a_mt(Network::meshtastic),a_mc(Network::meshcore);MessagingService m(a_mt,a_mc);Inbox in;
+        Workspace live;Slots<WorkspaceSlots,WorkspaceRecord> q;SdWorkspace journal(q);Shell sh(m,in,monitor,&live);Controller co(sh);StorageWorker job(nullptr,&journal);
+        auto run_reload=[&](){if(!job.capture(co)||!job.dispatch(co))std::abort();return job.publish(co).value();};
+        CHECK(journal.load(live)==StorageRead::missing);co.workspace_loaded(StorageRead::missing);
+        CHECK(!co.request_workspace_reload()&&sh.open(Screen::workspace));
+        CHECK(co.request_workspace_reload());auto completion=run_reload();CHECK(completion.published&&!completion.verified&&co.workspace_status()==WorkspaceStatus::reload_missing&&q.writes==0);
+        CHECK(journal.load(live)==StorageRead::missing);co.workspace_loaded(StorageRead::missing);
+        CHECK(live.put_contact(Network::meshcore,"old","Old")&&!co.request_workspace_reload());
+        CHECK(co.request_workspace_save()&&run_reload().verified&&q.writes==1);
+        Workspace replacement;CHECK(replacement.put_contact(Network::meshtastic,"new","New")&&replacement.save_draft(Network::meshcore,"peer","public draft"));
+        CHECK(encode_workspace(replacement,2,q.records[1]));q.states[1]=SlotState::ok;
+        CHECK(co.key(1,true,Action::character,'R')==ActionResult::accepted);co.key(1,false,Action::character,'R');
+        const auto token=*co.workspace_save_request();auto forged=token;forged.reload=false;CHECK(!co.workspace_save_current(forged));
+        CHECK(job.capture(co)&&job.dispatch(co)&&live.contact(0)->peer.view()=="old");
+        CHECK(co.rotate(true)==ActionResult::accepted);completion=*job.publish(co);CHECK(!completion.published&&!completion.verified&&live.contact(0)->peer.view()=="old"&&!live.draft());
+        CHECK(co.request_workspace_save(true));completion=run_reload();CHECK(completion.baseline==BaselineCheck::changed&&!completion.verified);
+        CHECK(co.request_workspace_save()&&!run_reload().verified&&q.writes==1);
+        CHECK(co.request_workspace_reload()&&job.capture(co)&&job.dispatch(co));co.input_fault();CHECK(!job.publish(co)->verified&&live.contact(0)->peer.view()=="old");CHECK(co.recover_input(true));
+        CHECK(co.request_workspace_reload()&&job.capture(co)&&job.dispatch(co));co.sleep();CHECK(!job.publish(co)->verified&&live.contact(0)->peer.view()=="old");
+        co.key(1,true,Action::select);co.key(1,false,Action::select);CHECK(co.awake());
+        CHECK(co.request_workspace_reload()&&job.capture(co)&&job.dispatch(co));CHECK(m.activate(Network::meshcore)==Error::none);CHECK(m.shutdown()==Error::none);CHECK(!job.publish(co)->verified&&live.contact(0)->peer.view()=="old");
+        CHECK(co.request_workspace_reload()&&job.capture(co)&&job.dispatch(co));CHECK(live.put_contact(Network::meshcore,"dirty","RAM"));CHECK(!job.publish(co)->verified&&live.contact_size()==2&&!co.request_workspace_reload());
+        // Only this explicit test reset restores the original persisted RAM; a
+        // dirty live product workspace never gets overwritten by reload.
+        q.states[1]=SlotState::missing;CHECK(journal.load(live)==StorageRead::ok);co.workspace_loaded(StorageRead::ok);q.states[1]=SlotState::ok;
+        CHECK(co.request_workspace_reload()&&run_reload().verified&&live.contact_size()==1&&live.contact(0)->peer.view()=="new"&&live.draft()->body.view()=="public draft"&&q.writes==1&&!co.workspace_changes_pending()&&m.pending()==0);
+        CHECK(co.request_workspace_reload()&&job.capture(co));q.release_fail=true;CHECK(job.dispatch(co)&&!job.publish(co)->verified&&live.contact(0)->peer.view()=="new");q.release_fail=false;
+        // Missing/invalid/future peers cannot replace RAM, and failed reloads
+        // cannot acquire a new missing-pair write baseline.
+        q.states[0]=q.states[1]=SlotState::missing;CHECK(co.request_workspace_reload()&&!run_reload().verified&&live.draft()&&co.workspace_status()==WorkspaceStatus::reload_missing);
+        CHECK(co.request_workspace_save()&&!run_reload().verified&&q.writes==1);
+        q.states[0]=q.states[1]=SlotState::ok;q.records[1][3]=3;workspace_put_word(q.records[1],workspace_size-4,workspace_crc(q.records[1]));
+        CHECK(co.request_workspace_reload()&&!run_reload().verified&&co.workspace_status()==WorkspaceStatus::unsupported&&live.draft());
+        q.records[1][workspace_size-4]^=1;CHECK(co.request_workspace_reload()&&run_reload().verified&&co.workspace_status()==WorkspaceStatus::recovered&&live.contact(0)->peer.view()=="old"&&!live.draft()&&!live.recording());
+        CHECK(co.request_workspace_save()&&!run_reload().verified&&q.writes==1);
+        // Direct tentative API cannot scan/write again until the coordinator
+        // finishes. A rejected read retains no candidate write authority.
+        Workspace staged;CHECK(journal.read_candidate(staged)==StorageRead::recovered);const auto reads=q.reads;
+        CHECK(journal.read_candidate(staged)==StorageRead::unavailable&&journal.load(staged)==StorageRead::unavailable&&!journal.save(staged)&&journal.revalidate()==BaselineCheck::no_baseline&&q.reads==reads);
+        journal.finish_candidate(false);CHECK(!journal.save(staged)&&q.writes==1);
+    }
+    // UI settings reload: dirty discard requires an exact Keep-first review.
+    // No load before approval, and canceled reads cannot adopt a new pair.
+    {
+        Radio a_mt(Network::meshtastic),a_mc(Network::meshcore);MessagingService m(a_mt,a_mc);Inbox i;
+        Workspace live;Slots<SlotIo,Record> a;SdSettings j(a);Shell sh(m,i,monitor,&live);Controller co(sh);StorageWorker job(&j,nullptr);
+        auto tap=[&](Action action){auto r=co.key(1,true,action);co.key(1,false,action);return r==ActionResult::accepted;};
+        auto execute=[&](){if(!job.capture(co)||!job.dispatch(co))std::abort();return job.publish(co).value();};
+        auto approve=[&](){return co.overlay()==Overlay::settings_reload_review&&co.rotate(true)==ActionResult::accepted&&tap(Action::select);};
+        CHECK(!co.settings().load(j)&&co.settings().status()==SettingsStatus::missing);
+        auto saved=co.settings().value();saved.volume=80;CHECK(co.settings().replace(saved)&&co.settings().request_save()&&execute().verified);
+        CHECK(sh.open(Screen::settings));auto ram=saved;ram.mute=true;ram.saver=true;CHECK(co.settings().replace(ram));const auto initial_reads=a.reads;
+        CHECK(co.request_settings_reload()&&co.overlay()==Overlay::settings_reload_review&&co.overlay_focus()==0&&co.settings_reload_review_current());
+        CHECK(!job.capture(co)&&!tap(Action::confirm)&&tap(Action::select)&&co.overlay()==Overlay::none&&co.settings().value()==ram&&a.reads==initial_reads);
+        // ABA edit changes the revision even when the final values are identical.
+        CHECK(co.request_settings_reload());auto changed=ram;changed.volume=20;CHECK(co.settings().replace(changed)&&co.settings().replace(ram));
+        CHECK(!co.settings_reload_review_current()&&!approve()&&!co.settings().request()&&a.reads==initial_reads);
+        CHECK(co.request_settings_reload()&&approve()&&job.capture(co)&&job.dispatch(co));co.sleep();
+        auto result=job.publish(co);CHECK(result&&!result->published&&!result->verified&&co.settings().value()==ram&&co.settings().changes_pending());
+        CHECK(co.settings().status()==SettingsStatus::reload_canceled&&!co.awake());tap(Action::select);CHECK(co.awake());
+        CHECK(co.request_settings_reload()&&approve()&&job.capture(co));co.input_fault();CHECK(job.dispatch(co)&&!job.publish(co)->verified&&co.settings().value()==ram);CHECK(co.recover_input(true));
+        CHECK(co.request_settings_reload()&&approve()&&job.capture(co)&&job.dispatch(co));CHECK(sh.open(Screen::home));CHECK(sh.open(Screen::settings));
+        CHECK(!job.publish(co)->verified&&co.settings().value()==ram&&!co.settings().request());
+        CHECK(co.request_settings_reload()&&approve()&&job.capture(co)&&job.dispatch(co));CHECK(m.activate(Network::meshcore)==Error::none&&m.shutdown()==Error::none);
+        CHECK(!job.publish(co)->verified&&co.settings().value()==ram);
+        // Missing slots cannot become a new write baseline through UI reload.
+        a.states[0]=a.states[1]=SlotState::missing;CHECK(co.request_settings_reload()&&approve()&&!execute().verified&&co.settings().value()==ram);
+        CHECK(co.settings().status()==SettingsStatus::missing&&co.settings().request_save()&&!execute().verified&&a.writes==1);
+        // Recover existing verified data, explicitly. No write or message replay.
+        a.states[0]=SlotState::ok;CHECK(co.request_settings_reload()&&approve()&&execute().verified&&co.settings().value()==saved&&!co.settings().changes_pending()&&a.writes==1&&m.pending()==0);
+        // Clean reload remains a single request; navigation before dispatch revokes it.
+        CHECK(co.request_settings_reload()&&co.settings().request()&&job.capture(co));CHECK(co.rotate(true)==ActionResult::accepted&&job.dispatch(co)&&!job.publish(co)->verified);
+        CHECK(co.settings().status()==SettingsStatus::reload_canceled&&co.settings().value()==saved);
+        CHECK(co.request_settings_reload()&&execute().verified&&a.writes==1);
+    }
     std::cout<<"Storage worker capture/dispatch/publication, interleaved RX, stale tokens, media and failure contracts passed\n";
     return EXIT_SUCCESS;
 }

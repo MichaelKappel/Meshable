@@ -2,27 +2,209 @@
 #include <cstdlib>
 #include <iostream>
 #include <string>
+#include <vector>
+#include <algorithm>
 using namespace dualmesh;
 #define CHECK(x) do { if(!(x)){std::cerr << "Failed: " #x << " at " << __LINE__ << '\n';std::exit(1);} }while(false)
 struct Fake final:IProtocol {
 public:
     // Explicit synthetic admission: this adapter cannot emit RF.
     std::uint32_t tx_epoch() const noexcept override { return epoch; }
-    Error admit_tx(const Message&) noexcept override { if (revoke_on_admit) ++epoch; return next_admit; }
+    Error admit_tx(const Message&) noexcept override { ++admissions; if (revoke_on_admit) ++epoch; return next_admit; }
     void tx_uncertain() noexcept override { ++uncertainties; if (revoke_on_fault) epoch=0; }
-    std::uint32_t epoch{1}; unsigned uncertainties{};
-    bool revoke_on_admit{}, revoke_on_fault{}; Error next_admit{Error::none};
+    std::uint32_t epoch{1}; unsigned uncertainties{}, admissions{};
+    bool revoke_on_admit{}, revoke_on_fault{}, revoke_on_submit{}; Error next_admit{Error::none};
 
     explicit Fake(Network n,int& owners):n(n),owners(owners){}
     Network n; int& owners; bool fail_start{},partial_start{},fail_stop{},running{},fail_send{}; unsigned sends{},starts{},stops{}; Error next_submit{Error::none}; std::uint32_t last_id{};
     Network network() const noexcept override{return n;}
     bool start() noexcept override{CHECK(owners==0);++starts;if(fail_start && !partial_start)return false;running=true;++owners;return !fail_start;}
     bool stop() noexcept override{++stops;if(fail_stop)return false;if(running){running=false;--owners;}return true;}
+    bool tracked{}; ReportOrigin report_origin{ReportOrigin::adapter}; ProtocolReport saved{}, event{}; bool event_pending{}, drift_on_event{};
+    Error submit_tracked(const Message& m,SubmissionTag tag,SubmissionTracking& tracking) noexcept override {
+        tracking={};auto& key=tracking.key;auto e=submit(m);key=tracked&&e==Error::none?std::uint64_t(m.id)+100:0;tracking.origin=report_origin;if(key)saved={tag,key,ReportKind::response,report_origin};return e;}
+    ServiceState service_with_report(DecodedMessage& d,ProtocolReport& r) noexcept override {if(!event_pending)return service(d);event_pending=false;r=event;if(drift_on_event)++epoch;return ServiceState::reported;}
     ServiceState next_service{ServiceState::idle}; DecodedMessage next_decoded{};
     ServiceState service(DecodedMessage& d) noexcept override {d=next_decoded;return next_service;} // synthetic adapter
-    Error submit(const Message& m) noexcept override{CHECK(running && m.network==n);++sends;last_id=m.id;if(next_submit!=Error::none){auto e=next_submit;next_submit=Error::none;return e;}return fail_send?Error::transport:Error::none;}
+    Error submit(const Message& m) noexcept override{CHECK(running && m.network==n);++sends;last_id=m.id;if(revoke_on_submit)++epoch;if(next_submit!=Error::none){auto e=next_submit;next_submit=Error::none;return e;}return fail_send?Error::transport:Error::none;}
 };
+// Independent host reference: a vector queue and newest-first terminal list.
+// Track review invalidation by explicit model mutations, not implementation counters.
+static void queue_model(std::uint32_t seed){
+    struct Item {std::uint32_t id;Network n;std::uint32_t busy;};
+    std::vector<Item> pending;std::vector<TerminalRecord> results;
+    std::uint32_t next_id=1,evicted=0;int owners=0;
+    Fake a(Network::meshtastic,owners),b(Network::meshcore,owners);MessagingService q(a,b);
+    std::optional<Network> active;bool held=false,valid_review=false;
+    std::optional<TxResumeReview> review;std::optional<Outcome> last;
+    auto random=[&](){seed^=seed<<13;seed^=seed>>17;seed^=seed<<5;return seed;};
+    auto retire=[&](auto it,TerminalKind kind,Error e){
+        results.insert(results.begin(),{it->id,it->n,kind,e,it->busy});pending.erase(it);valid_review=false;
+        if(results.size()>terminal_capacity){results.pop_back();++evicted;}
+    };
+    for(unsigned step=0;step<5000;++step){
+        const auto op=random()%12;const auto n=random()%2?Network::meshcore:Network::meshtastic;
+        if(op<3){const auto receipt=q.enqueue(n,"peer","body");
+            if(pending.size()==queue_capacity)CHECK(receipt.error==Error::full&&receipt.id==0);
+            else{CHECK(receipt.error==Error::none&&receipt.id==next_id);pending.push_back({next_id++,n,0});valid_review=false;}
+        }else if(op==3){CHECK(q.activate(n)==Error::none);if(active!=n){active=n;valid_review=false;}}
+        else if(op==4){CHECK(q.shutdown()==Error::none);if(active){active.reset();valid_review=false;}}
+        else if(op==5){q.hold_tx();if(!held){held=true;valid_review=false;}}
+        else if(op==6){review=q.review_tx_resume();valid_review=held&&active.has_value();CHECK(review.has_value()==valid_review);}
+        else if(op==7){if(review){CHECK(q.resume_tx(*review)==valid_review);if(valid_review){held=false;valid_review=false;}}}
+        else if(op==8||op==9){auto id=pending.empty()||random()%4==0?0:pending[random()%pending.size()].id;
+            auto it=std::find_if(pending.begin(),pending.end(),[&](auto x){return x.id==id;});
+            CHECK((op==8?q.cancel(id):q.return_to_draft(id))==(it!=pending.end()));
+            if(it!=pending.end())retire(it,op==8?TerminalKind::cancelled:TerminalKind::returned_to_draft,Error::none);
+        }else{
+            auto it=std::find_if(pending.begin(),pending.end(),[&](auto x){return active&&x.n==*active;});
+            auto& adapter=active==Network::meshcore?b:a;const auto sends=adapter.sends,admissions=adapter.admissions;
+            const Error choices[]{Error::none,Error::busy,Error::transport,Error::uncertain};const auto e=choices[random()%4];
+            adapter.next_submit=e;Outcome out{UINT32_MAX,Delivery::queued,Error::none};const auto state=q.pump_step(out);
+            if(it==pending.end()||held){CHECK(state==(it==pending.end()?PumpState::idle:PumpState::held)&&out.id==UINT32_MAX&&adapter.sends==sends&&adapter.admissions==admissions);}
+            else{
+                const auto id=it->id;const auto d=e==Error::none?Delivery::submitted:e==Error::busy?Delivery::deferred:e==Error::uncertain?Delivery::uncertain:Delivery::failed;
+                CHECK(state==(e==Error::busy?PumpState::deferred:PumpState::completed)&&out.id==id&&out.error==e&&out.delivery==d&&adapter.sends==sends+1&&adapter.admissions==admissions+1);
+                last=Outcome{id,d,e};
+                if(e==Error::busy)++it->busy;
+                else {retire(it,e==Error::none?TerminalKind::submitted:e==Error::uncertain?TerminalKind::uncertain:TerminalKind::failed,e);if(e==Error::uncertain)active.reset();}
+            }
+            adapter.next_submit=Error::none;
+        }
+        CHECK(q.pending()==pending.size()&&q.active_network()==active&&q.tx_held()==held&&owners==(active?1:0));
+        if(review)CHECK(q.tx_resume_current(*review)==valid_review);
+        const auto actual=q.last_attempt();CHECK(actual.has_value()==last.has_value());
+        if(last)CHECK(actual->id==last->id&&actual->delivery==last->delivery&&actual->error==last->error);
+        for(std::size_t i=0;i<pending.size();++i){Message m{};CHECK(q.queued_at(i,m)&&m.id==pending[i].id&&m.network==pending[i].n&&q.queued_deferrals(m.id)==pending[i].busy);}
+        CHECK(q.terminal_count()==results.size()&&q.terminal_evicted()==evicted);
+        for(std::size_t i=0;i<results.size();++i){TerminalRecord x{};const auto& e=results[i];CHECK(q.terminal_at(i,x)&&x.id==e.id&&x.network==e.network&&x.kind==e.kind&&x.error==e.error&&x.deferrals==e.deferrals);}
+    }
+    CHECK(q.shutdown()==Error::none&&owners==0);
+}
 int main(){
+    for(auto seed:{1u,1701u,0xdeadbeefu,0xffffffffu})queue_model(seed);
+    std::cout<<"20000 deterministic queue/hold/ledger model operations passed\n";
+
+    // Exact adapter tag, network, grant and lifecycle. No replay or RX.
+    {
+        int owners=0;Fake a(Network::meshtastic,owners),b(Network::meshcore,owners);MessagingService q(a,b);
+        a.tracked=b.tracked=true;Outcome o{};TerminalRecord t{};Network n=Network::meshcore;DecodedMessage d{};d.text.assign("sentinel");
+        auto emit=[&](Fake& f,ProtocolReport r){f.event=r;f.event_pending=true;return q.service_active(n,d);};
+        auto send=[&](Network net){auto id=q.enqueue(net,"peer","body").id;CHECK(id&&q.pump_step(o)==PumpState::completed&&o.id==id&&q.terminal_at(0,t)&&t.observation==ProtocolObservation::awaiting);return id;};
+        CHECK(q.activate(Network::meshtastic)==Error::none);auto first=send(Network::meshtastic);auto r=a.saved;
+        auto bad=r;bad.key++;CHECK(emit(a,bad)==ServiceState::idle);bad=r;bad.tag.id++;CHECK(emit(a,bad)==ServiceState::idle);bad=r;bad.tag.lifecycle++;CHECK(emit(a,bad)==ServiceState::idle);bad=r;bad.tag.epoch++;CHECK(emit(a,bad)==ServiceState::idle);bad=r;bad.kind=static_cast<ReportKind>(255);CHECK(emit(a,bad)==ServiceState::idle);bad=r;bad.origin=ReportOrigin::public_mt_fixture;CHECK(emit(a,bad)==ServiceState::idle);bad.origin=static_cast<ReportOrigin>(255);CHECK(emit(a,bad)==ServiceState::idle);
+        CHECK(q.terminal_at(0,t)&&t.observation==ProtocolObservation::awaiting&&d.text.view()=="sentinel"&&n==Network::meshcore);
+        q.hold_tx();CHECK(emit(a,r)==ServiceState::reported&&n==Network::meshtastic&&q.terminal_at(0,t)&&t.id==first&&t.kind==TerminalKind::submitted&&t.observation==ProtocolObservation::response&&q.pending()==0);
+        r.kind=ReportKind::negative;CHECK(emit(a,r)==ServiceState::idle&&q.terminal_at(0,t)&&t.observation==ProtocolObservation::response);CHECK(q.resume_tx(*q.review_tx_resume()));
+        send(Network::meshtastic);r=a.saved;r.kind=ReportKind::timeout;CHECK(emit(a,r)==ServiceState::reported&&q.terminal_at(0,t)&&t.observation==ProtocolObservation::timeout&&q.pending()==0);
+        a.report_origin=ReportOrigin::public_mt_fixture;send(Network::meshtastic);r=a.saved;r.kind=ReportKind::negative;bad=r;bad.origin=ReportOrigin::adapter;CHECK(emit(a,bad)==ServiceState::idle&&q.terminal_at(0,t)&&t.origin==ReportOrigin::public_mt_fixture&&t.observation==ProtocolObservation::awaiting);CHECK(emit(a,r)==ServiceState::reported&&q.terminal_at(0,t)&&t.origin==ReportOrigin::public_mt_fixture&&t.observation==ProtocolObservation::negative);a.report_origin=ReportOrigin::adapter;
+        send(Network::meshtastic);r=a.saved;CHECK(q.activate(Network::meshcore)==Error::none&&q.terminal_at(0,t)&&t.observation==ProtocolObservation::session_ended);send(Network::meshcore);CHECK(emit(b,r)==ServiceState::idle&&q.terminal_at(0,t)&&t.observation==ProtocolObservation::awaiting);
+        b.drift_on_event=true;CHECK(emit(b,b.saved)==ServiceState::idle&&q.terminal_at(0,t)&&t.observation==ProtocolObservation::session_ended);b.drift_on_event=false;
+        send(Network::meshcore);r=b.saved;b.fail_stop=true;CHECK(q.shutdown()==Error::transport&&q.terminal_at(0,t)&&t.observation==ProtocolObservation::session_ended);b.fail_stop=false;CHECK(q.shutdown()==Error::none&&q.activate(Network::meshcore)==Error::none&&emit(b,r)==ServiceState::idle);
+        send(Network::meshcore);r=b.saved;for(std::size_t i=0;i<terminal_capacity;++i)send(Network::meshcore);CHECK(emit(b,r)==ServiceState::idle&&q.terminal_at(0,t)&&t.observation==ProtocolObservation::awaiting);
+        b.report_origin=ReportOrigin::public_mt_fixture;CHECK(q.enqueue(Network::meshcore,"peer","body").id&&q.pump_step(o)==PumpState::completed&&q.terminal_at(0,t)&&t.kind==TerminalKind::submitted&&t.observation==ProtocolObservation::untracked&&emit(b,b.saved)==ServiceState::idle);b.report_origin=static_cast<ReportOrigin>(255);CHECK(q.enqueue(Network::meshcore,"peer","body").id&&q.pump_step(o)==PumpState::completed&&q.terminal_at(0,t)&&t.observation==ProtocolObservation::untracked);b.report_origin=ReportOrigin::adapter;
+        b.next_submit=Error::uncertain;const auto last=q.enqueue(Network::meshcore,"peer","body").id;CHECK(q.pump_step(o)==PumpState::completed&&q.terminal_at(0,t)&&t.id==last&&t.kind==TerminalKind::uncertain&&t.observation==ProtocolObservation::untracked&&q.pending()==0&&!q.online());
+    }
+    // Hold is a distinct local queue gate, not busy, offline or a terminal result.
+    {
+        int owners=0;Fake a(Network::meshtastic,owners),b(Network::meshcore,owners);
+        MessagingService q(a,b);Outcome out{999,Delivery::uncertain,Error::uncertain};
+        CHECK(!q.tx_held()&&!q.review_tx_resume());q.hold_tx();
+        CHECK(q.tx_held()&&!q.review_tx_resume()&&q.pump_step(out)==PumpState::idle);
+        const auto mt=q.enqueue(Network::meshtastic,"peer","MT");
+        const auto mc=q.enqueue(Network::meshcore,"peer","MC");
+        CHECK(q.activate(Network::meshtastic)==Error::none);
+        for(unsigned i=0;i<50;++i)CHECK(q.pump_step(out)==PumpState::held&&out.id==999);
+        CHECK(a.admissions==0&&a.sends==0&&q.queued_deferrals(mt.id)==0&&!q.last_attempt()&&q.terminal_count()==0);
+        a.next_decoded.sender.assign("peer");a.next_decoded.text.assign("RX while held");a.next_service=ServiceState::received;
+        Network network{};DecodedMessage decoded{};CHECK(q.service_active(network,decoded)==ServiceState::received&&network==Network::meshtastic);
+        auto review=q.review_tx_resume();CHECK(review&&q.tx_resume_current(*review));
+        q.hold_tx();CHECK(q.tx_resume_current(*review));
+        CHECK(q.activate(Network::meshcore)==Error::none&&q.tx_held()&&!q.resume_tx(*review));
+        CHECK(q.pump_step(out)==PumpState::held&&b.admissions==0&&b.sends==0);
+        review=q.review_tx_resume();const auto extra=q.enqueue(Network::meshcore,"peer","extra");
+        CHECK(review&&!q.resume_tx(*review));review=q.review_tx_resume();CHECK(review&&q.return_to_draft(extra.id)&&!q.resume_tx(*review));
+        review=q.review_tx_resume();CHECK(review&&q.cancel(mt.id)&&!q.resume_tx(*review));
+        review=q.review_tx_resume();b.fail_stop=true;
+        CHECK(review&&q.shutdown()==Error::transport&&q.tx_held()&&!q.review_tx_resume()&&!q.resume_tx(*review));
+        b.fail_stop=false;CHECK(q.shutdown()==Error::none&&q.activate(Network::meshcore)==Error::none&&q.tx_held());
+        CHECK(!q.resume_tx(*review));review=q.review_tx_resume();CHECK(review&&q.resume_tx(*review)&&!q.tx_held()&&!q.resume_tx(*review));
+        CHECK(q.pump_step(out)==PumpState::completed&&out.id==mc.id&&out.delivery==Delivery::submitted&&b.sends==1);
+        q.hold_tx();CHECK(!q.resume_tx(*review)&&q.pump_step(out)==PumpState::idle&&q.terminal_count()==3);
+        CHECK(q.shutdown()==Error::none&&owners==0);
+    }
+
+    // Both network grants are part of a reviewed resumption. Offline epochs
+    // may be zero; any change invalidates the review without removing items.
+    {
+        int owners=0;Fake a(Network::meshtastic,owners),b(Network::meshcore,owners);
+        MessagingService q(a,b);q.hold_tx();
+        CHECK(q.activate(Network::meshcore)==Error::none);
+        CHECK(q.enqueue(Network::meshtastic,"p","MT").error==Error::none);
+        CHECK(q.enqueue(Network::meshcore,"p","MC").error==Error::none);
+        auto review=q.review_tx_resume();CHECK(review&&review->meshtastic_epoch==1&&review->meshcore_epoch==1);
+        a.epoch=0;CHECK(!q.tx_resume_current(*review)&&!q.resume_tx(*review)&&q.tx_held());
+        review=q.review_tx_resume();CHECK(review&&review->meshtastic_epoch==0);
+        a.epoch=2;CHECK(!q.resume_tx(*review));review=q.review_tx_resume();
+        b.epoch=2;CHECK(review&&!q.resume_tx(*review)&&q.pending()==2&&a.sends==0&&b.sends==0);
+        review=q.review_tx_resume();CHECK(review&&q.resume_tx(*review));Outcome o{};
+        CHECK(q.pump_step(o)==PumpState::completed&&o.error==Error::invalid&&b.sends==0);
+        CHECK(q.shutdown()==Error::none&&owners==0);
+    }
+    // Drift inside submit cannot be converted into an ordinary acceptance or
+    // a retry. Exact terminal ID retained; stop must confirm exclusive release.
+    for(auto n:{Network::meshtastic,Network::meshcore}){
+        for(auto result:{Error::none,Error::busy,Error::transport,Error::uncertain,static_cast<Error>(255)}){
+            for(bool release_fails:{false,true}){
+                int owners=0;Fake a(Network::meshtastic,owners),b(Network::meshcore,owners);
+                MessagingService q(a,b);auto& port=n==Network::meshtastic?a:b;
+                CHECK(q.activate(n)==Error::none);const auto head=q.enqueue(n,"p","head");const auto tail=q.enqueue(n,"p","tail");
+                port.next_submit=result;port.revoke_on_submit=true;port.fail_stop=release_fails;
+                Outcome o{};CHECK(q.pump_step(o)==PumpState::completed&&o.id==head.id);
+                const auto expected=result==Error::busy?Error::invalid:result==Error::transport?Error::transport:Error::uncertain;
+                CHECK(o.error==expected&&o.delivery==(expected==Error::uncertain?Delivery::uncertain:Delivery::failed));
+                TerminalRecord t{};CHECK(q.terminal_at(0,t)&&t.id==head.id&&t.error==expected&&t.deferrals==0);
+                CHECK(q.pending()==1&&q.queued_deferrals(tail.id)==0&&!q.online()&&q.release_pending()==release_fails&&port.sends==1&&port.uncertainties>=1);
+                CHECK(q.pump_step(o)==PumpState::idle&&port.sends==1&&!q.cancel(head.id));
+                port.fail_stop=false;CHECK(q.shutdown()==Error::none&&owners==0);
+                port.revoke_on_submit=false;CHECK(q.activate(n)==Error::none&&q.pump_step(o)==PumpState::completed&&o.id==tail.id&&o.error==Error::invalid&&port.sends==1);
+                CHECK(q.shutdown()==Error::none);
+            }
+        }
+    }
+
+    // Terminal metadata follows exact IDs rather than queue positions; busy
+    // observations do not evict terminal results or count as radio retries.
+    {
+        int owners=0;Fake a(Network::meshtastic,owners),b(Network::meshcore,owners);
+        MessagingService q(a,b);Outcome o{};TerminalRecord t{};
+        CHECK(q.activate(Network::meshcore)==Error::none);
+        const auto left=q.enqueue(Network::meshtastic,"a","private body");
+        const auto head=q.enqueue(Network::meshcore,"b","private body");
+        const auto tail=q.enqueue(Network::meshcore,"c","private body");
+        CHECK(!q.terminal_at(0,t)&&q.queued_deferrals(head.id)==0);
+        b.next_admit=Error::busy;
+        for(unsigned i=0;i<40;++i)CHECK(q.pump_step(o)==PumpState::deferred&&o.id==head.id);
+        CHECK(q.terminal_count()==0&&q.queued_deferrals(head.id)==40&&q.queued_deferrals(tail.id)==0&&b.sends==0);
+        CHECK(q.cancel(left.id)&&q.queued_deferrals(head.id)==40);
+        b.next_admit=Error::none;b.next_submit=Error::uncertain;
+        CHECK(q.pump_step(o)==PumpState::completed&&o.id==head.id&&!q.online());
+        CHECK(q.terminal_at(0,t)&&t.id==head.id&&t.network==Network::meshcore&&t.kind==TerminalKind::uncertain&&t.error==Error::uncertain&&t.deferrals==40);
+        CHECK(!q.cancel(head.id)&&!q.return_to_draft(head.id)&&!q.queued_deferrals(head.id));
+        CHECK(q.return_to_draft(tail.id)&&q.terminal_at(0,t)&&t.id==tail.id&&t.kind==TerminalKind::returned_to_draft&&t.deferrals==0);
+        CHECK(q.terminal_at(2,t)&&t.id==left.id&&t.kind==TerminalKind::cancelled);
+        CHECK(q.activate(Network::meshtastic)==Error::none);
+        for(std::size_t i=0;i<terminal_capacity+5;++i){
+            const auto id=q.enqueue(Network::meshtastic,"a","body").id;
+            a.next_admit=i%2?Error::invalid:Error::none;
+            CHECK(q.pump_step(o)==PumpState::completed&&o.id==id);
+            CHECK(q.terminal_at(0,t)&&t.id==id&&t.kind==(i%2?TerminalKind::failed:TerminalKind::submitted)&&t.deferrals==0);
+        }
+        CHECK(q.terminal_count()==terminal_capacity&&q.terminal_evicted()==8&&q.pending()==0);
+        CHECK(q.terminal_at(terminal_capacity-1,t));const auto last=t.id;
+        CHECK(!q.terminal_at(terminal_capacity,t)&&t.id==last);
+        CHECK(q.shutdown()==Error::none&&q.terminal_count()==terminal_capacity);
+    }
     // All accepted lengths canonicalize the complete tail, including aliased views.
     FixedText<max_text> field{};
     for(std::size_t n=1;n<=max_text;++n){

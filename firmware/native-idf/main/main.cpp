@@ -3,6 +3,7 @@
 #include "esp_log.h"
 #include "native_probe.hpp"
 #include "idf_clock.hpp"
+#include "idf_storage_dispatch.hpp"
 #include "idf_power.hpp"
 #include "idf_keyboard.hpp"
 #include "idf_spi.hpp"
@@ -14,6 +15,9 @@
 #include "idf_sd_detect.hpp"
 #include "idf_prepared_sd_platform.hpp"
 #include "idf_mounted_fat.hpp"
+#ifdef MESHABLE_NATIVE_CRYPTO_PROBE
+#include "idf_sealed_probe.hpp"
+#endif
 #if !CONFIG_IDF_TARGET_ESP32S3 || ESP_IDF_VERSION != ESP_IDF_VERSION_VAL(5,5,6)
 #error "Wrong target or SDK: require ESP32-S3 and ESP-IDF 5.5.6"
 #endif
@@ -25,6 +29,9 @@
 #endif
 #if !CONFIG_FATFS_LFN_HEAP || CONFIG_FATFS_MAX_LFN != 64 || CONFIG_FATFS_VOLUME_COUNT != 1
 #error "Native probe requires heap LFN, 64 character limit and one FAT volume"
+#endif
+#if !CONFIG_MBEDTLS_AES_C || !CONFIG_MBEDTLS_GCM_C || !CONFIG_MBEDTLS_HKDF_C
+#error "Native probe requires AES, GCM and HKDF"
 #endif
 // Explicitly instantiate both native VFS adapters for actual compiler checking.
 template class meshable::pager_storage::VfsJournalSlots<meshable::pager_storage::SlotIo,meshable::pager_storage::Record>;
@@ -50,6 +57,11 @@ bool detached_interfaces() noexcept {
 }
 extern "C" void app_main(){
     meshable::native_time::IdfClock clock;
-    const bool ok=detached_interfaces()&&meshable::native_probe::run_with_clock([&]{return clock.sample();});
+#ifdef MESHABLE_NATIVE_CRYPTO_PROBE
+    const bool crypto_ok=meshable::native_crypto::public_vector_probe();
+#else
+    const bool crypto_ok=true; // Non-Linux host API-shape entry test only.
+#endif
+    const bool ok=crypto_ok&&detached_interfaces()&&meshable::native_probe::run_with_clock([&]{return clock.sample();});
     ESP_LOGI("meshable", "COMPILE-ONLY synthetic self-test %s; RF and board I/O disabled",ok?"PASS":"FAIL");
 }

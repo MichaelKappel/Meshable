@@ -29,15 +29,16 @@ public:
     // Raw session must already be acquired. It remains reserved until close.
     bool mount_public(std::uint64_t lease,const char* path)noexcept{
         if(state_!=State::idle||active_||poisoned_||!raw_||raw_->fat_owned_||!path_ok(path)||!raw_->valid(lease))return false;
-        if(!raw_->board_->public_fat_window(lease,path))return false;
+        if(!raw_->fat_window(lease,path))return false;
         const auto layout=raw_->inspect(lease);
         if(layout.result!=pager_storage::LayoutResult::fat32_candidate)return false;
         if(layout.extent.card_sectors>UINT32_MAX||!layout.fat32_volume_sectors||layout.fat32_volume_sectors>layout.extent.sectors||layout.extent.start>=layout.extent.card_sectors||layout.extent.sectors>layout.extent.card_sectors-layout.extent.start)return false;
-        if(!raw_->valid(lease)||!raw_->board_->public_fat_window(lease,path))return false;
+        if(!raw_->valid(lease)||!raw_->fat_window(lease,path))return false;
         BYTE next=0xff;
         // Deliberately only drive 0 (configured single volume) and one registration. Never replace
         // an occupied drive or silently adopt an existing VFS path.
-        if(ff_diskio_get_drive(&next)!=ESP_OK||next!=0)return false;
+        const auto drive_result=ff_diskio_get_drive(&next);
+        if(!raw_->fat_window(lease,path)||drive_result!=ESP_OK||next!=0)return false;
         std::memcpy(path_.data(),path,std::strlen(path)+1);lease_=lease;extent_=layout.extent;extent_.sectors=layout.fat32_volume_sectors;
         raw_->fat_owned_=true;active_=this;state_=State::mounting;
         if(!fresh())return fail();
@@ -52,7 +53,13 @@ public:
         // The low-level mount path has no automatic format branch. Writes are
         // denied during mount/unmount; data I/O requires a logical claim.
         if(f_mount(fs_,drive_,1)!=FR_OK||!fresh()||fs_->fs_type!=FS_FAT32||fs_->pdrv!=0||fs_->volbase!=extent_.start)return fail();
-        identity_={lease_,raw_->identity_.cid,true};stage_=Stage::held;state_=State::mounted;return true;
+        identity_={lease_,raw_->identity_.cid,true};stage_=Stage::held;state_=State::mounted;
+        publication_mount_epoch_=raw_->board_->publication_epoch(lease_,path_.data());return true;
+    }
+    std::uint64_t publication_epoch()const noexcept override{
+        if(state_!=State::mounted||active_!=this||raw_->state_!=IdfSdSession::State::held||!raw_->fat_owned_||!raw_->gate_->sd_idle(lease_))return 0;
+        const auto current=raw_->board_->publication_epoch(lease_,path_.data());
+        return current==publication_mount_epoch_?current:0;
     }
     bool claim()noexcept override{
         if(state_!=State::mounted||held_)return false;
@@ -147,8 +154,15 @@ private:
         for(const char* name:{"meshable-prefs-a.bin","meshable-prefs-b.bin","meshable-workspace-a.bin","meshable-workspace-b.bin"})if(std::strcmp(leaf,name)==0)return true;
         return false;
     }
+    // If the mount established continuous custody, enforce that same epoch
+    // even for direct FAT clients outside the native notification dispatcher.
+    // A legacy public fixture mount with no epoch still uses fresh checks,
+    // but can never qualify for executor-only publication.
+    bool bound_custody_current()const noexcept{
+        return !publication_mount_epoch_||raw_->board_->publication_epoch(lease_,path_.data())==publication_mount_epoch_;
+    }
     bool fresh()noexcept{
-        return active_==this&&raw_->board_->public_fat_window(lease_,path_.data())&&raw_->valid(lease_)&&raw_->board_->public_fat_window(lease_,path_.data())&&raw_->safe();
+        return active_==this&&bound_custody_current()&&raw_->fat_window(lease_,path_.data())&&raw_->valid(lease_)&&raw_->fat_window(lease_,path_.data())&&raw_->safe()&&bound_custody_current();
     }
     bool fail()noexcept{
         if(state_!=State::fault){state_=State::fault;identity_={};poisoned_=true;active_=nullptr;raw_->fail();}
@@ -207,7 +221,7 @@ private:
     inline static bool poisoned_{};
     static constexpr char drive_[]="0:";
     IdfSdSession* raw_{};State state_{State::idle};Stage stage_{Stage::none};
-    std::uint64_t lease_{};bool held_{},write_used_{},writing_{};FATFS* fs_{};
+    std::uint64_t lease_{},publication_mount_epoch_{};bool held_{},write_used_{},writing_{};FATFS* fs_{};
     std::array<char,16> path_{};pager_storage::VolumeExtent extent_{};
     pager_storage::MountedIdentity identity_{};alignas(4) pager_storage::Sector512 buffer_{};
 };

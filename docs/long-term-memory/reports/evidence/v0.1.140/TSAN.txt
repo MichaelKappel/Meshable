@@ -1,0 +1,29 @@
+-- Configuring done (0.1s)
+-- Generating done (0.2s)
+-- Build files have been written to: <local-build>
+[ 75%] Built target dualmesh_core
+[100%] Built target test_storage_revalidation
+[ 60%] Built target dualmesh_core
+[100%] Built target test_archive_task
+[ 60%] Built target dualmesh_core
+[100%] Built target test_storage_task
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_idf_mounted_fat.dir/firmware/tests/test_idf_mounted_fat.cpp.o
+[100%] Linking CXX executable test_idf_mounted_fat
+[100%] Built target test_idf_mounted_fat
+Internal ctest changing into directory: <local-build>
+Test project <local-build>
+    Start  3: storage_revalidation_integration
+1/5 Test  #3: storage_revalidation_integration ......   Passed    0.48 sec
+    Start  4: archive_task_integration
+2/5 Test  #4: archive_task_integration ..............   Passed    0.09 sec
+    Start  5: archive_seal_task_integration
+3/5 Test  #5: archive_seal_task_integration .........   Passed    0.04 sec
+    Start  7: storage_task_handoff_integration
+4/5 Test  #7: storage_task_handoff_integration ......   Passed    0.29 sec
+    Start 36: native_mounted_fat_stub_integration
+5/5 Test #36: native_mounted_fat_stub_integration ...   Passed    0.73 sec
+
+100% tests passed, 0 tests failed out of 5
+
+Total Test time (real) =   1.64 sec

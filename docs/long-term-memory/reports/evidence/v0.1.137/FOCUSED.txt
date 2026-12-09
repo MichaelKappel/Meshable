@@ -1,0 +1,31 @@
+[ 20%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/wire_frame.cpp.o
+[ 20%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[ 40%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[ 60%] Linking CXX static library libdualmesh_core.a
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_messaging.dir/firmware/tests/test_messaging.cpp.o
+[100%] Linking CXX executable test_messaging
+[100%] Built target test_messaging
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_energy_runtime.dir/firmware/tests/test_energy_runtime.cpp.o
+[100%] Linking CXX executable test_energy_runtime
+[100%] Built target test_energy_runtime
+[ 37%] Built target dualmesh_core
+[ 62%] Building CXX object CMakeFiles/meshable_host_pki_fixture.dir/simulator/fixture_vault.cpp.o
+[ 62%] Building CXX object CMakeFiles/meshable_host_pki_fixture.dir/simulator/mt_pki_fixture.cpp.o
+[ 62%] Building CXX object CMakeFiles/meshable_host_pki_fixture.dir/simulator/mc_group_fixture.cpp.o
+[ 75%] Linking CXX static library libmeshable_host_pki_fixture.a
+[ 75%] Built target meshable_host_pki_fixture
+[ 87%] Building CXX object CMakeFiles/meshable_pager_simulator.dir/simulator/pager.cpp.o
+[100%] Linking CXX executable meshable_pager_simulator
+[100%] Built target meshable_pager_simulator
+Internal ctest changing into directory: <local-build>
+Test project <local-build>
+    Start  8: messaging_contract
+1/2 Test  #8: messaging_contract ...............   Passed    0.01 sec
+    Start 16: energy_runtime_host_contract
+2/2 Test #16: energy_runtime_host_contract .....   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.02 sec

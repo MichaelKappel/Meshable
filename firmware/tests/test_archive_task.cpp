@@ -1,6 +1,7 @@
 // A real Linux shelf behind a deterministic task rendezvous. No hardware.
 #include "archive_shelf.hpp"
 #include "storage/storage_worker.hpp"
+#include "storage_executor.hpp"
 #include "app/runtime.hpp"
 #include "app/frame.hpp"
 #include <condition_variable>
@@ -62,20 +63,20 @@ static int seal_contract(){
     CHECK(live.append_history(HistoryKind::received,Network::meshcore,"peer","changed before dispatch"));CHECK(worker.dispatch(c));auto result=worker.publish(c);CHECK(result&&!result->verified&&!result->published&&result->seal==ArchiveSeal::canceled&&!port.seals&&fs::is_empty(root));
     CHECK(c.request_archive_seal()&&worker.capture(c)&&worker.authorize(c));const auto revoked=*worker.authorized_ticket();CHECK(worker.discard()&&!worker.execute(revoked));c.storage_unavailable();CHECK(!port.seals&&fs::is_empty(root));
     CHECK(c.request_archive_seal()&&worker.capture(c)&&worker.authorize(c));const auto ticket=*worker.authorized_ticket();port.before.arm();port.after.arm();
-    std::thread task([&]{CHECK(worker.execute(ticket));});port.before.wait();CHECK(worker.phase()==Phase::executing&&!worker.execute(ticket)&&!worker.publish(c));
+    simulator::StorageExecutor executor(worker);CHECK(executor.launch(ticket));port.before.wait();CHECK(worker.phase()==Phase::executing&&!worker.execute(ticket)&&!worker.publish(c));
     CHECK(messages.activate(Network::meshcore)==Error::none);c.sleep();mc.rx=true;CHECK(runtime.tick(1).receive_error==Error::none);for(unsigned i=2;i<=100;++i)runtime.tick(i);
     CHECK(!c.awake()&&live.history_size()==4&&alert.requests==1&&mc.ticks==100);
-    port.before.release();port.after.wait();CHECK(!worker.publish(c));port.after.release();task.join();CHECK(owner.poll());result=worker.publish(c);
+    port.before.release();port.after.wait();CHECK(!worker.publish(c));port.after.release();CHECK(executor.wait_and_collect()->executed);CHECK(owner.poll());result=worker.publish(c);
     CHECK(result&&!result->published&&result->verified&&result->seal==ArchiveSeal::ok&&c.last_archive_seal()->result==ArchiveSeal::ok&&!c.last_archive_seal()->current&&live.history_size()==4&&c.workspace_changes_pending());
     CHECK(shelf.capture_closed(browser)==ArchiveRead::verified&&browser.entries()==3);CHECK(browser.filter({},"during archive capture")&&browser.matches()==0);browser.close();
     CHECK(messages.shutdown()==Error::none&&tap(Action::select)==ActionResult::consumed&&c.awake());
     CHECK(c.request_archive_seal()&&worker.capture(c)&&worker.dispatch(c));result=worker.publish(c);CHECK(result&&result->published&&result->verified&&live.history_size()==4&&c.workspace_changes_pending());
     CHECK(c.request_archive_seal()&&worker.capture(c)&&worker.dispatch(c));result=worker.publish(c);CHECK(result&&result->published&&!result->verified&&result->seal==ArchiveSeal::duplicate);
     CHECK(shelf.capture_closed(browser)==ArchiveRead::verified&&browser.entries()==7);browser.close();
-    CHECK(live.append_history(HistoryKind::received,Network::meshcore,"peer","third snapshot"));CHECK(c.request_archive_seal()&&worker.capture(c)&&worker.authorize(c));port.after.arm();const auto moved=*worker.authorized_ticket();task=std::thread([&]{CHECK(worker.execute(moved));});port.after.wait();
-    fs::rename(root,old);CHECK(fs::create_directory(root));port.after.release();task.join();CHECK(!worker.publish(c)&&worker.retired()&&c.storage_retired()&&!owner.ready()&&!c.last_archive_seal()&&fs::is_empty(root)&&fs::exists(old/simulator::MountedDirectory::archive_leaves[2]));
+    CHECK(live.append_history(HistoryKind::received,Network::meshcore,"peer","third snapshot"));CHECK(c.request_archive_seal()&&worker.capture(c)&&worker.authorize(c));port.after.arm();const auto moved=*worker.authorized_ticket();CHECK(executor.launch(moved));port.after.wait();
+    fs::rename(root,old);CHECK(fs::create_directory(root));port.after.release();CHECK(executor.wait_and_collect()->executed);CHECK(!worker.publish(c)&&worker.retired()&&c.storage_retired()&&!owner.ready()&&!c.last_archive_seal()&&fs::is_empty(root)&&fs::exists(old/simulator::MountedDirectory::archive_leaves[2]));
     CHECK(live.history_size()==5&&live.contact_size()==1&&live.draft()&&!mt.submits&&!mc.submits);
-    std::cout<<"Archive seal task: cancel-first review, stale revision, revocation, exact history-only snapshot, 100 RX ticks, no undo/clear, duplicate and media replacement passed\n";return 0;
+    std::cout<<"Archive seal task: persistent executor, cancel-first review, stale revision, revocation, exact history-only snapshot, 100 RX ticks, no undo/clear, duplicate and media replacement passed\n";return 0;
 }
 int main(int argc,char** argv){
     if(argc==2&&std::string_view(argv[1])=="--seal")return seal_contract();
@@ -94,27 +95,27 @@ int main(int argc,char** argv){
     // A revoked ticket cannot capture, and a later ticket cannot be stolen.
     CHECK(c.request_archive_browse()&&worker.capture(c)&&worker.authorize(c));const auto revoked=*worker.authorized_ticket();c.storage_unavailable();CHECK(worker.discard()&&!worker.execute(revoked)&&!browser.ready());
     CHECK(c.request_archive_browse()&&worker.capture(c)&&worker.authorize(c));const auto ticket=*worker.authorized_ticket();CHECK(ticket>revoked&&!worker.execute(revoked));
-    port.before.arm();port.after.arm();std::thread task([&]{CHECK(worker.execute(ticket));});port.before.wait();
+    port.before.arm();port.after.arm();simulator::StorageExecutor executor(worker);CHECK(executor.launch(ticket));port.before.wait();
     CHECK(worker.phase()==Phase::executing&&!worker.publish(c)&&!worker.execute(ticket)&&!worker.capture(c)&&!shell.archive_view());
     CHECK(std::string_view(make_frame(shell,c,0).lines[11].data()).find("capture pending")!=std::string_view::npos);
     // Active networking and screen-off service while the capture is outstanding.
     CHECK(messages.activate(Network::meshcore)==Error::none);c.sleep();mc.rx=true;CHECK(runtime.tick(1).receive_error==Error::none);
     for(unsigned i=2;i<=100;++i)runtime.tick(i);
     CHECK(!c.awake()&&alert.requests==1&&alert.services==100&&mc.ticks==100&&live.history_size()==1);
-    port.before.release();port.after.wait();CHECK(!shell.archive_view()&&!worker.publish(c));port.after.release();task.join();
+    port.before.release();port.after.wait();CHECK(!shell.archive_view()&&!worker.publish(c));port.after.release();CHECK(executor.wait_and_collect()->executed);
     result=worker.publish(c);CHECK(result&&!result->published&&!result->verified&&!browser.ready()&&!worker.execute(ticket)&&!c.archive_request());
     CHECK(messages.shutdown()==Error::none);CHECK(c.key(1,true,Action::select)==ActionResult::consumed);c.key(1,false,Action::select);CHECK(c.awake());
     // Successful threaded capture publishes only after join and exact validation.
     CHECK(shell.open(Screen::workspace)&&c.request_archive_browse()&&worker.capture(c)&&worker.authorize(c));const auto good=*worker.authorized_ticket();port.after.arm();
-    task=std::thread([&]{CHECK(worker.execute(good));});port.after.wait();CHECK(!shell.archive_view()&&!worker.publish(c));port.after.release();task.join();
+    CHECK(executor.launch(good));port.after.wait();CHECK(!shell.archive_view()&&!worker.publish(c));port.after.release();CHECK(executor.wait_and_collect()->executed);
     CHECK(owner.poll());result=worker.publish(c);CHECK(result&&result->published&&result->verified&&result->archive==ArchiveRead::verified&&shell.archive_view()==&browser&&browser.entries()==128);
     CHECK(browser.filter({},"7:15")&&browser.matches()==1&&browser.selected()->segment==7&&browser.selected()->entry==15);
     shell.close_archive();CHECK(!browser.ready()&&live.history_size()==1&&!mt.submits&&!mc.submits);
     // Capture succeeded on old directory but media lost before publication.
-    CHECK(c.request_archive_browse()&&worker.capture(c)&&worker.authorize(c));const auto moved=*worker.authorized_ticket();port.after.arm();task=std::thread([&]{CHECK(worker.execute(moved));});port.after.wait();
-    fs::rename(root,old);CHECK(fs::create_directory(root));port.after.release();task.join();CHECK(!worker.publish(c)&&worker.retired()&&c.storage_retired()&&!owner.ready()&&!browser.ready()&&!shell.archive_view()&&fs::is_empty(root));
+    CHECK(c.request_archive_browse()&&worker.capture(c)&&worker.authorize(c));const auto moved=*worker.authorized_ticket();port.after.arm();CHECK(executor.launch(moved));port.after.wait();
+    fs::rename(root,old);CHECK(fs::create_directory(root));port.after.release();CHECK(executor.wait_and_collect()->executed);CHECK(!worker.publish(c)&&worker.retired()&&c.storage_retired()&&!owner.ready()&&!browser.ready()&&!shell.archive_view()&&fs::is_empty(root));
     // A missing optional port cannot leave a stuck browse request.
     StorageWorker unbound(nullptr,nullptr);Controller another(shell,true);CHECK(another.request_archive_browse()&&!unbound.capture(another)&&!another.archive_request());
     CHECK(live.history_size()==1&&alert.requests==1&&!mt.submits&&!mc.submits);
-    std::cout<<"Archive task: streamed 128 entries; stale screen/revoked ticket; 100 ticks; checked publication and media replacement; no replay\n";
+    std::cout<<"Archive task: persistent executor, streamed 128 entries; stale screen/revoked ticket; 100 ticks; checked publication and media replacement; no replay\n";
 }

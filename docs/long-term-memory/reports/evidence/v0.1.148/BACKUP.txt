@@ -1,0 +1,2 @@
+16 synthetic backup leaves exact round-trip
+2 synthetic backup leaves exact round-trip

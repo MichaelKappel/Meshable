@@ -1,0 +1,77 @@
+Real host Mbed TLS 3.6.5: HKDF and three SHA256 observations matched; AES-GCM reference via Python, not Mbed TLS GCM or target provider proof.
+Real host library GCM self-test passed; inspect verbose vector output for executed cases. Not Meshable provider integration or target proof.
+Library SHA256: 026dc60704d3a2b3e8f93dba14c6a27566c2273ff918dd8febe3cdcbe8f505d9
+  GCM note: using AESNI.
+  AES-GCM-128 #0 (enc): passed
+  AES-GCM-128 #0 (dec): passed
+  AES-GCM-128 #0 split (enc): passed
+  AES-GCM-128 #0 split (dec): passed
+  AES-GCM-128 #1 (enc): passed
+  AES-GCM-128 #1 (dec): passed
+  AES-GCM-128 #1 split (enc): passed
+  AES-GCM-128 #1 split (dec): passed
+  AES-GCM-128 #2 (enc): passed
+  AES-GCM-128 #2 (dec): passed
+  AES-GCM-128 #2 split (enc): passed
+  AES-GCM-128 #2 split (dec): passed
+  AES-GCM-128 #3 (enc): passed
+  AES-GCM-128 #3 (dec): passed
+  AES-GCM-128 #3 split (enc): passed
+  AES-GCM-128 #3 split (dec): passed
+  AES-GCM-128 #4 (enc): passed
+  AES-GCM-128 #4 (dec): passed
+  AES-GCM-128 #4 split (enc): passed
+  AES-GCM-128 #4 split (dec): passed
+  AES-GCM-128 #5 (enc): passed
+  AES-GCM-128 #5 (dec): passed
+  AES-GCM-128 #5 split (enc): passed
+  AES-GCM-128 #5 split (dec): passed
+  AES-GCM-192 #0 (enc): passed
+  AES-GCM-192 #0 (dec): passed
+  AES-GCM-192 #0 split (enc): passed
+  AES-GCM-192 #0 split (dec): passed
+  AES-GCM-192 #1 (enc): passed
+  AES-GCM-192 #1 (dec): passed
+  AES-GCM-192 #1 split (enc): passed
+  AES-GCM-192 #1 split (dec): passed
+  AES-GCM-192 #2 (enc): passed
+  AES-GCM-192 #2 (dec): passed
+  AES-GCM-192 #2 split (enc): passed
+  AES-GCM-192 #2 split (dec): passed
+  AES-GCM-192 #3 (enc): passed
+  AES-GCM-192 #3 (dec): passed
+  AES-GCM-192 #3 split (enc): passed
+  AES-GCM-192 #3 split (dec): passed
+  AES-GCM-192 #4 (enc): passed
+  AES-GCM-192 #4 (dec): passed
+  AES-GCM-192 #4 split (enc): passed
+  AES-GCM-192 #4 split (dec): passed
+  AES-GCM-192 #5 (enc): passed
+  AES-GCM-192 #5 (dec): passed
+  AES-GCM-192 #5 split (enc): passed
+  AES-GCM-192 #5 split (dec): passed
+  AES-GCM-256 #0 (enc): passed
+  AES-GCM-256 #0 (dec): passed
+  AES-GCM-256 #0 split (enc): passed
+  AES-GCM-256 #0 split (dec): passed
+  AES-GCM-256 #1 (enc): passed
+  AES-GCM-256 #1 (dec): passed
+  AES-GCM-256 #1 split (enc): passed
+  AES-GCM-256 #1 split (dec): passed
+  AES-GCM-256 #2 (enc): passed
+  AES-GCM-256 #2 (dec): passed
+  AES-GCM-256 #2 split (enc): passed
+  AES-GCM-256 #2 split (dec): passed
+  AES-GCM-256 #3 (enc): passed
+  AES-GCM-256 #3 (dec): passed
+  AES-GCM-256 #3 split (enc): passed
+  AES-GCM-256 #3 split (dec): passed
+  AES-GCM-256 #4 (enc): passed
+  AES-GCM-256 #4 (dec): passed
+  AES-GCM-256 #4 split (enc): passed
+  AES-GCM-256 #4 split (dec): passed
+  AES-GCM-256 #5 (enc): passed
+  AES-GCM-256 #5 (dec): passed
+  AES-GCM-256 #5 split (enc): passed
+  AES-GCM-256 #5 split (dec): passed
+

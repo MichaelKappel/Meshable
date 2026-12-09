@@ -1,0 +1,16 @@
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_idf_mounted_fat.dir/firmware/tests/test_idf_mounted_fat.cpp.o
+[100%] Linking CXX executable test_idf_mounted_fat
+[100%] Built target test_idf_mounted_fat
+[ 60%] Built target dualmesh_core
+[100%] Built target test_storage_task
+Internal ctest changing into directory: <local-build>
+Test project <local-build>
+    Start  7: storage_task_handoff_integration
+1/2 Test  #7: storage_task_handoff_integration ......   Passed    0.05 sec
+    Start 36: native_mounted_fat_stub_integration
+2/2 Test #36: native_mounted_fat_stub_integration ...   Passed    0.05 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.11 sec

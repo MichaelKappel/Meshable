@@ -1,0 +1,34 @@
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/g++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found OpenSSL: /usr/lib/x86_64-linux-gnu/libcrypto.so (found suitable version "3.5.7", minimum required is "3.0") found components: Crypto
+-- Configuring done (0.3s)
+-- Generating done (0.1s)
+-- Build files have been written to: <local-build>
+[  0%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[ 25%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[ 50%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/wire_frame.cpp.o
+[ 75%] Linking CXX static library libdualmesh_core.a
+[ 75%] Built target dualmesh_core
+[ 75%] Building CXX object CMakeFiles/test_idf_spi.dir/firmware/tests/test_idf_spi.cpp.o
+[100%] Linking CXX executable test_idf_spi
+[100%] Built target test_idf_spi
+[ 50%] Building CXX object CMakeFiles/test_native_bus_media.dir/firmware/tests/test_native_bus_media.cpp.o
+[100%] Linking CXX executable test_native_bus_media
+[100%] Built target test_native_bus_media
+Internal ctest changing into directory: <local-build>
+Test project <local-build>
+    Start 27: native_bus_media_host_contract
+1/2 Test #27: native_bus_media_host_contract ...   Passed    0.00 sec
+    Start 30: idf_spi_stub_contract
+2/2 Test #30: idf_spi_stub_contract ............   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.01 sec

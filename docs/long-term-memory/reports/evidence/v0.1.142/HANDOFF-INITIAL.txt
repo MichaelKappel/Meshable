@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/local/meshable-source/tools/verify_handoff.py", line 217, in <module>
+    verify(archival=parser.parse_args().archival)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/local/meshable-source/tools/verify_handoff.py", line 194, in verify
+    require('../../../.uai/long-term-memory.uai' in target.read_text(), f'Missing durable backlink {stable_id}')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/local/meshable-source/tools/verify_handoff.py", line 14, in require
+    raise ValueError(detail)
+ValueError: Missing durable backlink dualmesh.candidate-envelope-proof

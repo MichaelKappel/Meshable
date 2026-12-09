@@ -10,7 +10,7 @@ constexpr std::uint64_t duration=25856, window=200000;
 SyntheticRadioRule rule(){return {1,2,3,4,5,6,7,Network::meshcore,1000000,2000000,125000,50000,3*duration,1000,1200,true,window,10000000,100};}
 SyntheticRadioProfile profile(){return {1,2,3,4,5,6,7,Network::meshcore,1062500,125000,125000,1000,300,100,true,true,8,7,1,false,true,false};}
 struct Fake final : IProtocol {
-    SyntheticRegionalAdmission* gate{}; unsigned sent{}, serviced{}; Network n; bool ambiguous{}, fail_stop{}, fault{}, revoke{};
+    SyntheticRegionalAdmission* gate{}; unsigned sent{}, serviced{}; Network n; bool ambiguous{}, fail_stop{}, fault{}, revoke{}, revoke_on_submit{};
     std::uint64_t now{},sequence{};
     explicit Fake(Network network):n(network){}
     Network network() const noexcept override{return n;}
@@ -23,7 +23,7 @@ struct Fake final : IProtocol {
         if(revoke&&result==Error::none)gate->configure(profile());
         return result;
     }
-    Error submit(const Message&) noexcept override{++sent;return ambiguous?Error::uncertain:Error::none;}
+    Error submit(const Message&) noexcept override{++sent;if(revoke_on_submit)gate->configure(profile());return ambiguous?Error::uncertain:Error::none;}
     void tx_uncertain() noexcept override { if(gate)gate->uncertain(); }
     ServiceState service(DecodedMessage& m) noexcept override{++serviced;if(fault)return ServiceState::fault;m.sender.assign("peer");m.text.assign("rx");return ServiceState::received;}
 };
@@ -127,6 +127,27 @@ void integration(){
     CHECK(service.activate(Network::meshcore)==Error::none);mc.fault=true;
     CHECK(service.service_active(n,decoded)==ServiceState::fault&&!after.arm(0)&&!service.online());
 }
+// Connect the real synthetic regional budget owner rather than only a fake
+// integer grant. A profile reconfiguration cannot erase a charge or allow a
+// held message to inherit the new grant.
+void grant_continuity(){
+    auto r=rule();auto p=profile();SyntheticRegionalAdmission gate(r,Network::meshtastic);
+    CHECK(gate.configure(p)&&gate.arm(0));Fake mc(Network::meshcore),mt(Network::meshtastic);
+    mc.gate=mt.gate=&gate;MessagingService service(mc,mt);Outcome out{};
+    CHECK(service.activate(Network::meshcore)==Error::none);service.hold_tx();
+    const auto old=service.enqueue(Network::meshcore,"peer","old grant");CHECK(old.error==Error::none);
+    auto review=service.review_tx_resume();CHECK(review&&review->meshtastic_epoch==gate.epoch()&&review->meshcore_epoch==gate.epoch());
+    CHECK(gate.configure(p)&&gate.arm(0)&&!service.resume_tx(*review)&&service.tx_held());
+    review=service.review_tx_resume();CHECK(review&&service.resume_tx(*review));
+    CHECK(service.pump_step(out)==PumpState::completed&&out.id==old.id&&out.error==Error::invalid&&mc.sent==0&&gate.remaining()==r.budget_us);
+    const auto fresh=service.enqueue(Network::meshcore,"peer","new grant");CHECK(fresh.error==Error::none);
+    mc.revoke_on_submit=true;CHECK(service.pump_step(out)==PumpState::completed&&out.id==fresh.id&&out.delivery==Delivery::uncertain&&mc.sent==1);
+    CHECK(!service.online()&&gate.epoch()==0&&!gate.arm(0)&&gate.remaining()==r.budget_us-duration);
+    CHECK(service.pump_step(out)==PumpState::idle&&mc.sent==1&&service.pending()==0);
+    // A shared owner cannot acquire a new budget by switching network after loss.
+    p.network=Network::meshtastic;CHECK(gate.configure(p)&&!gate.arm(duration)&&gate.remaining()==r.budget_us-duration);
+    CHECK(service.shutdown()==Error::none);
+}
 void envelope_admission(){
     for(auto n:{Network::meshcore,Network::meshtastic}){
         auto r=rule();auto p=profile();r.network=n;p.network=n;r.dwell_us=100000;r.budget_us=400000;r.window_us=500000;
@@ -153,4 +174,4 @@ void envelope_admission(){
         CHECK(gate.epoch()==0&&!gate.arm(now));
     }
 }
-int main(){airtime();constraints();budget();integration();envelope_admission();}
+int main(){airtime();constraints();budget();integration();grant_continuity();envelope_admission();}

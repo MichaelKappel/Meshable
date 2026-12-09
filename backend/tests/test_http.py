@@ -57,6 +57,17 @@ class PortalTests(unittest.TestCase):
         self.assertIn('frame-ancestors', headers['Content-Security-Policy'])
         self.assertEqual(int(headers['Content-Length']), len(body))
 
+    def test_anchored_workspace_truth_boundary(self):
+        _, _, storage = self.request('/docs/storage')
+        _, _, developer = self.request('/docs/developer')
+        for text in (b'checkpoint-owner contract', b'synthetic owner', b'atomic checkpoint advance', b'no implicit initialization or rollback'):
+            self.assertIn(text, storage)
+        self.assertIn(b'synthetic witness', developer)
+        self.assertIn(b'POSIX filesystem-backed checkpoint owner', developer)
+        self.assertIn(b'inspect_checkpoint.py', storage)
+        self.assertIn(b'not proof of freshness', storage)
+        self.assertIn(b'not a production durable owner', developer)
+
     def test_build_readiness_workshop(self):
         status, headers, body = self.request('/build-readiness')
         self.assertEqual(status, '200 OK')
@@ -68,6 +79,22 @@ class PortalTests(unittest.TestCase):
         for route in ('/contribute', '/docs/developer', '/status', '/support'):
             self.assertIn(b'/build-readiness', self.request(route)[2])
         self.assertEqual(self.request('/build-readiness', 'POST')[0], '405 Method Not Allowed')
+
+    def test_private_native_workshop_and_real_provider_truth_boundary(self):
+        body = self.request('/build-readiness')[2]
+        for text in (b'native_build_host.py', b'--acquire', b'--device-free', b'workshop-failed.json', b'operator assertion', b'never a release'):
+            self.assertIn(text, body)
+        body = self.request('/docs/developer')[2]
+        for text in (b'MESHABLE_TEST_REAL_MBEDTLS=ON', b'real_host_mbedtls_workspace_integration', b'fail configuration', b'not the ESP-IDF fork'):
+            self.assertIn(text, body)
+        self.assertEqual(json.loads(self.request('/api/v1/releases')[2]), {'releases': [], 'flashing_enabled': False})
+
+    def test_g1_and_real_primitive_evidence_boundary(self):
+        body = self.request('/build-readiness')[2]
+        for item in (b'id="return-evidence"', b'id="g1-evidence"', b'SD detect index 10', b'SD enable index 12', b'No hardware enablement', b'never edit a receipt'):
+            self.assertIn(item, body)
+        self.assertIn(b'--require-gcm-self-test', self.request('/docs/developer')[2])
+        self.assertEqual(json.loads(self.request('/api/v1/releases')[2]), {'releases': [], 'flashing_enabled': False})
 
     def test_devices(self):
         status, _, body = self.request('/api/v1/devices')
@@ -82,8 +109,8 @@ class PortalTests(unittest.TestCase):
     def test_portal_version(self):
         status, headers, body = self.request('/api/v1/status')
         self.assertEqual(status, '200 OK')
-        self.assertEqual(json.loads(body), {'portal_version': '0.1.127', 'kind': 'development-preview', 'documented_source_version': '0.1.127'})
-        self.assertIn(b'Meshable OS v0.1.127', self.request('/install')[2])
+        self.assertEqual(json.loads(body), {'portal_version': '0.1.150', 'kind': 'development-preview', 'documented_source_version': '0.1.150'})
+        self.assertIn(b'Meshable OS v0.1.150', self.request('/install')[2])
         self.assertEqual(headers['Cache-Control'], 'no-store')
         self.assertEqual(self.request('/api/v1/status', 'POST')[0], '405 Method Not Allowed')
 
@@ -179,7 +206,7 @@ class PortalTests(unittest.TestCase):
                 self.assertEqual(status, '200 OK')
                 self.assertIn(heading, body)
                 self.assertNotIn(b'<!-- SOURCE_VERSION -->', body)
-                self.assertIn(b'Meshable OS v0.1.127', body)
+                self.assertIn(b'Meshable OS v0.1.150', body)
                 self.assertIn(b'/terms', body)
                 self.assertIn(b'/privacy', body)
                 self.assertIn('serial=()', headers['Permissions-Policy'])
@@ -195,6 +222,56 @@ class PortalTests(unittest.TestCase):
             self.assertIn(item, response[2])
         self.assertIn(b'bounded streaming shelf page search', self.request('/status')[2])
         self.assertIn(b'archive-find mt 1 BETA', self.request('/docs/offline')[2])
+
+    def test_selective_history_documentation(self):
+        for path in ('/docs/messaging', '/docs/messaging/', '/docs/offline'):
+            body = self.request(path)[2]
+            for item in (b'Copy to RAM history (may duplicate)', b'Remove one from RAM', b'draft-save-key', b'not secure erase'):
+                self.assertIn(item, body)
+        self.assertIn(b'reviewed selective inbox-to-history copy', self.request('/status')[2])
+
+    def test_settings_reload_review_documentation(self):
+        for path in ('/docs/storage', '/docs/storage/', '/docs/offline'):
+            body = self.request(path)[2]
+            for item in (b'Keep RAM (safe)', b'Reload saved preferences', b'cannot establish a new write baseline', b'Brightness: 100%'):
+                self.assertIn(item, body)
+        self.assertIn(b'reviewed settings reload', self.request('/status')[2])
+
+    def test_workspace_reload_documentation(self):
+        for path in ('/docs/storage', '/docs/storage/', '/docs/offline'):
+            body = self.request(path)[2]
+            for item in (b'workspace-reload', b'no unsaved workspace edits', b'Workspace reloaded; no disk write', b'writes locked'):
+                self.assertIn(item, body)
+
+    def test_native_storage_dispatch_documentation(self):
+        for path in ('/docs/developer', '/docs/developer/', '/docs/offline'):
+            body=self.request(path)[2]
+            for item in (b'Native notification dispatch candidate', b'non-overwriting FreeRTOS notification', b'not a running FreeRTOS scheduler'):
+                self.assertIn(item,body)
+        for path in ('/docs/storage', '/docs/offline'):
+            self.assertIn(b'occupied wake slot, stale ticket and retired offer',self.request(path)[2])
+
+    def test_executor_publication_documentation(self):
+        for path in ('/docs/storage', '/docs/storage/', '/docs/offline'):
+            body=self.request(path)[2]
+            for item in (b'Executor-owned media verification', b'continuous custody epoch', b'Linux directory surrogate retains'):
+                self.assertIn(item,body)
+        for path in ('/docs/developer', '/docs/developer/', '/docs/offline'):
+            body=self.request(path)[2]
+            for item in (b'Executor-owned publication verification', b'without CID, I2C or filesystem I/O', b'No synchronous fallback'):
+                self.assertIn(item,body)
+        self.assertIn(b'executor-owned media verification',self.request('/status')[2])
+
+    def test_idle_custody_documentation(self):
+        for path in ('/docs/storage', '/docs/storage/', '/docs/offline'):
+            body=self.request(path)[2]
+            for item in (b'Idle custody and recovery', b'even when no save or reload is queued', b'preserves current RAM'):
+                self.assertIn(item,body)
+        for path in ('/docs/developer', '/docs/developer/', '/docs/offline'):
+            body=self.request(path)[2]
+            for item in (b'Idle custody guard', b'while a task may own it', b'cannot qualify for native executor publication'):
+                self.assertIn(item,body)
+        self.assertIn(b'idle custody guard',self.request('/status')[2])
 
     def test_storage_retirement_documentation(self):
         for path in ('/docs/storage', '/docs/storage/', '/docs/offline'):
@@ -257,6 +334,6 @@ class PortalTests(unittest.TestCase):
             self.assertEqual(status, '200 OK')
             self.assertIn(text, body)
         _, _, body = self.request('/api/v1/capabilities')
-        self.assertIn(b'receipt-bound stack report checks', body)
+        self.assertIn(b'receipt-bound six-unit stack report checks', body)
         self.assertIn(b'no genuine target build receipt', body)
         self.assertIn(b'"flashing_enabled": false', self.request('/api/v1/releases')[2])

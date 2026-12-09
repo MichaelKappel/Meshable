@@ -1,0 +1,17 @@
+# Shared SPI clock and storage custody
+
+Durable pointer: [ledger](../../../.uai/long-term-memory.uai).
+
+## Implemented contract
+
+Owner activated v135 continuation. Preserve all four products and all 20 [flagship capability destinations](../decisions/flagship-capabilities.md#capability-inventory). Reserve UINT64_MAX for unknown SPI time; reject unknown or unrepresentable deadlines across SPI gate, radio inspection, display strips and SD lifecycle. Revalidate raw exclusive media custody after identity inspection and before/after FAT permission; distinguish denial from authority loss and retire uncertain sessions. Known accepted descriptors may drain without publishing uncertain bytes. Preserve live RAM and independent services; no rollback, format, auto recovery, RF or hardware authority. Additional checks may increase I2C traffic; target timing remains unmeasured.
+The shared gate faults unknown or regressed time, rejects a deadline colliding with the reserved sentinel, and leaves known accepted descriptors drainable. The native SPI executor, read-only LR1121 identification/status and strip display use the same time bounds. Raw SD rechecks exclusive custody following identity checks and read completion; FAT permission is bracketed by raw safe checks even when denied. SD startup/teardown checks time and authority, detached time is unknown. No new actual electrical owner or GPIO/SPI initialization authority. No storage rollback: a previously executed write may remain on disk. No format, automatic retry or recovery.
+
+## Research and alternatives
+
+Focused P08 section 6 review supports monotonic custody, composite identity and checked publication; proposed electrical mapping remains unverified. A mere one-time clock check cannot detect loss at a later callback. Reuse existing SPI lease, raw session and prepared owner checks instead of separate unconnected wrappers. Additional repeated I2C snapshots may cost time; target latency and resource measurements remain open. Full semantic, visual and rights adjudication incomplete; no vendor source imported.
+
+## Verification
+
+Five final host profiles GCC/Clang Release, Clang ASan/UBSan and GCC coverage each passed 59/59 (295 executions); simulator, wire inspector, 20 manual workflows, six screens and 40 checkpoints matched each profile. Instrumented TSan 4/4, both seeded fuzzers 20000 runs each, five local fixture oracles, portal 88/88, seven JS suites and exact loopback identity/installer lock passed. Compiled host production lines 4243/4333 (97.92%); simulator 1080/1098 (98.36%); not branch or target coverage. Genuine ESP-IDF preflight blocked (SDK missing, direct DNS unavailable, no Docker/Podman); Chromium blocked by administrator policy. Intermediate portal wording assertion, oracle argument and nonempty evidence directory corrected; final applicable checks passed. Tooling and archive verification separately recorded.
+Focused SDK-double tests inject unknown/regressed clock before and during SPI/SD lifecycle, authority loss during raw identity and FAT permission denial, and unknown time across display and read-only LR1121 phases; accepted descriptors drain without publishing uncertain results. Mounted FAT integration has 35 scenarios. Connected GitHub read-only returned earlier v124 commit 3d72709f and failed run 48175193861; exact remote identity/cause unknown. No push, dispatch, deployment, hardware operation, installer unlock or firmware release. Logs in [execution inventory](evidence/README.md#exact-log-inventory).

@@ -35,6 +35,12 @@ class ManualTests(unittest.TestCase):
                     self.assertTrue(path in pages or path in self.portal.static or path == '/admin' or path.startswith('/api/v1/'), (route, link))
                     if target.fragment and path in pages:
                         self.assertIn(target.fragment, pages[path].ids, (route, link))
+    def test_reception_health_manual(self):
+        chapter = self.portal.page('/docs/controls')
+        for item in ('id="reception-health"', 'MeshCore RX', 'Alert queue', 'uncertain active release', 'do not measure RF packet loss'):
+            self.assertIn(item, chapter)
+        self.assertIn('reception-health', self.portal.page('/docs/offline'))
+
     def test_manual_navigation_and_version(self):
         home = self.portal.page('/docs')
         self.assertIn('id="manual-query"', home)
@@ -111,4 +117,67 @@ class ManualTests(unittest.TestCase):
         self.assertIn('href="/docs/messaging#conversation-draft"',self.portal.page('/docs/storage'))
         self.assertIn('chapter-messaging--conversation-draft',self.portal.page('/docs/offline'))
         self.assertIn('reviewed reopening of an exact matching saved conversation draft',self.portal.page('/status'))
+        self.assertEqual(self.portal.release_status(),{'releases':[],'flashing_enabled':False})
+
+    def test_prepared_i2c_guidance_discoverable(self):
+        controls=self.portal.page('/docs/controls')
+        self.assertIn('id="power-transport"',controls)
+        self.assertIn('Power transport unavailable; battery unknown',controls)
+        self.assertIn('href="/docs/developer#i2c-continuity"',controls)
+        self.assertIn('id="i2c-continuity"',self.portal.page('/docs/developer'))
+        self.assertIn('href="/docs/controls#power-transport"',self.portal.page('/docs'))
+        self.assertIn('chapter-controls--power-transport',self.portal.page('/docs/offline'))
+        self.assertIn('shared prepared I2C continuity',self.portal.page('/status'))
+        self.assertEqual(self.portal.release_status(),{'releases':[],'flashing_enabled':False})
+
+    def test_sd_detect_continuity_discoverable(self):
+        storage=self.portal.page('/docs/storage')
+        self.assertIn('id="sd-detect-continuity"',storage)
+        self.assertIn('presence is unknown, not an empty or unformatted card',storage)
+        self.assertIn('href="/docs/developer#i2c-continuity"',storage)
+        self.assertIn('chapter-storage--sd-detect-continuity',self.portal.page('/docs/offline'))
+        self.assertIn('dual SD/I2C preparation checks',self.portal.page('/status'))
+        self.assertIn('Clock sampling checks bound I2C preparation without new I2C traffic',self.portal.page('/docs/developer'))
+        self.assertEqual(self.portal.release_status(),{'releases':[],'flashing_enabled':False})
+
+    def test_sd_clock_custody_discoverable(self):
+        storage=self.portal.page('/docs/storage')
+        self.assertIn('id="sd-clock-custody"',storage)
+        self.assertIn('a refusal accompanied by lost ownership locks the session',storage)
+        self.assertIn('href="/docs/developer#sd-clock-custody"',storage)
+        self.assertIn('chapter-storage--sd-clock-custody',self.portal.page('/docs/offline'))
+        self.assertIn('time as unknown',self.portal.page('/docs/developer'))
+        self.assertIn('failed FAT authorization distinguishes clean refusal',self.portal.page('/status'))
+        self.assertEqual(self.portal.release_status(),{'releases':[],'flashing_enabled':False})
+
+    def test_sealed_workspace_candidate_discoverable(self):
+        storage = self.portal.page('/docs/storage')
+        self.assertIn('id="sealed-workspace"', storage)
+        self.assertIn('href="/docs/developer#sealed-workspace"', storage)
+        self.assertIn('not available in the normal simulator or installer', storage)
+        self.assertIn('chapter-storage--sealed-workspace', self.portal.page('/docs/offline'))
+        self.assertIn('sealed_workspace_integration', self.portal.page('/docs/developer'))
+        self.assertIn('isolated authenticated workspace envelope shared with native Mbed TLS candidate', self.portal.page('/status'))
+        self.assertIn('native_sealed_workspace_stub_integration', self.portal.page('/docs/developer'))
+        self.assertIn('OpenSSL-backed API double', self.portal.page('/docs/developer'))
+        self.assertIn('no production provisioning', storage)
+        self.assertEqual(self.portal.release_status(), {'releases': [], 'flashing_enabled': False})
+
+    def test_tx_grant_continuity_discoverable(self):
+        page=self.portal.page('/docs/messaging')
+        for text in ('id="tx-grant-continuity"', 'tx-grant-change mt', 'tx-grant-drift mc', 'one rejected stale review'):
+            self.assertIn(text,page)
+        self.assertIn('chapter-messaging--tx-grant-continuity',self.portal.page('/docs/offline'))
+        self.assertIn('id="tx-grant-contract"',self.portal.page('/docs/developer'))
+        self.assertIn('post-submission authorization revalidation',self.portal.page('/status'))
+        self.assertEqual(self.portal.release_status(),{'releases':[],'flashing_enabled':False})
+
+    def test_task_return_discoverable(self):
+        storage=self.portal.page('/docs/storage')
+        self.assertIn('id="task-return"',storage)
+        self.assertIn('storage-join',storage)
+        self.assertIn('href="/docs/developer#task-return-contract"',storage)
+        self.assertIn('chapter-storage--task-return',self.portal.page('/docs/offline'))
+        self.assertIn('id="task-return-contract"',self.portal.page('/docs/developer'))
+        self.assertIn('persistent host executor with exact ticket return',self.portal.page('/status'))
         self.assertEqual(self.portal.release_status(),{'releases':[],'flashing_enabled':False})

@@ -1,0 +1,29 @@
+[ 20%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/wire_frame.cpp.o
+[ 40%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[ 40%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[ 60%] Linking CXX static library libdualmesh_core.a
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_idf_mounted_fat.dir/firmware/tests/test_idf_mounted_fat.cpp.o
+[100%] Linking CXX executable test_idf_mounted_fat
+[100%] Built target test_idf_mounted_fat
+[ 60%] Built target dualmesh_core
+[ 80%] Building CXX object CMakeFiles/test_storage_task.dir/firmware/tests/test_storage_task.cpp.o
+[100%] Linking CXX executable test_storage_task
+[100%] Built target test_storage_task
+Internal ctest changing into directory: <local-build>
+Test project <local-build>
+    Start  7: storage_task_handoff_integration
+1/2 Test  #7: storage_task_handoff_integration ......   Passed    0.06 sec
+    Start 36: native_mounted_fat_stub_integration
+2/2 Test #36: native_mounted_fat_stub_integration ...***Failed    0.06 sec
+Failed line 263: c.settings().replace(edited)
+Scenario 41 failed
+
+
+50% tests passed, 1 tests failed out of 2
+
+Total Test time (real) =   0.11 sec
+
+The following tests FAILED:
+	 36 - native_mounted_fat_stub_integration (Failed)
+Errors while running CTest

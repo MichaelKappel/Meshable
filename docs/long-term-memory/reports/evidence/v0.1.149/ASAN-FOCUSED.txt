@@ -1,0 +1,15 @@
+Internal ctest changing into directory: /tmp/mesh149-asan
+Test project /tmp/mesh149-asan
+    Start 24: native_entry_stub_contract
+1/4 Test #24: native_entry_stub_contract .................   Passed    0.02 sec
+    Start 25: native_entry_invalid_clock_stub_contract
+2/4 Test #25: native_entry_invalid_clock_stub_contract ...   Passed    0.02 sec
+    Start 59: sealed_workspace_integration
+3/4 Test #59: sealed_workspace_integration ...............   Passed    0.32 sec
+    Start 60: native_sealed_workspace_stub_integration
+4/4 Test #60: native_sealed_workspace_stub_integration ...   Passed    0.42 sec
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =   0.77 sec
+FINAL_EXIT=0

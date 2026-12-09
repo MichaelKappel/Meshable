@@ -17,9 +17,9 @@ public:
     static constexpr std::size_t capacity=512;
     Result start(SpiGate& gate,SpiClient client,spi_device_handle_t handle,const std::uint8_t* bytes,std::size_t size,SpiClock& clock,std::uint64_t budget,std::uint64_t lease=0,std::optional<std::uint64_t> absolute_deadline={})noexcept{
         if(handle_||!handle||!bytes||!size||size>capacity||client==SpiClient::sd)return Result::rejected;
-        const auto now=clock.micros();if(!now){gate.inhibit();return Result::fault;}
+        const auto now=clock.micros();if(!now||!known_spi_time(*now)){gate.inhibit();return Result::fault;}
         if(absolute_deadline){
-            if(*now>=*absolute_deadline){gate.inhibit();return Result::fault;}
+            if(!known_spi_time(*absolute_deadline)||*now>=*absolute_deadline){gate.inhibit();return Result::fault;}
             const auto remaining=*absolute_deadline-*now;if(budget>remaining)budget=remaining;
         }
         const auto grant=gate.begin(client,size,capacity,*now,budget,lease);if(!grant.id)return Result::rejected;

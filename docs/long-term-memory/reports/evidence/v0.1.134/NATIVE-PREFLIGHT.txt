@@ -1,0 +1,4 @@
+Native compile failed or blocked: ESP-IDF is not installed/exported (IDF_PATH and idf.py required)
+Preflight exit: 1
+GitHub host resolution unavailable
+No docker/podman executable

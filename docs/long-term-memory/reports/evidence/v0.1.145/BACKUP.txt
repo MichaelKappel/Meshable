@@ -1,0 +1,2 @@
+All 16 legacy synthetic backup leaves round-tripped exactly
+FINAL_EXIT=0

@@ -26,40 +26,28 @@ jobs:
           persist-credentials: false
       - name: Validate public root before SDK acquisition
         run: python3 tools/package.py --check-public-root
-      - name: Acquire exact upstream SDK on disposable runner
+      # Workshop pins ESP-IDF v5.5.6 / 880a203ae603d08a94d06aa01e0d6761958e5e9e.
+      - name: Acquire pinned SDK, preflight, compile twice and inspect offline
         run: |
           umask 077
           work="$RUNNER_TEMP/meshable-native"
           mkdir -m 700 "$work"
-          if ! (
-            git clone --branch v5.5.6 --recursive https://github.com/espressif/esp-idf.git "$work/esp-idf" &&
-            test "$(git -C "$work/esp-idf" rev-parse HEAD)" = 880a203ae603d08a94d06aa01e0d6761958e5e9e &&
-            "$work/esp-idf/install.sh" esp32s3
-          ) > "$work/acquire.log" 2>&1; then
-            echo 'SDK acquisition or pin validation failed; no target evidence.' >&2
+          if ! python3 tools/native_build_host.py "$work" --acquire --device-free > "$RUNNER_TEMP/meshable-native-console.log" 2>&1; then
+            # Never emit raw SDK/command output. Allowlisted stage names only.
+            python3 - "$work" <<'PY'
+          import json, pathlib, sys
+          allowed = {'source-inventory', 'sdk-acquisition', 'sdk-pin', 'sdk-install', 'preflight', 'first', 'second', 'repeat-comparison', 'offline-inspection', 'public-summary', 'final-consistency'}
+          try:
+              stage = json.loads((pathlib.Path(sys.argv[1])/'workshop-failed.json').read_text()).get('stage')
+              if stage not in allowed:
+                  stage = 'unknown'
+          except (OSError, ValueError, TypeError, AttributeError):
+              stage = 'unknown'
+          print('Compile-only workshop failed at: '+stage+'; no matching build evidence.')
+          PY
             exit 1
           fi
-      - name: Preflight and two genuine compile-only observations
-        run: |
-          umask 077
-          work="$RUNNER_TEMP/meshable-native"
-          mkdir -m 700 "$work/preflight" "$work/first" "$work/second"
-          if ! source "$work/esp-idf/export.sh" > "$work/export.log" 2>&1; then
-            echo 'SDK export failed; no target evidence.' >&2; exit 1
-          fi
-          if ! python3 tools/build_native_idf.py --preflight-only --evidence-dir "$work/preflight" > "$work/preflight-console.log" 2>&1; then
-            echo 'SDK preflight failed; no target evidence.' >&2; exit 1
-          fi
-          if ! python3 tools/build_native_idf.py --evidence-dir "$work/first" > "$work/first-console.log" 2>&1; then
-            echo 'First native build failed; no repeat evidence.' >&2; exit 1
-          fi
-          if ! python3 tools/build_native_idf.py --evidence-dir "$work/second" > "$work/second-console.log" 2>&1; then
-            echo 'Second native build failed; no repeat evidence.' >&2; exit 1
-          fi
-          if ! python3 tools/public_native_summary.py "$work/first" "$work/second" > "$work/summary.json" 2> "$work/summary-console.log"; then
-            echo 'Repeat comparison or summary failed; no matching evidence.' >&2; exit 1
-          fi
           cat "$work/summary.json"
-          echo 'Compile-only consistency; no independent builder authentication, hardware or release approval.'
+          echo 'Compile-only consistency; review private offline diagnostics on an authorized host. No independent builder authentication, hardware or release approval.'
       # No artifact upload, candidate creation, release, cache, secrets or deployment.
       # Private runner logs/output disappear with the disposable runner. Reproduce failures on a private build host.

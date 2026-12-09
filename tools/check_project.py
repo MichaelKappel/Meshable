@@ -66,6 +66,8 @@ mt_pki_fixture_contract
 pki_replay_file_integration
 fixture_vault_integration
 fixture_vault_codec_contract
+sealed_workspace_integration
+native_sealed_workspace_stub_integration
 mc_group_fixture_contract
 fixture_scheduler_integration
 direct_fixture_session_integration
@@ -898,6 +900,10 @@ def main():
             run(['ctest', '--test-dir', build, '-C', 'Release', '--no-tests=error', '--output-on-failure'])
             run([binary(build, 'dualmesh_simulator')])
             check_simulator(binary(build, 'meshable_pager_simulator'))
+            if sys.platform.startswith('linux'):
+                run([sys.executable, ROOT/'tools/check_queued_fixture.py', binary(build, 'meshable_pager_simulator')])
+                for target in ('test_sealed_workspace', 'test_native_sealed_workspace'):
+                    run([sys.executable, ROOT/'tools/check_checkpoint_oracle.py', binary(build, target)])
             check_wire_inspector(binary(build, 'meshable_frame_inspector'))
             run([sys.executable, ROOT/'tools/check_manual_examples.py', binary(build, 'meshable_pager_simulator')])
             run([sys.executable, ROOT/'tools/check_tour.py', binary(build, 'meshable_pager_simulator')])

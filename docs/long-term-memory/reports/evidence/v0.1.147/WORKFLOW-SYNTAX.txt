@@ -1,0 +1,1 @@
+Root manual-only YAML parsed with PyYAML; bash -n passed for both run blocks. No hosted execution. Legacy selected-source workflow unchanged.

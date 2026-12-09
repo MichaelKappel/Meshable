@@ -15,6 +15,9 @@ import sys
 
 FILES = ('meshable-prefs-a.bin', 'meshable-prefs-b.bin',
          'meshable-workspace-a.bin', 'meshable-workspace-b.bin', 'meshable-pki-replay.bin', 'meshable-vault-a.bin', 'meshable-vault-b.bin') + tuple(f'meshable-archive-{i}.bin' for i in range(8)) + ('meshable-pki-outgoing.bin',)
+# Separate research-only encrypted workspace domain. Never copy keys or silently
+# omit this pair from a legacy backup. Mixed recognized domains are rejected.
+SEALED_FILES = ('meshable-sealed-workspace-a.bin', 'meshable-sealed-workspace-b.bin')
 MANIFEST = 'meshable-state-manifest.json'
 MAX_BYTES = 65536  # bounded forensic copy; schema compatibility checked by firmware, not here
 
@@ -68,11 +71,13 @@ def read_regular(path, limit=MAX_BYTES):
 
 def collect(source):
     result = {}
-    for name in FILES:
+    for name in FILES + SEALED_FILES:
         try:
             result[name] = read_regular(source / name)
         except FileNotFoundError:
             continue
+    if set(result) & set(SEALED_FILES) and set(result) & set(FILES):
+        raise ValueError('Mixed legacy and sealed workspace domains; no automatic migration')
     if not result:
         raise ValueError('No recognized Meshable state records')
     return result
@@ -128,7 +133,7 @@ def _verify_claimed(source):
     manifest = json.loads(read_regular(source / MANIFEST, 8192))
     if not isinstance(manifest, dict) or set(manifest) != {'schema', 'kind', 'files'} or type(manifest['schema']) is not int or manifest['schema'] != 1 or manifest['kind'] != 'meshable-state-copy' or not isinstance(manifest['files'], dict):
         raise ValueError('Unrecognized backup manifest')
-    if not manifest['files'] or not set(manifest['files']) <= set(FILES):
+    if not manifest['files'] or not set(manifest['files']) <= set(FILES + SEALED_FILES):
         raise ValueError('Invalid manifest paths')
     data = collect(source)
     if set(p.name for p in source.iterdir()) != set(data) | {MANIFEST}:
@@ -171,6 +176,7 @@ def main():
     try:
         count = len(verify(args.source)) if args.action == 'verify' else (backup if args.action == 'backup' else restore)(args.source, args.destination)
         print(f'{args.action}: {count} record files verified; byte integrity only, no schema, RF or durability approval.')
+        print('Sealed workspace candidate copies contain ciphertext only; retain keys and identity separately. Byte-copy verification is not authentication or anti-rollback.')
         print('Public fixture replay records are copied exactly if present; old snapshots can permit replay/outgoing ID reuse or roll back the public profile vault; not anti-rollback protection.')
         return 0
     except (OSError, ValueError) as exc:

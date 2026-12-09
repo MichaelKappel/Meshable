@@ -17,6 +17,18 @@ SCENARIOS = (
 
 
 LESSONS = (
+    ('tx-hold', 'Hold outgoing queues without disconnecting', '/docs/messaging#tx-hold', (
+        ('Queue and hold a message', 'networks\nmc\ncompose mc\nto peer\ntext Held example\nreview\nconfirm\noutbox\ntype p\npump', 'TX HOLD blocks new application admission on both networks; no attempt was made.'),
+        ('Receive while held and screen off', 'screen-off\nreceive mc peer Incoming while held\ntick\nwake', 'The hold remains and the incoming message is retained; no radio proof.'),
+        ('Open the resume review', 'type p', 'Keep held is selected first. Both queue counts and the active network are visible.'),
+        ('Explicitly resume and inspect result', 'next\nselect\npump\ntype r', 'Only the queued ID is submitted to the synthetic adapter; acceptance is not delivery.'),
+    ), 'Does TX HOLD guarantee radio silence?', 'No. It only stops new application queue admission.', 'Yes. It stops all adapter traffic.'),
+    ('tx-results', 'Understand local send results', '/docs/messaging#tx-results', (
+        ('Queue a synthetic message', 'networks\nmc\ncompose mc\nto peer\ntext Example\nreview\nconfirm\noutbox', 'The local ID is not a radio delivery receipt.'),
+        ('Observe a busy deferral', 'tx-busy mc\npump', 'The item remains queued; no acceptance occurred.'),
+        ('Inspect local acceptance', 'pump\ntype r', 'Adapter acceptance does not prove RF delivery.'),
+        ('Return without replay', 'back', 'The queue is empty; viewing a result cannot resend.'),
+    ), 'Does adapter acceptance prove the recipient got the message?', 'No. Delivery remains unknown.', 'Yes. It is a recipient ACK.'),
     ('draft', 'Keep an unfinished draft', '/docs/messaging#pause-draft', (
         ('Create a MeshCore draft', 'compose mc\nto demo-peer\ntext Keep this draft', 'The editor holds the destination and body in RAM.'),
         ('Pause without sending', 'back', 'Home offers Resume; the draft is not sent or saved.'),
@@ -59,6 +71,18 @@ LESSONS = (
         ('Open retained conversation', 'next\nselect', 'Only the selected network and address appear. Queued history is not delivery evidence.'),
         ('Start an empty draft', 'confirm', 'The editor opens to the exact contact. Nothing is replayed, queued or saved.'),
     ), 'Does a conversation draft resend retained messages?', 'No. It starts with an empty body.', 'Yes. It resends the last queued message.'),
+    ('selective-history', 'Retain a message without recording everything', '/docs/messaging#selective-history', (
+        ('Review the selected inbox entry', 'receive mc same Keep this\nreceive mt same Other message\ninbox\ndraft-save-key', 'Keep inbox only is selected first; continuous recording remains off.'),
+        ('Copy to RAM history', 'next\nselect\nhistory-view', 'The selected entry is copied with network and provenance; no SD save.'),
+        ('Review one history entry', 'discard', 'Cancel is selected first. Discard here means a single reviewed row.'),
+        ('Remove only the reviewed row', 'next\nconfirm', 'The loaded history is empty, while the inbox remains intact. Explicit save is separate.'),
+    ), 'Does removing a RAM history row erase old journal slots?', 'No. Old slots and other copies are unaffected.', 'Yes. It securely erases every copy.'),
+    ('adapter-reports', 'Inspect adapter reports without assuming delivery', '/docs/messaging#adapter-reports', (
+        ('Track a synthetic submission', 'networks\nmc\ntx-track mc\ncompose mc\nto peer\ntext Example\nreview\nconfirm\npump\noutbox\ntype r', 'The adapter accepted the item; an independently correlated report is pending.'),
+        ('Service a report while the screen is off', 'screen-off\ntx-report mc response\ntick\nwake', 'The report is retained after wake, but does not prove delivery.'),
+        ('Reject a conflicting duplicate', 'tx-report mc timeout\ntick', 'The first matched observation remains unchanged; no new queue item is created.'),
+        ('Return to the empty queue', 'back', 'Read-only observation never sends or replays a message.'),
+    ), 'Does a synthetic adapter report establish radio delivery?', 'No. It is a local test observation only.', 'Yes. It proves recipient delivery.'),
 )
 
 

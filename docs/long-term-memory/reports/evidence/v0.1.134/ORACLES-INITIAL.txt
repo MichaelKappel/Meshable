@@ -1,0 +1,11 @@
+Independent protobuf runtime 6.33.6: 140 generated fixture cases passed; exact text fixture 0801120548656c6c6f3d04030201488001; local descriptor, not upstream firmware capture.
+74 public synthetic PKI vectors checked/generated; no firmware capture or real credentials
+Traceback (most recent call last):
+  File "<local-build>/tools/check_vault_fixture_oracle.py", line 53, in <module>
+    if __name__=='__main__':main()
+                            ~~~~^^
+  File "<local-build>/tools/check_vault_fixture_oracle.py", line 40, in main
+    root=directory(args.inspect)
+  File "<local-build>/tools/backup_state.py", line 24, in directory
+    raise ValueError('Use an existing private directory, not a symlink')
+ValueError: Use an existing private directory, not a symlink

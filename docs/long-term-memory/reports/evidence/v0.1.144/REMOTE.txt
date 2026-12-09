@@ -1,0 +1,1 @@
+Read-only connected GitHub main returned earlier v124 commit 3d72709fcc1d0c24ae16155d8add0052c512c23151a2ec65753e8bb2a4d21db9 and failed push run 48175193861. No independently confirmed current remote identity. No write or workflow dispatch.

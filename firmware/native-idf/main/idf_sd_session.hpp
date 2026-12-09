@@ -28,6 +28,8 @@ public:
     // Stronger explicit permission for a prepared PUBLIC fixture FAT namespace.
     // Must cover all VFS/diskio clients and continuous physical ownership.
     virtual bool public_fat_window(std::uint64_t,const char*)noexcept{return false;}
+    // Non-I/O, continuous custody evidence covering the exact FAT namespace.
+    virtual std::uint64_t publication_epoch(std::uint64_t,const char*)const noexcept{return 0;}
     virtual std::uint64_t monotonic_us()noexcept=0;
     // SDK removal changes CS to input. Restore safe CS/rail state before release.
     virtual bool relinquish(std::uint64_t generation)noexcept=0;
@@ -94,7 +96,7 @@ public:
     }
     bool missing_verified(const char*)noexcept override{return false;}
     bool offline_exclusive(std::uint64_t lease)noexcept override{return !fat_owned_&&state_==State::held&&lease==lease_&&safe();}
-    std::uint64_t monotonic_us()noexcept override{return board_?board_->monotonic_us():0;}
+    std::uint64_t monotonic_us()noexcept override{return board_?board_->monotonic_us():UINT64_MAX;}
     pager_storage::LayoutInspection inspect(std::uint64_t lease)noexcept {
         if(fat_owned_||!valid(lease))return {pager_storage::LayoutResult::unavailable,{}};
         stage_=Stage::inspect;
@@ -131,7 +133,14 @@ private:
         for(unsigned i=0;i<5;++i)if(static_cast<std::uint8_t>(card_.cid.name[i])!=c[i+3])return false;
         return true;
     }
-    bool safe()noexcept{return gate_->sd_idle(lease_)&&board_->exclusive(lease_)&&gate_->sd_idle(lease_);}
+    bool safe()noexcept{return gate_->sd_idle(lease_)&&board_->exclusive(lease_)&&gate_->observe(monotonic_us())&&gate_->sd_idle(lease_);}
+    bool fat_window(std::uint64_t lease,const char* path)noexcept{
+        if(state_!=State::held||lease!=lease_)return false;
+        if(!safe())return fail();
+        const bool permitted=board_->public_fat_window(lease,path);
+        if(!safe())return fail();
+        return permitted;
+    }
     bool fail()noexcept{if(state_!=State::fault){state_=State::fault;gate_->inhibit();board_->recovery_required();}return false;}
     OfflineSdBoard* board_{};pager_bus::SpiGate* gate_{};State state_{State::idle};
     Stage stage_{Stage::none};
