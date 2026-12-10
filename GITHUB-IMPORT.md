@@ -1,4 +1,4 @@
-# Meshable v0.1.155 — unpublished local checkpoint
+# Meshable v0.1.156 — unpublished local checkpoint
 
 This is an unpublished local continuation of v154. Latest read-only main was v153 commit 746bdfcb9329; push run 48452626963 failed privacy, logs unavailable (404). No claim of remote repair. Current v155 provides a unified root entry and Apache guard plus root-local diagnostics. One complete ZIP for owner production deployment and public GitHub check-in. No agent publication or live change. G0/G1 open; installer locked.
 
@@ -11,3 +11,7 @@ Keep `.git` and an external backup. Fetch remote changes first and reconcile uni
 Project research is public by owner direction. Third-party redistribution rights remain a separate review, including embedded figures and quotations. The withheld creative-method PDF is intentionally absent; public verification enforces this boundary. Do not commit credentials, private account settings, device data, SDK output or sensitive logs. Local inventory screening is not comprehensive rights clearance or a secret audit. Review [LICENSING.md](LICENSING.md), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [current progress](.uai/progress.uai#current-root-milestone) before pushing. No firmware binary or live hosting configuration is supplied. Do not extract into a served directory before verifying hosting access controls.
 
 Use the archive as the clean public repository candidate; preserve any host-specific `.htaccess` directives only on the deployed site, never in Git. Stale tracked root `app/` or old root deploy artifacts must be reconciled against the clean archive, not simply overlaid into Git. Do not remove unique changes blindly.
+
+## Production hosting recovery
+
+One public ZIP remains canonical. Keep the existing cPanel Python app root `meshable.org/backend`, mount `/`, startup `passenger_wsgi.py`, callable `application`, and existing Python version. Back up and preserve host-managed configuration and runtime state on deployment; merge only the marked portable `.htaccess` guard into the effective document root. A clean overwrite of unknown local configuration cannot be repaired from public source. If HTTP 403 occurs after a wipe, save/restart the existing Python application and confirm its registration was restored. If not, restore the original host-generated block privately or ask the host to regenerate it. Keep `.private` and direct source denial active. No Bash or root relocation required. See [DEPLOY.md](backend/DEPLOY.md#http-403-after-a-clean-deployment).

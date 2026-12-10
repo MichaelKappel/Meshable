@@ -44,3 +44,5 @@ Initial setup: source ZIP inspected, no previous .uai or Git metadata; native an
 - 0.1.129: bounded terminal local TX metadata, exact busy counts, read-only result view and full public flagship roadmap, no ACK or device acceptance. [Proof](../../docs/long-term-memory/reports/local-tx-results-proof.md#implemented-contract).
 
 - 0.1.130: Session TX HOLD, reviewed resumption, reference model, runtime/manual/portal ecosystem integration; no physical or remote authority.
+
+- v156: owner confirmed canonical backend registration after deployment 403; marked portable guards and actual static denial recovery path. Live registration not inferred.

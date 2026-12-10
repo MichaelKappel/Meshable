@@ -18,7 +18,7 @@ No compiled, approved Meshable firmware or browser serial transport is included.
 
 ## Spaceship / cPanel
 
-Read DEPLOY.md. Deploy the complete project ZIP to the configured project directory. The root Passenger entry loads `backend/app/`; merge the portable root `.htaccess` guard with existing hosting directives. Never put private material in a served document root. See DEPLOY.md for route and access verification. Keep the previous deployment for rollback. No hosting changes were performed on your behalf.
+Read DEPLOY.md. Deploy the complete project ZIP to the configured project directory. Keep the cPanel application root `meshable.org/backend` and the document root `meshable.org`. Merge the marked portable root `.htaccess` guard with existing hosting directives. If the homepage returns 403 after a wipe, restore the cPanel registration and restart; the portable guard cannot recreate unknown host-specific paths. Never put private material in a served document root. See DEPLOY.md for route and access verification. Keep the previous deployment for rollback. No hosting changes were performed on your behalf.
 
 ## Private firmware admin
 

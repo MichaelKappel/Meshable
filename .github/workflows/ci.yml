@@ -73,7 +73,7 @@ jobs:
           python3 tools/package.py --output "$RUNNER_TEMP/meshable-packages"
           cd "$RUNNER_TEMP/meshable-packages"
           sha256sum -c SHA256SUMS.txt
-          set -- Meshable-v*-GitHub-Root-Review.zip
+          set -- Meshable-v*.zip
           test "$#" -eq 1
           python3 -m zipfile -e "$1" extracted
           cd extracted

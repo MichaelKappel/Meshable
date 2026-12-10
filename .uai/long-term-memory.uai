@@ -2,7 +2,7 @@
 record: dualmesh.long-term-memory
 review_state: inspected; human review pending
 
-Pointer ledger only. Durable target: [docs index](../docs/long-term-memory/index.md). Current ledger: Meshable OS 0.1.155 unpublished local continuation; stable legacy record IDs retained; prior v153 remote head observed, current local archive not published. Recompute hashes after reviewing changed bodies. Prior reports retained as historical evidence.
+Pointer ledger only. Durable target: [docs index](../docs/long-term-memory/index.md). Current ledger: Meshable OS 0.1.156 unpublished local continuation; stable legacy record IDs retained; prior v153 remote head observed, current local archive not published. Recompute hashes after reviewing changed bodies. Prior reports retained as historical evidence.
 
 stable_id: dualmesh.distribution
 path: docs/long-term-memory/decisions/distribution.md
@@ -2037,3 +2037,14 @@ authority: inspected source, local tests and read-only GitHub metadata
 truth_boundary: live host and remote privacy failure cause unverified; no native or physical acceptance
 review_status: human review pending
 source_identity: Meshable 0.1.155 unpublished checkpoint
+
+
+stable_id: dualmesh.hosting-registration-recovery-proof
+path: docs/long-term-memory/reports/hosting-registration-recovery-proof.md
+sha256: 6dafc5d6251bb6ef339aab930d05088aac85bce6d3634e6a11df0d734a06d90c
+label: [Hosting registration recovery](../docs/long-term-memory/reports/hosting-registration-recovery-proof.md#implemented-contract)
+routing_summary: preserve backend app registration and portable root/backend Apache guards, clear 403 recovery
+authority: owner report, exact supplied files and local tests
+truth_boundary: live cause and cPanel routing remain unverified; no native or physical acceptance
+review_status: human review pending
+source_identity: Meshable 0.1.156 unpublished checkpoint

@@ -55,6 +55,9 @@ ServerName localhost
 LoadModule mpm_event_module "{modules}/mod_mpm_event.so"
 LoadModule authz_core_module "{modules}/mod_authz_core.so"
 LoadModule rewrite_module "{modules}/mod_rewrite.so"
+LoadModule dir_module "{modules}/mod_dir.so"
+LoadModule autoindex_module "{modules}/mod_autoindex.so"
+DirectoryIndex index.html
 User www-data
 Group www-data
 ErrorLog "{base}/error.log"
@@ -95,6 +98,17 @@ DocumentRoot "{root}"
                     rule = (project if full else project/'backend')/'.htaccess'
                     shutil.copyfile(rule, root/'.htaccess')
                     self.assertTrue(access.provision(str(runtime),refresh_expired=True))
+                    # This Apache-only server deliberately has no Passenger registration.
+                    # The root must fail closed, with actionable text rather than a listing.
+                    status, body = probe('/')
+                    self.assertEqual(status, 403)
+                    self.assertIn(b'hosting-managed Python application registration', body)
+                    if not full:
+                        (root/'app').mkdir(exist_ok=True)
+                        (root/'app'/'sample.py').write_text('harmless source fixture')
+                        (root/'requirements.txt').write_text('harmless dependency fixture')
+                        for url in ('/app/sample.py', '/requirements.txt'):
+                            self.assertEqual(probe(url)[0],403,url)
                     if full:
                         for url in ('/CMakeLists.txt','/.uai/index.uai','/backend/app/interfaces/http.py','/docs/long-term-memory/index.md','/app/__init__.py','/meshable-diagnostics/admin-access.private'):
                             self.assertEqual(probe(url)[0],403,url)

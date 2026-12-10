@@ -35,13 +35,14 @@ class SetupBlocked(ValueError):
 
 
 def site_root():
-    # Full-project archive contains one canonical backend and a root WSGI shim.
+    # Full-project archive contains one canonical backend; its own Passenger
+    # entry is authoritative for the owner's hosting registration.
     # The isolated backend remains supported for local tests/legacy preview.
     # Do not follow a DOCUMENT_ROOT, account home or caller-provided path.
     parent = APP_ROOT.parent
     if (APP_ROOT.name == 'backend' and (parent / 'CMakeLists.txt').is_file()
             and (parent / 'AGENTS.md').is_file()
-            and (parent / 'passenger_wsgi.py').is_file()):
+            and (APP_ROOT / 'passenger_wsgi.py').is_file()):
         return parent
     return APP_ROOT
 

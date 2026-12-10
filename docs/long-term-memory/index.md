@@ -339,3 +339,5 @@ Back: [pointer ledger](../../.uai/long-term-memory.uai).
 - [Site-local diagnostics and HTTP protection proof](reports/site-local-diagnostics-proof.md#implemented-contract)
 
 - [Unified production deployment proof](reports/unified-production-deployment-proof.md#implemented-contract)
+
+- [Hosting registration recovery](reports/hosting-registration-recovery-proof.md#implemented-contract)

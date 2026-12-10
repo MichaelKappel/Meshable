@@ -23,6 +23,15 @@ class StartupTests(unittest.TestCase):
                                     capture_output=True, text=True, timeout=15)
         self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_established_backend_entry_resolves_complete_project(self):
+        root = Path(__file__).resolve().parents[2]
+        entry = root / 'backend' / 'passenger_wsgi.py'
+        script = "import runpy,sys; from pathlib import Path; portal=runpy.run_path(sys.argv[1])['application']; from app.interfaces.diagnostics import site_root; assert site_root()==Path(sys.argv[1]).parent.parent; assert portal.identity['package_match']"
+        with tempfile.TemporaryDirectory() as cwd:
+            result = subprocess.run([sys.executable, '-I', '-c', script, str(entry)], cwd=cwd,
+                                    capture_output=True, text=True, timeout=15)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_private_paths_not_served(self):
         from app import create_app
         from wsgiref.util import setup_testing_defaults
