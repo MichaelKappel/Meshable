@@ -1,6 +1,6 @@
-# Meshable v0.1.152 — unpublished local checkpoint
+# Meshable v0.1.153 — unpublished local checkpoint
 
-This is an unpublished local continuation of the supplied v151 development package. The owner reported the predecessor website deployed; live identity and token access remain unverified. Last observed remote v150 commit 4926bfc4f448 had failed push run 48432212606 (privacy job failure, subsequent jobs skipped, exact cause unavailable). Current v152 provides automatic private diagnostic initialization and a file-manager hosting-review gate; no agent publication or live change. Canonical repository: https://github.com/MichaelKappel/Meshable.org. G0/G1 open; installer locked.
+This is an unpublished local continuation of the supplied v152 development package. Owner reports v152 deployed; read-only remote main observation confirmed commit cad655f7e8c8 and failed push run 48448356175 at privacy, subsequent jobs skipped. Exact CI cause and live identity unknown. Current v153 includes canonical Apache private-file denial and migration to private diagnostic filenames. No agent publication or live change. Canonical repository: https://github.com/MichaelKappel/Meshable.org. G0/G1 open; installer locked.
 
 ## Replace the working tree safely
 

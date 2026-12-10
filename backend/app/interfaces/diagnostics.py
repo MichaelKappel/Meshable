@@ -18,10 +18,11 @@ from app.interfaces.admin import APP_ROOT
 
 PATH = '/admin/access'
 ORIGIN = 'https://meshable.org'
-NAME = 'admin-access.txt'
+NAME = 'admin-access.private'
+LEGACY_NAME = 'admin-access.txt'
 TTL = 900
 AUTO_DIRECTORY = 'meshable-diagnostics'
-REVIEW_NAME = 'query-reviewed.txt'
+REVIEW_NAME = 'query-reviewed.private'
 REVIEW_CONTENT = b'meshable-diagnostics-query-reviewed-v1\n'
 TOKEN = re.compile(r'[0-9a-f]{64}')
 STATE = re.compile(r'Meshable read-only diagnostics\nURL: https://meshable\.org/admin/access\?token=([0-9a-f]{64})\nIssued: ([0-9]{1,12})\nExpires: ([0-9]{1,12})\nExpires UTC: ([^\n]{1,40})\n')
@@ -150,9 +151,9 @@ def utc(value):
     return datetime.fromtimestamp(value, timezone.utc).isoformat(timespec='seconds')
 
 
-def read_state(fd):
+def read_state(fd, name=NAME):
     # Open nonblocking to avoid hangs on a substituted FIFO; validate the opened inode.
-    file = os.open(NAME, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
+    file = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
     with os.fdopen(file, 'rb') as stream:
         info = os.fstat(stream.fileno())
         if (not stat.S_ISREG(info.st_mode) or stat.S_IMODE(info.st_mode) != 0o600
@@ -174,7 +175,7 @@ def replace(fd, path, now):
     expires = now + TTL
     text = (f'Meshable read-only diagnostics\nURL: {ORIGIN}{PATH}?token={token}\n'
             f'Issued: {now}\nExpires: {expires}\nExpires UTC: {utc(expires)}\n')
-    temp = '.access-' + secrets.token_hex(16)
+    temp = '.access-' + secrets.token_hex(16) + '.private'
     file = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=fd)
     try:
         with os.fdopen(file, 'wb') as stream:
@@ -201,6 +202,21 @@ def provision(value, *, rotate=False, refresh_expired=False):
     path.mkdir(mode=0o700, exist_ok=True)
     with locked(path) as fd:
         now = int(time.time())
+        # Rotate, never copy a predecessor capability. Validate the old record
+        # before removing it, and leave invalid/ambiguous state for owner review.
+        try:
+            read_state(fd, LEGACY_NAME)
+        except FileNotFoundError:
+            pass
+        else:
+            try:
+                read_state(fd)
+            except FileNotFoundError:
+                pass
+            replace(fd, path, now)
+            os.unlink(LEGACY_NAME, dir_fd=fd)
+            os.fsync(fd)
+            return True
         try:
             _, issued, expires = read_state(fd)
         except FileNotFoundError:
@@ -222,6 +238,13 @@ def redeem(value, supplied, *, require_review=False):
     with locked(path) as fd:
         if require_review and not reviewed_file(fd):
             raise PermissionError('Owner hosting review required')
+        # Refuse partially migrated state, even if the new token exists.
+        try:
+            os.stat(LEGACY_NAME, dir_fd=fd, follow_symlinks=False)
+        except FileNotFoundError:
+            pass
+        else:
+            raise ValueError('Legacy diagnostic state requires migration')
         token, issued, expires = read_state(fd)
         now = int(time.time())
         if not (issued <= now < expires and hmac.compare_digest(token, supplied)):

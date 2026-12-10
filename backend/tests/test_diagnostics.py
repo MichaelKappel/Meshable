@@ -85,6 +85,45 @@ class DiagnosticsTests(unittest.TestCase):
         self.assertIn(b'Meshable Admin Control Center',self.request(path='/admin',owner=True)[2])
         self.assertEqual(json.loads(self.request(path='/api/v1/releases')[2]),{'releases':[],'flashing_enabled':False})
 
+    def test_private_paths_deny_even_owner_and_legacy(self):
+        for path in ('/sample.private', '/nested/sample.PRIVATE', '/admin/sample.private',
+                     '/admin/sample.private.bak', '/admin/sample.private/extra',
+                     '/static/sample.private', '/admin/admin-access.txt', '/admin/query-reviewed.txt',
+                     '/admin/.access-test.private'):
+            for method in ('GET', 'HEAD', 'POST'):
+                self.assertEqual(self.request(path=path, method=method, owner=True)[0], '404 Not Found')
+
+    def test_legacy_access_rotates_and_old_review_is_not_promoted(self):
+        old = self.query()
+        legacy = self.base / access.LEGACY_NAME
+        self.file.rename(legacy)
+        (self.base / 'query-reviewed.txt').write_bytes(access.REVIEW_CONTENT)
+        self.assertEqual(self.request(old)[0], '503 Service Unavailable')
+        self.assertTrue(access.provision(str(self.base), refresh_expired=True))
+        self.assertFalse(legacy.exists())
+        self.assertNotEqual(old, self.query())
+        self.assertEqual(self.request(old)[0], '403 Forbidden')
+        with access.locked(self.base) as fd:
+            self.assertFalse(access.reviewed_file(fd))
+        self.assertEqual(self.request(self.query())[0], '200 OK')
+
+    def test_invalid_or_partial_migration_fails_closed(self):
+        good = self.query()
+        legacy = self.base / access.LEGACY_NAME
+        legacy.write_text('invalid legacy record'); legacy.chmod(0o600)
+        with self.assertRaises(ValueError):
+            access.provision(str(self.base), refresh_expired=True)
+        self.assertEqual(self.query(), good)
+        self.assertEqual(self.request(good)[0], '503 Service Unavailable')
+        legacy.write_bytes(self.file.read_bytes())
+        with patch.object(access.os, 'unlink', side_effect=OSError('synthetic')):
+            with self.assertRaises(OSError):
+                access.provision(str(self.base), refresh_expired=True)
+        self.assertEqual(self.request(self.query())[0], '503 Service Unavailable')
+        self.assertTrue(access.provision(str(self.base), refresh_expired=True))
+        self.assertFalse(legacy.exists())
+        self.assertEqual(self.request(self.query())[0], '200 OK')
+
     def test_disabled_or_missing_state(self):
         good=self.query()
         with patch.dict(os.environ,{'MESHABLE_DIAGNOSTICS_QUERY_REVIEWED':'0'}):

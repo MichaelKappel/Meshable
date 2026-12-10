@@ -32,7 +32,7 @@ def selected(relative):
     p = Path(relative)
     if p.is_absolute() or '..' in p.parts or any(x.startswith('.') for x in p.parts[:-1]):
         return False
-    if relative in FIXED:
+    if relative in FIXED or relative == 'backend/.htaccess':
         return True
     if p.name.startswith('.'):
         return False

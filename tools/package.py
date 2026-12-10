@@ -9,20 +9,26 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE_FIXED = {'AGENTS.md', 'README.md', '.gitignore', '.gitattributes', 'CMakeLists.txt',
                 'LICENSE', 'LICENSING.md', 'TRADEMARKS.md', 'CONTRIBUTING.md', 'GOVERNANCE.md',
                 'SECURITY.md', 'COMPATIBILITY.md', 'THIRD_PARTY_NOTICES.md', 'CODE_OF_CONDUCT.md',
-                'GITHUB-IMPORT.md', 'HANDOFF-PROMPT.md', 'docs/long-term-memory/research/creative-method-source.pdf', '.github/workflows/ci.yml',
+                'GITHUB-IMPORT.md', 'HANDOFF-PROMPT.md', 'backend/.htaccess', 'docs/long-term-memory/research/creative-method-source.pdf', '.github/workflows/ci.yml',
                 '.github/workflows/embedded.yml', '.github/workflows/meshable-native-compile.yml', 'firmware/tests/check_native_config.cmake'}
 SOURCE_DIRS = {'firmware', 'simulator', 'backend', 'docs', '.uai', 'tools', 'agent-file-handoff'}
 SOURCE_SUFFIXES = {'.md', '.uai', '.human', '.cpp', '.hpp', '.py', '.txt', '.css', '.html', '.js', '.ino', '.h'}
-WEB_FIXED = {'START-HERE.md', 'DEPLOY.md', 'passenger_wsgi.py', 'requirements.txt', 'run.py', 'setup_admin.py', 'setup_diagnostics.py', 'review_candidate.py', 'verify_deployment.py', 'DEPLOYMENT-ID.txt'}
+WEB_FIXED = {'.htaccess', 'START-HERE.md', 'DEPLOY.md', 'passenger_wsgi.py', 'requirements.txt', 'run.py', 'setup_admin.py', 'setup_diagnostics.py', 'review_candidate.py', 'verify_deployment.py', 'DEPLOYMENT-ID.txt'}
 WEB_SUFFIXES = {'.py', '.css', '.html', '.js'}
 BRAND_ASSETS = frozenset(('app/static/meshable-logo.png', 'app/static/favicon-16.png', 'app/static/favicon-32.png', 'app/static/meshable-hero.webp'))
 SECRET_PATTERN = re.compile(rb'-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:AKIA|ASIA)[A-Z0-9]{16}|gh[pousr]_[A-Za-z0-9]{30,}|(?:password|api[_-]?key|secret|token)\s*=\s*[\"\'][^\"\'\n]{8,}[\"\']', re.I)
 
 
+APACHE_RULE = b'# Meshable reviewed private-file deny rule (Apache 2.4).\n# Merge into the effective document-root .htaccess without removing hosting directives.\n<FilesMatch "(?i)(?:\\.private(?:$|[.~])|^admin-access\\.txt$|^query-reviewed\\.txt$|^\\.access-)">\n    Require all denied\n</FilesMatch>\n'
+
 def check_file(path):
     if path.is_symlink() or not path.resolve().is_relative_to(ROOT):
         raise ValueError(f'Unsafe file: {path}')
     data = path.read_bytes()
+    if path.relative_to(ROOT).as_posix() == 'backend/.htaccess':
+        # Only the reviewed, credential-free portable rule; never export local hosting configuration.
+        if data != APACHE_RULE:
+            raise ValueError('Unreviewed Apache configuration; preserve host-specific rules outside canonical source')
     from research_originals import reviewed_image_false_positive
     if any(not reviewed_image_false_positive(path.relative_to(ROOT), data, m) for m in SECRET_PATTERN.finditer(data)):
         raise ValueError(f'Potential credential in {path.relative_to(ROOT)}; review before packaging')
@@ -40,7 +46,7 @@ def source_files(*, archival=False):
         if not p.is_file():
             raise ValueError(f'Nonregular source entry: {p.relative_to(ROOT)}')
         rel = p.relative_to(ROOT)
-        if any(part.casefold() in {'admin-access.txt', 'query-reviewed.txt', 'meshable-diagnostics'} or part.casefold().startswith('.access-') for part in rel.parts):
+        if any(part.casefold() in {'admin-access.txt', 'query-reviewed.txt', 'meshable-diagnostics'} or part.casefold().startswith('.access-') or '.private' in part.casefold() for part in rel.parts):
             raise ValueError('Restricted path in source: ' + rel.as_posix())
         if rel.as_posix().casefold() == PRIVATE_SOURCE and not archival:
             raise ValueError('Private original excluded from public root')
@@ -59,6 +65,9 @@ def web_files():
     base = ROOT/'backend'
     for name in sorted(WEB_FIXED):
         yield base/name, name
+    for p in base.rglob('*'):
+        if any('.private' in part.casefold() or part.casefold() in {'admin-access.txt', 'query-reviewed.txt', 'meshable-diagnostics'} or part.casefold().startswith('.access-') for part in p.relative_to(base).parts):
+            raise ValueError('Restricted path in website: ' + p.relative_to(base).as_posix())
     for p in (base/'app').rglob('*'):
         if p.is_file() and (p.suffix in WEB_SUFFIXES or p.relative_to(base).as_posix() in BRAND_ASSETS) and '__pycache__' not in p.parts:
             yield p, p.relative_to(base).as_posix()
@@ -142,7 +151,7 @@ def public_root_entries(*, tracked=False):
         # Do not admit runtime configuration merely because it uses an allowed suffix.
         if (rel.parts[0] in {'Meshable', 'Meshable-Web', 'private', 'logs', 'sdk', 'backups'}
                 or name.casefold() == '.uai/deployment-local.uai'
-                or any(part.lower().startswith('.env') or part.lower() in {'credentials.json', 'admin.json', 'secrets.json', '.htaccess'} for part in rel.parts)
+                or any(part.lower().startswith('.env') or part.lower() in {'credentials.json', 'admin.json', 'secrets.json'} or (part.lower() == '.htaccess' and name != 'backend/.htaccess') for part in rel.parts)
                 or rel.name.lower().endswith(('.pem', '.key', '.p12', '.pfx', '.log'))):
             raise ValueError('Restricted path in public root: ' + name)
         data = check_file(path)

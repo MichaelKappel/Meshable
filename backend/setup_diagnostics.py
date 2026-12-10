@@ -14,7 +14,7 @@ def main():
         changed = provision(args.directory, rotate=args.rotate, refresh_expired=args.refresh_expired)
     except (OSError, ValueError, UnicodeError, OverflowError):
         parser.exit(1, 'Diagnostics provisioning failed; privately inspect directory, permissions, state and clock.\n')
-    print('Private admin-access.txt updated.' if changed else 'Existing unexpired URL retained.')
+    print('Private admin-access.private updated.' if changed else 'Existing unexpired URL retained.')
 
 
 if __name__ == '__main__':

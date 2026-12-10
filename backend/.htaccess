@@ -1,0 +1,5 @@
+# Meshable reviewed private-file deny rule (Apache 2.4).
+# Merge into the effective document-root .htaccess without removing hosting directives.
+<FilesMatch "(?i)(?:\.private(?:$|[.~])|^admin-access\.txt$|^query-reviewed\.txt$|^\.access-)">
+    Require all denied
+</FilesMatch>

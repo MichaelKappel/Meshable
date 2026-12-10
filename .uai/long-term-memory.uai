@@ -2,7 +2,7 @@
 record: dualmesh.long-term-memory
 review_state: inspected; human review pending
 
-Pointer ledger only. Durable target: [docs index](../docs/long-term-memory/index.md). Current ledger: Meshable OS 0.1.152 unpublished local continuation; stable legacy record IDs retained; remote remains at earlier observed head, local archive not tied to verified remote tree. Recompute hashes after reviewing changed bodies. Prior reports retained as historical evidence.
+Pointer ledger only. Durable target: [docs index](../docs/long-term-memory/index.md). Current ledger: Meshable OS 0.1.153 unpublished local continuation; stable legacy record IDs retained; remote remains at earlier observed head, local archive not tied to verified remote tree. Recompute hashes after reviewing changed bodies. Prior reports retained as historical evidence.
 
 stable_id: dualmesh.distribution
 path: docs/long-term-memory/decisions/distribution.md
@@ -2007,3 +2007,13 @@ authority: local WSGI tests and source review
 truth_boundary: no live hosting protection, redemption, native or physical acceptance verified
 review_status: human review pending
 source_identity: Meshable 0.1.152 unpublished checkpoint
+
+stable_id: dualmesh.private-extension-proof
+path: docs/long-term-memory/reports/private-extension-proof.md
+sha256: 3c1e8ceaa6add973184c87c07a3f05f7fd517bbf13542dd06f077b70d8d547c6
+label: [Private extension and Apache denial proof](../docs/long-term-memory/reports/private-extension-proof.md#implemented-contract)
+routing_summary: Apache extension deny rule, private diagnostic files, legacy rotation, packaging boundary
+authority: local Apache and WSGI tests
+truth_boundary: no live hosting, native or physical proof
+review_status: human review pending
+source_identity: Meshable 0.1.153 unpublished checkpoint

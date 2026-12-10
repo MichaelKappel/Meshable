@@ -12,7 +12,7 @@ from app.tour_captures import CAPTURES, LESSON_CAPTURES
 from app.handbook import render as render_handbook, POLICY as HANDBOOK_POLICY
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE_VERSION = "0.1.152"
+SOURCE_VERSION = "0.1.153"
 PREVIEW_VERSION = SOURCE_VERSION
 MANUAL_CHAPTERS = (
     ('getting-started', 'Getting started', 'Build and run the simulator, understand versions and choose a safe starting point.'),
@@ -155,7 +155,9 @@ class Portal:
             setup = automatic_refresh(environ)
             if path == '/deployment' and setup != 'not_attempted':
                 headers.append(('X-Meshable-Diagnostics-Setup', setup))
-        if path == '/admin/access':
+        if re.search(r'(?i)\.private(?:$|[./~])', path) or re.search(r'(?i)(?:^|/)(?:admin-access\.txt|query-reviewed\.txt)(?:$|/)|(?:^|/)\.access-', path):
+            status, data = '404 Not Found', {'error': 'not_found'}
+        elif path == '/admin/access':
             from app.interfaces.diagnostics import handle
             from app.application.diagnostic_report import smoke
             status, content_type, data, extra = handle(environ, lambda: smoke(self, SOURCE_VERSION, ROOT.parent))

@@ -333,3 +333,5 @@ Back: [pointer ledger](../../.uai/long-term-memory.uai).
 - [One-time admin diagnostics proof](reports/one-time-admin-diagnostics-proof.md#implemented-contract)
 
 - [Automatic diagnostic access proof](reports/automatic-diagnostics-proof.md#implemented-contract)
+
+- [Private extension and Apache denial proof](reports/private-extension-proof.md#implemented-contract)

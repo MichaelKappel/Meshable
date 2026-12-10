@@ -91,7 +91,7 @@ def smoke(portal, version, root):
     status, headers, body = request('/health/live','HEAD')
     checks['head_has_no_body'] = status == '200 OK' and not body
     checks['unknown_route_denied'] = request('/__meshable_diagnostic_nonexistent__')[0] == '404 Not Found'
-    checks['private_file_route_denied'] = request('/admin-access.txt')[0] == '404 Not Found'
+    checks['private_file_route_denied'] = all(request(path)[0] == '404 Not Found' for path in ('/admin-access.private', '/admin-access.txt', '/admin/query-reviewed.PRIVATE', '/static/sample.private'))
     checks['public_write_denied'] = request('/api/v1/releases','POST')[0] == '405 Method Not Allowed'
     return {'schema':1, 'scope':'one read-only diagnostic report', 'project_version':version,
             'loaded_build_id':portal.build_id, 'current_file_build_id':live['build_id'],

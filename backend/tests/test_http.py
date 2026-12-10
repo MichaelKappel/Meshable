@@ -109,8 +109,8 @@ class PortalTests(unittest.TestCase):
     def test_portal_version(self):
         status, headers, body = self.request('/api/v1/status')
         self.assertEqual(status, '200 OK')
-        self.assertEqual(json.loads(body), {'portal_version': '0.1.152', 'kind': 'development-preview', 'documented_source_version': '0.1.152'})
-        self.assertIn(b'Meshable OS v0.1.152', self.request('/install')[2])
+        self.assertEqual(json.loads(body), {'portal_version': '0.1.153', 'kind': 'development-preview', 'documented_source_version': '0.1.153'})
+        self.assertIn(b'Meshable OS v0.1.153', self.request('/install')[2])
         self.assertEqual(headers['Cache-Control'], 'no-store')
         self.assertEqual(self.request('/api/v1/status', 'POST')[0], '405 Method Not Allowed')
 
@@ -206,7 +206,7 @@ class PortalTests(unittest.TestCase):
                 self.assertEqual(status, '200 OK')
                 self.assertIn(heading, body)
                 self.assertNotIn(b'<!-- SOURCE_VERSION -->', body)
-                self.assertIn(b'Meshable OS v0.1.152', body)
+                self.assertIn(b'Meshable OS v0.1.153', body)
                 self.assertIn(b'/terms', body)
                 self.assertIn(b'/privacy', body)
                 self.assertIn('serial=()', headers['Permissions-Policy'])

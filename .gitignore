@@ -30,7 +30,6 @@ exports/
 /logs/
 /private/
 /backups/
-/backend/.htaccess
 /backend/tmp/
 /backend/public/
 /backend/stderr.log
@@ -46,3 +45,6 @@ admin-access.txt
 
 query-reviewed.txt
 meshable-diagnostics/
+
+# Generated private runtime files; never track credentials.
+*.[pP][rR][iI][vV][aA][tT][eE]*
