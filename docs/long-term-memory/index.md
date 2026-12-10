@@ -331,3 +331,5 @@ Back: [pointer ledger](../../.uai/long-term-memory.uai).
 - [Native acceptance blocker and real primitive evidence](reports/native-acceptance-blocker-proof.md#implemented-contract)
 
 - [One-time admin diagnostics proof](reports/one-time-admin-diagnostics-proof.md#implemented-contract)
+
+- [Automatic diagnostic access proof](reports/automatic-diagnostics-proof.md#implemented-contract)

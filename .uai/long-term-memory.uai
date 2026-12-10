@@ -2,7 +2,7 @@
 record: dualmesh.long-term-memory
 review_state: inspected; human review pending
 
-Pointer ledger only. Durable target: [docs index](../docs/long-term-memory/index.md). Current ledger: Meshable OS 0.1.151 unpublished local continuation; stable legacy record IDs retained; remote remains at earlier observed head, local archive not tied to verified remote tree. Recompute hashes after reviewing changed bodies. Prior reports retained as historical evidence.
+Pointer ledger only. Durable target: [docs index](../docs/long-term-memory/index.md). Current ledger: Meshable OS 0.1.152 unpublished local continuation; stable legacy record IDs retained; remote remains at earlier observed head, local archive not tied to verified remote tree. Recompute hashes after reviewing changed bodies. Prior reports retained as historical evidence.
 
 stable_id: dualmesh.distribution
 path: docs/long-term-memory/decisions/distribution.md
@@ -734,7 +734,7 @@ supersedes: current status only; prior evidence retained
 
 stable_id: dualmesh.execution-log-inventory
 path: docs/long-term-memory/reports/evidence/README.md
-sha256: 46e00a750b5da9273ec956bf8d886e36899b2a9fc7114647994e9cbd8a22deba
+sha256: c57aad5dfb976c0baa3d9596ca28564832999b461539c09cf71ab18b3a3ceacc
 label: [Exact historical execution logs](../docs/long-term-memory/reports/evidence/README.md#exact-log-inventory)
 routing_summary: Byte-preserved prior and current pre-package execution logs; fresh extraction log resides in outer handoff until next round
 authority: verified incoming manifests and actual current executions
@@ -1997,3 +1997,13 @@ authority: local application tests and source inspection
 truth_boundary: no host-level protection, actual deployment, native or hardware approval verified
 review_status: human review pending
 source_identity: Meshable 0.1.151 unpublished checkpoint
+
+stable_id: dualmesh.automatic-diagnostics-proof
+path: docs/long-term-memory/reports/automatic-diagnostics-proof.md
+sha256: 19c7779d06299ec573ffdd5351784ffdef7a1f72c7b1dcbcac265a89a0271eed
+label: [Automatic diagnostic access proof](../docs/long-term-memory/reports/automatic-diagnostics-proof.md#implemented-contract)
+routing_summary: automatic safe private initialization, request-driven refresh, owner review marker and legacy compatibility
+authority: local WSGI tests and source review
+truth_boundary: no live hosting protection, redemption, native or physical acceptance verified
+review_status: human review pending
+source_identity: Meshable 0.1.152 unpublished checkpoint

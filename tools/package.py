@@ -40,7 +40,7 @@ def source_files(*, archival=False):
         if not p.is_file():
             raise ValueError(f'Nonregular source entry: {p.relative_to(ROOT)}')
         rel = p.relative_to(ROOT)
-        if any(part.casefold() == 'admin-access.txt' or part.casefold().startswith('.access-') for part in rel.parts):
+        if any(part.casefold() in {'admin-access.txt', 'query-reviewed.txt', 'meshable-diagnostics'} or part.casefold().startswith('.access-') for part in rel.parts):
             raise ValueError('Restricted path in source: ' + rel.as_posix())
         if rel.as_posix().casefold() == PRIVATE_SOURCE and not archival:
             raise ValueError('Private original excluded from public root')

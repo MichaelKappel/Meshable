@@ -43,3 +43,6 @@ exports/
 # Runtime diagnostic access state (must also stay outside checkout)
 admin-access.txt
 .access-*
+
+query-reviewed.txt
+meshable-diagnostics/

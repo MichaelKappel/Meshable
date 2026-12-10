@@ -20,6 +20,9 @@ PATH = '/admin/access'
 ORIGIN = 'https://meshable.org'
 NAME = 'admin-access.txt'
 TTL = 900
+AUTO_DIRECTORY = 'meshable-diagnostics'
+REVIEW_NAME = 'query-reviewed.txt'
+REVIEW_CONTENT = b'meshable-diagnostics-query-reviewed-v1\n'
 TOKEN = re.compile(r'[0-9a-f]{64}')
 STATE = re.compile(r'Meshable read-only diagnostics\nURL: https://meshable\.org/admin/access\?token=([0-9a-f]{64})\nIssued: ([0-9]{1,12})\nExpires: ([0-9]{1,12})\nExpires UTC: ([^\n]{1,40})\n')
 
@@ -38,6 +41,87 @@ def private_path(value):
             raise ValueError('Diagnostics and candidate directories must be separate')
     return path
 
+
+
+def account_home():
+    # Do not trust HOME, a request header, cwd, or a root/service account.
+    import pwd
+    uid = os.geteuid()
+    if uid == 0:
+        raise ValueError('Automatic setup requires an unprivileged hosting account')
+    home = Path(pwd.getpwuid(uid).pw_dir)
+    info = home.stat(follow_symlinks=False)
+    if (not home.is_absolute() or home.resolve(strict=True) != home
+            or not stat.S_ISDIR(info.st_mode) or info.st_uid != uid
+            or info.st_mode & 0o022):
+        raise ValueError('Account home is not suitable')
+    return home
+
+
+def disjoint(left, right):
+    return not (left.is_relative_to(right) or right.is_relative_to(left))
+
+
+def automatic_path(env):
+    if os.name != 'posix':
+        raise ValueError('Private POSIX filesystem required')
+    home = account_home()
+    # DOCUMENT_ROOT is a server-supplied WSGI/CGI value, never HTTP_*.
+    raw = env.get('DOCUMENT_ROOT')
+    if not raw or not Path(raw).is_absolute():
+        raise ValueError('Server document root unavailable')
+    docroot = Path(raw).resolve(strict=True)
+    if (not docroot.is_dir() or docroot == home or not docroot.is_relative_to(home)
+            or APP_ROOT == home or not APP_ROOT.is_relative_to(home)):
+        raise ValueError('Hosting root layout not established')
+    path = private_path(str(home / AUTO_DIRECTORY))
+    if not disjoint(path, docroot):
+        raise ValueError('Private directory overlaps document root')
+    for name in ('public_html', 'www', 'htdocs', 'httpdocs', 'public', 'domains'):
+        other = home / name
+        if not disjoint(path, other.resolve()):
+            raise ValueError('Private directory overlaps conventional web root')
+    return path
+
+
+def reviewed_file(fd):
+    # An explicit owner assertion, not automatic certification of upstream logs.
+    try:
+        file = os.open(REVIEW_NAME, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
+    except FileNotFoundError:
+        return False
+    with os.fdopen(file, 'rb') as stream:
+        info = os.fstat(stream.fileno())
+        if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid()
+                or info.st_nlink != 1 or stat.S_IMODE(info.st_mode) not in (0o600, 0o644)
+                or info.st_size != len(REVIEW_CONTENT)):
+            return False
+        return stream.read(len(REVIEW_CONTENT)+1) == REVIEW_CONTENT
+
+
+def canonical(env):
+    return env.get('wsgi.url_scheme') == 'https' and env.get('HTTP_HOST') == 'meshable.org'
+
+
+def automatic_refresh(env):
+    """First ordinary visit provisions; later visits refresh only expired state.
+
+    No timers, shell, cron, network, or writes on capability redemption failures.
+    An explicit legacy directory retains its existing provisioning contract.
+    """
+    if (not canonical(env) or env.get('REQUEST_METHOD') != 'GET' or env.get('QUERY_STRING')
+            or env.get('HTTP_SEC_PURPOSE') or env.get('HTTP_PURPOSE') or env.get('HTTP_X_MOZ')
+            or 'MESHABLE_DIAGNOSTICS_DIR' in os.environ
+            or os.environ.get('MESHABLE_DIAGNOSTICS_AUTO') == '0'):
+        return 'not_attempted'
+    try:
+        path = automatic_path(env)
+        provision(str(path), refresh_expired=True)
+        with locked(path) as fd:
+            enabled = os.environ.get('MESHABLE_DIAGNOSTICS_QUERY_REVIEWED')
+            return 'ready' if enabled == '1' or (enabled is None and reviewed_file(fd)) else 'review_required'
+    except (OSError, ValueError, UnicodeError, OverflowError, KeyError, ImportError, RuntimeError, TypeError):
+        return 'unavailable'
 
 def check_dir(fd, path):
     actual = os.fstat(fd)
@@ -112,8 +196,9 @@ def replace(fd, path, now):
 
 def provision(value, *, rotate=False, refresh_expired=False):
     path = private_path(value)
-    if not path.exists():
-        path.mkdir(mode=0o700)
+    # A simultaneous first visit may create the directory first. Never chmod or
+    # repair an existing path; locked() validates its actual identity and mode.
+    path.mkdir(mode=0o700, exist_ok=True)
     with locked(path) as fd:
         now = int(time.time())
         try:
@@ -132,9 +217,11 @@ def provision(value, *, rotate=False, refresh_expired=False):
         return True
 
 
-def redeem(value, supplied):
+def redeem(value, supplied, *, require_review=False):
     path = private_path(value)
     with locked(path) as fd:
+        if require_review and not reviewed_file(fd):
+            raise PermissionError('Owner hosting review required')
         token, issued, expires = read_state(fd)
         now = int(time.time())
         if not (issued <= now < expires and hmac.compare_digest(token, supplied)):
@@ -152,21 +239,34 @@ def handle(env, report):
     # bypass. The response has no cookies, redirects, scripts, or subresources.
     if env.get('REQUEST_METHOD') != 'GET':
         return result('405 Method Not Allowed', {'error':'get_required'}, [('Allow','GET')])
-    if env.get('wsgi.url_scheme') != 'https' or env.get('HTTP_HOST') != 'meshable.org':
+    if not canonical(env):
         return result('403 Forbidden', {'error':'canonical_https_required'})
     if env.get('HTTP_SEC_PURPOSE') or env.get('HTTP_PURPOSE') or env.get('HTTP_X_MOZ'):
         return result('403 Forbidden', {'error':'prefetch_not_allowed'})
     value = os.environ.get('MESHABLE_DIAGNOSTICS_DIR')
-    if not value or os.environ.get('MESHABLE_DIAGNOSTICS_QUERY_REVIEWED') != '1':
-        return result('503 Service Unavailable', {'error':'diagnostics_not_enabled'})
+    review = os.environ.get('MESHABLE_DIAGNOSTICS_QUERY_REVIEWED')
+    require_review = False
+    if value is not None:
+        if not value or review != '1':
+            return result('503 Service Unavailable', {'error':'diagnostics_not_enabled'})
+    else:
+        if os.environ.get('MESHABLE_DIAGNOSTICS_AUTO') == '0' or review not in (None, '1'):
+            return result('503 Service Unavailable', {'error':'diagnostics_not_enabled'})
+        try:
+            value = str(automatic_path(env))
+        except (OSError, ValueError, UnicodeError, OverflowError, KeyError, ImportError, RuntimeError, TypeError):
+            return result('503 Service Unavailable', {'error':'diagnostics_unavailable'})
+        require_review = review is None
     # Exact raw query grammar; no duplicate or encoded aliases, no token echo.
     query = env.get('QUERY_STRING','')
     if len(query) != 70 or not query.startswith('token=') or not TOKEN.fullmatch(query[6:]):
         return result('403 Forbidden', {'error':'invalid_or_expired_access'})
     try:
-        if not redeem(value, query[6:]):
+        if not redeem(value, query[6:], require_review=require_review):
             return result('403 Forbidden', {'error':'invalid_or_expired_access'})
-    except (FileNotFoundError, ValueError, UnicodeError, OverflowError, OSError):
+    except PermissionError:
+        return result('503 Service Unavailable', {'error':'diagnostics_not_enabled'})
+    except (FileNotFoundError, ValueError, UnicodeError, OverflowError, OSError, RuntimeError):
         return result('503 Service Unavailable', {'error':'diagnostics_unavailable'})
     try:
         return result('200 OK', report())

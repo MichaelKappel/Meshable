@@ -1,0 +1,44 @@
+............................................................................................................................................E....
+======================================================================
+ERROR: test_repository_handoff (test_verify_handoff.HandoffTests.test_repository_handoff)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/meshable152/tools/test_verify_handoff.py", line 124, in test_repository_handoff
+    verify()
+    ~~~~~~^^
+  File "/tmp/meshable152/tools/verify_handoff.py", line 194, in verify
+    require('../../../.uai/long-term-memory.uai' in target.read_text(), f'Missing durable backlink {stable_id}')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/meshable152/tools/verify_handoff.py", line 14, in require
+    raise ValueError(detail)
+ValueError: Missing durable backlink dualmesh.automatic-diagnostics-proof
+
+----------------------------------------------------------------------
+Ran 145 tests in 13.046s
+
+FAILED (errors=1)
+Verified CTest inventory: 61 cases
+Single receipt only; repeat-build consistency NOT established.
+Private candidate files prepared. NOT authorized for flashing, boot or publication.
+Private candidate files prepared. NOT authorized for flashing, boot or publication.
+Candidate SHA-256: 2b66d9aca974e40a19e1aaed8b17e6360e778302c3525291d0831060f3e4a96b
+Upload /tmp/tmpdxnrq2si/work/meshable-candidate.zip to /admin. Compile-only; NOT approved for flashing.
+Private candidate files prepared. NOT authorized for flashing, boot or publication.
+Candidate SHA-256: 2b66d9aca974e40a19e1aaed8b17e6360e778302c3525291d0831060f3e4a96b
+Upload /tmp/tmp75_6b0ix/meshable-candidate.zip to /admin. Compile-only; NOT approved for flashing.
+Exported SDK preflight observed; still requires genuine builds and receipts.
+Private candidate files prepared. NOT authorized for flashing, boot or publication.
+Candidate SHA-256: 2b66d9aca974e40a19e1aaed8b17e6360e778302c3525291d0831060f3e4a96b
+Upload /tmp/tmp0zd3qt2m/out/meshable-candidate.zip to /admin. Compile-only; NOT approved for flashing.
+Single receipt only; repeat-build consistency NOT established.
+Private candidate files prepared. NOT authorized for flashing, boot or publication.
+Single receipt only; repeat-build consistency NOT established.
+Private candidate files prepared. NOT authorized for flashing, boot or publication.
+Single receipt only; repeat-build consistency NOT established.
+Private candidate files prepared. NOT authorized for flashing, boot or publication.
+Candidate SHA-256: 2b66d9aca974e40a19e1aaed8b17e6360e778302c3525291d0831060f3e4a96b
+Upload /tmp/tmpfibeonew/meshable-candidate.zip to /admin. Compile-only; NOT approved for flashing.
+Single receipt only; repeat-build consistency NOT established.
+Private candidate files prepared. NOT authorized for flashing, boot or publication.
+Candidate SHA-256: 2b66d9aca974e40a19e1aaed8b17e6360e778302c3525291d0831060f3e4a96b
+Upload /tmp/tmp73b4hpgp/meshable-candidate.zip to /admin. Compile-only; NOT approved for flashing.

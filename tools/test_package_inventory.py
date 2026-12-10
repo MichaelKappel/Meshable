@@ -82,6 +82,8 @@ class SourceInventoryTests(unittest.TestCase):
                     ('.uai/deployment-local.uai',b'private','Restricted path'),
                     ('docs/archive.txt',b'PK\x03\x04nested','Nested ZIP'),
                     ('backend/admin-access.txt',b'synthetic runtime record','Restricted path'),
+                    ('backend/query-reviewed.txt',b'synthetic review marker','Restricted path'),
+                    ('docs/meshable-diagnostics/sample.txt',b'synthetic runtime directory','Restricted path'),
                     ('docs/.access-synthetic.txt',b'synthetic temporary state','Restricted path'),
                     ('docs/credential.txt',b'gh' + b'p_' + b'a'*36,'Potential credential'),
                     ('agent-file-handoff/Content/new.md',b'pending','Unprocessed intake'),

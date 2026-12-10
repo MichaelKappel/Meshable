@@ -177,3 +177,135 @@ class GithubReportTests(unittest.TestCase):
                 with patch.object(reports,'public_json',side_effect=[outcome]):
                     self.assertEqual(reports.github_status(),{'state':'unavailable'})
             with self.assertRaises(ValueError): reports.public_json('/unexpected')
+
+
+@unittest.skipUnless(os.name == 'posix', 'Requires POSIX private filesystem')
+class AutomaticDiagnosticsTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup)
+        self.home = Path(tmp.name)
+        self.root = self.home/'app'; self.root.mkdir()
+        self.docroot = self.home/'public_html'; self.docroot.mkdir()
+        self.base = self.home/access.AUTO_DIRECTORY
+        self.file = self.base/access.NAME
+        self.marker = self.base/access.REVIEW_NAME
+        env = patch.dict(os.environ, {}, clear=False); env.start(); self.addCleanup(env.stop)
+        for key in ('MESHABLE_DIAGNOSTICS_DIR', 'MESHABLE_DIAGNOSTICS_QUERY_REVIEWED',
+                    'MESHABLE_DIAGNOSTICS_AUTO', 'MESHABLE_ADMIN_DIR', 'MESHABLE_DIAGNOSTICS_GITHUB'):
+            os.environ.pop(key, None)
+        for target, value in (('account_home', lambda: self.home), ('APP_ROOT', self.root)):
+            p=patch.object(access,target,value); p.start(); self.addCleanup(p.stop)
+        self.app = create_app()
+
+    def request(self, path='/deployment', query='', **kwargs):
+        env = {}; setup_testing_defaults(env)
+        env.update(PATH_INFO=path, QUERY_STRING=query, REQUEST_METHOD='GET', HTTP_HOST='meshable.org',
+                   DOCUMENT_ROOT=str(self.docroot), **{'wsgi.url_scheme':'https'})
+        env.update(kwargs); response=[]
+        body=b''.join(self.app(env,lambda status,headers:response.extend((status,dict(headers)))))
+        return response[0], response[1], body
+
+    def issue(self):
+        return self.file.read_text().splitlines()[1].split('?',1)[1]
+
+    def review(self):
+        self.marker.write_bytes(access.REVIEW_CONTENT); self.marker.chmod(0o600)
+
+    def test_zero_command_first_visit_and_gate(self):
+        self.assertFalse(self.base.exists())
+        status, headers, body=self.request()
+        self.assertEqual(status,'200 OK'); self.assertEqual(headers['X-Meshable-Diagnostics-Setup'],'review_required')
+        self.assertEqual(self.base.stat().st_mode&0o777,0o700)
+        self.assertEqual(self.file.stat().st_mode&0o777,0o600)
+        token=self.issue(); original=self.file.read_bytes()
+        self.assertNotIn(token.encode(),body); self.assertNotIn(str(self.home).encode(),body)
+        self.assertEqual(self.request(access.PATH,token)[0],'503 Service Unavailable')
+        self.assertEqual(self.file.read_bytes(),original)
+        self.review()
+        self.assertEqual(self.request()[1]['X-Meshable-Diagnostics-Setup'],'ready')
+        self.assertEqual(self.file.read_bytes(),original)
+        status,headers,body=self.request(access.PATH,token)
+        self.assertEqual(status,'200 OK'); self.assertTrue(json.loads(body)['all_local_checks_pass'])
+        self.assertFalse(json.loads(body)['flashing_enabled']); self.assertNotIn(token[6:].encode(),body)
+        self.assertEqual(headers['Cache-Control'],'no-store')
+        self.assertNotEqual(self.issue(),token)
+        self.assertEqual(self.request(access.PATH,token)[0],'403 Forbidden')
+        self.marker.unlink()
+        self.assertEqual(self.request(access.PATH,self.issue())[0],'503 Service Unavailable')
+
+    def test_expired_refresh_on_ordinary_visit_not_redemption(self):
+        self.request('/'); self.review(); old=self.issue()
+        with access.locked(self.base) as fd:
+            _,issued,expires=access.read_state(fd)
+        with patch.object(access.time,'time',return_value=expires):
+            self.assertEqual(self.request(access.PATH,old)[0],'403 Forbidden')
+            self.assertEqual(self.issue(),old)
+            self.assertEqual(self.request()[1]['X-Meshable-Diagnostics-Setup'],'ready')
+            new=self.issue(); self.assertNotEqual(old,new)
+            self.request(); self.assertEqual(self.issue(),new)
+            self.assertEqual(self.request(access.PATH,new)[0],'200 OK')
+
+    def test_incompatible_layout_no_write(self):
+        for root in ('', str(self.home), str(self.home/'missing'), '/tmp', str(self.base)):
+            status,headers,_=self.request(DOCUMENT_ROOT=root)
+            self.assertEqual(status,'200 OK'); self.assertEqual(headers['X-Meshable-Diagnostics-Setup'],'unavailable')
+            self.assertFalse(self.base.exists())
+        self.assertEqual(self.request(DOCUMENT_ROOT='',HTTP_DOCUMENT_ROOT=str(self.docroot))[1]['X-Meshable-Diagnostics-Setup'],'unavailable')
+        self.assertFalse(self.base.exists())
+
+    def test_untrusted_requests_never_provision(self):
+        for kw in ({'HTTP_HOST':'evil.example'}, {'wsgi.url_scheme':'http','HTTP_X_FORWARDED_PROTO':'https'},
+                   {'REQUEST_METHOD':'HEAD'}, {'REQUEST_METHOD':'POST'}, {'HTTP_SEC_PURPOSE':'prefetch'},
+                   {'QUERY_STRING':'ignored=1'}):
+            self.request(**kw); self.assertFalse(self.base.exists())
+        self.request(access.PATH,'token='+'0'*64); self.assertFalse(self.base.exists())
+        with patch.dict(os.environ,{'MESHABLE_DIAGNOSTICS_AUTO':'0'}):
+            self.request(); self.assertFalse(self.base.exists())
+
+    def test_directory_alias_and_candidate_overlap_denied(self):
+        self.base.mkdir(mode=0o700)
+        (self.home/'www').symlink_to(self.base, target_is_directory=True)
+        self.assertEqual(self.request()[1]['X-Meshable-Diagnostics-Setup'],'unavailable')
+        self.assertFalse(self.file.exists()); (self.home/'www').unlink()
+        with patch.dict(os.environ,{'MESHABLE_ADMIN_DIR':str(self.base)}):
+            self.assertEqual(self.request()[1]['X-Meshable-Diagnostics-Setup'],'unavailable')
+        self.assertFalse(self.file.exists())
+
+    def test_unsafe_directory_state_and_review_fail_closed(self):
+        self.base.mkdir(mode=0o755)
+        self.assertEqual(self.request()[1]['X-Meshable-Diagnostics-Setup'],'unavailable')
+        self.assertFalse(self.file.exists()); self.base.chmod(0o700)
+        self.request(); old=self.issue()
+        self.review(); self.marker.chmod(0o666)
+        self.assertEqual(self.request(access.PATH,old)[0],'503 Service Unavailable')
+        self.marker.chmod(0o600); other=self.base/'other'; self.marker.rename(other); self.marker.symlink_to(other)
+        self.assertEqual(self.request(access.PATH,old)[0],'503 Service Unavailable')
+        self.marker.unlink(); other.rename(self.marker)
+        with patch.dict(os.environ,{'MESHABLE_DIAGNOSTICS_QUERY_REVIEWED':'0'}):
+            self.assertEqual(self.request(access.PATH,old)[0],'503 Service Unavailable')
+        self.assertEqual(self.issue(),old)
+        self.file.write_text('invalid state'); self.file.chmod(0o600)
+        self.assertEqual(self.request()[1]['X-Meshable-Diagnostics-Setup'],'unavailable')
+        self.assertEqual(self.file.read_text(),'invalid state')
+
+    def test_concurrent_initialization_preserves_single_valid_state(self):
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            results=list(pool.map(lambda _: self.request()[0],range(16)))
+        self.assertEqual(results,['200 OK']*16)
+        token=self.issue(); self.review()
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            statuses=list(pool.map(lambda _: self.request(access.PATH,token)[0],range(16)))
+        self.assertEqual(statuses.count('200 OK'),1)
+        self.assertNotEqual(self.issue(),token)
+
+    def test_clock_regression_and_explicit_legacy_selection(self):
+        self.request(); old=self.file.read_bytes()
+        with access.locked(self.base) as fd:
+            _,issued,_=access.read_state(fd)
+        with patch.object(access.time,'time',return_value=issued-1):
+            self.assertEqual(self.request()[1]['X-Meshable-Diagnostics-Setup'],'unavailable')
+            self.assertEqual(self.file.read_bytes(),old)
+        with patch.dict(os.environ,{'MESHABLE_DIAGNOSTICS_DIR':str(self.home/'legacy')}):
+            self.assertNotIn('X-Meshable-Diagnostics-Setup',self.request()[1])
+            self.assertFalse((self.home/'legacy').exists())
+        self.assertEqual(self.request('/api/v1/releases')[2],b'{"releases": [], "flashing_enabled": false}')

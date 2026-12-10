@@ -2368,3 +2368,14 @@ Preserved prior outer-package execution logs from versions 0.1.24 through 0.1.43
 | 0.1.151 | [PORTAL-FINAL.txt](v0.1.151/PORTAL-FINAL.txt) | a5c0456c85ee21cf365a7dd94c3c79accb3a5418d7d4a8fbf4c7890fd1fe46bc | local execution |
 | 0.1.151 | [TOOLS-FINAL.txt](v0.1.151/TOOLS-FINAL.txt) | 4bc75c6214845911fb4e8c5c089a2ff08e73b04874993bfd70bbc58e2c748688 | local execution |
 | 0.1.151 | [HANDOFF.txt](v0.1.151/HANDOFF.txt) | a59dd5d0f1875030ed5780602a39bcb5871f7816dd45c5bf4192d4854d854f7e | local execution |
+| 0.1.152 | [PORTAL.txt](v0.1.152/PORTAL.txt) | 823684dedc4b4cb0ffdf03d66ab8c4fb6d436d838a3e103f0599e86d058e7c98 | local execution |
+| 0.1.152 | [JS.txt](v0.1.152/JS.txt) | fc3dbf8b29fd352594d0d83559e48e66bb8e669f0125aa44a85987f595834f03 | local execution |
+| 0.1.152 | [GCC-CONFIG.txt](v0.1.152/GCC-CONFIG.txt) | a054778f6dd1382b3a781a8e175439d5cec734655640d2aa832ee2cd1ec7e3fb | local execution |
+| 0.1.152 | [GCC-BUILD.txt](v0.1.152/GCC-BUILD.txt) | 8c46a711bd8942e1b456e24d0769a1dc5fdc17d50fb952e7cad9509dc9d32da7 | local execution |
+| 0.1.152 | [GCC-CTEST.txt](v0.1.152/GCC-CTEST.txt) | bceb0dc25b98ac0919a5c12f15927f7941aee77611a06b49862c2e7b26c181e7 | local execution |
+| 0.1.152 | [HANDOFF-INITIAL.txt](v0.1.152/HANDOFF-INITIAL.txt) | 22423eb90f9262f2bd8d2c4ff325e4bd02ddaaeb10c1b0eb3a84b97a5fa67375 | local execution |
+| 0.1.152 | [TOOLS.txt](v0.1.152/TOOLS.txt) | 8c4949ff1d9a4cd3d26e58d5d912c02e823bf64c6533a6e12034f16184d52c80 | local execution |
+| 0.1.152 | [HANDOFF.txt](v0.1.152/HANDOFF.txt) | 825cfa5d68a6c3515c9723643fa31b0fea1dfaae08d42160ae82cdd231e972df | local execution |
+| 0.1.152 | [TOOLS-FINAL.txt](v0.1.152/TOOLS-FINAL.txt) | 0b397fe388dddb673bf741958bca733a5a4cd6938cdb3920758772fb7af71612 | local execution |
+| 0.1.152 | [TOOLS-PASS.txt](v0.1.152/TOOLS-PASS.txt) | fecf52dadc126b1403e5375fa7581a08b3ddc73d6fe8cc7a8ab08640fc0f5fc9 | local execution |
+| 0.1.152 | [HTTP.txt](v0.1.152/HTTP.txt) | 13197ec29bb7da92ed4a201a4b9796d921d2f8b4f7afb981c08efd65592ce9b8 | local execution |
