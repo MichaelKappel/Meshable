@@ -158,7 +158,7 @@ def store_review(base,name,raw):
         os.unlink(tmp)
     return fingerprint
 
-def handle(env, page):
+def handle(env, page, report=None):
     """Return status, media type, body, additional headers; no public write routes."""
     def result(status, obj, headers=()):
         return status,'application/json; charset=utf-8',json.dumps(obj).encode(),list(headers)
@@ -177,6 +177,11 @@ def handle(env, page):
     try:
         if path=='/admin' and method in ('GET','HEAD'):
             return '200 OK','text/html; charset=utf-8',page.encode(),[]
+        if path=='/admin/api/diagnostics' and method=='GET' and report is not None:
+            try:
+                return result('200 OK', report())
+            except Exception:
+                return result('503 Service Unavailable', {'error':'report_unavailable'})
         if path=='/admin/api/candidates' and method in ('GET','HEAD'):
             return result('200 OK',{'candidates':list_candidates(base),'flashing_enabled':False})
         if path=='/admin/api/candidates' and method=='POST':

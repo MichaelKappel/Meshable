@@ -51,3 +51,7 @@ The owner deploys this tree from the public repository. The canonical files are 
 ## Verify the deployed version, not just the filename
 
 Run `python verify_deployment.py` from the extracted website folder. The version and full build fingerprint must match `DEPLOYMENT-ID.txt`. After deploying and restarting Passenger, open https://meshable.org/deployment and run `python verify_deployment.py --url https://meshable.org` from the unchanged local extracted folder. If the check fails, do not treat the site as updated. Check the correct app path, restart and cache configuration; see DEPLOY.md. Never regenerate the manifest on the live host to silence a mismatch.
+
+## Share one read-only diagnostic report
+
+For an authorized reader, the optional private `admin-access.txt` contains a 15-minute, single-use HTTPS URL. Follow the complete **One-time diagnostic access** section of DEPLOY.md first: private POSIX directory, hosting log-query redaction and rate limits are mandatory. Provision with `python setup_diagnostics.py /absolute/private/meshable-diagnostics`, configure the reviewed environment settings, and retrieve the current URL in your hosting file manager. The file rotates after redemption; use `--refresh-expired` when expired or `--rotate` to revoke. This is not an owner login: it only returns read-only smoke tests and optional public GitHub status. Never share permanent credentials. The native compile-only workflow and release gates are separate.

@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 
 FIXED = ('DEPLOY.md', 'START-HERE.md', 'passenger_wsgi.py', 'requirements.txt',
-         'review_candidate.py', 'run.py', 'setup_admin.py', 'verify_deployment.py')
+         'review_candidate.py', 'run.py', 'setup_admin.py', 'setup_diagnostics.py', 'verify_deployment.py')
 SUFFIXES = frozenset(('.py', '.html', '.css', '.js'))
 BRAND_ASSETS = frozenset(('app/static/meshable-logo.png', 'app/static/favicon-16.png', 'app/static/favicon-32.png', 'app/static/meshable-hero.webp'))
 MANIFEST = 'DEPLOYMENT-ID.txt'

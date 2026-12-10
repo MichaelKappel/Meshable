@@ -329,3 +329,5 @@ Back: [pointer ledger](../../.uai/long-term-memory.uai).
 - [Persistent host checkpoint and recovery triage proof](reports/persistent-checkpoint-proof.md#implemented-contract)
 
 - [Native acceptance blocker and real primitive evidence](reports/native-acceptance-blocker-proof.md#implemented-contract)
+
+- [One-time admin diagnostics proof](reports/one-time-admin-diagnostics-proof.md#implemented-contract)

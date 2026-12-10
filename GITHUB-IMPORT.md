@@ -1,6 +1,6 @@
-# Meshable v0.1.150 — unpublished local checkpoint
+# Meshable v0.1.151 — unpublished local checkpoint
 
-This is an unpublished local software continuation of the supplied v149 development package. Owner source publication is a separate operation, not requested for v0.1.150. Read-only connected GitHub returned earlier v124 prefix 3d72709f and failed push run 48175193861; historical public observations conflicted and exact remote identity remains unknown. Do not infer exact current remote byte parity. Canonical repository: https://github.com/MichaelKappel/Meshable.org. This is not a flashable firmware release or a deployment. No agent push or workflow dispatch was performed. G0/G1 and installer lock remain open/locked respectively.
+This is an unpublished local software continuation of the supplied v150 development package. The owner reported source check-in and website deployment; read-only connected GitHub observed predecessor commit 4926bfc4f448 and failed push run 48432212606 (privacy job failed, later jobs skipped; details unavailable). Exact live website bytes not independently verified. Current v151 adds optional one-use diagnostic access and does not authorize any remote changes. Canonical repository: https://github.com/MichaelKappel/Meshable.org. G0/G1 open; installer locked.
 
 ## Replace the working tree safely
 

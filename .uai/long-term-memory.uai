@@ -2,7 +2,7 @@
 record: dualmesh.long-term-memory
 review_state: inspected; human review pending
 
-Pointer ledger only. Durable target: [docs index](../docs/long-term-memory/index.md). Current ledger: Meshable OS 0.1.150 unpublished local continuation; stable legacy record IDs retained; remote remains at earlier observed head, local archive not tied to verified remote tree. Recompute hashes after reviewing changed bodies. Prior reports retained as historical evidence.
+Pointer ledger only. Durable target: [docs index](../docs/long-term-memory/index.md). Current ledger: Meshable OS 0.1.151 unpublished local continuation; stable legacy record IDs retained; remote remains at earlier observed head, local archive not tied to verified remote tree. Recompute hashes after reviewing changed bodies. Prior reports retained as historical evidence.
 
 stable_id: dualmesh.distribution
 path: docs/long-term-memory/decisions/distribution.md
@@ -734,7 +734,7 @@ supersedes: current status only; prior evidence retained
 
 stable_id: dualmesh.execution-log-inventory
 path: docs/long-term-memory/reports/evidence/README.md
-sha256: 5c1f74b7b12e881ac1dce30c90d269ed6d66a3d8d9c89f57ffd61231b70d3782
+sha256: 46e00a750b5da9273ec956bf8d886e36899b2a9fc7114647994e9cbd8a22deba
 label: [Exact historical execution logs](../docs/long-term-memory/reports/evidence/README.md#exact-log-inventory)
 routing_summary: Byte-preserved prior and current pre-package execution logs; fresh extraction log resides in outer handoff until next round
 authority: verified incoming manifests and actual current executions
@@ -1987,3 +1987,13 @@ authority: actual host library and compiler/test logs, read-only pinned board so
 truth_boundary: no genuine native compilation, actual Meshable native provider, physical acceptance, production custody, protocol or release proof
 review_status: human review pending
 source_identity: Meshable 0.1.150 unpublished checkpoint
+
+stable_id: dualmesh.one-time-admin-diagnostics-proof
+path: docs/long-term-memory/reports/one-time-admin-diagnostics-proof.md
+sha256: b7898a37add0981b5169b093bb1615053a800bd41729d087c03167a84e04a608
+label: [One-time admin diagnostics proof](../docs/long-term-memory/reports/one-time-admin-diagnostics-proof.md#implemented-contract)
+routing_summary: one-use read-only access, private state, smoke checks, optional public CI status
+authority: local application tests and source inspection
+truth_boundary: no host-level protection, actual deployment, native or hardware approval verified
+review_status: human review pending
+source_identity: Meshable 0.1.151 unpublished checkpoint

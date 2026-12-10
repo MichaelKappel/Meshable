@@ -13,7 +13,7 @@ SOURCE_FIXED = {'AGENTS.md', 'README.md', '.gitignore', '.gitattributes', 'CMake
                 '.github/workflows/embedded.yml', '.github/workflows/meshable-native-compile.yml', 'firmware/tests/check_native_config.cmake'}
 SOURCE_DIRS = {'firmware', 'simulator', 'backend', 'docs', '.uai', 'tools', 'agent-file-handoff'}
 SOURCE_SUFFIXES = {'.md', '.uai', '.human', '.cpp', '.hpp', '.py', '.txt', '.css', '.html', '.js', '.ino', '.h'}
-WEB_FIXED = {'START-HERE.md', 'DEPLOY.md', 'passenger_wsgi.py', 'requirements.txt', 'run.py', 'setup_admin.py', 'review_candidate.py', 'verify_deployment.py', 'DEPLOYMENT-ID.txt'}
+WEB_FIXED = {'START-HERE.md', 'DEPLOY.md', 'passenger_wsgi.py', 'requirements.txt', 'run.py', 'setup_admin.py', 'setup_diagnostics.py', 'review_candidate.py', 'verify_deployment.py', 'DEPLOYMENT-ID.txt'}
 WEB_SUFFIXES = {'.py', '.css', '.html', '.js'}
 BRAND_ASSETS = frozenset(('app/static/meshable-logo.png', 'app/static/favicon-16.png', 'app/static/favicon-32.png', 'app/static/meshable-hero.webp'))
 SECRET_PATTERN = re.compile(rb'-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:AKIA|ASIA)[A-Z0-9]{16}|gh[pousr]_[A-Za-z0-9]{30,}|(?:password|api[_-]?key|secret|token)\s*=\s*[\"\'][^\"\'\n]{8,}[\"\']', re.I)
@@ -40,6 +40,8 @@ def source_files(*, archival=False):
         if not p.is_file():
             raise ValueError(f'Nonregular source entry: {p.relative_to(ROOT)}')
         rel = p.relative_to(ROOT)
+        if any(part.casefold() == 'admin-access.txt' or part.casefold().startswith('.access-') for part in rel.parts):
+            raise ValueError('Restricted path in source: ' + rel.as_posix())
         if rel.as_posix().casefold() == PRIVATE_SOURCE and not archival:
             raise ValueError('Private original excluded from public root')
         if any(x in {'__pycache__', '.venv', '.git', '.pio', 'build', 'exports', '.pytest_cache'} for x in rel.parts):

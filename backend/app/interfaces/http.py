@@ -12,7 +12,7 @@ from app.tour_captures import CAPTURES, LESSON_CAPTURES
 from app.handbook import render as render_handbook, POLICY as HANDBOOK_POLICY
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE_VERSION = "0.1.150"
+SOURCE_VERSION = "0.1.151"
 PREVIEW_VERSION = SOURCE_VERSION
 MANUAL_CHAPTERS = (
     ('getting-started', 'Getting started', 'Build and run the simulator, understand versions and choose a safe starting point.'),
@@ -150,9 +150,17 @@ class Portal:
         status = '200 OK'
         headers = list(HEADERS)
         content_type = 'application/json; charset=utf-8'
-        if path == '/admin' or path.startswith('/admin/'):
+        if path == '/admin/access':
+            from app.interfaces.diagnostics import handle
+            from app.application.diagnostic_report import smoke
+            status, content_type, data, extra = handle(environ, lambda: smoke(self, SOURCE_VERSION, ROOT.parent))
+            headers = [(key, val) for key, val in headers if key != 'Content-Security-Policy']
+            headers.append(('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"))
+            headers.extend(extra)
+        elif path == '/admin' or path.startswith('/admin/'):
             from app.interfaces.admin import handle
-            status, content_type, data, extra = handle(environ, self.page('/admin'))
+            from app.application.diagnostic_report import smoke
+            status, content_type, data, extra = handle(environ, self.page('/admin'), lambda: smoke(self, SOURCE_VERSION, ROOT.parent))
             headers.extend(extra)
         elif method not in ('GET', 'HEAD'):
             status, data = '405 Method Not Allowed', {'error': 'method_not_allowed'}

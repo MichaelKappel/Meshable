@@ -2358,3 +2358,13 @@ Preserved prior outer-package execution logs from versions 0.1.24 through 0.1.43
 | 0.1.150 | [WORKFLOWS.txt](v0.1.150/WORKFLOWS.txt) | 5a35800bce4bc9bf87f5adc4d55d128367c710cc3e3636a12798c59f7989f9de | local execution |
 | 0.1.150 | [WORKSHOP-ACQUISITION.txt](v0.1.150/WORKSHOP-ACQUISITION.txt) | fa6c42855703387fe4bd3eb64fe4adf776661c54819dfa0fb16e475641b163ba | local execution |
 | 0.1.150 | [WORKSHOP-RESULT.txt](v0.1.150/WORKSHOP-RESULT.txt) | a3f2baf2005fc7e12dfc78ab8562905b8489496dae187451a900b4881bed5d4a | local execution |
+| 0.1.151 | [GCC-CONFIG.txt](v0.1.151/GCC-CONFIG.txt) | ebdccc0ea1a8d3b27fd0a98a6dd58ed2f3b113f66cf36bdabad0da3ac40daa02 | local execution |
+| 0.1.151 | [GCC-BUILD.txt](v0.1.151/GCC-BUILD.txt) | de1e184b234462a1c5f72c894e797261c85853ebdb1f2b149509ebea54825d6b | local execution |
+| 0.1.151 | [GCC-CTEST.txt](v0.1.151/GCC-CTEST.txt) | 7a765102195d68a293c7c1eb6e9073ffacca3c12a9f8b90abc9ef96ce5a0deb1 | local execution |
+| 0.1.151 | [JS.txt](v0.1.151/JS.txt) | 9e46695eb4cbcf3356288b8ddb540616274919b85c155e6a86cb7c0e7b22040a | local execution |
+| 0.1.151 | [JS-FINAL.txt](v0.1.151/JS-FINAL.txt) | 3cb1a57e7f2758b4fbb762e7c17e3064c6a8e8d8442118bba290dc55fd8bffe7 | local execution |
+| 0.1.151 | [PORTAL.txt](v0.1.151/PORTAL.txt) | 9a0e5abf5f5784ad5d2c1bb947d6b2172eb62125a52bcefead841c69cdac09b0 | local execution |
+| 0.1.151 | [TOOLS-INITIAL.txt](v0.1.151/TOOLS-INITIAL.txt) | 0c5a96e814666372ad15cefb2eac49c91aa91cebcd92ec2585f7b1c42daf8467 | local execution |
+| 0.1.151 | [PORTAL-FINAL.txt](v0.1.151/PORTAL-FINAL.txt) | a5c0456c85ee21cf365a7dd94c3c79accb3a5418d7d4a8fbf4c7890fd1fe46bc | local execution |
+| 0.1.151 | [TOOLS-FINAL.txt](v0.1.151/TOOLS-FINAL.txt) | 4bc75c6214845911fb4e8c5c089a2ff08e73b04874993bfd70bbc58e2c748688 | local execution |
+| 0.1.151 | [HANDOFF.txt](v0.1.151/HANDOFF.txt) | a59dd5d0f1875030ed5780602a39bcb5871f7816dd45c5bf4192d4854d854f7e | local execution |

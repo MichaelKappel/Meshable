@@ -81,6 +81,8 @@ class SourceInventoryTests(unittest.TestCase):
                 for name,data,error in [
                     ('.uai/deployment-local.uai',b'private','Restricted path'),
                     ('docs/archive.txt',b'PK\x03\x04nested','Nested ZIP'),
+                    ('backend/admin-access.txt',b'synthetic runtime record','Restricted path'),
+                    ('docs/.access-synthetic.txt',b'synthetic temporary state','Restricted path'),
                     ('docs/credential.txt',b'gh' + b'p_' + b'a'*36,'Potential credential'),
                     ('agent-file-handoff/Content/new.md',b'pending','Unprocessed intake'),
                     ('docs/long-term-memory/research/creative-method-source.pdf',b'private','Private original'),
