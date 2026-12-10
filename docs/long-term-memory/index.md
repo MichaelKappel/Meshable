@@ -335,3 +335,7 @@ Back: [pointer ledger](../../.uai/long-term-memory.uai).
 - [Automatic diagnostic access proof](reports/automatic-diagnostics-proof.md#implemented-contract)
 
 - [Private extension and Apache denial proof](reports/private-extension-proof.md#implemented-contract)
+
+- [Site-local diagnostics and HTTP protection proof](reports/site-local-diagnostics-proof.md#implemented-contract)
+
+- [Unified production deployment proof](reports/unified-production-deployment-proof.md#implemented-contract)

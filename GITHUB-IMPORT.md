@@ -1,6 +1,6 @@
-# Meshable v0.1.153 — unpublished local checkpoint
+# Meshable v0.1.155 — unpublished local checkpoint
 
-This is an unpublished local continuation of the supplied v152 development package. Owner reports v152 deployed; read-only remote main observation confirmed commit cad655f7e8c8 and failed push run 48448356175 at privacy, subsequent jobs skipped. Exact CI cause and live identity unknown. Current v153 includes canonical Apache private-file denial and migration to private diagnostic filenames. No agent publication or live change. Canonical repository: https://github.com/MichaelKappel/Meshable.org. G0/G1 open; installer locked.
+This is an unpublished local continuation of v154. Latest read-only main was v153 commit 746bdfcb9329; push run 48452626963 failed privacy, logs unavailable (404). No claim of remote repair. Current v155 provides a unified root entry and Apache guard plus root-local diagnostics. One complete ZIP for owner production deployment and public GitHub check-in. No agent publication or live change. G0/G1 open; installer locked.
 
 ## Replace the working tree safely
 
@@ -9,3 +9,5 @@ Keep `.git` and an external backup. Fetch remote changes first and reconcile uni
 ## Review boundaries
 
 Project research is public by owner direction. Third-party redistribution rights remain a separate review, including embedded figures and quotations. The withheld creative-method PDF is intentionally absent; public verification enforces this boundary. Do not commit credentials, private account settings, device data, SDK output or sensitive logs. Local inventory screening is not comprehensive rights clearance or a secret audit. Review [LICENSING.md](LICENSING.md), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [current progress](.uai/progress.uai#current-root-milestone) before pushing. No firmware binary or live hosting configuration is supplied. Do not extract into a served directory before verifying hosting access controls.
+
+Use the archive as the clean public repository candidate; preserve any host-specific `.htaccess` directives only on the deployed site, never in Git. Stale tracked root `app/` or old root deploy artifacts must be reconciled against the clean archive, not simply overlaid into Git. Do not remove unique changes blindly.

@@ -66,7 +66,7 @@ def verify_current_versions(root):
         versions = set(re.findall(version_pattern,content)) - {'3.3.0', '5.5.6'}
         require(version in content and versions == ({version} - {'3.3.0', '5.5.6'}), f'Stale active version in {name}: {versions}; expected {version}')
     for path, marker in [('README.md',f'v{version} development handoff'),
-                         ('tools/package.py','Meshable-v{source}-GitHub-Root-Review.zip'),
+                         ('tools/package.py','Meshable-v{source}.zip'),
                          ('tools/compile_probe.py',f'version={version}'),
                          ('firmware/boards/lilygo/tlora-pager-lr1121/bringup/bringup.ino',f'MESHABLE BRINGUP {version}')]:
         require(marker in (root/path).read_text(), f'Stale version in {path}')

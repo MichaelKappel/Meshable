@@ -72,10 +72,10 @@ class SourceInventoryTests(unittest.TestCase):
             root=Path(td)
             required=['AGENTS.md','README.md','CMakeLists.txt','HANDOFF-PROMPT.md',
                 '.uai/index.uai','.uai/totem.uai','.uai/taboo.uai','.uai/talisman.uai',
-                'backend/DEPLOYMENT-ID.txt','docs/long-term-memory/index.md']
+                'backend/DEPLOYMENT-ID.txt','docs/long-term-memory/index.md','.htaccess','passenger_wsgi.py']
             def put(name,data):
                 p=root/name; p.parent.mkdir(parents=True,exist_ok=True); p.write_bytes(data); return p
-            for name in required: put(name,b'synthetic')
+            for name in required: put(name,package.ROOT_APACHE_RULE if name=='.htaccess' else b'synthetic')
             with patch.object(package,'ROOT',root):
                 self.assertEqual(len(package.public_root_entries()),len(required))
                 for name,data,error in [
@@ -88,6 +88,7 @@ class SourceInventoryTests(unittest.TestCase):
                     ('backend/.htaccess',b'Unreviewed local directives','Unreviewed Apache configuration'),
                     ('docs/meshable-diagnostics/sample.txt',b'synthetic runtime directory','Restricted path'),
                     ('docs/.access-synthetic.txt',b'synthetic temporary state','Restricted path'),
+                    ('backend/meshable-probe-synthetic.txt',b'harmless probe','Restricted path'),
                     ('docs/credential.txt',b'gh' + b'p_' + b'a'*36,'Potential credential'),
                     ('agent-file-handoff/Content/new.md',b'pending','Unprocessed intake'),
                     ('docs/long-term-memory/research/creative-method-source.pdf',b'private','Private original'),

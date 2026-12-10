@@ -12,7 +12,7 @@ from app.tour_captures import CAPTURES, LESSON_CAPTURES
 from app.handbook import render as render_handbook, POLICY as HANDBOOK_POLICY
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE_VERSION = "0.1.153"
+SOURCE_VERSION = "0.1.155"
 PREVIEW_VERSION = SOURCE_VERSION
 MANUAL_CHAPTERS = (
     ('getting-started', 'Getting started', 'Build and run the simulator, understand versions and choose a safe starting point.'),
@@ -150,11 +150,11 @@ class Portal:
         status = '200 OK'
         headers = list(HEADERS)
         content_type = 'application/json; charset=utf-8'
-        if path in ('/', '/deployment'):
+        setup = 'not_attempted'
+        if path == '/deployment' and environ.get('QUERY_STRING') != 'build=' + self.build_id:
             from app.interfaces.diagnostics import automatic_refresh
             setup = automatic_refresh(environ)
-            if path == '/deployment' and setup != 'not_attempted':
-                headers.append(('X-Meshable-Diagnostics-Setup', setup))
+            headers.append(('X-Meshable-Diagnostics-Setup', setup))
         if re.search(r'(?i)\.private(?:$|[./~])', path) or re.search(r'(?i)(?:^|/)(?:admin-access\.txt|query-reviewed\.txt)(?:$|/)|(?:^|/)\.access-', path):
             status, data = '404 Not Found', {'error': 'not_found'}
         elif path == '/admin/access':
@@ -173,7 +173,11 @@ class Portal:
             status, data = '405 Method Not Allowed', {'error': 'method_not_allowed'}
             headers.append(('Allow', 'GET, HEAD'))
         elif path in PAGE_ROUTES:
-            content_type, data = 'text/html; charset=utf-8', self.page(path).encode('utf-8')
+            page = self.page(path)
+            if path == '/deployment' and setup != 'not_attempted':
+                from app.interfaces.diagnostics import SETUP_MESSAGES
+                page = page.replace(SETUP_MESSAGES['not_attempted'], SETUP_MESSAGES[setup], 1)
+            content_type, data = 'text/html; charset=utf-8', page.encode('utf-8')
             if path == '/docs/offline':
                 headers = [(key, val) for key, val in headers if key != 'Content-Security-Policy']
                 headers.append(('Content-Security-Policy', HANDBOOK_POLICY + "; frame-ancestors 'none'"))

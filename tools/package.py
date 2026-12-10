@@ -1,4 +1,4 @@
-"""Create a single-root review candidate and separate website ZIP; no publishing."""
+"""Create the complete single-root deployment/review archive; no publishing."""
 import argparse
 import hashlib
 from pathlib import Path
@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE_FIXED = {'AGENTS.md', 'README.md', '.gitignore', '.gitattributes', 'CMakeLists.txt',
                 'LICENSE', 'LICENSING.md', 'TRADEMARKS.md', 'CONTRIBUTING.md', 'GOVERNANCE.md',
                 'SECURITY.md', 'COMPATIBILITY.md', 'THIRD_PARTY_NOTICES.md', 'CODE_OF_CONDUCT.md',
-                'GITHUB-IMPORT.md', 'HANDOFF-PROMPT.md', 'backend/.htaccess', 'docs/long-term-memory/research/creative-method-source.pdf', '.github/workflows/ci.yml',
+                'GITHUB-IMPORT.md', 'HANDOFF-PROMPT.md', '.htaccess', 'passenger_wsgi.py', 'backend/.htaccess', 'docs/long-term-memory/research/creative-method-source.pdf', '.github/workflows/ci.yml',
                 '.github/workflows/embedded.yml', '.github/workflows/meshable-native-compile.yml', 'firmware/tests/check_native_config.cmake'}
 SOURCE_DIRS = {'firmware', 'simulator', 'backend', 'docs', '.uai', 'tools', 'agent-file-handoff'}
 SOURCE_SUFFIXES = {'.md', '.uai', '.human', '.cpp', '.hpp', '.py', '.txt', '.css', '.html', '.js', '.ino', '.h'}
@@ -21,13 +21,15 @@ SECRET_PATTERN = re.compile(rb'-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:AKIA|ASIA)[
 
 APACHE_RULE = b'# Meshable reviewed private-file deny rule (Apache 2.4).\n# Merge into the effective document-root .htaccess without removing hosting directives.\n<FilesMatch "(?i)(?:\\.private(?:$|[.~])|^admin-access\\.txt$|^query-reviewed\\.txt$|^\\.access-)">\n    Require all denied\n</FilesMatch>\n'
 
+ROOT_APACHE_RULE = b'# Meshable portable full-project guard (Apache 2.4).\n# Preserve hosting-specific Passenger/cPanel directives when merging on a live host.\nOptions -Indexes\n<FilesMatch "(?i)(?:\\.private(?:$|[.~])|^admin-access\\.txt$|^query-reviewed\\.txt$|^\\.access-)">\n    Require all denied\n</FilesMatch>\n# Public pages/assets are served by WSGI; never serve repository or runtime files directly.\nRewriteEngine On\nRewriteRule ^(?:\\.|backend(?:/|$)|app(?:/|$)|firmware(?:/|$)|simulator(?:/|$)|agent-file-handoff(?:/|$)|meshable-diagnostics(?:/|$)|docs/long-term-memory(?:/|$)) - [F,L,NC]\n# Only the randomly named, harmless public mapping control may be served as a raw file.\nRewriteCond %{REQUEST_FILENAME} -f\nRewriteCond %{REQUEST_URI} !^/meshable-probe-[0-9a-f]{32}\\.txt$\nRewriteRule ^ - [F,L]\n'
+
 def check_file(path):
     if path.is_symlink() or not path.resolve().is_relative_to(ROOT):
         raise ValueError(f'Unsafe file: {path}')
     data = path.read_bytes()
-    if path.relative_to(ROOT).as_posix() == 'backend/.htaccess':
+    if path.relative_to(ROOT).as_posix() in {'.htaccess', 'backend/.htaccess'}:
         # Only the reviewed, credential-free portable rule; never export local hosting configuration.
-        if data != APACHE_RULE:
+        if data != (ROOT_APACHE_RULE if path.parent == ROOT else APACHE_RULE):
             raise ValueError('Unreviewed Apache configuration; preserve host-specific rules outside canonical source')
     from research_originals import reviewed_image_false_positive
     if any(not reviewed_image_false_positive(path.relative_to(ROOT), data, m) for m in SECRET_PATTERN.finditer(data)):
@@ -46,7 +48,7 @@ def source_files(*, archival=False):
         if not p.is_file():
             raise ValueError(f'Nonregular source entry: {p.relative_to(ROOT)}')
         rel = p.relative_to(ROOT)
-        if any(part.casefold() in {'admin-access.txt', 'query-reviewed.txt', 'meshable-diagnostics'} or part.casefold().startswith('.access-') or '.private' in part.casefold() for part in rel.parts):
+        if any(part.casefold() in {'admin-access.txt', 'query-reviewed.txt', 'meshable-diagnostics'} or part.casefold().startswith(('.access-', 'meshable-probe-')) or '.private' in part.casefold() for part in rel.parts):
             raise ValueError('Restricted path in source: ' + rel.as_posix())
         if rel.as_posix().casefold() == PRIVATE_SOURCE and not archival:
             raise ValueError('Private original excluded from public root')
@@ -66,7 +68,7 @@ def web_files():
     for name in sorted(WEB_FIXED):
         yield base/name, name
     for p in base.rglob('*'):
-        if any('.private' in part.casefold() or part.casefold() in {'admin-access.txt', 'query-reviewed.txt', 'meshable-diagnostics'} or part.casefold().startswith('.access-') for part in p.relative_to(base).parts):
+        if any('.private' in part.casefold() or part.casefold() in {'admin-access.txt', 'query-reviewed.txt', 'meshable-diagnostics'} or part.casefold().startswith(('.access-', 'meshable-probe-')) for part in p.relative_to(base).parts):
             raise ValueError('Restricted path in website: ' + p.relative_to(base).as_posix())
     for p in (base/'app').rglob('*'):
         if p.is_file() and (p.suffix in WEB_SUFFIXES or p.relative_to(base).as_posix() in BRAND_ASSETS) and '__pycache__' not in p.parts:
@@ -143,7 +145,7 @@ def public_root_entries(*, tracked=False):
         raise ValueError('Duplicate root entries')
     required = {'AGENTS.md', 'README.md', 'CMakeLists.txt', 'HANDOFF-PROMPT.md',
                 '.uai/index.uai', '.uai/totem.uai', '.uai/taboo.uai', '.uai/talisman.uai',
-                'backend/DEPLOYMENT-ID.txt', 'docs/long-term-memory/index.md'}
+                'backend/DEPLOYMENT-ID.txt', 'docs/long-term-memory/index.md', '.htaccess', 'passenger_wsgi.py'}
     if not required <= set(names):
         raise ValueError('Missing required public-root files')
     for path, name in entries:
@@ -151,7 +153,7 @@ def public_root_entries(*, tracked=False):
         # Do not admit runtime configuration merely because it uses an allowed suffix.
         if (rel.parts[0] in {'Meshable', 'Meshable-Web', 'private', 'logs', 'sdk', 'backups'}
                 or name.casefold() == '.uai/deployment-local.uai'
-                or any(part.lower().startswith('.env') or part.lower() in {'credentials.json', 'admin.json', 'secrets.json'} or (part.lower() == '.htaccess' and name != 'backend/.htaccess') for part in rel.parts)
+                or any(part.lower().startswith('.env') or part.lower() in {'credentials.json', 'admin.json', 'secrets.json'} or (part.lower() == '.htaccess' and name not in {'.htaccess', 'backend/.htaccess'}) for part in rel.parts)
                 or rel.name.lower().endswith(('.pem', '.key', '.p12', '.pfx', '.log'))):
             raise ValueError('Restricted path in public root: ' + name)
         data = check_file(path)
@@ -189,7 +191,9 @@ def verify_staged_inventory(entries):
             raise ValueError('Nonregular or unmerged staged entry: ' + name)
         staged[name] = oid
     if set(staged) != {name for _, name in entries}:
-        raise ValueError('Tracked paths differ from admitted public inventory')
+        missing = sorted({name for _, name in entries} - set(staged))
+        extra = sorted(set(staged) - {name for _, name in entries})
+        raise ValueError(f'Tracked paths differ from admitted public inventory (missing: {len(missing)}, extra: {len(extra)}). Review stale tracked paths and ignored files locally.')
     for path, name in entries:
         data = check_file(path)
         # Git hashes the object type and byte length before the original bytes.
@@ -228,7 +232,7 @@ def verify_website_identity(version):
     return expected
 
 
-def verify_website_archive(path, expected, prefix='', exact=False):
+def verify_website_archive(path, expected, prefix='', exact=False, *, allow_additional=False):
     """Reject ZIP drift independently of the pre-export source check."""
     import json
     with ZipFile(path) as archive:
@@ -237,7 +241,8 @@ def verify_website_archive(path, expected, prefix='', exact=False):
             raise ValueError('Website archive duplicate or CRC failure')
         expected_names = {prefix + name for name in expected['files']} | {prefix + 'DEPLOYMENT-ID.txt'}
         actual_names = {name for name in names if name.startswith(prefix)}
-        if (exact or prefix) and expected_names != actual_names:
+        if (not expected_names <= actual_names or
+                ((exact or prefix) and not allow_additional and expected_names != actual_names)):
             raise ValueError('Website archive inventory mismatch')
         if json.loads(archive.read(prefix + 'DEPLOYMENT-ID.txt')) != expected:
             raise ValueError('Website archive manifest mismatch')
@@ -250,7 +255,7 @@ def main():
     from verify_handoff import verify
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path)
-    parser.add_argument('--github-update', action='store_true', help='Root review ZIP only')
+    parser.add_argument('--github-update', action='store_true', help='Compatibility alias; complete ZIP only')
     parser.add_argument('--check-public-root', action='store_true', help='Check tracked inventory and content; no export')
     args = parser.parse_args()
     if args.check_public_root:
@@ -267,14 +272,11 @@ def main():
     if output.is_relative_to(ROOT):
         raise ValueError('Package into a directory outside the source root')
     output.mkdir(parents=True, exist_ok=True)
-    name = f'Meshable-v{source}-GitHub-Root-Review.zip'
+    name = f'Meshable-v{source}.zip'
     checksums = [f'{write_github_update(output/name, source)}  {name}']
-    artifacts = [] if args.github_update else [(f'meshable-web-v{source}-preview.zip', web_files())]
-    for name, files in artifacts:
-        digest = write_zip(output/name, files)
-        if name == f'meshable-web-v{source}-preview.zip':
-            verify_website_archive(output/name, website, exact=True)
-        checksums.append(f'{digest}  {name}')
+    # The complete archive contains the website plus tests and the rest of the
+    # repository. Verify the exact embedded manifest and every declared file.
+    verify_website_archive(output/name, website, prefix='backend/', exact=False, allow_additional=True)
     (output/'SHA256SUMS.txt').write_text('\n'.join(checksums)+'\n', encoding='utf-8')
     print('\n'.join(checksums))
 

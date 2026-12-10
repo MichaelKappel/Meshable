@@ -1,0 +1,6 @@
+test_real_http_denial_and_recovery (test_diagnostics_apache.ApacheProtectionTests.test_real_http_denial_and_recovery) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.103s
+
+OK

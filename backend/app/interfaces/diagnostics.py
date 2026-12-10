@@ -6,6 +6,7 @@ private directory reachability, TLS, caching, rate limits and clock accuracy.
 from contextlib import contextmanager
 from datetime import datetime, timezone
 import hmac
+import http.client
 import json
 import os
 from pathlib import Path
@@ -23,66 +24,130 @@ LEGACY_NAME = 'admin-access.txt'
 TTL = 900
 AUTO_DIRECTORY = 'meshable-diagnostics'
 REVIEW_NAME = 'query-reviewed.private'
+PENDING_NAME = 'protection-pending.private'
 REVIEW_CONTENT = b'meshable-diagnostics-query-reviewed-v1\n'
 TOKEN = re.compile(r'[0-9a-f]{64}')
 STATE = re.compile(r'Meshable read-only diagnostics\nURL: https://meshable\.org/admin/access\?token=([0-9a-f]{64})\nIssued: ([0-9]{1,12})\nExpires: ([0-9]{1,12})\nExpires UTC: ([^\n]{1,40})\n')
 
 
+class SetupBlocked(ValueError):
+    """Allowlisted non-secret status code; never include a filesystem path."""
+
+
+def site_root():
+    # Full-project archive contains one canonical backend and a root WSGI shim.
+    # The isolated backend remains supported for local tests/legacy preview.
+    # Do not follow a DOCUMENT_ROOT, account home or caller-provided path.
+    parent = APP_ROOT.parent
+    if (APP_ROOT.name == 'backend' and (parent / 'CMakeLists.txt').is_file()
+            and (parent / 'AGENTS.md').is_file()
+            and (parent / 'passenger_wsgi.py').is_file()):
+        return parent
+    return APP_ROOT
+
+
 def private_path(value):
-    if os.name != 'posix' or not value:
-        raise ValueError('Private POSIX directory required')
-    path = Path(value)
-    project = APP_ROOT.parent if (APP_ROOT.parent/'.uai').is_dir() else APP_ROOT
-    if not path.is_absolute() or path.resolve() != path or path.is_relative_to(project) or project.is_relative_to(path):
-        raise ValueError('Use separate private directory outside source and document roots')
+    root = site_root()
+    path = root / AUTO_DIRECTORY
+    if os.name != 'posix' or not value or Path(value) != path:
+        raise SetupBlocked('site_directory_only')
+    info = root.stat(follow_symlinks=False)
+    if (root.resolve(strict=True) != root or not stat.S_ISDIR(info.st_mode)
+            or info.st_uid != os.geteuid() or info.st_mode & 0o022
+            or path.resolve() != path):
+        raise SetupBlocked('unsafe_site_directory')
     admin = os.environ.get('MESHABLE_ADMIN_DIR')
     if admin:
         other = Path(admin).resolve()
         if path.is_relative_to(other) or other.is_relative_to(path):
-            raise ValueError('Diagnostics and candidate directories must be separate')
+            raise SetupBlocked('candidate_directory_overlap')
     return path
-
-
-
-def account_home():
-    # Do not trust HOME, a request header, cwd, or a root/service account.
-    import pwd
-    uid = os.geteuid()
-    if uid == 0:
-        raise ValueError('Automatic setup requires an unprivileged hosting account')
-    home = Path(pwd.getpwuid(uid).pw_dir)
-    info = home.stat(follow_symlinks=False)
-    if (not home.is_absolute() or home.resolve(strict=True) != home
-            or not stat.S_ISDIR(info.st_mode) or info.st_uid != uid
-            or info.st_mode & 0o022):
-        raise ValueError('Account home is not suitable')
-    return home
-
-
-def disjoint(left, right):
-    return not (left.is_relative_to(right) or right.is_relative_to(left))
 
 
 def automatic_path(env):
-    if os.name != 'posix':
-        raise ValueError('Private POSIX filesystem required')
-    home = account_home()
-    # DOCUMENT_ROOT is a server-supplied WSGI/CGI value, never HTTP_*.
-    raw = env.get('DOCUMENT_ROOT')
-    if not raw or not Path(raw).is_absolute():
-        raise ValueError('Server document root unavailable')
-    docroot = Path(raw).resolve(strict=True)
-    if (not docroot.is_dir() or docroot == home or not docroot.is_relative_to(home)
-            or APP_ROOT == home or not APP_ROOT.is_relative_to(home)):
-        raise ValueError('Hosting root layout not established')
-    path = private_path(str(home / AUTO_DIRECTORY))
-    if not disjoint(path, docroot):
-        raise ValueError('Private directory overlaps document root')
-    for name in ('public_html', 'www', 'htdocs', 'httpdocs', 'public', 'domains'):
-        other = home / name
-        if not disjoint(path, other.resolve()):
-            raise ValueError('Private directory overlaps conventional web root')
-    return path
+    # The deployed WSGI root is the only storage location. Never inspect the
+    # account home, trust DOCUMENT_ROOT as a write destination, or migrate
+    # credentials from an earlier external directory.
+    path = site_root() / AUTO_DIRECTORY
+    configured = os.environ.get('MESHABLE_DIAGNOSTICS_DIR')
+    if configured is not None and configured != str(path):
+        raise SetupBlocked('external_configuration_disabled')
+    return private_path(str(path))
+
+
+def probe_http(url_path):
+    # Fixed canonical host, verified TLS, no proxy env, cookies, credentials,
+    # redirects, user-supplied URL, or query string. The body is bounded.
+    conn = http.client.HTTPSConnection('meshable.org', timeout=3)
+    try:
+        conn.request('GET', url_path, headers={'Cache-Control': 'no-cache, no-store',
+                                              'Accept-Encoding': 'identity'})
+        with conn.getresponse() as response:
+            return response.status, response.read(4097)
+    finally:
+        conn.close()
+
+
+def fixture(fd, name, marker):
+    file = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                   0o600, dir_fd=fd)
+    try:
+        # The test content is intentionally public/non-secret. Make it readable
+        # to Apache so root denial is not simply a mode-600 permission failure.
+        with os.fdopen(file, 'wb') as stream:
+            stream.write(marker)
+            stream.flush()
+            os.fchmod(stream.fileno(), 0o644)
+    except BaseException:
+        os.unlink(name, dir_fd=fd)
+        raise
+
+
+def verify_http_denial(fd, path):
+    """Fresh positive mapping control and two negative controls, no secrets.
+
+    A 404, timeout, redirect, unexpected body, or ambiguous mapping is not proof.
+    A single-worker host that cannot complete a self-request fails closed.
+    """
+    check_dir(fd, path)
+    root = site_root()
+    rootfd = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    created = []
+    try:
+        rootinfo = os.fstat(rootfd)
+        current = root.stat(follow_symlinks=False)
+        if (rootinfo.st_dev, rootinfo.st_ino) != (current.st_dev, current.st_ino):
+            raise SetupBlocked('unsafe_site_directory')
+        prefix = 'meshable-probe-' + secrets.token_hex(16)
+        marker = ('Meshable harmless HTTP protection fixture ' + prefix).encode('ascii')
+        public = prefix + '.txt'
+        private = prefix + '.private'
+        for parent, name in ((rootfd, public), (rootfd, private), (fd, private)):
+            fixture(parent, name, marker)
+            created.append((parent, name))
+        try:
+            status, body = probe_http('/' + public)
+            if status != 200 or body != marker:
+                raise SetupBlocked('http_mapping_unverified')
+            for url in ('/' + private, '/' + AUTO_DIRECTORY + '/' + private):
+                status, body = probe_http(url)
+                if status != 403 or marker in body or len(body) > 4096:
+                    raise SetupBlocked('private_http_denial_unverified')
+        except (OSError, http.client.HTTPException):
+            raise SetupBlocked('http_probe_unavailable') from None
+        check_dir(fd, path)
+    finally:
+        cleanup_failed = False
+        try:
+            for parent, name in reversed(created):
+                try:
+                    os.unlink(name, dir_fd=parent)
+                except OSError:
+                    cleanup_failed = True
+        finally:
+            os.close(rootfd)
+        if cleanup_failed:
+            raise SetupBlocked('unavailable')
 
 
 def reviewed_file(fd):
@@ -104,23 +169,40 @@ def canonical(env):
     return env.get('wsgi.url_scheme') == 'https' and env.get('HTTP_HOST') == 'meshable.org'
 
 
-def automatic_refresh(env):
-    """First ordinary visit provisions; later visits refresh only expired state.
+SETUP_MESSAGES = {
+    'not_attempted': 'Not checked on this request. Open this page on canonical HTTPS to initialize.',
+    'canonical_https_required': 'Setup did not run: the application did not receive canonical HTTPS for meshable.org. Check Passenger HTTPS mapping.',
+    'storage_unavailable': 'The site-local diagnostic directory could not be created or safely opened. Check application ownership and permissions in File Manager.',
+    'disabled': 'Diagnostic setup is disabled by configuration.',
+    'external_configuration_disabled': 'An old external diagnostics setting is present. It is not used; remove that setting in the hosting panel.',
+    'site_directory_only': 'Only the deployed site directory is supported.',
+    'unsafe_site_directory': 'The site directory is not safely owned or contains an unsafe path.',
+    'candidate_directory_overlap': 'Diagnostic storage overlaps owner candidate storage.',
+    'http_mapping_unverified': 'The public harmless HTTP fixture was not served exactly. Site-to-URL mapping could not be verified.',
+    'private_http_denial_unverified': 'HTTP 403 denial of a harmless .private fixture could not be verified. Check the active .htaccess rules.',
+    'http_probe_unavailable': 'The server could not complete its own HTTPS protection probe. No credentials generated or rotated; any previous token is suspended.',
+    'unavailable': 'Private storage, clock, permissions, locking or fixture cleanup failed. Reload or ask the hosting administrator.',
+    'review_required': 'HTTP protection checks passed. Access file is in the site folder. Complete the separate query-log and hosting review before sharing.',
+    'ready': 'HTTP protection checks passed and owner review is recorded. Retrieve the current access file using the file manager.',
+}
 
-    No timers, shell, cron, network, or writes on capability redemption failures.
-    An explicit legacy directory retains its existing provisioning contract.
-    """
-    if (not canonical(env) or env.get('REQUEST_METHOD') != 'GET' or env.get('QUERY_STRING')
-            or env.get('HTTP_SEC_PURPOSE') or env.get('HTTP_PURPOSE') or env.get('HTTP_X_MOZ')
-            or 'MESHABLE_DIAGNOSTICS_DIR' in os.environ
-            or os.environ.get('MESHABLE_DIAGNOSTICS_AUTO') == '0'):
+
+def automatic_refresh(env):
+    if (env.get('REQUEST_METHOD') != 'GET'
+            or env.get('HTTP_SEC_PURPOSE') or env.get('HTTP_PURPOSE') or env.get('HTTP_X_MOZ')):
         return 'not_attempted'
+    if not canonical(env):
+        return 'canonical_https_required'
+    if os.environ.get('MESHABLE_DIAGNOSTICS_AUTO') == '0':
+        return 'disabled'
     try:
         path = automatic_path(env)
         provision(str(path), refresh_expired=True)
         with locked(path) as fd:
             enabled = os.environ.get('MESHABLE_DIAGNOSTICS_QUERY_REVIEWED')
             return 'ready' if enabled == '1' or (enabled is None and reviewed_file(fd)) else 'review_required'
+    except SetupBlocked as exc:
+        return str(exc) if str(exc) in SETUP_MESSAGES else 'unavailable'
     except (OSError, ValueError, UnicodeError, OverflowError, KeyError, ImportError, RuntimeError, TypeError):
         return 'unavailable'
 
@@ -195,42 +277,76 @@ def replace(fd, path, now):
             pass
 
 
+def pending(fd):
+    try:
+        info = os.stat(PENDING_NAME, dir_fd=fd, follow_symlinks=False)
+    except FileNotFoundError:
+        return False
+    if (not stat.S_ISREG(info.st_mode) or stat.S_IMODE(info.st_mode) != 0o600
+            or info.st_uid != os.geteuid() or info.st_nlink != 1 or info.st_size != 0):
+        raise ValueError('Invalid protection pending marker')
+    return True
+
+
+def begin_proof(fd):
+    # Persist the fail-closed marker before the network probe. A crash or
+    # observed denial failure must not revive a possibly exposed old token.
+    previous = pending(fd)
+    if not previous:
+        file = os.open(PENDING_NAME, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                       0o600, dir_fd=fd)
+        try:
+            os.fsync(file)
+        finally:
+            os.close(file)
+        os.fsync(fd)
+    return previous
+
+
+def finish_proof(fd):
+    if not pending(fd):
+        raise ValueError('Missing protection pending marker')
+    os.unlink(PENDING_NAME, dir_fd=fd)
+    os.fsync(fd)
+
+
 def provision(value, *, rotate=False, refresh_expired=False):
     path = private_path(value)
-    # A simultaneous first visit may create the directory first. Never chmod or
-    # repair an existing path; locked() validates its actual identity and mode.
-    path.mkdir(mode=0o700, exist_ok=True)
+    # Never chmod or repair an existing path; locked() validates identity/mode.
+    try:
+        path.mkdir(mode=0o700, exist_ok=True)
+    except OSError:
+        raise SetupBlocked('storage_unavailable') from None
     with locked(path) as fd:
+        recovery = begin_proof(fd)
+        verify_http_denial(fd, path)
         now = int(time.time())
-        # Rotate, never copy a predecessor capability. Validate the old record
-        # before removing it, and leave invalid/ambiguous state for owner review.
         try:
             read_state(fd, LEGACY_NAME)
         except FileNotFoundError:
-            pass
+            legacy = False
         else:
-            try:
-                read_state(fd)
-            except FileNotFoundError:
-                pass
-            replace(fd, path, now)
-            os.unlink(LEGACY_NAME, dir_fd=fd)
-            os.fsync(fd)
-            return True
+            legacy = True
         try:
             _, issued, expires = read_state(fd)
         except FileNotFoundError:
-            pass
+            changed = True
         else:
-            if not rotate:
-                if refresh_expired and now >= expires:
-                    pass
-                elif refresh_expired and issued <= now < expires:
-                    return False
-                else:
-                    raise ValueError('Existing state; explicitly rotate or review clock')
-        replace(fd, path, now)
-        return True
+            if now < issued:
+                raise ValueError('Clock regression requires owner review')
+            changed = rotate or recovery or legacy or (refresh_expired and now >= expires)
+            if not changed and not refresh_expired:
+                # Protection passed; an accidental CLI repeat cannot revoke an
+                # otherwise valid token merely because no rotation was requested.
+                finish_proof(fd)
+                raise ValueError('Existing state; explicitly rotate')
+        if changed or legacy:
+            replace(fd, path, now)
+        if legacy:
+            os.unlink(LEGACY_NAME, dir_fd=fd)
+            os.fsync(fd)
+        finish_proof(fd)
+        return changed or legacy
 
 
 def redeem(value, supplied, *, require_review=False):
@@ -238,6 +354,8 @@ def redeem(value, supplied, *, require_review=False):
     with locked(path) as fd:
         if require_review and not reviewed_file(fd):
             raise PermissionError('Owner hosting review required')
+        if pending(fd):
+            raise ValueError('Protection proof requires fresh provisioning')
         # Refuse partially migrated state, even if the new token exists.
         try:
             os.stat(LEGACY_NAME, dir_fd=fd, follow_symlinks=False)
@@ -251,7 +369,14 @@ def redeem(value, supplied, *, require_review=False):
             return False
         # Commit replacement before any report is generated or returned. Uncertain
         # writes fail closed; the owner can retrieve the next URL or review state.
+        begin_proof(fd)
+        verify_http_denial(fd, path)
+        # Probe takes time; do not consume a capability that expired during it.
+        now = int(time.time())
+        if not issued <= now < expires:
+            return False
         replace(fd, path, now)
+        finish_proof(fd)
         return True
 
 
@@ -266,20 +391,14 @@ def handle(env, report):
         return result('403 Forbidden', {'error':'canonical_https_required'})
     if env.get('HTTP_SEC_PURPOSE') or env.get('HTTP_PURPOSE') or env.get('HTTP_X_MOZ'):
         return result('403 Forbidden', {'error':'prefetch_not_allowed'})
-    value = os.environ.get('MESHABLE_DIAGNOSTICS_DIR')
     review = os.environ.get('MESHABLE_DIAGNOSTICS_QUERY_REVIEWED')
-    require_review = False
-    if value is not None:
-        if not value or review != '1':
-            return result('503 Service Unavailable', {'error':'diagnostics_not_enabled'})
-    else:
-        if os.environ.get('MESHABLE_DIAGNOSTICS_AUTO') == '0' or review not in (None, '1'):
-            return result('503 Service Unavailable', {'error':'diagnostics_not_enabled'})
-        try:
-            value = str(automatic_path(env))
-        except (OSError, ValueError, UnicodeError, OverflowError, KeyError, ImportError, RuntimeError, TypeError):
-            return result('503 Service Unavailable', {'error':'diagnostics_unavailable'})
-        require_review = review is None
+    if os.environ.get('MESHABLE_DIAGNOSTICS_AUTO') == '0' or review not in (None, '1'):
+        return result('503 Service Unavailable', {'error':'diagnostics_not_enabled'})
+    try:
+        value = str(automatic_path(env))
+    except (OSError, ValueError, UnicodeError, OverflowError, KeyError, ImportError, RuntimeError, TypeError):
+        return result('503 Service Unavailable', {'error':'diagnostics_unavailable'})
+    require_review = review is None
     # Exact raw query grammar; no duplicate or encoded aliases, no token echo.
     query = env.get('QUERY_STRING','')
     if len(query) != 70 or not query.startswith('token=') or not TOKEN.fullmatch(query[6:]):

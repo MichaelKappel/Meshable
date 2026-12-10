@@ -2,7 +2,7 @@
 record: dualmesh.long-term-memory
 review_state: inspected; human review pending
 
-Pointer ledger only. Durable target: [docs index](../docs/long-term-memory/index.md). Current ledger: Meshable OS 0.1.153 unpublished local continuation; stable legacy record IDs retained; remote remains at earlier observed head, local archive not tied to verified remote tree. Recompute hashes after reviewing changed bodies. Prior reports retained as historical evidence.
+Pointer ledger only. Durable target: [docs index](../docs/long-term-memory/index.md). Current ledger: Meshable OS 0.1.155 unpublished local continuation; stable legacy record IDs retained; prior v153 remote head observed, current local archive not published. Recompute hashes after reviewing changed bodies. Prior reports retained as historical evidence.
 
 stable_id: dualmesh.distribution
 path: docs/long-term-memory/decisions/distribution.md
@@ -734,7 +734,7 @@ supersedes: current status only; prior evidence retained
 
 stable_id: dualmesh.execution-log-inventory
 path: docs/long-term-memory/reports/evidence/README.md
-sha256: c57aad5dfb976c0baa3d9596ca28564832999b461539c09cf71ab18b3a3ceacc
+sha256: c632cd55b4e19bc97a5b8400584faab514c0035eb9089bf5076f7c4a8b397d93
 label: [Exact historical execution logs](../docs/long-term-memory/reports/evidence/README.md#exact-log-inventory)
 routing_summary: Byte-preserved prior and current pre-package execution logs; fresh extraction log resides in outer handoff until next round
 authority: verified incoming manifests and actual current executions
@@ -2017,3 +2017,23 @@ authority: local Apache and WSGI tests
 truth_boundary: no live hosting, native or physical proof
 review_status: human review pending
 source_identity: Meshable 0.1.153 unpublished checkpoint
+
+stable_id: dualmesh.site-local-diagnostics-proof
+path: docs/long-term-memory/reports/site-local-diagnostics-proof.md
+sha256: c71aec69845cd09cb2a3fef5f0b7825e29c1bf3639f48998f76f875347ecbe84
+label: [Site-local diagnostics and HTTP protection proof](../docs/long-term-memory/reports/site-local-diagnostics-proof.md#implemented-contract)
+routing_summary: fixed site-local runtime, harmless HTTP mapping and denial, suspended token recovery, visible setup status
+authority: local source, WSGI unit tests and actual isolated Apache
+truth_boundary: no live hosting, upstream privacy, target or physical proof
+review_status: human review pending
+source_identity: Meshable 0.1.154 unpublished checkpoint
+
+stable_id: dualmesh.unified-production-deployment-proof
+path: docs/long-term-memory/reports/unified-production-deployment-proof.md
+sha256: db017e0d6ef150b201fb6e375e882ae79ae5422cf8e6fdb86210e1b5b6c62375
+label: [Unified production deployment proof](../docs/long-term-memory/reports/unified-production-deployment-proof.md#implemented-contract)
+routing_summary: one complete ZIP, root loader and guard, in-site root runtime and actual isolated Apache evidence
+authority: inspected source, local tests and read-only GitHub metadata
+truth_boundary: live host and remote privacy failure cause unverified; no native or physical acceptance
+review_status: human review pending
+source_identity: Meshable 0.1.155 unpublished checkpoint

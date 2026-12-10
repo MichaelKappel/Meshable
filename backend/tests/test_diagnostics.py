@@ -17,11 +17,23 @@ from app.interfaces import diagnostics as access
 from app.interfaces.admin import verifier
 
 
+def fake_probe(root, url):
+    path = root / url.lstrip('/')
+    if path.suffix == '.private':
+        assert path.is_file(), 'probe must test a real harmless fixture'
+        return 403, b'Forbidden'
+    return 200, path.read_bytes()
+
+
+
 @unittest.skipUnless(os.name == 'posix', 'Requires POSIX private filesystem')
 class DiagnosticsTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
-        self.base = Path(self.tmp.name)/'diagnostics'
+        self.root = Path(self.tmp.name)/'site'; self.root.mkdir()
+        self.base = self.root/access.AUTO_DIRECTORY
+        for target, value in (('APP_ROOT', self.root), ('probe_http', lambda url: fake_probe(self.root, url))):
+            change = patch.object(access, target, value); change.start(); self.addCleanup(change.stop)
         self.admin = Path(self.tmp.name)/'owner'; self.admin.mkdir(mode=0o700)
         self.value = 'x'*48
         cfg = self.admin/'admin.json'
@@ -117,7 +129,7 @@ class DiagnosticsTests(unittest.TestCase):
         self.assertEqual(self.request(good)[0], '503 Service Unavailable')
         legacy.write_bytes(self.file.read_bytes())
         with patch.object(access.os, 'unlink', side_effect=OSError('synthetic')):
-            with self.assertRaises(OSError):
+            with self.assertRaises(ValueError):
                 access.provision(str(self.base), refresh_expired=True)
         self.assertEqual(self.request(self.query())[0], '503 Service Unavailable')
         self.assertTrue(access.provision(str(self.base), refresh_expired=True))
@@ -165,23 +177,29 @@ class DiagnosticsTests(unittest.TestCase):
         self.assertEqual(statuses.count('200 OK'),1)
         self.assertTrue(set(statuses)<={'200 OK','403 Forbidden','503 Service Unavailable'})
 
-    def test_cross_process_lock_and_cli_refresh(self):
+    def test_cross_process_lock_and_external_cli_rejected(self):
         script=Path(__file__).resolve().parents[1]/'setup_diagnostics.py'
         good=self.query(); original=self.file.read_bytes()
+        code = 'import fcntl,os,sys; fd=os.open(sys.argv[1],os.O_RDONLY); fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)'
         with access.locked(self.base):
-            proc=subprocess.run([sys.executable,str(script),str(self.base),'--rotate'],capture_output=True,timeout=10)
-            self.assertNotEqual(proc.returncode,0); self.assertNotIn(good[6:].encode(),proc.stderr)
+            proc=subprocess.run([sys.executable,'-c',code,str(self.base)],capture_output=True,timeout=10)
+            self.assertNotEqual(proc.returncode,0)
+        proc=subprocess.run([sys.executable,'-c',code,str(self.base)],capture_output=True,timeout=10)
+        self.assertEqual(proc.returncode,0)
         proc=subprocess.run([sys.executable,str(script),str(self.base),'--rotate'],capture_output=True,timeout=10)
-        self.assertEqual(proc.returncode,0); self.assertNotEqual(self.file.read_bytes(),original)
-        self.assertNotIn(self.query()[6:].encode(),proc.stdout)
-        self.assertEqual(self.request(good)[0],'403 Forbidden')
+        self.assertNotEqual(proc.returncode,0)
+        self.assertNotIn(good[6:].encode(),proc.stderr)
+        self.assertEqual(self.file.read_bytes(),original)
 
     def test_uncertain_rotation_no_report(self):
         good=self.query()
         with patch.object(access.os,'replace',side_effect=OSError('synthetic')):
             self.assertEqual(self.request(good)[0],'503 Service Unavailable')
         self.assertEqual(self.query(),good)
-        self.assertEqual(self.request(good)[0],'200 OK')
+        self.assertEqual(self.request(good)[0],'503 Service Unavailable')
+        self.assertTrue(access.provision(str(self.base), refresh_expired=True))
+        self.assertEqual(self.request(good)[0],'403 Forbidden')
+        self.assertEqual(self.request(self.query())[0],'200 OK')
 
     def test_report_failure_consumes(self):
         good=self.query()
@@ -225,14 +243,14 @@ class AutomaticDiagnosticsTests(unittest.TestCase):
         self.home = Path(tmp.name)
         self.root = self.home/'app'; self.root.mkdir()
         self.docroot = self.home/'public_html'; self.docroot.mkdir()
-        self.base = self.home/access.AUTO_DIRECTORY
+        self.base = self.root/access.AUTO_DIRECTORY
         self.file = self.base/access.NAME
         self.marker = self.base/access.REVIEW_NAME
         env = patch.dict(os.environ, {}, clear=False); env.start(); self.addCleanup(env.stop)
         for key in ('MESHABLE_DIAGNOSTICS_DIR', 'MESHABLE_DIAGNOSTICS_QUERY_REVIEWED',
                     'MESHABLE_DIAGNOSTICS_AUTO', 'MESHABLE_ADMIN_DIR', 'MESHABLE_DIAGNOSTICS_GITHUB'):
             os.environ.pop(key, None)
-        for target, value in (('account_home', lambda: self.home), ('APP_ROOT', self.root)):
+        for target, value in (('APP_ROOT', self.root), ('probe_http', lambda url: fake_probe(self.root, url))):
             p=patch.object(access,target,value); p.start(); self.addCleanup(p.stop)
         self.app = create_app()
 
@@ -273,7 +291,7 @@ class AutomaticDiagnosticsTests(unittest.TestCase):
         self.assertEqual(self.request(access.PATH,self.issue())[0],'503 Service Unavailable')
 
     def test_expired_refresh_on_ordinary_visit_not_redemption(self):
-        self.request('/'); self.review(); old=self.issue()
+        self.request(); self.review(); old=self.issue()
         with access.locked(self.base) as fd:
             _,issued,expires=access.read_state(fd)
         with patch.object(access.time,'time',return_value=expires):
@@ -284,30 +302,93 @@ class AutomaticDiagnosticsTests(unittest.TestCase):
             self.request(); self.assertEqual(self.issue(),new)
             self.assertEqual(self.request(access.PATH,new)[0],'200 OK')
 
-    def test_incompatible_layout_no_write(self):
-        for root in ('', str(self.home), str(self.home/'missing'), '/tmp', str(self.base)):
-            status,headers,_=self.request(DOCUMENT_ROOT=root)
-            self.assertEqual(status,'200 OK'); self.assertEqual(headers['X-Meshable-Diagnostics-Setup'],'unavailable')
+    def test_no_outside_storage_and_tracking_query(self):
+        outside = self.home/'old'
+        outside.mkdir(mode=0o700)
+        sentinel = outside/access.NAME; sentinel.write_text('untouched external data')
+        with patch.dict(os.environ, {'MESHABLE_DIAGNOSTICS_DIR': str(outside)}):
+            status, headers, body = self.request()
+            self.assertEqual(headers['X-Meshable-Diagnostics-Setup'], 'external_configuration_disabled')
+            self.assertIn(b'old external diagnostics setting', body)
             self.assertFalse(self.base.exists())
-        self.assertEqual(self.request(DOCUMENT_ROOT='',HTTP_DOCUMENT_ROOT=str(self.docroot))[1]['X-Meshable-Diagnostics-Setup'],'unavailable')
-        self.assertFalse(self.base.exists())
+            self.assertEqual(self.request(access.PATH, 'token='+'0'*64)[0], '503 Service Unavailable')
+        self.assertEqual(sentinel.read_text(), 'untouched external data')
+        self.assertEqual(self.request(query='utm_source=chatgpt.com', DOCUMENT_ROOT='/untrusted')[1]['X-Meshable-Diagnostics-Setup'], 'review_required')
+        self.assertTrue(self.file.exists())
+        self.assertFalse((self.home/access.AUTO_DIRECTORY).exists())
 
     def test_untrusted_requests_never_provision(self):
         for kw in ({'HTTP_HOST':'evil.example'}, {'wsgi.url_scheme':'http','HTTP_X_FORWARDED_PROTO':'https'},
-                   {'REQUEST_METHOD':'HEAD'}, {'REQUEST_METHOD':'POST'}, {'HTTP_SEC_PURPOSE':'prefetch'},
-                   {'QUERY_STRING':'ignored=1'}):
-            self.request(**kw); self.assertFalse(self.base.exists())
+                   {'REQUEST_METHOD':'HEAD'}, {'REQUEST_METHOD':'POST'}, {'HTTP_SEC_PURPOSE':'prefetch'}):
+            status,headers,_=self.request(**kw); self.assertFalse(self.base.exists())
+            if 'HTTP_HOST' in kw or 'wsgi.url_scheme' in kw:
+                self.assertEqual(headers['X-Meshable-Diagnostics-Setup'],'canonical_https_required')
+        self.request(query='build='+self.app.build_id); self.assertFalse(self.base.exists())
+        self.request('/'); self.assertFalse(self.base.exists())
         self.request(access.PATH,'token='+'0'*64); self.assertFalse(self.base.exists())
         with patch.dict(os.environ,{'MESHABLE_DIAGNOSTICS_AUTO':'0'}):
-            self.request(); self.assertFalse(self.base.exists())
+            self.assertEqual(self.request()[1]['X-Meshable-Diagnostics-Setup'],'disabled')
+            self.assertFalse(self.base.exists())
 
     def test_directory_alias_and_candidate_overlap_denied(self):
-        self.base.mkdir(mode=0o700)
-        (self.home/'www').symlink_to(self.base, target_is_directory=True)
-        self.assertEqual(self.request()[1]['X-Meshable-Diagnostics-Setup'],'unavailable')
-        self.assertFalse(self.file.exists()); (self.home/'www').unlink()
+        outside = self.home/'outside'; outside.mkdir(mode=0o700)
+        self.base.symlink_to(outside, target_is_directory=True)
+        self.assertEqual(self.request()[1]['X-Meshable-Diagnostics-Setup'],'unsafe_site_directory')
+        self.assertFalse((outside/access.NAME).exists()); self.base.unlink()
         with patch.dict(os.environ,{'MESHABLE_ADMIN_DIR':str(self.base)}):
-            self.assertEqual(self.request()[1]['X-Meshable-Diagnostics-Setup'],'unavailable')
+            self.assertEqual(self.request()[1]['X-Meshable-Diagnostics-Setup'],'candidate_directory_overlap')
+            self.assertFalse(self.base.exists())
+
+    def test_denial_gate_and_visible_failure(self):
+        for outcome in (200, 301, 404, 500):
+            def probe(url):
+                return (outcome, b'not denied') if url.endswith('.private') else fake_probe(self.root, url)
+            with patch.object(access, 'probe_http', side_effect=probe):
+                status, headers, body = self.request()
+                self.assertEqual(headers['X-Meshable-Diagnostics-Setup'], 'private_http_denial_unverified')
+                self.assertIn(b'HTTP 403 denial', body)
+                self.assertFalse(self.file.exists())
+                self.assertFalse(list(self.root.glob('meshable-probe-*')))
+                self.assertFalse(list(self.base.glob('meshable-probe-*')))
+        with patch.object(access, 'probe_http', return_value=(200,b'wrong control')):
+            self.assertEqual(self.request()[1]['X-Meshable-Diagnostics-Setup'],'http_mapping_unverified')
+        with patch.object(access, 'probe_http', side_effect=TimeoutError('private details')):
+            status,headers,body=self.request()
+            self.assertEqual(headers['X-Meshable-Diagnostics-Setup'],'http_probe_unavailable')
+            self.assertNotIn(b'private details',body)
+        self.assertFalse(self.file.exists())
+        self.assertEqual(self.request()[1]['X-Meshable-Diagnostics-Setup'],'review_required')
+        self.assertTrue(self.file.exists())
+
+    def test_protection_rechecked_before_rotation(self):
+        self.request(); self.review(); old=self.issue(); original=self.file.read_bytes()
+        with patch.object(access, 'probe_http', return_value=(404,b'')) as probe:
+            self.assertEqual(self.request(access.PATH,'token='+'0'*64)[0],'403 Forbidden')
+            probe.assert_not_called()
+            self.assertEqual(self.request(access.PATH,old)[0],'503 Service Unavailable')
+            self.assertEqual(self.file.read_bytes(),original)
+        self.assertEqual(self.request(access.PATH,old)[0],'503 Service Unavailable')
+        self.assertEqual(self.request()[1]['X-Meshable-Diagnostics-Setup'],'ready')
+        self.assertNotEqual(self.issue(),old)
+        self.assertEqual(self.request(access.PATH,old)[0],'403 Forbidden')
+        self.assertEqual(self.request(access.PATH,self.issue())[0],'200 OK')
+
+    def test_interrupted_proof_requires_recovery_rotation(self):
+        self.request(); self.review(); old = self.issue()
+        with access.locked(self.base) as fd:
+            self.assertFalse(access.begin_proof(fd))
+        self.assertEqual(self.request(access.PATH,old)[0], '503 Service Unavailable')
+        self.assertEqual(self.request()[1]['X-Meshable-Diagnostics-Setup'], 'ready')
+        self.assertFalse((self.base/access.PENDING_NAME).exists())
+        self.assertNotEqual(old,self.issue())
+        self.assertEqual(self.request(access.PATH,old)[0],'403 Forbidden')
+
+    def test_denial_body_must_not_contain_fixture(self):
+        def probe(url):
+            file = self.root/url.lstrip('/')
+            return (403 if file.suffix == '.private' else 200, file.read_bytes())
+        with patch.object(access,'probe_http',side_effect=probe):
+            self.assertEqual(self.request()[1]['X-Meshable-Diagnostics-Setup'],'private_http_denial_unverified')
         self.assertFalse(self.file.exists())
 
     def test_unsafe_directory_state_and_review_fail_closed(self):
@@ -345,6 +426,20 @@ class AutomaticDiagnosticsTests(unittest.TestCase):
             self.assertEqual(self.request()[1]['X-Meshable-Diagnostics-Setup'],'unavailable')
             self.assertEqual(self.file.read_bytes(),old)
         with patch.dict(os.environ,{'MESHABLE_DIAGNOSTICS_DIR':str(self.home/'legacy')}):
-            self.assertNotIn('X-Meshable-Diagnostics-Setup',self.request()[1])
+            self.assertEqual(self.request()[1]['X-Meshable-Diagnostics-Setup'],'external_configuration_disabled')
             self.assertFalse((self.home/'legacy').exists())
         self.assertEqual(self.request('/api/v1/releases')[2],b'{"releases": [], "flashing_enabled": false}')
+
+
+class ProbeTransportTests(unittest.TestCase):
+    def test_fixed_tls_origin_and_no_redirect(self):
+        from unittest.mock import MagicMock
+        conn = MagicMock()
+        response = conn.getresponse.return_value.__enter__.return_value
+        response.status = 302; response.read.return_value = b'redirect'
+        with patch.object(access.http.client, 'HTTPSConnection', return_value=conn) as connect:
+            self.assertEqual(access.probe_http('/meshable-probe-sample.private'), (302,b'redirect'))
+        connect.assert_called_once_with('meshable.org', timeout=3)
+        conn.request.assert_called_once_with('GET','/meshable-probe-sample.private',headers={'Cache-Control':'no-cache, no-store','Accept-Encoding':'identity'})
+        response.read.assert_called_once_with(4097)
+        conn.close.assert_called_once_with()

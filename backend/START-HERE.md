@@ -1,10 +1,10 @@
 # Meshable website — local or Spaceship hosting
 
-This ZIP contains the complete Python WSGI website (no third-party Python dependencies). It is not the private firmware source or a firmware image.
+The complete project ZIP contains this canonical Python WSGI website (no third-party Python dependencies), firmware source and reviewed public project materials. It is not a firmware image.
 
 ## Run on your own computer
 
-1. Extract this entire ZIP to a folder. Install Python 3.10 or later if necessary.
+1. Extract the complete project ZIP to a folder; open its `backend/` directory. Install Python 3.10 or later if necessary.
 2. Open a terminal in that folder and run `python run.py` (on Windows, `py -3 run.py` also works if Python Launcher is installed).
 3. Open http://127.0.0.1:8000/ in desktop Chrome or Edge. Keep the terminal open. Ctrl+C stops the local server. Localhost is appropriate for development; public hosting must use HTTPS.
 
@@ -18,7 +18,7 @@ No compiled, approved Meshable firmware or browser serial transport is included.
 
 ## Spaceship / cPanel
 
-Read DEPLOY.md. Upload this website ZIP to the configured Passenger application directory (`backend/` for the unified project). Never put private material in a served document root. See DEPLOY.md for route and access verification. Keep the previous deployment for rollback. No hosting changes were performed on your behalf.
+Read DEPLOY.md. Deploy the complete project ZIP to the configured project directory. The root Passenger entry loads `backend/app/`; merge the portable root `.htaccess` guard with existing hosting directives. Never put private material in a served document root. See DEPLOY.md for route and access verification. Keep the previous deployment for rollback. No hosting changes were performed on your behalf.
 
 ## Private firmware admin
 
@@ -54,4 +54,4 @@ Run `python verify_deployment.py` from the extracted website folder. The version
 
 ## Share one read-only diagnostic report
 
-After deployment, visit `/deployment` over canonical HTTPS. On a compatible host the app automatically creates `meshable-diagnostics/admin-access.private` in the hosting account home, outside public roots. No terminal or new environment variables. Before enabling the link, complete the hosting security review in DEPLOY.md, then create the non-secret `query-reviewed.private` marker described there through the hosting file manager. Visit `/deployment` to refresh an expired URL and reopen the private file; a successful use rotates it automatically. If the private directory does not appear, automatic discovery failed safely. Do not move credentials into the public root. Owner authentication and native/release gates are unchanged.
+After deployment, visit `/deployment` over canonical HTTPS. The page shows whether a harmless public control and two `.private` fixtures passed live HTTP mapping/denial checks. On a compatible host the app automatically creates `meshable-diagnostics/admin-access.private` **inside the deployed site directory**, beside `passenger_wsgi.py`. No terminal, external directory or new environment variables. Preserve the active `.htaccess` denial rule. Before sharing, complete the separate hosting security review in DEPLOY.md, then create the non-secret `query-reviewed.private` marker through the hosting file manager. Reload `/deployment` to refresh an expired URL and reopen the access file; successful redemption rechecks protection and rotates it. If setup is blocked, use the visible reason rather than weakening security. Existing external diagnostics settings are disabled, not migrated. Owner authentication and native/release gates are unchanged.

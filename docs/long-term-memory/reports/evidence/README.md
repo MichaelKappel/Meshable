@@ -2379,3 +2379,7 @@ Preserved prior outer-package execution logs from versions 0.1.24 through 0.1.43
 | 0.1.152 | [TOOLS-FINAL.txt](v0.1.152/TOOLS-FINAL.txt) | 0b397fe388dddb673bf741958bca733a5a4cd6938cdb3920758772fb7af71612 | local execution |
 | 0.1.152 | [TOOLS-PASS.txt](v0.1.152/TOOLS-PASS.txt) | fecf52dadc126b1403e5375fa7581a08b3ddc73d6fe8cc7a8ab08640fc0f5fc9 | local execution |
 | 0.1.152 | [HTTP.txt](v0.1.152/HTTP.txt) | 13197ec29bb7da92ed4a201a4b9796d921d2f8b4f7afb981c08efd65592ce9b8 | local execution |
+| 0.1.154 | [PORTAL.txt](v0.1.154/PORTAL.txt) | 87f6fcf0569ccae5122a084d46ac990cbdfb395acf3c30f439059655ae0b5da0 | local execution |
+| 0.1.154 | [JS.txt](v0.1.154/JS.txt) | 9163d28d8d1d2f1c9ebc0f21f15628d189499029f30c1cb739d6e04a228d7b1e | local execution |
+| 0.1.154 | [GCC-CTEST.txt](v0.1.154/GCC-CTEST.txt) | 121c544952c045b1f16163520b4043d2b5babb9b4bbc8d0a05c10b1baec19c19 | local execution |
+| 0.1.154 | [APACHE.txt](v0.1.154/APACHE.txt) | 604a4ebfa9ac7e24fc9d173020b81fa8bed45ee54846222e092be28b532b0c9f | local execution |

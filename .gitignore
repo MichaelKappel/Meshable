@@ -24,7 +24,6 @@ meshable-workspace-*.bin
 exports/
 
 # Local-only hosting / build material (never commit)
-/.htaccess
 /.uai/deployment-local.uai
 /sdk/
 /logs/
@@ -39,7 +38,7 @@ exports/
 .venv-build/
 
 
-# Runtime diagnostic access state (must also stay outside checkout)
+# Runtime diagnostic access state (never commit generated files)
 admin-access.txt
 .access-*
 
@@ -48,3 +47,5 @@ meshable-diagnostics/
 
 # Generated private runtime files; never track credentials.
 *.[pP][rR][iI][vV][aA][tT][eE]*
+
+meshable-probe-*

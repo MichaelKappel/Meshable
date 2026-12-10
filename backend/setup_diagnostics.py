@@ -5,7 +5,7 @@ from app.interfaces.diagnostics import provision
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('directory', help='absolute mode-700 private directory outside document/application roots')
+    parser.add_argument('directory', help='absolute path to meshable-diagnostics inside the deployed application root; HTTP protection probe required')
     group = parser.add_mutually_exclusive_group()
     group.add_argument('--rotate', action='store_true', help='invalidate an existing valid state and issue a fresh URL')
     group.add_argument('--refresh-expired', action='store_true', help='issue only if absent or expired; suitable for owner cron')
