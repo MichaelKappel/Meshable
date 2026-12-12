@@ -2,6 +2,7 @@
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
 import unittest
+import source_test_bootstrap  # production entry, once per test interpreter
 from app import create_app
 from app.interfaces.http import PAGE_ROUTES, MANUAL_CHAPTERS, SOURCE_VERSION
 
@@ -22,7 +23,7 @@ class Page(HTMLParser):
 class ManualTests(unittest.TestCase):
     def setUp(self): self.portal = create_app()
     def test_routes_links_and_anchors(self):
-        pages = {route: Page(self.portal.page(route)) for route in PAGE_ROUTES}
+        pages = {route: Page(self.portal.page(route)) for route in PAGE_ROUTES | {'/admin/setup'}}
         for route, page in pages.items():
             with self.subTest(route=route):
                 self.assertEqual(page.headings, 1)
@@ -32,7 +33,7 @@ class ManualTests(unittest.TestCase):
                     target = urlsplit(link)
                     if target.scheme or target.netloc: continue
                     path = target.path or route
-                    self.assertTrue(path in pages or path in self.portal.static or path == '/admin' or path.startswith('/api/v1/'), (route, link))
+                    self.assertTrue(path in pages or path in self.portal.static or path in ('/admin', '/health/live', '/health/ready') or path.startswith('/api/v1/'), (route, link))
                     if target.fragment and path in pages:
                         self.assertIn(target.fragment, pages[path].ids, (route, link))
     def test_reception_health_manual(self):
@@ -40,6 +41,12 @@ class ManualTests(unittest.TestCase):
         for item in ('id="reception-health"', 'MeshCore RX', 'Alert queue', 'uncertain active release', 'do not measure RF packet loss'):
             self.assertIn(item, chapter)
         self.assertIn('reception-health', self.portal.page('/docs/offline'))
+
+    def test_network_triage_manual(self):
+        chapter = self.portal.page('/docs/messaging')
+        for item in ('id="network-triage"', 'view-network', 'independent of the active network', 'clear-all history is unavailable'):
+            self.assertIn(item, chapter)
+        self.assertIn('network-triage', self.portal.page('/docs/offline'))
 
     def test_manual_navigation_and_version(self):
         home = self.portal.page('/docs')

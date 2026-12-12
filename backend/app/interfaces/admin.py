@@ -158,17 +158,24 @@ def store_review(base,name,raw):
         os.unlink(tmp)
     return fingerprint
 
-def handle(env, page, report=None):
+def handle(env, page, report=None, *, setup_page=None, build_accepted=None):
     """Return status, media type, body, additional headers; no public write routes."""
     def result(status, obj, headers=()):
         return status,'application/json; charset=utf-8',json.dumps(obj).encode(),list(headers)
+    def unconfigured():
+        if (setup_page is not None and env.get('PATH_INFO') == '/admin'
+                and env.get('REQUEST_METHOD') in ('GET','HEAD') and secure(env)):
+            html, state = setup_page()
+            # No candidate controls, candidate configuration details, or owner authority.
+            return '200 OK', 'text/html; charset=utf-8', html.encode(), [('X-Meshable-Diagnostics-Setup', state)]
+        return result('503 Service Unavailable',{'error':'admin_not_configured'})
     try:
         base=configured_dir()
         if base is None:
-            return result('503 Service Unavailable',{'error':'admin_not_configured'})
+            return unconfigured()
         obj=config(base)
     except (OSError,ValueError,TypeError,KeyError):
-        return result('503 Service Unavailable',{'error':'admin_not_configured'})
+        return unconfigured()
     if not secure(env):
         return result('403 Forbidden',{'error':'https_required'})
     if not authorized(env,obj):
@@ -182,6 +189,13 @@ def handle(env, page, report=None):
                 return result('200 OK', report())
             except Exception:
                 return result('503 Service Unavailable', {'error':'report_unavailable'})
+        if path=='/admin/api/build-host' and method=='POST':
+            if receive_bytes(env, 5, 'build-host-v1') != b'check':
+                raise ValueError('Unexpected probe request')
+            if build_accepted is None or not build_accepted():
+                return result('503 Service Unavailable', {'error':'deployment_not_accepted'})
+            from app.application.build_host_report import owner_probe
+            return result('200 OK', owner_probe(APP_ROOT.parent, base))
         if path=='/admin/api/candidates' and method in ('GET','HEAD'):
             return result('200 OK',{'candidates':list_candidates(base),'flashing_enabled':False})
         if path=='/admin/api/candidates' and method=='POST':

@@ -1,6 +1,7 @@
 """Local identity workstation integration, not full HTTP verification."""
 import json
 import unittest
+import source_test_bootstrap  # production entry, once per test interpreter
 from app import create_app
 from app.interfaces.http import SOURCE_VERSION
 

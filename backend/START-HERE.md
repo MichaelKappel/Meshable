@@ -6,7 +6,7 @@ The complete project ZIP contains this canonical Python WSGI website (no third-p
 
 1. Extract the complete project ZIP to a folder; open its `backend/` directory. Install Python 3.10 or later if necessary.
 2. Open a terminal in that folder and run `python run.py` (on Windows, `py -3 run.py` also works if Python Launcher is installed).
-3. Open http://127.0.0.1:8000/ in desktop Chrome or Edge. Keep the terminal open. Ctrl+C stops the local server. Localhost is appropriate for development; public hosting must use HTTPS.
+3. Open http://127.0.0.1:8000/ in desktop Chrome or Edge. Keep the terminal open. Ctrl+C stops the local server. Localhost is appropriate for development; public hosting must use HTTPS. The supported entry scripts load one source-only Python generation. For updates, fully restart the application rather than reloading individual modules.
 
 ## Install existing firmware using its original project
 
@@ -55,3 +55,5 @@ Run `python verify_deployment.py` from the extracted website folder. The version
 ## Share one read-only diagnostic report
 
 After deployment, visit `/deployment` over canonical HTTPS. The page shows whether a harmless public control and two `.private` fixtures passed live HTTP mapping/denial checks. On a compatible host the app automatically creates `meshable-diagnostics/admin-access.private` **inside the deployed site directory**, beside `passenger_wsgi.py`. No terminal, external directory or new environment variables. Preserve the active `.htaccess` denial rule. Before sharing, complete the separate hosting security review in DEPLOY.md, then create the non-secret `query-reviewed.private` marker through the hosting file manager. Reload `/deployment` to refresh an expired URL and reopen the access file; successful redemption rechecks protection and rotates it. If setup is blocked, use the visible reason rather than weakening security. Existing external diagnostics settings are disabled, not migrated. Owner authentication and native/release gates are unchanged.
+
+For an intentionally extracted backend-only local preview, use `python run.py --isolated-preview`. This is not a production layout and cannot issue or redeem delegated diagnostics. Normal deployment always requires the complete project. On a failed acceptance observation restore the verified source tree and restart all workers; do not regenerate the live manifest.

@@ -5,6 +5,7 @@ from html import escape
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
 import unittest
+import source_test_bootstrap  # production entry, once per test interpreter
 from app import create_app
 from app.handbook import CSS, POLICY, parts
 from app.interfaces.http import MANUAL_CHAPTERS, SOURCE_VERSION, Topics
@@ -37,7 +38,7 @@ class HandbookTests(unittest.TestCase):
         for lesson in LESSON_CAPTURES:
             for heading,commands,note,frame in lesson[3]:
                 for value in (heading,commands,note,frame): self.assertIn(escape(value),self.html)
-        self.assertEqual(self.html.count('class="screen-capture"'),50)
+        self.assertEqual(self.html.count('class="screen-capture"'),58)
         self.assertIn('No approved hardware firmware',self.html)
         self.assertIn('Do not rely on Meshable for emergency communications',self.html)
         self.assertIn('Meshable recovery is not validated',self.html)

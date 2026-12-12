@@ -1,6 +1,6 @@
-# Meshable v0.1.156 — unpublished local checkpoint
+# Meshable v0.1.163 — unpublished local checkpoint
 
-This is an unpublished local continuation of v154. Latest read-only main was v153 commit 746bdfcb9329; push run 48452626963 failed privacy, logs unavailable (404). No claim of remote repair. Current v155 provides a unified root entry and Apache guard plus root-local diagnostics. One complete ZIP for owner production deployment and public GitHub check-in. No agent publication or live change. G0/G1 open; installer locked.
+This unpublished continuation of v162 adds the owner-only same-host build compatibility test, retaining contextual conversation editing. The retained source-only generation closes the reproduced stale-bytecode cache gap. Restart all workers and verify the actual served deployment. Prior read-only GitHub observations conflict on the exact remote version; privacy run 48466619846 failed and logs were unavailable. Remote cause and current identity remain unknown. One complete ZIP for owner production and public GitHub. No agent publication or live change. G0/G1 open; installer locked.
 
 ## Replace the working tree safely
 

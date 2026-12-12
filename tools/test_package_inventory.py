@@ -202,3 +202,26 @@ class RootDocumentationTests(unittest.TestCase):
         for tool in ('native_build_host.py', 'inspect_native_artifacts.py', 'check_mbedcrypto_host_primitives.py', 'check_sealed_workspace_oracle.py', 'inspect_checkpoint.py', 'check_checkpoint_oracle.py'):
             self.assertIn('Meshable/tools/'+tool, payload)
         self.assertNotIn('Meshable/.uai/totem.uai', payload)
+
+
+class PublicCheckoutSummaryTests(unittest.TestCase):
+    def test_failure_is_redacted_and_fail_closed(self):
+        from contextlib import redirect_stdout
+        import io
+        out = io.StringIO()
+        with patch.object(package,'public_root_entries',side_effect=ValueError('sensitive synthetic detail')), redirect_stdout(out):
+            with self.assertRaises(SystemExit) as error: package.screen_public_checkout(ci_summary=True)
+            self.assertEqual(error.exception.code,1)
+        self.assertEqual(out.getvalue(),'PUBLIC_ROOT_FAIL stage=inventory_and_content\n')
+        with patch.object(package,'public_root_entries',side_effect=ValueError('local detail')):
+            with self.assertRaisesRegex(ValueError,'local detail'): package.screen_public_checkout()
+
+    def test_ci_summary_does_not_skip_staged_gate(self):
+        from contextlib import redirect_stdout
+        import io
+        out=io.StringIO()
+        entries=[(Path('harmless'),'harmless')]
+        with patch.object(package,'public_root_entries',return_value=entries), patch.object(package,'verify_staged_inventory',side_effect=ValueError('sensitive staged detail')) as gate, redirect_stdout(out):
+            with self.assertRaises(SystemExit): package.screen_public_checkout(ci_summary=True)
+            gate.assert_called_once_with(entries)
+        self.assertEqual(out.getvalue(),'PUBLIC_ROOT_PASS stage=inventory_and_content\nPUBLIC_ROOT_FAIL stage=staged_blob_identity\n')

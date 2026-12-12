@@ -46,3 +46,7 @@ Initial setup: source ZIP inspected, no previous .uai or Git metadata; native an
 - 0.1.130: Session TX HOLD, reviewed resumption, reference model, runtime/manual/portal ecosystem integration; no physical or remote authority.
 
 - v156: owner confirmed canonical backend registration after deployment 403; marked portable guards and actual static denial recovery path. Live registration not inferred.
+
+0.1.160: scoped source-only application generation, stale cache regression, mandatory acceptance and browser manifest compatibility; actual hosting and native gates remain open. [Evidence](../../docs/long-term-memory/reports/source-generation-execution-proof.md#validation).
+
+0.1.162: fixed-recipient contextual editor, checked source-view return and fresh scoped drafts; [proof](../../docs/long-term-memory/reports/contextual-reply-proof.md#implemented-contract). No native or physical acceptance.

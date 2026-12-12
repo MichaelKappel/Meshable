@@ -1,0 +1,13 @@
+# Same-host ESP-IDF hosting compatibility test — Meshable v163
+
+## Implemented contract
+
+Owner directs firmware builds and distribution to the same Meshable.org hosting environment. A future dedicated private unprivileged build worker should be contained in that hosting environment, separate from HTTP request lifetime and served source. This round provides a browser-run prerequisite observation, not an installer or a worker implementation.
+
+After deploying the full matching source and restarting, owner opens `/admin` over HTTPS and chooses **Run hosting compatibility test**. The fixed-body same-origin authenticated POST `/admin/api/build-host` requires the existing complete-project deployment acceptance. It observes the OS/architecture, privilege state, Python version, presence of specific tools on PATH, SDK export hint, free space and selected process soft limits. It executes only a fixed isolated Python child and fixed TLS HEAD requests to two allowlisted hosts (GitHub and Espressif), with child-process timeouts (2 and 4 seconds respectively), no arbitrary arguments, no inherited environment credentials or raw output. Direct TLS response does not imply actual SDK download. A harmless temporary write and readback checks the existing candidate directory only if private, owned and disjoint from the project. No persistent build workspace or build process. Failure is reported as a bounded status, not raw exception text. Delegated single-use diagnostics report only passive observations, without process launch, egress or write. No changes to admin credentials, token rotation or release gate.
+
+## Validation and limits
+
+Fresh owner route tests passed (11 admin tests total), including auth/TLS/origin/body and deployment rejection, no execution on GET, bounded fixed child exits/timeouts, storage exclusion/cleanup, no child launch on passive report, and unchanged release lock. TLS outcomes in route tests are mocked; a separate actual local probe observed Linux x86_64, Python child and temporary readback success; current process is root, Xtensa and IDF missing, GitHub direct TLS probe failed and Espressif timed out. These are sandbox observations, not the actual host. Actual final portal/tooling/packaging results are in the outer verification report. No native compilation or physical tests. No arbitrary command endpoint or SDK installation, no provider permission or quota assurance, no background worker lifetime proof, no public release. Keep the existing site registration and private state; return redacted JSON only. Next: review actual hosting results and hosting provider conditions before designing the same-host private worker and acquiring the pinned SDK.
+
+Back: [Durable ledger](../../../.uai/long-term-memory.uai).

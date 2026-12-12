@@ -83,6 +83,18 @@ LESSONS = (
         ('Reject a conflicting duplicate', 'tx-report mc timeout\ntick', 'The first matched observation remains unchanged; no new queue item is created.'),
         ('Return to the empty queue', 'back', 'Read-only observation never sends or replays a message.'),
     ), 'Does a synthetic adapter report establish radio delivery?', 'No. It is a local test observation only.', 'Yes. It proves recipient delivery.'),
+    ('network-triage', 'Triage mixed-network messages without switching radio', '/docs/messaging#network-triage', (
+        ('Start with both networks', 'archive-on\nreceive mt same MT message\nreceive mc same MC message\ninbox', 'Two messages remain in RAM, one on each network.'),
+        ('Choose Meshtastic in Control Center', 'control-center\nprevious\nselect', 'The viewing filter changes without activating a radio.'),
+        ('Browse MeshCore only', 'view-network', 'Only the MeshCore row is visible; both messages are retained.'),
+        ('Open independently filtered history', 'history-view\nview-network', 'The history filter is independent; retained records are not delivery evidence.'),
+    ), 'Does the viewing filter switch the active radio?', 'No. It changes only which local rows are visible.', 'Yes. It activates the selected network.'),
+    ('contextual-reply', 'Keep replies bound to the conversation', '/docs/messaging#contextual-reply', (
+        ('Choose a MeshCore sender', 'archive-on\nreceive mt same Other network\nreceive mc same Field check\ninbox\nview-network\nview-network', 'Same raw address, different network. Only MeshCore is visible.'),
+        ('Compose with a fixed recipient', 'select\ntext On my way', 'The original network and address are fixed; only the body is editable.'),
+        ('Review and queue locally', 'review\nconfirm', 'The exact inbox view returns. A queue item is not delivery.'),
+        ('Visit conversation and start another draft', 'confirm\nconfirm\nconfirm', 'The retained conversation opens a blank locked draft, without replay.'),
+    ), 'Does contextual reply change the active radio?', 'No. It captures the exact local recipient and queues only on explicit confirmation.', 'Yes. It activates the recipient network.'),
 )
 
 

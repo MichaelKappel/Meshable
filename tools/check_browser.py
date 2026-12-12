@@ -9,10 +9,11 @@ from threading import Thread
 from wsgiref.simple_server import make_server
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'backend'))
-from app import create_app
+import runpy
+application = runpy.run_path(str(Path(__file__).resolve().parents[1] / "backend/passenger_wsgi.py"))["application"]
 from playwright.sync_api import sync_playwright
 
-with make_server('127.0.0.1', 0, create_app()) as server:
+with make_server('127.0.0.1', 0, application) as server:
     worker = Thread(target=server.serve_forever, daemon=True)
     worker.start()
     try:

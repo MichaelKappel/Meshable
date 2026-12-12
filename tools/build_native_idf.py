@@ -64,7 +64,7 @@ def inventory():
               (p.suffix in ('.h','.cpp','.hpp','.txt','.cmake','.yml','.yaml','.csv') or p.name == 'sdkconfig.defaults')]
     paths += [ROOT / p for p in ('CMakeLists.txt','tools/build_native_idf.py','tools/verify_native_receipt.py',
               'tools/compile_probe.py','tools/native_flash_plan.py','tools/prepare_native_candidate.py',
-              'tools/native_build_host.py','tools/inspect_native_artifacts.py',
+              'tools/native_build_host.py','tools/inspect_native_artifacts.py','tools/public_native_summary.py',
               'backend/app/domain/flash_validation.py','backend/app/domain/candidate_review.py')]
     for p in paths:
         if p.resolve() != p or not p.is_file():

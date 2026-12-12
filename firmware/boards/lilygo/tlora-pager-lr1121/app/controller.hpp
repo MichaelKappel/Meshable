@@ -8,7 +8,7 @@
 namespace meshable::pager_app {
 // Board key-map and display renderer remain external. This controller consumes
 // debounced logical actions with stable key IDs; no guessed keyboard matrix.
-enum class Action { previous, next, select, back, confirm, discard, dismiss, character, erase, toggle_saver, screen_off, save_draft, control_center, resume_draft };
+enum class Action { previous, next, select, back, confirm, discard, dismiss, character, erase, toggle_saver, screen_off, save_draft, control_center, resume_draft, view_network };
 enum class ActionResult { consumed, accepted, rejected };
 inline constexpr std::size_t home_items = 10, network_items = 5, settings_items = 7, workspace_items = 7;
 enum class Overlay { none, controls, network_review, archive_seal_review, inbox_review, draft_discard_review, outbox_edit_review, inbox_cleanup_review, contact_actions, conversation_draft_review, queue_resume_review, settings_reload_review, history_capture_review };
@@ -258,7 +258,7 @@ public:
                     init_requested_=ok;if(!ok)cancel_initialization();
                 }else if(shell_.status().screen==Screen::countdown){ok=countdown_.cancel_or_acknowledge();}
                 else if(shell_.status().screen==Screen::inbox){ok=shell_.sender_scope()?shell_.open_sender_history():shell_.enter_sender_scope();}
-                else if(shell_.status().screen==Screen::history){ok=shell_.history_from_contact()?shell_.compose_history_contact():shell_.enter_history_scope();if(ok&&shell_.status().screen==Screen::compose)focus_=0;}
+                else if(shell_.status().screen==Screen::history){ok=shell_.history_scope()?shell_.compose_history_scope():shell_.enter_history_scope();if(ok&&shell_.status().screen==Screen::compose)focus_=0;}
                 else if(shell_.status().screen==Screen::workspace&&focus_==7){ok=begin_archive_review();}
                 else if(shell_.status().screen==Screen::archive_shelf){auto* a=shell_.archive_view();ok=a&&a->enter_scope();}
                 else if(shell_.status().screen==Screen::workspace_remove){ok=confirm_removal();}
@@ -266,7 +266,7 @@ public:
                 else if(shell_.status().screen==Screen::outbox){ok=shell_.confirm_outbox_cancel();}
                 else if(shell_.status().screen==Screen::contacts){ok=begin_contact_actions();}
                 else if(shell_.status().screen==Screen::contact_edit){ok=shell_.commit_contact_edit();if(ok){focus_=0;contact_dirty_=true;}}
-                else{ok=shell_.confirm().error==dualmesh::Error::none;if(ok)focus_=0;}break;
+                else{ok=shell_.confirm().error==dualmesh::Error::none;if(ok)focus_=shell_.status().screen==Screen::contacts?shell_.returned_contact_focus():0;}break;
             case Action::discard:
                 if(shell_.status().screen==Screen::draft_replace){cancel_draft_replacement();ok=true;}
                 else if(shell_.status().screen==Screen::inbox){inbox_cleanup_review_=shell_.review_inbox_cleanup();if(inbox_cleanup_review_){overlay_=Overlay::inbox_cleanup_review;overlay_focus_=0;ok=true;}}
@@ -310,6 +310,7 @@ public:
                 if(shell_.status().screen==Screen::sd_initialize){if(initialize_.armed()&&!init_requested_&&phrase_length_){--phrase_length_;ok=true;}}
                 else {ok=shell_.backspace();if(ok&&shell_.status().screen==Screen::contacts)focus_=0;}
                 break;
+            case Action::view_network: ok=shell_.cycle_view_network();if(ok&&shell_.status().screen==Screen::contacts)focus_=0;break;
             case Action::control_center: ok=open_controls(); break;
             case Action::toggle_saver: toggle_energy(); ok=true; break;
             case Action::screen_off: sleep(); ok=true; break;
@@ -379,7 +380,7 @@ private:
             if(action!=Action::select&&action!=Action::confirm)return false;
             if(overlay_focus_==0){if(action==Action::select){cancel_overlay();return true;}return false;}
             const auto review=draft_discard_review_;cancel_overlay();
-            const bool ok=review&&shell_.discard_reviewed_draft(*review);if(ok)focus_=0;return ok;
+            const bool ok=review&&shell_.discard_reviewed_draft(*review);if(ok)focus_=shell_.status().screen==Screen::contacts?shell_.returned_contact_focus():0;return ok;
         }
         if(overlay_==Overlay::outbox_edit_review){
             if(action!=Action::select&&action!=Action::confirm)return false;
@@ -440,6 +441,7 @@ private:
             case 4:return begin_network(std::nullopt,true);
             case 5:sleep();return true;
             case 6:cancel_overlay();return true;
+            case 7:if(!shell_.cycle_view_network())return false;focus_=0;cancel_overlay();return true;
         }return false;
     }
     bool start_settings_reload()noexcept{
@@ -468,7 +470,7 @@ private:
     EnergyMode mode() const noexcept{return settings_.value().saver?EnergyMode::saver:EnergyMode::normal;}
     void toggle_energy()noexcept{auto value=settings_.value();value.saver=!value.saver;settings_.replace(value);}
     bool move(bool forward) noexcept {
-        if(overlay_!=Overlay::none){const std::size_t count=overlay_==Overlay::contact_actions?3:overlay_==Overlay::inbox_review?(inbox_capture_offered_?5:4):overlay_==Overlay::history_capture_review||overlay_==Overlay::settings_reload_review||overlay_==Overlay::queue_resume_review||overlay_==Overlay::conversation_draft_review||overlay_==Overlay::network_review||overlay_==Overlay::archive_seal_review||overlay_==Overlay::draft_discard_review||overlay_==Overlay::outbox_edit_review||overlay_==Overlay::inbox_cleanup_review?2:7;overlay_focus_=(overlay_focus_+(forward?1:count-1))%count;return true;}
+        if(overlay_!=Overlay::none){const std::size_t count=overlay_==Overlay::contact_actions?3:overlay_==Overlay::inbox_review?(inbox_capture_offered_?5:4):overlay_==Overlay::history_capture_review||overlay_==Overlay::settings_reload_review||overlay_==Overlay::queue_resume_review||overlay_==Overlay::conversation_draft_review||overlay_==Overlay::network_review||overlay_==Overlay::archive_seal_review||overlay_==Overlay::draft_discard_review||overlay_==Overlay::outbox_edit_review||overlay_==Overlay::inbox_cleanup_review?2:(shell_.can_cycle_view_network()?8:7);overlay_focus_=(overlay_focus_+(forward?1:count-1))%count;return true;}
         const auto screen=shell_.status().screen;
         if(screen==Screen::workspace_remove||screen==Screen::draft_replace){focus_=focus_==0?1:0;return true;}
         if(screen==Screen::countdown) return countdown_.choose(forward);

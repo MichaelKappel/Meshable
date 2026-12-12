@@ -17,7 +17,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Validate public root and publication exclusions
-        run: python3 tools/package.py --check-public-root
+        run: python3 tools/package.py --check-public-root --ci-summary
   regression:
     needs: privacy
     runs-on: ubuntu-24.04

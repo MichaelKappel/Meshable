@@ -1,0 +1,58 @@
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found OpenSSL: /usr/lib/x86_64-linux-gnu/libcrypto.so (found suitable version "3.5.7", minimum required is "3.0") found components: Crypto
+-- Configuring done (1.5s)
+-- Generating done (0.6s)
+-- Build files have been written to: /tmp/m162-asan
+[  0%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[ 33%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[ 66%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/wire_frame.cpp.o
+[ 66%] Linking CXX static library libdualmesh_core.a
+[ 66%] Built target dualmesh_core
+[ 66%] Building CXX object CMakeFiles/test_pager_shell.dir/firmware/tests/test_pager_shell.cpp.o
+[100%] Linking CXX executable test_pager_shell
+[100%] Built target test_pager_shell
+Internal ctest changing into directory: /tmp/m162-asan
+Test project /tmp/m162-asan
+    Start 15: pager_shell_host_contract
+1/1 Test #15: pager_shell_host_contract ........   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.02 sec
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found OpenSSL: /usr/lib/x86_64-linux-gnu/libcrypto.so (found suitable version "3.5.7", minimum required is "3.0") found components: Crypto
+-- Configuring done (0.4s)
+-- Generating done (0.1s)
+-- Build files have been written to: /tmp/m162-ubsan
+[ 33%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[ 33%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[ 66%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/wire_frame.cpp.o
+[ 66%] Linking CXX static library libdualmesh_core.a
+[ 66%] Built target dualmesh_core
+[ 66%] Building CXX object CMakeFiles/test_pager_shell.dir/firmware/tests/test_pager_shell.cpp.o
+[100%] Linking CXX executable test_pager_shell
+[100%] Built target test_pager_shell
+Internal ctest changing into directory: /tmp/m162-ubsan
+Test project /tmp/m162-ubsan
+    Start 15: pager_shell_host_contract
+1/1 Test #15: pager_shell_host_contract ........   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.01 sec

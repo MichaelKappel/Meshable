@@ -1,0 +1,8 @@
+8 local direct/routing fixture vectors checked/generated; not upstream captures
+Public group fixed C++ vector and 157 local boundary vectors passed; local API, not upstream capture.
+74 public synthetic PKI vectors checked/generated; no firmware capture or real credentials
+Public vault fixed vector verified; local API oracle, not independent underlying crypto
+Independent protobuf runtime 6.33.6: 140 generated fixture cases passed; exact text fixture 0801120548656c6c6f3d04030201488001; local descriptor, not upstream firmware capture.
+Cross-API HKDF/AES-GCM and SHA-256 fingerprints and actual ciphertext backup/restore passed; underlying crypto provider may be shared.
+Verified exact separate synthetic backup/restore of 16 leaves
+Verified exact separate synthetic backup/restore of 2 leaves

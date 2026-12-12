@@ -7,16 +7,17 @@ import json
 from pathlib import Path
 from app.application.catalog import CatalogService
 from app.application.capabilities import CAPABILITIES, MATURITY_LABELS
-from app.deployment import public_identity
+from app.deployment import inspect_identity, read_expected
+from hashlib import sha256
 from app.tour_captures import CAPTURES, LESSON_CAPTURES
 from app.handbook import render as render_handbook, POLICY as HANDBOOK_POLICY
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE_VERSION = "0.1.155"
+SOURCE_VERSION = "0.1.163"
 PREVIEW_VERSION = SOURCE_VERSION
 MANUAL_CHAPTERS = (
     ('getting-started', 'Getting started', 'Build and run the simulator, understand versions and choose a safe starting point.'),
-    ('messaging', 'Messages and networks', 'Compose, pause, resume, review, correct queued messages, reopen matching saved conversation drafts, browse unread and clean up reviewed read matches, and manage network selection.'),
+    ('messaging', 'Messages and networks', 'Compose contextual fixed-recipient replies, pause, resume, review, correct queued messages, reopen matching saved conversation drafts, browse unread and clean up reviewed read matches, and manage network selection.'),
     ('controls', 'Controls, power and alerts', 'Learn logical controls, countdowns, Saver, background messaging, reception health, alert lifecycle and unknown battery status.'),
     ('storage', 'Storage, contacts and backups', 'Explicit saves, local history, SD-surrogate boundaries and recovery.'),
     ('developer', 'Developer build and testing', 'ESP-IDF SDK compile-only prerequisites, evidence and contribution boundaries.'),
@@ -57,22 +58,62 @@ def capture_screen(frame):
 
 
 class Portal:
-    def __init__(self, catalog: CatalogService):
+    def __init__(self, catalog: CatalogService, *, isolated_preview=False):
+        self.isolated_preview = isolated_preview
         self.catalog = catalog
-        self.identity = public_identity(ROOT.parent, SOURCE_VERSION)
+        self.identity, self.startup_detail = inspect_identity(ROOT.parent, SOURCE_VERSION, isolated_preview=self.isolated_preview)
         self.build_id = self.identity['build_id']
-        self.template = (ROOT / 'templates/index.html').read_text(encoding='utf-8').replace('<!-- PREVIEW_VERSION -->', PREVIEW_VERSION).replace('<!-- SOURCE_VERSION -->', SOURCE_VERSION)
-        self.static = {f'/static/{name}': (kind, (ROOT / 'static' / name).read_bytes())
+        expected = read_expected(ROOT.parent) or {}
+        from app import IMPORT_GENERATION, python_generation, __loader__ as app_loader
+        files = expected.get('files', {})
+        expected_python = {k: v for k, v in files.items() if k.startswith('app/') and k.endswith('.py')} if isinstance(files, dict) else {}
+        self.import_source_generation_matches = bool(IMPORT_GENERATION and IMPORT_GENERATION == expected_python == python_generation())
+        expected_snapshot = dict(expected_python)
+        if isinstance(files, dict):
+            expected_snapshot['source_bootstrap.py'] = files.get('source_bootstrap.py')
+        snapshot = getattr(app_loader, 'source_digests', None)
+        self.source_snapshot_matches_manifest = bool(snapshot is not None and dict(snapshot) == expected_snapshot)
+        self.loaded_content_matches_manifest = True
+        def load(path):
+            raw = path.read_bytes()
+            files = expected.get('files')
+            if not isinstance(files, dict) or files.get(path.relative_to(ROOT.parent).as_posix()) != sha256(raw).hexdigest():
+                self.loaded_content_matches_manifest = False
+            return raw
+        self.template = load(ROOT / 'templates/index.html').decode('utf-8').replace('<!-- PREVIEW_VERSION -->', PREVIEW_VERSION).replace('<!-- SOURCE_VERSION -->', SOURCE_VERSION)
+        self.static = {f'/static/{name}': (kind, load(ROOT / 'static' / name))
                        for name, kind in [('site.css', 'text/css'), ('installer.js', 'application/javascript'), ('file-check.js', 'application/javascript'), ('flash-plan.js', 'application/javascript'), ('admin.js', 'application/javascript'), ('manual.js', 'application/javascript'), ('support.js', 'application/javascript'), ('learn.js', 'application/javascript'), ('deployment-check.js', 'application/javascript'), ('meshable-logo.png', 'image/png'), ('favicon-16.png', 'image/png'), ('favicon-32.png', 'image/png'), ('meshable-hero.webp', 'image/webp')]}
-        self.sections = {name: (ROOT / 'templates' / f'{name}.html').read_text(encoding='utf-8')
-                         for name in ('install', 'recovery', 'releases', 'file-check', 'flash-plan', 'admin', 'docs', 'status', 'contribute', 'disclaimer', 'terms', 'privacy', 'devices', 'support', 'tour', 'deployment', 'learn', 'deployment-check', 'build-readiness', *('doc-' + slug for slug, _, _ in MANUAL_CHAPTERS))}
+        self.sections = {name: load(ROOT / 'templates' / f'{name}.html').decode('utf-8')
+                         for name in ('install', 'recovery', 'releases', 'file-check', 'flash-plan', 'admin', 'admin-setup', 'docs', 'status', 'contribute', 'disclaimer', 'terms', 'privacy', 'devices', 'support', 'tour', 'deployment', 'learn', 'deployment-check', 'build-readiness', *('doc-' + slug for slug, _, _ in MANUAL_CHAPTERS))}
 
-    def decorate(self, html):
+        after, after_detail = inspect_identity(ROOT.parent, SOURCE_VERSION, isolated_preview=self.isolated_preview)
+        self.startup_snapshot_consistent = (after == self.identity and after_detail == self.startup_detail)
+        self.identity['package_match'] = bool(self.identity['package_match'] and self.loaded_content_matches_manifest and self.startup_snapshot_consistent and self.import_source_generation_matches
+                                              and self.source_snapshot_matches_manifest)
+
+    def deployment_acceptance(self):
+        # A startup snapshot is not ongoing integrity evidence. Recheck only
+        # explicit operational endpoints, not every ordinary content request.
+        current, detail = inspect_identity(ROOT.parent, SOURCE_VERSION, isolated_preview=self.isolated_preview)
+        detail['current_file_build_id'] = current['build_id']
+        detail['import_source_generation_matches'] = self.import_source_generation_matches
+        detail['source_snapshot_matches_manifest'] = self.source_snapshot_matches_manifest
+        detail['loaded_content_matches_manifest'] = self.loaded_content_matches_manifest
+        detail['startup_snapshot_consistent'] = self.startup_snapshot_consistent
+        detail['loaded_identity_matches_current'] = self.identity == current
+        detail['loaded_layout_matches_current'] = self.startup_detail['layout'] == detail['layout']
+        accepted = bool(self.identity['package_match'] and current['package_match']
+                        and detail['loaded_identity_matches_current'] and detail['loaded_layout_matches_current'])
+        identity = dict(self.identity, package_match=accepted)
+        return identity, detail
+
+    def decorate(self, html, identity=None):
+        identity = self.identity if identity is None else identity
         html = html.replace('<!-- SOURCE_VERSION -->', SOURCE_VERSION).replace('<!-- PREVIEW_VERSION -->', PREVIEW_VERSION)
         html = html.replace('<!-- BUILD_ID -->', self.build_id).replace('<!-- BUILD_SHORT -->', self.build_id[:12])
-        html = html.replace('<!-- BUILD_MATCH -->', 'true' if self.identity['package_match'] else 'false')
-        html = html.replace('<!-- BUILD_CLASS -->', 'good' if self.identity['package_match'] else 'bad')
-        html = html.replace('<!-- BUILD_STATE -->', 'Package files match the loaded version' if self.identity['package_match'] else 'Package mismatch or missing deployment identity')
+        html = html.replace('<!-- BUILD_MATCH -->', 'true' if identity['package_match'] else 'false')
+        html = html.replace('<!-- BUILD_CLASS -->', 'good' if identity['package_match'] else 'bad')
+        html = html.replace('<!-- BUILD_STATE -->', 'Package files match the loaded version' if identity['package_match'] else 'Package mismatch or missing deployment identity')
         # Each URL changes when any deployable file changes; no browser storage required.
         return re.sub(r'"(/static/[a-z0-9-]+\.(?:css|js|png|webp))"',
                       lambda m: '"' + m[1] + '?v=' + self.build_id + '"', html)
@@ -82,7 +123,30 @@ class Portal:
         # No approved artifacts exist. Never infer firmware releases from portal versions.
         return {'releases': [], 'flashing_enabled': False}
 
-    def page(self, path: str = "/") -> str:
+    @staticmethod
+    def acceptance_panel(detail):
+        # Fixed labels and values only; never expose host configuration, paths,
+        # manifest filenames, credentials or raw exception text.
+        labels = (
+            ('manifest_matches_disk', 'Canonical backend files'),
+            ('layout_requirements_match', 'Expected deployment layout'),
+            ('import_source_generation_matches', 'Interpreter import-time source observation'),
+            ('source_snapshot_matches_manifest', 'Source-only executable generation'),
+            ('loaded_version_matches_disk', 'Loaded version versus disk'),
+            ('loaded_identity_matches_current', 'Startup snapshot versus current files'),
+            ('startup_snapshot_consistent', 'Startup snapshot consistency'),
+            ('loaded_content_matches_manifest', 'Loaded templates and assets'),
+            ('root_loader_matches', 'Project root launcher'),
+            ('root_guard_matches', 'Root portable Apache guard'),
+            ('backend_guard_matches', 'Backend portable Apache guard'),
+        )
+        def cell(value):
+            return 'Matches' if value is True else 'Mismatch' if value is False else 'Not applicable'
+        rows = ''.join(f'<dt>{label}</dt><dd>{cell(detail.get(key))}</dd>' for key,label in labels)
+        overlays = 'Present; independent hosting review required' if any(detail.get(k) is True for k in ('root_host_overlay_present','backend_host_overlay_present')) else 'None detected; independent hosting review still required'
+        return '<h3>Local acceptance detail</h3><dl class="acceptance-detail">'+rows+'<dt>Host configuration overlays</dt><dd>'+overlays+'</dd></dl><p class="small">This checks local files and startup observations, including the source-only application generation when selected; not interpreter or entry-script attestation, effective Apache/Passenger routing, TLS, upstream logs or native acceptance. Restart the worker after a source update.</p>'
+
+    def page(self, path: str = "/", identity=None) -> str:
         if path == '/docs/offline':
             return render_handbook(self.page, MANUAL_CHAPTERS, SOURCE_VERSION, self.build_id, self.identity['package_match'])
         cards = []
@@ -96,7 +160,7 @@ class Portal:
         if path != '/':
             current = '/docs' if path.startswith('/docs/') else path
             template = template.replace(f'<a href="{current}">', f'<a href="{current}" aria-current="page">', 1)
-        section = {'/install': 'install', '/recovery': 'recovery', '/releases': 'releases', '/downloads': 'releases', '/tools/file-check': 'file-check', '/tools/flash-plan': 'flash-plan', '/admin': 'admin', '/docs': 'docs', '/status': 'status', '/contribute': 'contribute', '/disclaimer': 'disclaimer', '/terms': 'terms', '/privacy': 'privacy', '/devices': 'devices', '/support': 'support', '/tour': 'tour', '/learn': 'learn', '/deployment': 'deployment', '/tools/deployment-check': 'deployment-check', '/build-readiness': 'build-readiness'}.get(path)
+        section = {'/install': 'install', '/recovery': 'recovery', '/releases': 'releases', '/downloads': 'releases', '/tools/file-check': 'file-check', '/tools/flash-plan': 'flash-plan', '/admin': 'admin', '/admin/setup': 'admin-setup', '/docs': 'docs', '/status': 'status', '/contribute': 'contribute', '/disclaimer': 'disclaimer', '/terms': 'terms', '/privacy': 'privacy', '/devices': 'devices', '/support': 'support', '/tour': 'tour', '/learn': 'learn', '/deployment': 'deployment', '/tools/deployment-check': 'deployment-check', '/build-readiness': 'build-readiness'}.get(path)
         if path in {'/docs/' + slug for slug, _, _ in MANUAL_CHAPTERS}:
             section = 'doc-' + path.split('/')[-1]
         nav = '<ul>' + ''.join(f'<li><a href="/docs/{slug}"' + (' aria-current="page"' if path == '/docs/' + slug else '') + f'>{escape(title)}</a></li>' for slug, title, _ in MANUAL_CHAPTERS) + '</ul>'
@@ -137,8 +201,15 @@ class Portal:
                 content = content.replace('</article></div>', chapter_next + '</article></div>', 1)
             start, _, tail = template.partition('<!-- MAIN_START -->')
             _, _, end = tail.partition('<!-- MAIN_END -->')
-            return self.decorate(start + content + end)
+            return self.decorate(start + content + end, identity)
         return self.decorate(template.replace('<!-- DEVICE_CARDS -->', ''.join(cards) or '<p>No registered devices.</p>').replace('<!-- HERO_CAPTURE -->', capture_screen(CAPTURES[2][-1])))
+
+    def diagnostics_accepted(self):
+        return not self.isolated_preview and self.deployment_acceptance()[0]['package_match']
+
+    def diagnostic_setup(self, environ):
+        from app.interfaces.diagnostics import automatic_refresh
+        return automatic_refresh(environ, accepted=self.diagnostics_accepted)
 
     def __call__(self, environ, start_response):
         path = environ.get('PATH_INFO', '/')
@@ -151,29 +222,42 @@ class Portal:
         headers = list(HEADERS)
         content_type = 'application/json; charset=utf-8'
         setup = 'not_attempted'
-        if path == '/deployment' and environ.get('QUERY_STRING') != 'build=' + self.build_id:
-            from app.interfaces.diagnostics import automatic_refresh
-            setup = automatic_refresh(environ)
+        if path in ('/deployment', '/admin/setup') and environ.get('QUERY_STRING') != 'build=' + self.build_id:
+            setup = self.diagnostic_setup(environ)
             headers.append(('X-Meshable-Diagnostics-Setup', setup))
         if re.search(r'(?i)\.private(?:$|[./~])', path) or re.search(r'(?i)(?:^|/)(?:admin-access\.txt|query-reviewed\.txt)(?:$|/)|(?:^|/)\.access-', path):
             status, data = '404 Not Found', {'error': 'not_found'}
         elif path == '/admin/access':
             from app.interfaces.diagnostics import handle
             from app.application.diagnostic_report import smoke
-            status, content_type, data, extra = handle(environ, lambda: smoke(self, SOURCE_VERSION, ROOT.parent))
+            status, content_type, data, extra = handle(environ, lambda: smoke(self, SOURCE_VERSION, ROOT.parent), accepted=self.diagnostics_accepted)
             headers = [(key, val) for key, val in headers if key != 'Content-Security-Policy']
             headers.append(('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"))
             headers.extend(extra)
+        elif path == '/admin/setup' and method in ('GET', 'HEAD'):
+            from app.interfaces.diagnostics import SETUP_MESSAGES
+            identity, detail = self.deployment_acceptance()
+            content_type = 'text/html; charset=utf-8'
+            data = self.page(path, identity).replace('<!-- ACCEPTANCE_DETAILS -->', self.acceptance_panel(detail)).replace(SETUP_MESSAGES['not_attempted'], SETUP_MESSAGES[setup], 1).encode('utf-8')
         elif path == '/admin' or path.startswith('/admin/'):
             from app.interfaces.admin import handle
             from app.application.diagnostic_report import smoke
-            status, content_type, data, extra = handle(environ, self.page('/admin'), lambda: smoke(self, SOURCE_VERSION, ROOT.parent))
+            def setup_page():
+                from app.interfaces.diagnostics import SETUP_MESSAGES
+                result = self.diagnostic_setup(environ)
+                identity, detail = self.deployment_acceptance()
+                page = self.page('/admin/setup', identity).replace('<!-- ACCEPTANCE_DETAILS -->', self.acceptance_panel(detail))
+                return page.replace(SETUP_MESSAGES['not_attempted'], SETUP_MESSAGES[result], 1), result
+            status, content_type, data, extra = handle(environ, self.page('/admin'), lambda: smoke(self, SOURCE_VERSION, ROOT.parent), setup_page=setup_page, build_accepted=self.diagnostics_accepted)
             headers.extend(extra)
         elif method not in ('GET', 'HEAD'):
             status, data = '405 Method Not Allowed', {'error': 'method_not_allowed'}
             headers.append(('Allow', 'GET, HEAD'))
         elif path in PAGE_ROUTES:
-            page = self.page(path)
+            identity, detail = self.deployment_acceptance() if path in ('/deployment', '/tools/deployment-check') else (None, None)
+            page = self.page(path, identity)
+            if path == '/deployment' and environ.get('QUERY_STRING') != 'build=' + self.build_id:
+                page = page.replace('<!-- ACCEPTANCE_DETAILS -->', self.acceptance_panel(detail))
             if path == '/deployment' and setup != 'not_attempted':
                 from app.interfaces.diagnostics import SETUP_MESSAGES
                 page = page.replace(SETUP_MESSAGES['not_attempted'], SETUP_MESSAGES[setup], 1)
@@ -191,13 +275,20 @@ class Portal:
         elif path == '/api/v1/capabilities':
             data = {'project_version': SOURCE_VERSION, 'capabilities': [asdict(c) for c in CAPABILITIES], 'flashing_enabled': False}
         elif path == '/api/v1/deployment':
-            data = self.identity
+            data, _ = self.deployment_acceptance()
+        elif path == '/api/v1/deployment/acceptance':
+            identity, detail = self.deployment_acceptance()
+            data = {'identity': identity, 'detail': detail, 'scope': 'local source and startup snapshot; effective hosting not certified', 'flashing_enabled': False}
         elif path == '/api/v1/status':
             data = {'portal_version': PREVIEW_VERSION, 'kind': 'development-preview', 'documented_source_version': SOURCE_VERSION}
         elif path == '/health/live':
             data = {'status': 'ok'}
         elif path == '/health/ready':
-            data = {'status': 'ready'}
+            accepted, _ = self.deployment_acceptance()
+            if accepted['package_match']:
+                data = {'status': 'ready'}
+            else:
+                status, data = '503 Service Unavailable', {'status': 'not_ready', 'reason': 'deployment_identity_mismatch'}
         else:
             status, data = '404 Not Found', {'error': 'not_found'}
         body = data if isinstance(data, bytes) else json.dumps(data).encode('utf-8')

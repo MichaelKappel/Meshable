@@ -3,6 +3,7 @@ import json
 import unittest
 from dataclasses import asdict
 from wsgiref.util import setup_testing_defaults
+import source_test_bootstrap  # production entry, once per test interpreter
 from app import create_app
 from app.application.capabilities import CAPABILITIES, MATURITY_LABELS
 from app.interfaces.http import SOURCE_VERSION

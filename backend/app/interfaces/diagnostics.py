@@ -22,10 +22,14 @@ ORIGIN = 'https://meshable.org'
 NAME = 'admin-access.private'
 LEGACY_NAME = 'admin-access.txt'
 TTL = 900
+RETRY_SECONDS = 30
 AUTO_DIRECTORY = 'meshable-diagnostics'
 REVIEW_NAME = 'query-reviewed.private'
 PENDING_NAME = 'protection-pending.private'
-REVIEW_CONTENT = b'meshable-diagnostics-query-reviewed-v1\n'
+REVIEW_CONTENT = b'meshable-diagnostics-query-reviewed-v1'
+# File Manager editors may save without an end-of-line or with LF/CRLF.
+REVIEW_VARIANTS = (REVIEW_CONTENT, REVIEW_CONTENT + b'\n', REVIEW_CONTENT + b'\r\n')
+REVIEW_MAX = len(REVIEW_CONTENT) + 2
 TOKEN = re.compile(r'[0-9a-f]{64}')
 STATE = re.compile(r'Meshable read-only diagnostics\nURL: https://meshable\.org/admin/access\?token=([0-9a-f]{64})\nIssued: ([0-9]{1,12})\nExpires: ([0-9]{1,12})\nExpires UTC: ([^\n]{1,40})\n')
 
@@ -35,16 +39,11 @@ class SetupBlocked(ValueError):
 
 
 def site_root():
-    # Full-project archive contains one canonical backend; its own Passenger
-    # entry is authoritative for the owner's hosting registration.
-    # The isolated backend remains supported for local tests/legacy preview.
-    # Do not follow a DOCUMENT_ROOT, account home or caller-provided path.
-    parent = APP_ROOT.parent
-    if (APP_ROOT.name == 'backend' and (parent / 'CMakeLists.txt').is_file()
-            and (parent / 'AGENTS.md').is_file()
-            and (APP_ROOT / 'passenger_wsgi.py').is_file()):
-        return parent
-    return APP_ROOT
+    from app.deployment import deployment_layout
+    _, root, valid = deployment_layout(APP_ROOT)
+    if not valid:
+        raise SetupBlocked('deployment_identity_mismatch')
+    return root
 
 
 def private_path(value):
@@ -137,6 +136,11 @@ def verify_http_denial(fd, path):
         except (OSError, http.client.HTTPException):
             raise SetupBlocked('http_probe_unavailable') from None
         check_dir(fd, path)
+        if site_root() != root or private_path(str(path)) != path:
+            raise SetupBlocked('deployment_identity_mismatch')
+        current = root.stat(follow_symlinks=False)
+        if (rootinfo.st_dev, rootinfo.st_ino) != (current.st_dev, current.st_ino):
+            raise SetupBlocked('unsafe_site_directory')
     finally:
         cleanup_failed = False
         try:
@@ -161,9 +165,9 @@ def reviewed_file(fd):
         info = os.fstat(stream.fileno())
         if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid()
                 or info.st_nlink != 1 or stat.S_IMODE(info.st_mode) not in (0o600, 0o644)
-                or info.st_size != len(REVIEW_CONTENT)):
+                or info.st_size not in {len(value) for value in REVIEW_VARIANTS}):
             return False
-        return stream.read(len(REVIEW_CONTENT)+1) == REVIEW_CONTENT
+        return stream.read(REVIEW_MAX + 1) in REVIEW_VARIANTS
 
 
 def canonical(env):
@@ -171,6 +175,7 @@ def canonical(env):
 
 
 SETUP_MESSAGES = {
+    'deployment_identity_mismatch': 'Setup is suspended: the complete project or worker generation does not match. Restore the verified project and restart Passenger.',
     'not_attempted': 'Not checked on this request. Open this page on canonical HTTPS to initialize.',
     'canonical_https_required': 'Setup did not run: the application did not receive canonical HTTPS for meshable.org. Check Passenger HTTPS mapping.',
     'storage_unavailable': 'The site-local diagnostic directory could not be created or safely opened. Check application ownership and permissions in File Manager.',
@@ -183,12 +188,20 @@ SETUP_MESSAGES = {
     'private_http_denial_unverified': 'HTTP 403 denial of a harmless .private fixture could not be verified. Check the active .htaccess rules.',
     'http_probe_unavailable': 'The server could not complete its own HTTPS protection probe. No credentials generated or rotated; any previous token is suspended.',
     'unavailable': 'Private storage, clock, permissions, locking or fixture cleanup failed. Reload or ask the hosting administrator.',
-    'review_required': 'HTTP protection checks passed. Access file is in the site folder. Complete the separate query-log and hosting review before sharing.',
-    'ready': 'HTTP protection checks passed and owner review is recorded. Retrieve the current access file using the file manager.',
+    'review_required': 'Last HTTP protection checks passed. Access file is in the site folder. Complete the separate query-log and hosting review before sharing. Fresh protection is checked at redemption.',
+    'ready': 'Last HTTP protection checks passed and owner review is recorded. Retrieve the current access file using the file manager. Fresh protection is checked at redemption.',
+    'retry_later': 'Previous protection attempt was interrupted or failed; tokens remain suspended. Automatic retry is limited to once every 30 seconds. Reload after the retry interval.',
+    'busy': 'Another request is checking protection or rotating access. Refresh the page; no additional probe was started.',
+    'review_disabled': 'Diagnostic redemption is disabled by the hosting review setting. No URL can be redeemed.',
 }
 
 
-def automatic_refresh(env):
+def require_accepted(accepted):
+    if accepted is not None and not accepted():
+        raise SetupBlocked('deployment_identity_mismatch')
+
+
+def automatic_refresh(env, *, accepted=None):
     if (env.get('REQUEST_METHOD') != 'GET'
             or env.get('HTTP_SEC_PURPOSE') or env.get('HTTP_PURPOSE') or env.get('HTTP_X_MOZ')):
         return 'not_attempted'
@@ -197,11 +210,43 @@ def automatic_refresh(env):
     if os.environ.get('MESHABLE_DIAGNOSTICS_AUTO') == '0':
         return 'disabled'
     try:
+        require_accepted(accepted)
         path = automatic_path(env)
-        provision(str(path), refresh_expired=True)
+        if os.environ.get('MESHABLE_DIAGNOSTICS_QUERY_REVIEWED') not in (None, '1'):
+            return 'review_disabled'
+        try:
+            path.mkdir(mode=0o700, exist_ok=True)
+        except OSError:
+            raise SetupBlocked('storage_unavailable') from None
         with locked(path) as fd:
+            # Under the same cross-process lock as issuance and redemption.
+            # Ordinary visits do not touch protection state for valid tokens.
+            # No cached proof authorizes a redemption or a new token.
+            if pending(fd):
+                stamp = os.stat(PENDING_NAME, dir_fd=fd, follow_symlinks=False).st_mtime
+                if time.time() < stamp + RETRY_SECONDS:
+                    return 'retry_later'
+            try:
+                _, issued, expires = read_state(fd)
+            except FileNotFoundError:
+                needs_proof = True
+            else:
+                now = int(time.time())
+                if now < issued:
+                    raise ValueError('Clock regression requires owner review')
+                needs_proof = pending(fd) or now >= expires
+            try:
+                os.stat(LEGACY_NAME, dir_fd=fd, follow_symlinks=False)
+            except FileNotFoundError:
+                pass
+            else:
+                needs_proof = True
+            if needs_proof:
+                provision_locked(fd, path, refresh_expired=True, accepted=accepted)
             enabled = os.environ.get('MESHABLE_DIAGNOSTICS_QUERY_REVIEWED')
             return 'ready' if enabled == '1' or (enabled is None and reviewed_file(fd)) else 'review_required'
+    except BlockingIOError:
+        return 'busy'
     except SetupBlocked as exc:
         return str(exc) if str(exc) in SETUP_MESSAGES else 'unavailable'
     except (OSError, ValueError, UnicodeError, OverflowError, KeyError, ImportError, RuntimeError, TypeError):
@@ -301,6 +346,16 @@ def begin_proof(fd):
         finally:
             os.close(file)
         os.fsync(fd)
+    # Record attempt time under the lock, including retries. A crashed or
+    # failed request retains the marker and cannot cause an unbounded probe loop.
+    now = time.time()
+    os.utime(PENDING_NAME, (now, now), dir_fd=fd, follow_symlinks=False)
+    marker = os.open(PENDING_NAME, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
+    try:
+        os.fsync(marker)
+    finally:
+        os.close(marker)
+    os.fsync(fd)
     return previous
 
 
@@ -311,7 +366,8 @@ def finish_proof(fd):
     os.fsync(fd)
 
 
-def provision(value, *, rotate=False, refresh_expired=False):
+def provision(value, *, rotate=False, refresh_expired=False, accepted=None):
+    require_accepted(accepted)
     path = private_path(value)
     # Never chmod or repair an existing path; locked() validates identity/mode.
     try:
@@ -319,38 +375,44 @@ def provision(value, *, rotate=False, refresh_expired=False):
     except OSError:
         raise SetupBlocked('storage_unavailable') from None
     with locked(path) as fd:
-        recovery = begin_proof(fd)
-        verify_http_denial(fd, path)
-        now = int(time.time())
-        try:
-            read_state(fd, LEGACY_NAME)
-        except FileNotFoundError:
-            legacy = False
-        else:
-            legacy = True
-        try:
-            _, issued, expires = read_state(fd)
-        except FileNotFoundError:
-            changed = True
-        else:
-            if now < issued:
-                raise ValueError('Clock regression requires owner review')
-            changed = rotate or recovery or legacy or (refresh_expired and now >= expires)
-            if not changed and not refresh_expired:
-                # Protection passed; an accidental CLI repeat cannot revoke an
-                # otherwise valid token merely because no rotation was requested.
-                finish_proof(fd)
-                raise ValueError('Existing state; explicitly rotate')
-        if changed or legacy:
-            replace(fd, path, now)
-        if legacy:
-            os.unlink(LEGACY_NAME, dir_fd=fd)
-            os.fsync(fd)
-        finish_proof(fd)
-        return changed or legacy
+        return provision_locked(fd, path, rotate=rotate, refresh_expired=refresh_expired, accepted=accepted)
 
 
-def redeem(value, supplied, *, require_review=False):
+def provision_locked(fd, path, *, rotate=False, refresh_expired=False, accepted=None):
+    require_accepted(accepted)
+    recovery = begin_proof(fd)
+    verify_http_denial(fd, path)
+    require_accepted(accepted)
+    now = int(time.time())
+    try:
+        read_state(fd, LEGACY_NAME)
+    except FileNotFoundError:
+        legacy = False
+    else:
+        legacy = True
+    try:
+        _, issued, expires = read_state(fd)
+    except FileNotFoundError:
+        changed = True
+    else:
+        if now < issued:
+            raise ValueError('Clock regression requires owner review')
+        changed = rotate or recovery or legacy or (refresh_expired and now >= expires)
+        if not changed and not refresh_expired:
+            # Protection passed; an accidental CLI repeat cannot revoke an
+            # otherwise valid token merely because no rotation was requested.
+            finish_proof(fd)
+            raise ValueError('Existing state; explicitly rotate')
+    if changed or legacy:
+        replace(fd, path, now)
+    if legacy:
+        os.unlink(LEGACY_NAME, dir_fd=fd)
+        os.fsync(fd)
+    finish_proof(fd)
+    return changed or legacy
+
+def redeem(value, supplied, *, require_review=False, accepted=None):
+    require_accepted(accepted)
     path = private_path(value)
     with locked(path) as fd:
         if require_review and not reviewed_file(fd):
@@ -372,6 +434,7 @@ def redeem(value, supplied, *, require_review=False):
         # writes fail closed; the owner can retrieve the next URL or review state.
         begin_proof(fd)
         verify_http_denial(fd, path)
+        require_accepted(accepted)
         # Probe takes time; do not consume a capability that expired during it.
         now = int(time.time())
         if not issued <= now < expires:
@@ -381,7 +444,7 @@ def redeem(value, supplied, *, require_review=False):
         return True
 
 
-def handle(env, report):
+def handle(env, report, *, accepted=None):
     def result(status, obj, extra=()):
         return status, 'application/json; charset=utf-8', json.dumps(obj, sort_keys=True).encode(), list(extra)
     # Only the canonical HTTPS origin. No forwarded-header trust or local HTTP
@@ -396,7 +459,10 @@ def handle(env, report):
     if os.environ.get('MESHABLE_DIAGNOSTICS_AUTO') == '0' or review not in (None, '1'):
         return result('503 Service Unavailable', {'error':'diagnostics_not_enabled'})
     try:
+        require_accepted(accepted)
         value = str(automatic_path(env))
+    except SetupBlocked as exc:
+        return result('503 Service Unavailable', {'error': 'deployment_identity_mismatch' if str(exc) == 'deployment_identity_mismatch' else 'diagnostics_unavailable'})
     except (OSError, ValueError, UnicodeError, OverflowError, KeyError, ImportError, RuntimeError, TypeError):
         return result('503 Service Unavailable', {'error':'diagnostics_unavailable'})
     require_review = review is None
@@ -405,8 +471,10 @@ def handle(env, report):
     if len(query) != 70 or not query.startswith('token=') or not TOKEN.fullmatch(query[6:]):
         return result('403 Forbidden', {'error':'invalid_or_expired_access'})
     try:
-        if not redeem(value, query[6:], require_review=require_review):
+        if not redeem(value, query[6:], require_review=require_review, accepted=accepted):
             return result('403 Forbidden', {'error':'invalid_or_expired_access'})
+    except SetupBlocked as exc:
+        return result('503 Service Unavailable', {'error': 'deployment_identity_mismatch' if str(exc) == 'deployment_identity_mismatch' else 'diagnostics_unavailable'})
     except PermissionError:
         return result('503 Service Unavailable', {'error':'diagnostics_not_enabled'})
     except (FileNotFoundError, ValueError, UnicodeError, OverflowError, OSError, RuntimeError):

@@ -1,15 +1,16 @@
 import unittest
 from html import escape
+import source_test_bootstrap  # production entry, once per test interpreter
 from app import create_app
 from app.tour_captures import LESSON_CAPTURES
 
 class GuidedPracticeTests(unittest.TestCase):
     def test_replay_content_and_fallback(self):
         portal = create_app(); page = portal.page('/learn')
-        self.assertEqual(len(LESSON_CAPTURES), 11)
-        self.assertEqual(page.count('class="screen-capture"'), 44)
-        self.assertEqual(page.count('class="lesson-stage"'), 44)
-        self.assertEqual(page.count('class="lesson-controls" hidden'), 11)
+        self.assertEqual(len(LESSON_CAPTURES), 13)
+        self.assertEqual(page.count('class="screen-capture"'), 52)
+        self.assertEqual(page.count('class="lesson-stage"'), 52)
+        self.assertEqual(page.count('class="lesson-controls" hidden'), 13)
         for key, title, guide, steps, question, correct, incorrect in LESSON_CAPTURES:
             self.assertIn(f'id="lesson-{key}"', page)
             for heading, commands, note, frame in steps:

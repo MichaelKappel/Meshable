@@ -1,0 +1,2 @@
+16 synthetic legacy leaves backed up and restored exactly
+2 synthetic sealed leaves backed up and restored exactly

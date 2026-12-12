@@ -13,7 +13,7 @@ SOURCE_FIXED = {'AGENTS.md', 'README.md', '.gitignore', '.gitattributes', 'CMake
                 '.github/workflows/embedded.yml', '.github/workflows/meshable-native-compile.yml', 'firmware/tests/check_native_config.cmake'}
 SOURCE_DIRS = {'firmware', 'simulator', 'backend', 'docs', '.uai', 'tools', 'agent-file-handoff'}
 SOURCE_SUFFIXES = {'.md', '.uai', '.human', '.cpp', '.hpp', '.py', '.txt', '.css', '.html', '.js', '.ino', '.h'}
-WEB_FIXED = {'.htaccess', 'START-HERE.md', 'DEPLOY.md', 'passenger_wsgi.py', 'requirements.txt', 'run.py', 'setup_admin.py', 'setup_diagnostics.py', 'review_candidate.py', 'verify_deployment.py', 'DEPLOYMENT-ID.txt'}
+WEB_FIXED = {'.htaccess', 'START-HERE.md', 'DEPLOY.md', 'passenger_wsgi.py', 'requirements.txt', 'run.py', 'setup_admin.py', 'setup_diagnostics.py', 'review_candidate.py', 'verify_deployment.py', 'source_bootstrap.py', 'DEPLOYMENT-ID.txt'}
 WEB_SUFFIXES = {'.py', '.css', '.html', '.js'}
 BRAND_ASSETS = frozenset(('app/static/meshable-logo.png', 'app/static/favicon-16.png', 'app/static/favicon-32.png', 'app/static/meshable-hero.webp'))
 SECRET_PATTERN = re.compile(rb'-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:AKIA|ASIA)[A-Z0-9]{16}|gh[pousr]_[A-Za-z0-9]{30,}|(?:password|api[_-]?key|secret|token)\s*=\s*[\"\'][^\"\'\n]{8,}[\"\']', re.I)
@@ -174,7 +174,7 @@ def verify_staged_inventory(entries):
     """
     import subprocess
     def git(*args):
-        return subprocess.check_output(['git', '--no-optional-locks', *args], cwd=ROOT)
+        return subprocess.check_output(['git', '--no-optional-locks', *args], cwd=ROOT, stderr=subprocess.PIPE)
     if Path(git('rev-parse', '--show-toplevel').decode('utf-8').strip()).resolve() != ROOT.resolve():
         raise ValueError('Git root differs from canonical public root')
     object_format = git('rev-parse', '--show-object-format').decode('ascii').strip()
@@ -251,21 +251,51 @@ def verify_website_archive(path, expected, prefix='', exact=False, *, allow_addi
                 raise ValueError('Website archive bytes mismatch: ' + name)
 
 
+def screen_public_checkout(*, ci_summary=False):
+    """Same fail-closed checks, staged separately for redacted CI evidence.
+
+    No exception text or filenames are emitted in CI summary mode; a private
+    local reproduction without --ci-summary retains the detailed exception.
+    """
+    from verify_handoff import verify
+    def stage(name, operation):
+        try:
+            result = operation()
+        except Exception:
+            if ci_summary:
+                print('PUBLIC_ROOT_FAIL stage=' + name, flush=True)
+                raise SystemExit(1) from None
+            raise
+        if ci_summary:
+            print('PUBLIC_ROOT_PASS stage=' + name, flush=True)
+        return result
+    entries = stage('inventory_and_content', public_root_entries)
+    stage('staged_blob_identity', lambda: verify_staged_inventory(entries))
+    stage('handoff_and_version', verify)
+    def website():
+        version = re.search(r'project\(Meshable VERSION ([0-9.]+) LANGUAGES CXX\)', (ROOT/'CMakeLists.txt').read_text()).group(1)
+        return verify_website_identity(version)
+    stage('canonical_website_identity', website)
+    return len(entries)
+
+
 def main():
     from verify_handoff import verify
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--github-update', action='store_true', help='Compatibility alias; complete ZIP only')
     parser.add_argument('--check-public-root', action='store_true', help='Check tracked inventory and content; no export')
+    parser.add_argument('--ci-summary', action='store_true', help='Redacted stage codes for public checkout verification')
     args = parser.parse_args()
+    if args.ci_summary and not args.check_public_root:
+        parser.error('--ci-summary requires --check-public-root')
     if args.check_public_root:
-        count = len(public_root_entries(tracked=True))
+        count = screen_public_checkout(ci_summary=args.ci_summary)
+        print(f'Public-root inventory/content and staged-blob screening passed: {count} files; not rights clearance or a secret audit.')
+        return
     verify()
     source = re.search(r'project\(Meshable VERSION ([0-9.]+) LANGUAGES CXX\)', (ROOT/'CMakeLists.txt').read_text()).group(1)
     website = verify_website_identity(source)
-    if args.check_public_root:
-        print(f'Public-root inventory/content and staged-blob screening passed: {count} files; not rights clearance or a secret audit.')
-        return
     if args.output is None:
         parser.error('--output required for export')
     output = args.output.resolve()

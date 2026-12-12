@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Local, disposable quality observations. No network, device, deployment, or source writes.
+Run only on an extracted public source ZIP, never a deployed or private tree.
+Run: python3 Meshable-v0.1.158-Quality-Reproduce.py /path/to/extracted/Meshable
+A positive observation reproduces a gap, not a passing acceptance test.
+"""
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+source = Path(sys.argv[1]).resolve(strict=True)
+if not (source / 'backend/DEPLOYMENT-ID.txt').is_file():
+    raise SystemExit('Provide the extracted canonical Meshable project root')
+env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1')
+# No inherited deployment configuration, credentials or SDK selection needed.
+env = {k:v for k,v in env.items() if not k.startswith('MESHABLE_')}
+
+def run(code, root):
+    return json.loads(subprocess.check_output([sys.executable, '-B', '-c', code], cwd=root, env=env, text=True))
+
+with tempfile.TemporaryDirectory(prefix='meshable-quality-') as temporary:
+    root = Path(temporary) / 'project'; root.mkdir()
+    # Copy only checksummed public backend payloads, not arbitrary runtime files.
+    expected=json.loads((source/'backend/DEPLOYMENT-ID.txt').read_text())
+    for name, digest in expected['files'].items():
+        relative=Path(name)
+        if relative.is_absolute() or '..' in relative.parts:
+            raise ValueError('Unsafe manifest path')
+        origin=source/'backend'/relative
+        if origin.resolve()!=origin or not origin.is_file():
+            raise ValueError('Unsafe manifest file')
+        raw=origin.read_bytes()
+        if hashlib.sha256(raw).hexdigest()!=digest:
+            raise ValueError('Extracted source differs from manifest')
+        target=root/'backend'/relative
+        target.parent.mkdir(parents=True,exist_ok=True); target.write_bytes(raw)
+    shutil.copyfile(source/'backend/DEPLOYMENT-ID.txt',root/'backend/DEPLOYMENT-ID.txt')
+    for name in ('AGENTS.md','CMakeLists.txt','.htaccess','passenger_wsgi.py'):
+        shutil.copyfile(source/name,root/name)
+    code = r'''
+import json
+from pathlib import Path
+from app import create_app
+from app.deployment import manifest, verify
+from app.interfaces import diagnostics
+from app.interfaces.http import SOURCE_VERSION
+root=Path.cwd(); project=root.parent
+
+def response(app, path):
+    status=[]
+    data=b''.join(app({'PATH_INFO':path,'REQUEST_METHOD':'GET'},lambda s,h:status.append(s)))
+    return [status[0],json.loads(data)]
+
+baseline=create_app()
+assert baseline.deployment_acceptance()[0]['package_match']
+assert response(baseline,'/health/ready')[0]=='200 OK'
+# A partial root loses a marker required by diagnostics but not by identity.
+(project/'AGENTS.md').unlink()
+partial=create_app()
+layout=partial.deployment_acceptance()[1]['layout']
+result={'partial_root':{'identity_layout':layout,'diagnostic_site_root': 'backend' if diagnostics.site_root()==root else 'project', 'readiness':response(partial,'/health/ready')[0]}}
+# Remove remaining root detection markers before constructing another app.
+(project/'CMakeLists.txt').unlink(); (project/'passenger_wsgi.py').unlink(); (project/'.htaccess').unlink()
+stripped=create_app()
+result['stripped_root']={'identity_layout':stripped.deployment_acceptance()[1]['layout'],'readiness':response(stripped,'/health/ready')[0],'strict_verify_passes':verify(root)['project_version']==SOURCE_VERSION}
+# Source changes after importing the Python modules but before creating the app.
+# Write a new manifest only inside this disposable test, never on a live host.
+file=root/'app/interfaces/http.py'
+text=file.read_text(); old="data = {'status': 'ok'}"; new="data = {'status': 'audit-test-only'}"
+assert text.count(old)==1
+file.write_text(text.replace(old,new))
+(root/'DEPLOYMENT-ID.txt').write_text(json.dumps(manifest(root)))
+stale=create_app()
+result['loaded_python']={'package_match':stale.deployment_acceptance()[0]['package_match'],'readiness':response(stale,'/health/ready')[0],'loaded_response':response(stale,'/health/live')[1]}
+print(json.dumps(result))
+'''
+    results=run(code,root/'backend')
+    results['loaded_python']['fresh_process_response']=run(r'''import json
+from app import create_app
+app=create_app(); print(b''.join(app({'PATH_INFO':'/health/live','REQUEST_METHOD':'GET'},lambda s,h:None)).decode())''',root/'backend')
+# Source inventory is observed directly; no compilation or SDK execution.
+code=r'''
+import json,sys
+sys.path.insert(0,'tools')
+from build_native_idf import inventory
+files=inventory()
+print(json.dumps({'file_count':len(files),'workshop_included':'tools/native_build_host.py' in files,'summary_helper_included':'tools/public_native_summary.py' in files,'summary_helper_exists':__import__('pathlib').Path('tools/public_native_summary.py').is_file()}))
+'''
+results['native_inventory']=run(code,source)
+print(json.dumps(results,indent=2,sort_keys=True))

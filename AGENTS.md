@@ -115,3 +115,12 @@ Owner-directed single-ZIP policy (2026-12-09): every software delivery is one co
 
 
 Owner-confirmed hosting root: keep Python application `meshable.org/backend`, not project-root relocation. Both portable guards omit hosting registration; preserve cPanel-managed directives and local runtime during clean source replacement. One public ZIP; no automatic host rewrite, no guessed paths. [Hosting registration recovery](docs/long-term-memory/reports/hosting-registration-recovery-proof.md#implemented-contract).
+
+Owner correction: review marker must work without a newline; accept only exact review sentence with optional single LF/CRLF. Retain review and access guards. Owner confirmed live diagnostic report; sole failed check was deployment identity. See [Diagnostic redemption and deployment identity](docs/long-term-memory/reports/diagnostic-redemption-identity-proof.md#implemented-contract).
+
+## Production quality continuity
+Preserve the canonical backend and one complete owner deployment/check-in ZIP. Separate exact archive identity, startup-loaded identity, portable root/backend controls, and host-managed overlays. Do not certify hosting from a checksum; preserve query-log review, runtime exclusion and fresh proof at issuance/redemption. Refer to [current quality contract](docs/long-term-memory/reports/production-quality-proof.md#implemented-contract).
+
+Owner continuation emphasis (feature/improvement focus): pursue substantially larger connected feature milestones across model, controller, runtime, presentation, documentation and executable verification as applicable. Do not substitute repeated infrastructure, fixture or micro-UI rounds for genuine product progress. Preserve all native, electrical and release prerequisites and owner-only publication authority.
+
+Owner amendment: target the same Meshable.org hosting environment for firmware builds, with a dedicated private unprivileged worker (not a Passenger request). First use the existing owner dashboard hosting compatibility test; do not install SDK or start builds until host provider authorization, private storage, resource quotas and worker lifetime are reviewed. No publication or physical authority.

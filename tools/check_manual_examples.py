@@ -50,8 +50,10 @@ def check(executable):
         executor_dir = Path(workspace)/"task-return"
         executor_dir.mkdir(mode=0o700)
         scenarios = (
-            ('queued public fixture', block('messaging', -1), (), ('Public MT queue fixture admitted | local #1 | request 16909060', 'Awaiting public MT fixture routing', 'Public MT queue fixture report staged; no delivery proof', 'Public MT fixture negative response', 'Adapter accepted; delivery unknown')),
-            ('adapter reports', block('messaging', -2), (), ('Awaiting adapter report', 'SIMULATED report staged; no delivery proof', 'Adapter response; not delivery proof', 'Adapter accepted; delivery unknown')),
+            ('contextual reply', block('messaging', -1), (), ('Locked recipient', 'Queued #1 (not delivered)', 'Sender history | retained, not delivery proof', 'Queue/discard returns to source view', 'On my way')),
+            ('network triage', block('messaging', -2), (), ('View network: Meshtastic', 'View network: MeshCore', 'Meshtastic | Find:', 'MeshCore | Find:', '1/1 | Meshtastic | RX', 'Contacts | network-qualified')),
+            ('queued public fixture', block('messaging', -3), (), ('Public MT queue fixture admitted | local #1 | request 16909060', 'Awaiting public MT fixture routing', 'Public MT queue fixture report staged; no delivery proof', 'Public MT fixture negative response', 'Adapter accepted; delivery unknown')),
+            ('adapter reports', block('messaging', -4), (), ('Awaiting adapter report', 'SIMULATED report staged; no delivery proof', 'Adapter response; not delivery proof', 'Adapter accepted; delivery unknown')),
             ('task return', block('storage', 8), ('--state-dir', str(executor_dir)), ('executor-owned | join required', 'Storage executor joined; publication remains explicit', 'Workspace snapshot saved; newer RAM edits retained', 'Workspace saved and read back', 'SIMULATED tone start MeshCore accepted', 'History 2 | Contacts 0')),
             ('selective history', block('messaging', 10), ('--state-dir', str(selective_dir)), ('Copy selected inbox message to RAM history?', 'Keep inbox only (safe)', 'Remove ONE reviewed history entry', 'Remove one from RAM', 'Workspace saved and read back', 'History 1 | Contacts 0')),
             ('settings reload review', block('storage', 7), ('--state-dir', str(settings_dir)), ('Replace unsaved settings from SD?', 'Keep RAM (safe)', 'Brightness: 25%', 'Unsaved changes', 'Brightness: 100%', 'Loaded')),
@@ -78,6 +80,8 @@ def check(executable):
                                     capture_output=True, check=True, timeout=15)
             if 'Rejected or not due' in result.stdout or any(item not in result.stdout for item in expected):
                 raise RuntimeError(f'Manual scenario {name} failed:\n{result.stdout}\n{result.stderr}')
+            if name == 'contextual reply' and (result.stdout.count('Queued #') != 1 or 'SIMULATED adapter accepted' in result.stdout):
+                raise RuntimeError('Contextual workflow must queue exactly once without adapter submission')
             if name == 'task return':
                 restarted = subprocess.run([str(executable), *args], input='history\nworkspace-status\nquit\n', text=True, capture_output=True, check=True, timeout=15)
                 if (result.stdout.count('Storage executor launched') != 2 or result.stdout.count('Storage executor joined') != 2 or

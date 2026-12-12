@@ -4,9 +4,9 @@ const DeploymentCheck = (() => {
   const limit = 131072;
   const hex = /^[a-f0-9]{64}$/;
   const version = /^(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})$/;
-  const fixed = ['.htaccess','DEPLOY.md','START-HERE.md','passenger_wsgi.py','requirements.txt','review_candidate.py','run.py','setup_admin.py','setup_diagnostics.py','verify_deployment.py'];
+  const fixed = ['.htaccess','DEPLOY.md','START-HERE.md','passenger_wsgi.py','requirements.txt','review_candidate.py','run.py','setup_admin.py','setup_diagnostics.py','verify_deployment.py','source_bootstrap.py'];
   const brandAssets = ['app/static/meshable-logo.png','app/static/favicon-16.png','app/static/favicon-32.png','app/static/meshable-hero.webp'];
-  const required = [...fixed,'app/interfaces/http.py'];
+  const required = [...fixed.filter(name=>name!=='source_bootstrap.py'),'app/interfaces/http.py'];
   function object(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
   function keys(v, names) { return object(v) && Object.keys(v).sort().join('|') === names.slice().sort().join('|'); }
   function parse(text) {
@@ -19,7 +19,9 @@ const DeploymentCheck = (() => {
     const expected = parse(expectedText);
     if (!keys(expected,['schema','project_version','build_id','files']) || expected.schema !== 1 || !validVersion(expected.project_version) || !validHash(expected.build_id) || !object(expected.files)) throw new Error('Expected input must be a schema 1 DEPLOYMENT-ID.txt manifest.');
     const names = Object.keys(expected.files).sort();
-    if (names.length > 512 || !required.every(name => Object.hasOwn(expected.files,name))) throw new Error('Expected manifest file inventory is incomplete or too large.');
+    const [major,minor,patch] = expected.project_version.split('.').map(Number);
+    const requiresBootstrap = major > 0 || minor > 1 || (minor === 1 && patch >= 160);
+    if (names.length > 512 || !required.every(name => Object.hasOwn(expected.files,name)) || (requiresBootstrap && !Object.hasOwn(expected.files,'source_bootstrap.py'))) throw new Error('Expected manifest file inventory is incomplete or too large.');
     for (const name of names) {
       const safe = name.length <= 240 && (fixed.includes(name) || brandAssets.includes(name) || /^app\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.(py|html|css|js)$/.test(name));
       if (!safe || !validHash(expected.files[name])) throw new Error('Expected manifest contains an invalid path or hash.');

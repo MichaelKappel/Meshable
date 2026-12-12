@@ -1,0 +1,343 @@
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found OpenSSL: /usr/lib/x86_64-linux-gnu/libcrypto.so (found suitable version "3.5.7", minimum required is "3.0") found components: Crypto
+-- Configuring done (0.5s)
+-- Generating done (0.1s)
+-- Build files have been written to: /tmp/mesh160-build
+[  0%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[  0%] Building CXX object CMakeFiles/test_charger_probe.dir/firmware/tests/test_charger_probe.cpp.o
+[  0%] Building CXX object CMakeFiles/test_sd_initialize.dir/firmware/tests/test_sd_initialize.cpp.o
+[  1%] Building CXX object CMakeFiles/test_button_debounce.dir/firmware/tests/test_button_debounce.cpp.o
+[  1%] Building CXX object CMakeFiles/test_wire_power.dir/firmware/tests/test_wire_power.cpp.o
+[  2%] Building CXX object CMakeFiles/test_fuel_gauge.dir/firmware/tests/test_fuel_gauge.cpp.o
+[  3%] Building CXX object CMakeFiles/test_quadrature.dir/firmware/tests/test_quadrature.cpp.o
+[  3%] Building CXX object CMakeFiles/test_power_monitor.dir/firmware/tests/test_power_monitor.cpp.o
+[  4%] Linking CXX executable test_sd_initialize
+[  5%] Linking CXX executable test_quadrature
+[  5%] Built target test_quadrature
+[  6%] Building CXX object CMakeFiles/test_native_bus_media.dir/firmware/tests/test_native_bus_media.cpp.o
+[  6%] Built target test_sd_initialize
+[  7%] Linking CXX executable test_charger_probe
+[  7%] Building CXX object CMakeFiles/test_idf_clock.dir/firmware/tests/test_idf_clock.cpp.o
+[  8%] Linking CXX executable test_button_debounce
+[  9%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[  9%] Built target test_charger_probe
+[ 10%] Linking CXX executable test_fuel_gauge
+[ 11%] Linking CXX executable test_wire_power
+[ 11%] Building CXX object CMakeFiles/test_idf_power.dir/firmware/tests/test_idf_power.cpp.o
+[ 11%] Built target test_button_debounce
+[ 11%] Built target test_fuel_gauge
+[ 11%] Built target test_wire_power
+[ 11%] Building CXX object CMakeFiles/test_idf_raw_sd.dir/firmware/tests/test_idf_raw_sd.cpp.o
+[ 12%] Linking CXX executable test_power_monitor
+[ 12%] Building CXX object CMakeFiles/test_idf_sd_session.dir/firmware/tests/test_idf_sd_session.cpp.o
+[ 13%] Building CXX object CMakeFiles/test_idf_offline_sd_board.dir/firmware/tests/test_idf_offline_sd_board.cpp.o
+[ 14%] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/wire_frame.cpp.o
+[ 14%] Built target test_power_monitor
+[ 15%] Building CXX object CMakeFiles/test_idf_sd_detect.dir/firmware/tests/test_idf_sd_detect.cpp.o
+[ 16%] Linking CXX executable test_idf_clock
+[ 16%] Built target test_idf_clock
+[ 17%] Building CXX object CMakeFiles/test_idf_prepared_sd_platform.dir/firmware/tests/test_idf_prepared_sd_platform.cpp.o
+[ 18%] Linking CXX executable test_native_bus_media
+[ 19%] Linking CXX executable test_idf_raw_sd
+[ 19%] Linking CXX static library libdualmesh_core.a
+[ 19%] Built target dualmesh_core
+[ 19%] Built target test_idf_raw_sd
+[ 19%] Built target test_native_bus_media
+[ 20%] Building CXX object CMakeFiles/dualmesh_simulator.dir/simulator/main.cpp.o
+[ 21%] Building CXX object CMakeFiles/test_archive_browser.dir/firmware/tests/test_archive_browser.cpp.o
+[ 22%] Building CXX object CMakeFiles/meshable_host_pki_fixture.dir/simulator/mt_pki_fixture.cpp.o
+[ 23%] Linking CXX executable test_idf_power
+[ 24%] Linking CXX executable test_idf_sd_detect
+[ 24%] Built target test_idf_power
+[ 24%] Built target test_idf_sd_detect
+[ 25%] Building CXX object CMakeFiles/meshable_host_pki_fixture.dir/simulator/fixture_vault.cpp.o
+[ 26%] Building CXX object CMakeFiles/test_storage_worker.dir/firmware/tests/test_storage_worker.cpp.o
+[ 27%] Linking CXX executable dualmesh_simulator
+[ 28%] Building CXX object CMakeFiles/test_storage_revalidation.dir/firmware/tests/test_storage_revalidation.cpp.o
+[ 28%] Built target dualmesh_simulator
+[ 29%] Building CXX object CMakeFiles/test_archive_task.dir/firmware/tests/test_archive_task.cpp.o
+[ 30%] Building CXX object CMakeFiles/meshable_host_pki_fixture.dir/simulator/mc_group_fixture.cpp.o
+[ 30%] Linking CXX static library libmeshable_host_pki_fixture.a
+[ 31%] Linking CXX executable test_idf_sd_session
+[ 31%] Built target meshable_host_pki_fixture
+[ 31%] Building CXX object CMakeFiles/test_archive_shelf.dir/firmware/tests/test_archive_shelf.cpp.o
+[ 31%] Built target test_idf_sd_session
+[ 31%] Building CXX object CMakeFiles/test_storage_task.dir/firmware/tests/test_storage_task.cpp.o
+[ 32%] Linking CXX executable test_idf_offline_sd_board
+[ 32%] Built target test_idf_offline_sd_board
+[ 33%] Building CXX object CMakeFiles/test_messaging.dir/firmware/tests/test_messaging.cpp.o
+[ 34%] Linking CXX executable test_idf_prepared_sd_platform
+[ 34%] Built target test_idf_prepared_sd_platform
+[ 34%] Building CXX object CMakeFiles/test_inbox.dir/firmware/tests/test_inbox.cpp.o
+[ 35%] Linking CXX executable test_archive_shelf
+[ 35%] Built target test_archive_shelf
+[ 35%] Building CXX object CMakeFiles/test_bringup.dir/firmware/tests/test_bringup.cpp.o
+[ 36%] Linking CXX executable test_inbox
+[ 36%] Built target test_inbox
+[ 36%] Building CXX object CMakeFiles/test_pager_shell.dir/firmware/tests/test_pager_shell.cpp.o
+[ 37%] Linking CXX executable test_storage_revalidation
+[ 37%] Built target test_storage_revalidation
+[ 37%] Building CXX object CMakeFiles/test_energy_runtime.dir/firmware/tests/test_energy_runtime.cpp.o
+[ 37%] Linking CXX executable test_messaging
+[ 37%] Built target test_messaging
+[ 38%] Building CXX object CMakeFiles/test_pager_io.dir/firmware/tests/test_pager_io.cpp.o
+[ 39%] Linking CXX executable test_archive_browser
+[ 39%] Built target test_archive_browser
+[ 40%] Building CXX object CMakeFiles/test_sd_settings.dir/firmware/tests/test_sd_settings.cpp.o
+[ 41%] Linking CXX executable test_storage_task
+[ 41%] Built target test_storage_task
+[ 42%] Building CXX object CMakeFiles/test_workspace.dir/firmware/tests/test_workspace.cpp.o
+[ 43%] Linking CXX executable test_storage_worker
+[ 43%] Built target test_storage_worker
+[ 44%] Building CXX object CMakeFiles/test_native_probe.dir/firmware/tests/test_native_probe.cpp.o
+[ 45%] Linking CXX executable test_sd_settings
+[ 45%] Built target test_sd_settings
+[ 46%] Building CXX object CMakeFiles/meshable_host_sealed_workspace.dir/simulator/sealed_workspace.cpp.o
+[ 47%] Building CXX object CMakeFiles/meshable_host_sealed_workspace.dir/simulator/posix_checkpoint.cpp.o
+[ 48%] Linking CXX executable test_bringup
+[ 49%] Building CXX object CMakeFiles/meshable_host_sealed_workspace.dir/firmware/boards/lilygo/tlora-pager-lr1121/storage/sealed_workspace.cpp.o
+[ 49%] Built target test_bringup
+[ 50%] Building CXX object CMakeFiles/test_idf_spi.dir/firmware/tests/test_idf_spi.cpp.o
+[ 51%] Linking CXX executable test_archive_task
+[ 51%] Built target test_archive_task
+[ 51%] Building CXX object CMakeFiles/test_idf_mounted_fat.dir/firmware/tests/test_idf_mounted_fat.cpp.o
+[ 51%] Linking CXX static library libmeshable_host_sealed_workspace.a
+[ 51%] Built target meshable_host_sealed_workspace
+[ 51%] Building CXX object CMakeFiles/test_vfs_faults.dir/firmware/tests/test_vfs_faults.cpp.o
+[ 52%] Linking CXX executable test_pager_shell
+[ 53%] Linking CXX executable test_workspace
+[ 54%] Linking CXX executable test_energy_runtime
+[ 54%] Built target test_pager_shell
+[ 54%] Built target test_workspace
+[ 55%] Building CXX object CMakeFiles/test_idf_keyboard.dir/firmware/tests/test_idf_keyboard.cpp.o
+[ 56%] Building CXX object CMakeFiles/test_regional_admission.dir/firmware/tests/test_regional_admission.cpp.o
+[ 56%] Built target test_energy_runtime
+[ 57%] Building CXX object CMakeFiles/test_model_properties.dir/firmware/tests/test_model_properties.cpp.o
+[ 58%] Linking CXX executable test_pager_io
+[ 58%] Built target test_pager_io
+[ 58%] Building CXX object CMakeFiles/test_record_mutations.dir/firmware/tests/test_record_mutations.cpp.o
+[ 59%] Linking CXX executable test_regional_admission
+[ 59%] Built target test_regional_admission
+[ 59%] Building CXX object CMakeFiles/test_workspace_lifecycle.dir/firmware/tests/test_workspace_lifecycle.cpp.o
+[ 60%] Linking CXX executable test_model_properties
+[ 60%] Built target test_model_properties
+[ 61%] Building CXX object CMakeFiles/test_workspace_model.dir/firmware/tests/test_workspace_model.cpp.o
+[ 62%] Linking CXX executable test_native_probe
+[ 62%] Built target test_native_probe
+[ 63%] Building CXX object CMakeFiles/test_network_controls.dir/firmware/tests/test_network_controls.cpp.o
+[ 64%] Linking CXX executable test_record_mutations
+[ 64%] Built target test_record_mutations
+[ 65%] Building CXX object CMakeFiles/test_mounted_directory.dir/firmware/tests/test_mounted_directory.cpp.o
+[ 66%] Linking CXX executable test_vfs_faults
+[ 66%] Built target test_vfs_faults
+[ 67%] Building CXX object CMakeFiles/meshable_frame_inspector.dir/simulator/frame_inspector.cpp.o
+[ 67%] Linking CXX executable meshable_frame_inspector
+[ 67%] Built target meshable_frame_inspector
+[ 68%] Building CXX object CMakeFiles/test_wire_frame.dir/firmware/tests/test_wire_frame.cpp.o
+[ 69%] Linking CXX executable test_workspace_model
+[ 69%] Built target test_workspace_model
+[ 70%] Building CXX object CMakeFiles/test_mt_data.dir/firmware/tests/test_mt_data.cpp.o
+[ 71%] Linking CXX executable test_wire_frame
+[ 71%] Built target test_wire_frame
+[ 72%] Building CXX object CMakeFiles/test_mt_pki_fixture.dir/firmware/tests/test_mt_pki_fixture.cpp.o
+[ 73%] Linking CXX executable test_idf_keyboard
+[ 73%] Built target test_idf_keyboard
+[ 74%] Building CXX object CMakeFiles/test_pki_replay_file.dir/firmware/tests/test_pki_replay_file.cpp.o
+[ 75%] Linking CXX executable test_mt_data
+[ 75%] Built target test_mt_data
+[ 75%] Linking CXX executable test_mt_pki_fixture
+[ 76%] Linking CXX executable test_idf_spi
+[ 77%] Building CXX object CMakeFiles/test_fixture_vault.dir/firmware/tests/test_fixture_vault.cpp.o
+[ 77%] Built target test_idf_spi
+[ 77%] Built target test_mt_pki_fixture
+[ 78%] Building CXX object CMakeFiles/test_mc_group_fixture.dir/firmware/tests/test_mc_group_fixture.cpp.o
+[ 78%] Building CXX object CMakeFiles/test_fixture_scheduler.dir/firmware/tests/test_fixture_scheduler.cpp.o
+[ 79%] Linking CXX executable test_mc_group_fixture
+[ 80%] Linking CXX executable test_fixture_scheduler
+[ 80%] Built target test_mc_group_fixture
+[ 81%] Building CXX object CMakeFiles/test_direct_fixture_session.dir/firmware/tests/test_direct_fixture_session.cpp.o
+[ 82%] Linking CXX executable test_idf_mounted_fat
+[ 82%] Built target test_fixture_scheduler
+[ 82%] Built target test_idf_mounted_fat
+[ 83%] Building CXX object CMakeFiles/test_fixture_dispatch.dir/firmware/tests/test_fixture_dispatch.cpp.o
+[ 83%] Building CXX object CMakeFiles/test_outgoing_id_file.dir/firmware/tests/test_outgoing_id_file.cpp.o
+[ 83%] Linking CXX executable test_mounted_directory
+[ 83%] Built target test_mounted_directory
+[ 83%] Building CXX object CMakeFiles/test_fixture_vault_codec.dir/firmware/tests/test_fixture_vault_codec.cpp.o
+[ 84%] Linking CXX executable test_fixture_vault_codec
+[ 85%] Linking CXX executable test_pki_replay_file
+[ 85%] Built target test_fixture_vault_codec
+[ 85%] Building CXX object CMakeFiles/test_sealed_workspace.dir/firmware/tests/test_sealed_workspace.cpp.o
+[ 86%] Linking CXX executable test_fixture_vault
+[ 86%] Built target test_pki_replay_file
+[ 87%] Building CXX object CMakeFiles/test_ingress_provenance.dir/firmware/tests/test_ingress_provenance.cpp.o
+[ 88%] Linking CXX executable test_direct_fixture_session
+[ 88%] Built target test_fixture_vault
+[ 88%] Building CXX object CMakeFiles/meshable_pager_simulator.dir/simulator/pager.cpp.o
+[ 89%] Linking CXX executable test_fixture_dispatch
+[ 89%] Built target test_direct_fixture_session
+[ 90%] Building CXX object CMakeFiles/meshable_native_crypto_stub.dir/firmware/tests/idf_crypto_stub/crypto.cpp.o
+[ 90%] Built target test_fixture_dispatch
+[ 91%] Building CXX object CMakeFiles/meshable_native_crypto_stub.dir/firmware/native-idf/main/idf_sealed_probe.cpp.o
+[ 92%] Linking CXX static library libmeshable_native_crypto_stub.a
+[ 92%] Built target meshable_native_crypto_stub
+[ 93%] Building CXX object CMakeFiles/test_native_entry.dir/firmware/tests/test_native_entry.cpp.o
+[ 93%] Building CXX object CMakeFiles/test_native_sealed_workspace.dir/firmware/tests/test_sealed_workspace.cpp.o
+[ 94%] Linking CXX executable test_outgoing_id_file
+[ 94%] Building CXX object CMakeFiles/test_native_entry.dir/firmware/native-idf/main/main.cpp.o
+[ 95%] Linking CXX executable test_network_controls
+[ 95%] Built target test_outgoing_id_file
+[ 95%] Built target test_network_controls
+[ 96%] Linking CXX executable test_workspace_lifecycle
+[ 96%] Built target test_workspace_lifecycle
+[ 96%] Linking CXX executable test_ingress_provenance
+[ 96%] Built target test_ingress_provenance
+[ 97%] Linking CXX executable test_sealed_workspace
+[ 97%] Built target test_sealed_workspace
+[ 98%] Linking CXX executable test_native_sealed_workspace
+[ 98%] Built target test_native_sealed_workspace
+[ 99%] Linking CXX executable test_native_entry
+[ 99%] Built target test_native_entry
+[100%] Linking CXX executable meshable_pager_simulator
+[100%] Built target meshable_pager_simulator
+Internal ctest changing into directory: /tmp/mesh160-build
+Test project /tmp/mesh160-build
+      Start  1: archive_browser_contract
+ 1/61 Test  #1: archive_browser_contract ........................   Passed    0.00 sec
+      Start  2: storage_worker_integration
+ 2/61 Test  #2: storage_worker_integration ......................   Passed    0.01 sec
+      Start  3: storage_revalidation_integration
+ 3/61 Test  #3: storage_revalidation_integration ................   Passed    0.08 sec
+      Start  4: archive_task_integration
+ 4/61 Test  #4: archive_task_integration ........................   Passed    0.02 sec
+      Start  5: archive_seal_task_integration
+ 5/61 Test  #5: archive_seal_task_integration ...................   Passed    0.01 sec
+      Start  6: archive_shelf_integration
+ 6/61 Test  #6: archive_shelf_integration .......................   Passed    2.87 sec
+      Start  7: storage_task_handoff_integration
+ 7/61 Test  #7: storage_task_handoff_integration ................   Passed    0.14 sec
+      Start  8: messaging_contract
+ 8/61 Test  #8: messaging_contract ..............................   Passed    0.05 sec
+      Start  9: inbox_contract
+ 9/61 Test  #9: inbox_contract ..................................   Passed    0.01 sec
+      Start 10: bringup_host_contract
+10/61 Test #10: bringup_host_contract ...........................   Passed    0.00 sec
+      Start 11: charger_probe_host_contract
+11/61 Test #11: charger_probe_host_contract .....................   Passed    0.00 sec
+      Start 12: fuel_gauge_host_contract
+12/61 Test #12: fuel_gauge_host_contract ........................   Passed    0.00 sec
+      Start 13: power_monitor_host_contract
+13/61 Test #13: power_monitor_host_contract .....................   Passed    0.00 sec
+      Start 14: wire_power_host_contract
+14/61 Test #14: wire_power_host_contract ........................   Passed    0.00 sec
+      Start 15: pager_shell_host_contract
+15/61 Test #15: pager_shell_host_contract .......................   Passed    0.00 sec
+      Start 16: energy_runtime_host_contract
+16/61 Test #16: energy_runtime_host_contract ....................   Passed    0.00 sec
+      Start 17: button_debounce_host_contract
+17/61 Test #17: button_debounce_host_contract ...................   Passed    0.00 sec
+      Start 18: quadrature_host_contract
+18/61 Test #18: quadrature_host_contract ........................   Passed    0.01 sec
+      Start 19: pager_io_host_contract
+19/61 Test #19: pager_io_host_contract ..........................   Passed    0.02 sec
+      Start 20: sd_settings_host_contract
+20/61 Test #20: sd_settings_host_contract .......................   Passed    0.00 sec
+      Start 21: workspace_host_contract
+21/61 Test #21: workspace_host_contract .........................   Passed    1.68 sec
+      Start 22: sd_initialize_host_contract
+22/61 Test #22: sd_initialize_host_contract .....................   Passed    0.00 sec
+      Start 23: native_idf_portable_contract
+23/61 Test #23: native_idf_portable_contract ....................   Passed    0.01 sec
+      Start 24: native_entry_stub_contract
+24/61 Test #24: native_entry_stub_contract ......................   Passed    0.01 sec
+      Start 25: native_entry_invalid_clock_stub_contract
+25/61 Test #25: native_entry_invalid_clock_stub_contract ........   Passed    0.01 sec
+      Start 26: native_config_negative_stub_contract
+26/61 Test #26: native_config_negative_stub_contract ............   Passed    7.72 sec
+      Start 27: native_bus_media_host_contract
+27/61 Test #27: native_bus_media_host_contract ..................   Passed    0.00 sec
+      Start 28: idf_clock_stub_contract
+28/61 Test #28: idf_clock_stub_contract .........................   Passed    0.00 sec
+      Start 29: idf_power_stub_contract
+29/61 Test #29: idf_power_stub_contract .........................   Passed    0.00 sec
+      Start 30: idf_spi_stub_contract
+30/61 Test #30: idf_spi_stub_contract ...........................   Passed    0.00 sec
+      Start 31: idf_raw_sd_stub_contract
+31/61 Test #31: idf_raw_sd_stub_contract ........................   Passed    0.00 sec
+      Start 32: idf_sd_session_stub_contract
+32/61 Test #32: idf_sd_session_stub_contract ....................   Passed    0.00 sec
+      Start 33: idf_offline_sd_board_stub_contract
+33/61 Test #33: idf_offline_sd_board_stub_contract ..............   Passed    0.00 sec
+      Start 34: idf_sd_detect_stub_contract
+34/61 Test #34: idf_sd_detect_stub_contract .....................   Passed    0.00 sec
+      Start 35: native_idf_prepared_sd_platform_stub_contract
+35/61 Test #35: native_idf_prepared_sd_platform_stub_contract ...   Passed    0.00 sec
+      Start 36: native_mounted_fat_stub_integration
+36/61 Test #36: native_mounted_fat_stub_integration .............   Passed    0.09 sec
+      Start 37: mounted_vfs_fault_injection
+37/61 Test #37: mounted_vfs_fault_injection .....................   Passed    0.04 sec
+      Start 38: idf_keyboard_stub_contract
+38/61 Test #38: idf_keyboard_stub_contract ......................   Passed    0.00 sec
+      Start 39: regional_admission_synthetic_contract
+39/61 Test #39: regional_admission_synthetic_contract ...........   Passed    0.00 sec
+      Start 40: model_inbox_properties
+40/61 Test #40: model_inbox_properties ..........................   Passed    0.04 sec
+      Start 41: model_countdown_properties
+41/61 Test #41: model_countdown_properties ......................   Passed    0.00 sec
+      Start 42: model_airtime_properties
+42/61 Test #42: model_airtime_properties ........................   Passed    0.01 sec
+      Start 43: storage_record_mutation_contract
+43/61 Test #43: storage_record_mutation_contract ................   Passed    0.71 sec
+      Start 44: workspace_lifecycle_integration
+44/61 Test #44: workspace_lifecycle_integration .................   Passed    0.00 sec
+      Start 45: model_workspace_properties
+45/61 Test #45: model_workspace_properties ......................   Passed    0.07 sec
+      Start 46: network_controls_integration
+46/61 Test #46: network_controls_integration ....................   Passed    0.00 sec
+      Start 47: mounted_directory_integration
+47/61 Test #47: mounted_directory_integration ...................   Passed    0.01 sec
+      Start 48: wire_frame_contract
+48/61 Test #48: wire_frame_contract .............................   Passed    0.01 sec
+      Start 49: mt_plaintext_data_contract
+49/61 Test #49: mt_plaintext_data_contract ......................   Passed    0.11 sec
+      Start 50: mt_pki_fixture_contract
+50/61 Test #50: mt_pki_fixture_contract .........................   Passed    0.05 sec
+      Start 51: pki_replay_file_integration
+51/61 Test #51: pki_replay_file_integration .....................   Passed    0.05 sec
+      Start 52: fixture_vault_integration
+52/61 Test #52: fixture_vault_integration .......................   Passed    2.43 sec
+      Start 53: mc_group_fixture_contract
+53/61 Test #53: mc_group_fixture_contract .......................   Passed    0.03 sec
+      Start 54: fixture_scheduler_integration
+54/61 Test #54: fixture_scheduler_integration ...................   Passed    0.01 sec
+      Start 55: direct_fixture_session_integration
+55/61 Test #55: direct_fixture_session_integration ..............   Passed    0.06 sec
+      Start 56: fixture_dispatch_outcome_integration
+56/61 Test #56: fixture_dispatch_outcome_integration ............   Passed    0.02 sec
+      Start 57: outgoing_id_file_integration
+57/61 Test #57: outgoing_id_file_integration ....................   Passed    0.15 sec
+      Start 58: fixture_vault_codec_contract
+58/61 Test #58: fixture_vault_codec_contract ....................   Passed    5.69 sec
+      Start 59: sealed_workspace_integration
+59/61 Test #59: sealed_workspace_integration ....................   Passed    0.11 sec
+      Start 60: native_sealed_workspace_stub_integration
+60/61 Test #60: native_sealed_workspace_stub_integration ........   Passed    0.10 sec
+      Start 61: ingress_provenance_integration
+61/61 Test #61: ingress_provenance_integration ..................   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 61
+
+Label Time Summary:
+host        =   0.83 sec*proc (5 tests)
+model       =   0.12 sec*proc (4 tests)
+mutation    =   0.71 sec*proc (1 test)
+
+Total Test time (real) =  22.52 sec

@@ -1,12 +1,10 @@
 """Root Passenger entry point for the complete Meshable project."""
-import sys
 from pathlib import Path
 
 SITE_ROOT = Path(__file__).resolve().parent
-BACKEND = SITE_ROOT / 'backend'
-if not (BACKEND / 'app' / '__init__.py').is_file():
+entry = SITE_ROOT / 'backend' / 'passenger_wsgi.py'
+if entry.is_symlink() or not entry.is_file():
     raise RuntimeError('Canonical Meshable backend missing')
-# A previous root deployment may have left an app/ directory. Do not import it.
-sys.path.insert(0, str(BACKEND))
-from app import create_app
-application = create_app()
+namespace = {'__name__': '_meshable_backend_entry', '__file__': str(entry)}
+exec(compile(entry.read_bytes(), str(entry), 'exec', dont_inherit=True), namespace)
+application = namespace['application']

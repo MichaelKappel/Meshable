@@ -145,11 +145,11 @@ inline void render_frame(Frame& frame, Shell& shell, const Controller& controls,
         frame.put(2,"Review cleanup | already-read RAM only");
         std::snprintf(line,sizeof(line),"%zu read matches in current view",controls.inbox_cleanup_count());frame.put(3,line);
         frame.put(4,controls.inbox_cleanup_current()?"Unread arrivals remain; no archive changes":"Read set changed; cancel and reopen");
-        std::snprintf(line,sizeof(line),"Find: %.*s",int(shell.inbox_query().size()),shell.inbox_query().data());frame.put(5,line);
+        std::snprintf(line,sizeof(line),"%s | Find: %.*s",shell.view_network()?frame_network(*shell.view_network()):"All",int(shell.inbox_query().size()),shell.inbox_query().data());frame.put(5,line);
         if(auto network=shell.sender_scope_network()){
             std::snprintf(line,sizeof(line),"Sender scope: %s | %s",frame_network(*network),dualmesh::ingress_label(shell.sender_scope_origin(),shell.sender_scope_peer()));frame.put(6,line);
             frame.wrap(7,2,shell.sender_scope_peer());
-        }else frame.put(6,"All networks in current query");
+        }else frame.put(6,shell.view_network()?"Only selected network in current query":"All networks in current query");
         frame.put(9,"Keep all (safe)",controls.overlay_focus()==0);
         frame.put(10,"Remove reviewed read matches",controls.overlay_focus()==1);
         frame.put(11,"No network receipt or automatic archive erase");
@@ -208,7 +208,10 @@ inline void render_frame(Frame& frame, Shell& shell, const Controller& controls,
         frame.put(2,"Control Center | Logical controls only");
         const char* items[]={energy.mode==EnergyMode::saver?"Energy Saver: ON (toggle)":"Energy Saver: OFF (toggle)",controls.settings().value().mute?"Explicit mute: ON (toggle)":"Explicit mute: OFF (toggle)","Review Meshtastic","Review MeshCore","Review Offline / Recover","Screen off (RX/timers continue)","Close (return to previous screen)"};
         for(std::size_t i=0;i<7;++i){std::snprintf(line,sizeof(line),"%c %s",controls.overlay_focus()==i?'>':' ',items[i]);frame.put(3+i,line,controls.overlay_focus()==i);}
-        frame.put(10,result);frame.put(11,"Saver and mute independent | Back: close");
+        if(shell.can_cycle_view_network()){
+            std::snprintf(line,sizeof(line),"%c View network: %s (cycle only)",controls.overlay_focus()==7?'>':' ',shell.view_network()?frame_network(*shell.view_network()):"All");frame.put(10,line,controls.overlay_focus()==7);
+            frame.put(11,"View filter only; active radio unchanged");
+        }else{frame.put(10,result);frame.put(11,"Saver and mute independent | Back: close");}
         if(alert_failures||tone_failures)frame.put(12,"Audio failures recorded; see Diagnostics");
         return;
     }
@@ -249,12 +252,12 @@ inline void render_frame(Frame& frame, Shell& shell, const Controller& controls,
             std::snprintf(line,sizeof(line),"%s | %s | Wire limit unknown",status.screen==Screen::review?"Review before queueing":"Compose",shell.draft_network()?frame_network(*shell.draft_network()):"Unknown");frame.put(2,line);
             const bool destination_focus=shell.field()==Field::destination&&status.screen==Screen::compose;
             const bool body_focus=shell.field()==Field::body&&status.screen==Screen::compose;
-            std::snprintf(line,sizeof(line),"%sDestination (%zu/%zu bytes RAM)",destination_focus?"> ":"",shell.destination().size(),dualmesh::max_address);frame.put(3,line,destination_focus);frame.wrap(4,2,shell.destination());
+            std::snprintf(line,sizeof(line),"%s%s (%zu/%zu bytes RAM)",destination_focus?"> ":"",shell.recipient_locked()?"Locked recipient":"Destination",shell.destination().size(),dualmesh::max_address);frame.put(3,line,destination_focus);frame.wrap(4,2,shell.destination());
             std::snprintf(line,sizeof(line),"%sMessage (%zu/%zu bytes RAM)",body_focus?"> ":"",shell.text().size(),dualmesh::max_text);frame.put(6,line,body_focus);frame.wrap(7,3,shell.text());
-            frame.put(10,dualmesh::reserved_fixture_label(shell.destination())?"Diagnostic label; choose a real destination":status.screen==Screen::review?(status.tx_held?"Confirm queues held message; Back edits":"Confirm queues only; Back edits"):"Select changes field / reviews");frame.put(11,status.screen==Screen::review?"Discard: review removal | Save draft shortcut":"Back: pause | Discard: review | Save draft shortcut");break;}
+            frame.put(10,dualmesh::reserved_fixture_label(shell.destination())?"Diagnostic label; choose a real destination":status.screen==Screen::review?(status.tx_held?"Confirm queues held message; Back edits":"Confirm queues only; Back edits"):(shell.recipient_locked()?"Select reviews | Recipient fixed":"Select changes field / reviews"));frame.put(11,status.screen==Screen::review?"Discard: review removal | Save draft shortcut":"Back: pause | Discard: review | Save draft shortcut");if(shell.draft_return())frame.put(12,"Queue/discard returns to source view");break;}
         case Screen::outbox:{
-            dualmesh::Message msg{};const auto count=status.meshtastic_pending+status.meshcore_pending;
-            std::snprintf(line,sizeof(line),"Queued outbox | %zu/%zu | RAM only",shell.outbox_position(),count);frame.put(2,line);
+            dualmesh::Message msg{};const auto count=shell.outbox_count();
+            if(shell.view_network())std::snprintf(line,sizeof(line),"Outbox %s | %zu/%zu | RAM",frame_network(*shell.view_network()),shell.outbox_position(),count);else std::snprintf(line,sizeof(line),"Queued outbox | %zu/%zu | RAM only",shell.outbox_position(),count);frame.put(2,line);
             if(shell.read_outbox(msg)){
                 std::snprintf(line,sizeof(line),"#%lu %s | Not submitted",static_cast<unsigned long>(msg.id),frame_network(msg.network));frame.put(3,line);
                 frame.wrap(4,2,msg.destination.view());frame.wrap(6,3,msg.text.view());
@@ -264,7 +267,7 @@ inline void render_frame(Frame& frame, Shell& shell, const Controller& controls,
             break;}
         case Screen::tx_results:{
             dualmesh::TerminalRecord t{};
-            std::snprintf(line,sizeof(line),"TX results | %zu/%zu | RAM only",shell.tx_result_position(),shell.tx_result_count());frame.put(2,line);
+            if(shell.view_network())std::snprintf(line,sizeof(line),"TX results %s | %zu/%zu | RAM",frame_network(*shell.view_network()),shell.tx_result_position(),shell.tx_result_count());else std::snprintf(line,sizeof(line),"TX results | %zu/%zu | RAM only",shell.tx_result_position(),shell.tx_result_count());frame.put(2,line);
             if(shell.read_tx_result(t)){
                 std::snprintf(line,sizeof(line),"#%lu %s",static_cast<unsigned long>(t.id),frame_network(t.network));frame.put(3,line);
                 using K=dualmesh::TerminalKind;
@@ -294,13 +297,13 @@ inline void render_frame(Frame& frame, Shell& shell, const Controller& controls,
                     frame.put(5,reason);
                 }
             }else frame.put(4,shell.tx_result_count()?"Selected result aged out; rotate to browse":"No terminal results this session");
-            std::snprintf(line,sizeof(line),"Older results omitted: %lu",static_cast<unsigned long>(shell.tx_results_evicted()));frame.put(8,line);
-            frame.put(9,"No destination or body retained here");frame.put(10,"Wheel: browse | Back: queued outbox");frame.put(12,"Read only; no ACK or resend action");return;
+            std::snprintf(line,sizeof(line),shell.view_network()?"Older results omitted (all): %lu":"Older results omitted: %lu",static_cast<unsigned long>(shell.tx_results_evicted()));frame.put(8,line);
+            frame.put(9,"No destination or body retained here");frame.put(11,"Control Center: view network filter");frame.put(10,"Wheel: browse | Back: queued outbox");frame.put(12,"Read only; no ACK or resend action");return;
         }
         case Screen::inbox:{
             dualmesh::IncomingMessage msg{};
             std::snprintf(line,sizeof(line),"%s | %zu/%zu matches | Type to filter",shell.sender_scope()?"Sender view":"Inbox",shell.inbox_position(),shell.inbox_matches());frame.put(2,line);
-            std::snprintf(line,sizeof(line),"Find: %.*s",int(shell.inbox_query().size()),shell.inbox_query().data());frame.put(3,line);
+            std::snprintf(line,sizeof(line),"%s | Find: %.*s",shell.view_network()?frame_network(*shell.view_network()):"All",int(shell.inbox_query().size()),shell.inbox_query().data());frame.put(3,line);
             if(shell.read(msg)){
                 std::snprintf(line,sizeof(line),"%s | %s",frame_network(msg.network),dualmesh::ingress_label(msg.origin,msg.sender.view()));frame.put(4,line);frame.wrap(5,2,msg.sender.view());frame.wrap(7,3,msg.text.view());
                 frame.put(10,!dualmesh::replyable_origin(msg.origin,msg.sender.view())?"Diagnostic only | No reply | Dismiss: actions":shell.draft_paused()?"Draft paused | Reply unavailable | Dismiss: actions":shell.sender_scope()?"Back: inbox | Select reply | Dismiss: actions":"Confirm: sender view | Select reply | Dismiss: actions");
@@ -389,15 +392,15 @@ inline void render_frame(Frame& frame, Shell& shell, const Controller& controls,
         case Screen::history:{
             const auto* w=shell.workspace();const auto* entry=shell.read_history();
             frame.put(2,shell.history_from_contact()?"Contact history | retained, not delivery proof":shell.history_from_inbox()?"Sender history | retained, not delivery proof":shell.history_scope()?"History | sender/network scope (unverified)":"History | archived, not live inbox/outbox");
-            if(w&&w->history_size()==history_capacity)std::snprintf(line,sizeof(line),"FULL | Lost %lu | Find: %.*s",static_cast<unsigned long>(w->dropped()),int(shell.history_query().size()),shell.history_query().data());
-            else std::snprintf(line,sizeof(line),"Find: %.*s",int(shell.history_query().size()),shell.history_query().data());
+            if(w&&w->history_size()==history_capacity)std::snprintf(line,sizeof(line),"FULL | Lost %lu | %s | Find: %.*s",static_cast<unsigned long>(w->dropped()),shell.view_network()?frame_network(*shell.view_network()):"All",int(shell.history_query().size()),shell.history_query().data());
+            else std::snprintf(line,sizeof(line),"%s | Find: %.*s",shell.view_network()?frame_network(*shell.view_network()):"All",int(shell.history_query().size()),shell.history_query().data());
             frame.put(3,line);
-            if(!entry){frame.put(4,"No selected match; type or turn wheel");if(shell.history_scope()){std::snprintf(line,sizeof(line),"%s | %s",frame_network(*shell.history_scope_network()),dualmesh::ingress_label(shell.history_scope_origin(),shell.history_scope_peer()));frame.put(5,line);frame.wrap(6,2,shell.history_scope_peer());}frame.put(10,shell.history_from_contact()?(shell.history_contact_current()?"Confirm: new draft | Back: contacts":"Contact changed; Back to contacts"):"");if(shell.matching_conversation_draft())frame.put(12,"Resume: review matching saved draft");frame.put(11,shell.history_from_contact()?"No clear-all in this view":shell.history_from_inbox()?"Back: sender inbox | No clear-all in this view":"Back: exit scope/view | Dismiss: review clear all");break;}
+            if(!entry){frame.put(4,"No selected match; type or turn wheel");if(shell.history_scope()){std::snprintf(line,sizeof(line),"%s | %s",frame_network(*shell.history_scope_network()),dualmesh::ingress_label(shell.history_scope_origin(),shell.history_scope_peer()));frame.put(5,line);frame.wrap(6,2,shell.history_scope_peer());}frame.put(10,shell.history_from_contact()&&!shell.history_contact_current()?"Contact changed; Back to contacts":shell.can_compose_history_scope()?"Confirm: new draft | Back: return":"");if(shell.matching_conversation_draft())frame.put(12,"Resume: review matching saved draft");frame.put(11,shell.history_scope()||shell.view_network()?"No clear-all in this view":shell.history_from_inbox()?"Back: sender inbox | No clear-all in this view":"Back: exit scope/view | Dismiss: review clear all");break;}
             std::snprintf(line,sizeof(line),"%zu/%zu | %s | %s",shell.history_position(),shell.history_matches_count(),frame_network(entry->network),entry->kind==HistoryKind::queued?"Queued (not delivered)":entry->kind==HistoryKind::received&&!dualmesh::reserved_fixture_label(entry->peer.view())?"RX":dualmesh::ingress_label(history_origin(entry->kind),entry->peer.view()));frame.put(4,line);
-            frame.wrap(5,2,entry->peer.view());frame.wrap(7,3,entry->body.view());std::snprintf(line,sizeof(line),"Wheel / Type filter | Confirm scope | Losses: %lu",static_cast<unsigned long>(w->dropped()));frame.put(10,line);if(shell.history_from_contact())frame.put(10,shell.history_contact_current()?"Confirm: new draft | Back: contacts":"Contact changed; Back to contacts");else if(shell.history_from_inbox())frame.put(10,"Wheel / Type filter | Back: sender inbox");if(shell.matching_conversation_draft())frame.put(10,shell.history_from_contact()?"Confirm: new | Resume: saved draft | Back":"Resume: saved draft | Back: sender inbox");const bool replyable=entry->kind==HistoryKind::received&&dualmesh::replyable_origin(history_origin(entry->kind),entry->peer.view());frame.put(11,shell.history_linked()?(replyable?"Discard: one | Select: reply | No clear-all":"Discard: one | No reply | No clear-all"):(replyable?"Discard: one | Dismiss: all | Select: reply":"Discard: one | Dismiss: all | No reply"));const auto label=shell.contact_label(entry->network,entry->peer.view(),history_origin(entry->kind));if(!label.empty()){std::snprintf(line,sizeof(line),"Local label (unverified): %.*s",int(label.size()),label.data());frame.put(12,line);}break;}
+            frame.wrap(5,2,entry->peer.view());frame.wrap(7,3,entry->body.view());std::snprintf(line,sizeof(line),"Wheel / Type filter | Confirm scope | Losses: %lu",static_cast<unsigned long>(w->dropped()));frame.put(10,line);if(shell.history_from_contact())frame.put(10,shell.history_contact_current()?"Confirm: new draft | Back: contacts":"Contact changed; Back to contacts");else if(shell.can_compose_history_scope())frame.put(10,"Confirm: new draft | Back: return");else if(shell.history_from_inbox())frame.put(10,"Wheel / Type filter | Back: sender inbox");if(shell.matching_conversation_draft())frame.put(10,"Confirm: new | Resume: saved draft | Back");const bool replyable=entry->kind==HistoryKind::received&&dualmesh::replyable_origin(history_origin(entry->kind),entry->peer.view());frame.put(11,(shell.history_scope()||shell.view_network())?(replyable?"Discard: one | Select: reply | No clear-all":"Discard: one | No reply | No clear-all"):(replyable?"Discard: one | Dismiss: all | Select: reply":"Discard: one | Dismiss: all | No reply"));const auto label=shell.contact_label(entry->network,entry->peer.view(),history_origin(entry->kind));if(!label.empty()){std::snprintf(line,sizeof(line),"Local label (unverified): %.*s",int(label.size()),label.data());frame.put(12,line);}break;}
         case Screen::contacts:{
             const auto* w=shell.workspace();const auto index=shell.contact_index_at(controls.focus_index());const auto* c=w&&index?w->contact(*index):nullptr;
-            frame.put(2,"Contacts | network-qualified");if(controls.workspace_changes_pending())frame.put(9,"RAM changes; explicit SD save required");std::snprintf(line,sizeof(line),"Find: %.*s",int(shell.contact_query().size()),shell.contact_query().data());frame.put(11,line);if(!c){frame.put(3,!shell.contact_view_current()?"Contacts changed; turn wheel to refresh":w&&index&&*index==w->contact_size()?"Add contact | Select to edit":"No selected contact");break;}
+            frame.put(2,"Contacts | network-qualified");if(controls.workspace_changes_pending())frame.put(9,"RAM changes; explicit SD save required");std::snprintf(line,sizeof(line),"%s | Find: %.*s",shell.view_network()?frame_network(*shell.view_network()):"All",int(shell.contact_query().size()),shell.contact_query().data());frame.put(11,line);if(!c){frame.put(3,!shell.contact_view_current()?"Contacts changed; turn wheel to refresh":w&&index&&*index==w->contact_size()?"Add contact | Select to edit":"No selected contact");break;}
             std::snprintf(line,sizeof(line),"%zu/%zu | %s",controls.focus_index()+1,shell.contact_matches_count(),frame_network(c->network));frame.put(3,line);
             frame.wrap(4,2,c->label.view());frame.wrap(7,2,c->peer.view());frame.put(10,"Select compose | Confirm actions | Dismiss remove");break;}
         case Screen::draft_replace:{

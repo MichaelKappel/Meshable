@@ -1,0 +1,170 @@
++ /tmp/mesh159-build/dualmesh_simulator
+Meshtastic [simulated] demo-channel: Hello Meshtastic
+MeshCore [simulated] demo-channel: Hello MeshCore
+[simulated incoming] demo-peer: Simulated reply
+No radio transmissions performed.
++ /tmp/mesh159-build/meshable_pager_simulator
+Pager simulator end-to-end scenario passed (synthetic data only).
++ /tmp/mesh159-build/meshable_pager_simulator
+Screen-off/Energy Saver end-to-end scenario passed (synthetic data only).
++ /tmp/mesh159-build/meshable_pager_simulator
+Countdown, screen-off RX, separate tone and acknowledgment passed (synthetic only).
++ /tmp/mesh159-build/meshable_pager_simulator
+TX deferral, uncertainty, release lock, continued RX and explicit recovery passed (synthetic only).
++ /tmp/mesh159-build/meshable_pager_simulator
+Queued outbox browse, review/cancel and no-transmit scenario passed (synthetic only).
++ /tmp/mesh159-build/meshable_pager_simulator
+Exact queued-to-draft review, stale ID rejection, continued RX and explicit new review passed.
++ /tmp/mesh159-build/meshable_pager_simulator
+Cross-network inbox browsing, filter and reply-to-draft scenario passed (synthetic data only).
++ /tmp/mesh159-build/meshable_pager_simulator
++ /tmp/mesh159-build/meshable_pager_simulator
+Sender scope and read-only loaded archive filtering scenarios passed.
+Mounted state ownership: second process and backup denied while live; stopped-owner backup passed.
+Mounted state pathname replacement: live RX, unsaved RAM, unavailable UI and no redirected writes passed.
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-state-3tuzq6_w
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-state-3tuzq6_w
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-state-3tuzq6_w
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-state-3tuzq6_w
+SD-surrogate separate-process save/restore and recovery passed.
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-storage-worker-gcjtk4hu
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-storage-worker-gcjtk4hu
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-storage-worker-gcjtk4hu
+Storage worker interleaving/restart and unsupported intact schema guards passed.
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-storage-loss-task-b_os4sjh
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-storage-loss-task-b_os4sjh
+Synthetic media loss during executor handoff: no stale publication, background RX, inspected restart passed.
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-wv3q__vc
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-wv3q__vc
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-wv3q__vc
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-wv3q__vc
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-wv3q__vc
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-storage-task-wv3q__vc
+Storage task handoff, media exclusion, screen-off service and restart passed.
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-ig019aeo
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-ig019aeo
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-ig019aeo
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-ig019aeo
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-ig019aeo
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-baseline-recheck-ig019aeo
+Exact baseline recheck, stale load/recheck rejection, threaded and menu paths, explicit save/restart passed.
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-recheck-conflict-18pc2318/state
+Real-file changed same-generation tentative reload refused without overwriting either RAM or disk.
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-workspace-g1_qtb3a
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-workspace-g1_qtb3a
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-workspace-g1_qtb3a
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-workspace-g1_qtb3a
+Workspace separate-process persistence, no replay, and recovery passed.
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-restored-w9axln_d
+Offline backup and restore followed by application recovery passed.
++ /tmp/mesh159-build/meshable_pager_simulator
+SD initialization offer and explicit confirmation scenario passed (no media changes).
++ /tmp/mesh159-build/meshable_pager_simulator
++ /tmp/mesh159-build/meshable_pager_simulator
+Native workspace navigation and native initialization review scenarios passed.
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-contact-2a23engc
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-contact-2a23engc
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-contact-2a23engc
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-contact-2a23engc
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-contact-2a23engc
+Standalone contact create/rename, explicit persistence and no-transmit scenarios passed.
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-workspace-lifecycle-7ja9r7fy
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-workspace-lifecycle-7ja9r7fy
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-workspace-lifecycle-7ja9r7fy
+Workspace lifecycle removal, draft replacement and restart/no-replay scenarios passed.
++ /tmp/mesh159-build/meshable_pager_simulator
+Network transition review, control center, mute and editor preservation scenario passed.
++ /tmp/mesh159-build/meshable_pager_simulator
+Public PKI fixture ingress, screen-off runtime, archive, alert, replay, and switch discard passed; no TX.
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-replay-sj_wwdnh/state
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-replay-sj_wwdnh/state
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-replay-sj_wwdnh/state
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-replay-sj_wwdnh/restored
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-replay-sj_wwdnh/state
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-replay-sj_wwdnh/state
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-replay-sj_wwdnh/state
+Persistent public fixture ledger: explicit setup, restart, backup/restore, and torn-state rejection passed.
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-vault-jhkv62kv/state
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-vault-jhkv62kv/state
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-vault-jhkv62kv/state
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-vault-jhkv62kv/restored
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-vault-jhkv62kv/state
+Public encrypted vault: explicit setup, staged edits, restart, lock, network/sleep gating, backup/restore and torn record rejection passed.
++ /tmp/mesh159-build/meshable_pager_simulator
+Public MeshCore group: active-network receive, replay, screen-off timed local loopback, archive, expiry and transition cancellation passed; no RF.
++ /tmp/mesh159-build/meshable_pager_simulator
++ /tmp/mesh159-build/meshable_pager_simulator
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-direct-xfwca0kd
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-direct-xfwca0kd
++ /tmp/mesh159-build/meshable_pager_simulator
++ /tmp/mesh159-build/meshable_pager_simulator
+Checked local fixture sinks: retained charge, rejected and uncertain outcomes, no false match or second group publication passed.
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-outid-8ns9u5mp
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-outid-8ns9u5mp
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-outid-8ns9u5mp
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-outid-restored-6czt61_e
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-outid-8ns9u5mp
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-sink-custody-nnsm8ru5
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-sink-custody-nnsm8ru5
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-outid-exclusion-6_7ydqeg
+Public MT outgoing reservations: explicit init, independent Python digest, cancel/exit/restart, exact backup/restore and torn rejection passed.
+Public MT direct outgoing, exact admitted bytes, early/wrong/duplicate/late routing, lifecycle cancellation and persistent receive replay passed; no RF or delivery.
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-origin-a4f7nhkt
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-origin-a4f7nhkt
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-origin-a4f7nhkt
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-origin-restored-gf5lc43a
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-origin-a4f7nhkt
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-origin-a4f7nhkt
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-origin-a4f7nhkt
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-shelf-restored-05mnivow
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-origin-a4f7nhkt
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-origin-a4f7nhkt
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-origin-a4f7nhkt
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-origin-a4f7nhkt
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-seal-task-ebuneo98
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-seal-task-ebuneo98
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-seal-task-ebuneo98
++ /tmp/mesh159-build/meshable_pager_simulator --state-dir /tmp/meshable-seal-task-ebuneo98
+Archive seal task: cancel-first review, stale predispatch, history-only owned snapshot, threaded completion and exit/restart passed.
+Typed dual-protocol provenance: v1/v2 persistence, restart, exact backup and no-reply/no-replay passed.
+Offline immutable archive shelf: verified history-only seal, separate reviewed clear, paged search, restart/backup and torn rejection passed.
+Archive snapshot: capability menu, exact scope/filter, read-only navigation, sleep/network/media closure and corrupt capture rejection passed.
+Archive task: shared ticketed capture, held/automatic modes, away/back and sleep discard, media exclusion and exit drain passed.
++ /tmp/mesh159-build/meshable_frame_inspector mc 0945aabbccddeeff0011223344
++ /tmp/mesh159-build/meshable_frame_inspector mt 78563412efcdab9004030201bb123456aa
++ /tmp/mesh159-build/meshable_frame_inspector mt-data 0801120548656c6c6f3d04030201488001
++ /tmp/mesh159-build/meshable_frame_inspector mt-routing 0805120218003504030201
+Offline wire, text and routing fixture inspector passed; no RF or message publication.
++ /opt/pyvenv/bin/python tools/check_manual_examples.py /tmp/mesh159-build/meshable_pager_simulator
+queued public fixture: published commands and expected observations passed
+adapter reports: published commands and expected observations passed
+task return: published commands and expected observations passed
+selective history: published commands and expected observations passed
+settings reload review: published commands and expected observations passed
+workspace reload: published commands and expected observations passed
+receive health: published commands and expected observations passed
+tx hold: published commands and expected observations passed
+tx results: published commands and expected observations passed
+compose: published commands and expected observations passed
+inbox: published commands and expected observations passed
+paused draft: published commands and expected observations passed
+edit queued: published commands and expected observations passed
+read cleanup: published commands and expected observations passed
+saver: published commands and expected observations passed
+workspace: published commands and expected observations passed
+sender history: published commands and expected observations passed
+contact conversation: published commands and expected observations passed
+conversation draft: published commands and expected observations passed
+archive page: published commands and expected observations passed
+storage loss: published commands and expected observations passed
+sender label: published commands and expected observations passed
+tx grant continuity: stale review and exact uncertain retirement passed
+semantic recovery: published read-only inspection of CRC-valid damaged peer passed
++ /opt/pyvenv/bin/python tools/check_tour.py /tmp/mesh159-build/meshable_pager_simulator
+6 recorded interface screens and 44 guided checkpoints match the host simulator
++ /opt/pyvenv/bin/python tools/check_queued_fixture.py /tmp/mesh159-build/meshable_pager_simulator
+Queued public MT fixture: positive/negative, malformed and duplicate ingress, deadline, grant/session retirement, busy/refusal/uncertainty, persistent no-reuse and no fallback passed.
++ /opt/pyvenv/bin/python tools/check_checkpoint_oracle.py /tmp/mesh159-build/test_sealed_workspace
+Actual C++ checkpoint bytes, Python fingerprint parsing, exact match and stale-media mismatch passed; no authentication or production rollback proof.
++ /opt/pyvenv/bin/python tools/check_checkpoint_oracle.py /tmp/mesh159-build/test_native_sealed_workspace
+Actual C++ checkpoint bytes, Python fingerprint parsing, exact match and stale-media mismatch passed; no authentication or production rollback proof.

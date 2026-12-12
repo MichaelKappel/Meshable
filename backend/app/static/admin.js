@@ -1,5 +1,16 @@
 'use strict';
 (() => {
+  const hostCheck=document.getElementById('build-host-check'), hostStatus=document.getElementById('build-host-status'), hostReport=document.getElementById('build-host-report');
+  hostCheck.addEventListener('click',async()=>{
+    if(hostCheck.disabled)return;
+    hostCheck.disabled=true;hostReport.textContent='';hostStatus.textContent='Testing this hosting environment…';
+    try{
+      const r=await fetch('/admin/api/build-host',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/octet-stream','X-Meshable-Admin':'build-host-v1'},body:'check'});
+      if(!r.ok)throw Error('Hosting test unavailable ('+r.status+'). Verify deployment and owner access.');
+      hostReport.textContent=JSON.stringify(await r.json(),null,2);
+      hostStatus.textContent='Observations returned. Build and flashing remain locked.';
+    }catch(e){hostStatus.textContent=e.message;}finally{hostCheck.disabled=false;}
+  });
   const plan=document.getElementById('admin-plan'), bins=document.getElementById('admin-bins'), upload=document.getElementById('admin-upload'), status=document.getElementById('admin-status'), list=document.getElementById('admin-list');
   const reviewFile=document.getElementById('review-file'), reviewUpload=document.getElementById('review-upload'), reviewStatus=document.getElementById('review-status'), reviewDetails=document.getElementById('review-details');
   let busy=false, selected=null, revision=0, reviewing=false;

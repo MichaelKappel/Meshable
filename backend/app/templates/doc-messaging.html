@@ -223,3 +223,46 @@ tick
 wake
 frame
 </pre>
+
+<h2 id="network-triage">Triage messages by network without switching the radio</h2><p>In Inbox, Outbox, TX results, loaded History or Contacts, open Control Center and choose the View network row. Select cycles All → Meshtastic → MeshCore → All and closes Control Center. The simulator also accepts <code>view-network</code>. This is a session-only viewing filter, independent of the active network. Inbox text and unread filters still apply. Outbox and TX results share their filter but not their selected IDs; their global hold and omitted-result counts are not scoped. The other views maintain independent filters. Linked sender/contact views retain their exact network and origin and cannot cycle until you leave the conversation. Contact creation is offered only in the unfiltered contact list. Cleanup of read inbox entries is confined to the reviewed matches; clear-all history is unavailable in a network or sender scope. Use reviewed one-entry removal instead. There is no automatic SD save, network switch, radio action, replay or delivery claim.</p><p><a href="/learn#lesson-network-triage">Practice network triage</a> with synthetic messages.</p><pre>archive-on
+receive mt same MT message
+receive mc same MC message
+inbox
+control-center
+previous
+select
+frame
+view-network
+frame
+history-view
+view-network
+frame
+contact mt same Trail
+contact mc same Camp
+contacts-view
+view-network
+frame
+</pre>
+
+<h2 id="contextual-reply">Stay in a conversation while composing</h2><p>Replies from Inbox and received History, new drafts from Contacts or a fixed replyable history scope, and reviewed matching conversation draft reopen now lock the exact network and decoded recipient. The body remains editable. Select reviews; Confirm queues locally. No address edit, implied authentication, radio switch or automatic SD save. Confirm or reviewed discard returns to the originating view, with its search and scope preserved. If the selected inbox ID disappeared or the history ordinal became stale, no different row is selected. If recording appended your new queued history entry and it matches the view, that row becomes selected. A changed contact list requires a fresh wheel selection. Back pauses the editor; resuming directly preserves the return route. Visiting another screen while paused abandons that route (completion returns Home), but keeps the original recipient locked. To choose another address, finish or discard and start a normal editable draft. A general saved draft reopened outside a conversation is still editable; the lock is not stored on SD. Confirm inside a fixed replyable history scope starts a blank draft even with only queued records or no selected row. Diagnostic fixture scopes never authorize a reply. <a href="/learn#lesson-contextual-reply">Practice this workflow.</a></p><pre>archive-on
+receive mt same Other network
+receive mc same Field check
+inbox
+view-network
+view-network
+select
+text On my way
+frame
+review
+confirm
+frame
+confirm
+confirm
+frame
+confirm
+frame
+discard
+next
+confirm
+frame
+</pre>

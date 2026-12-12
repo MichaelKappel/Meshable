@@ -1,4 +1,5 @@
 import unittest
+import source_test_bootstrap  # production entry, once per test interpreter
 from app.application.catalog import CatalogService
 from app.infrastructure.catalog import StaticDeviceRepository
 

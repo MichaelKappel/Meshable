@@ -320,3 +320,5 @@ Current acceptance-evidence milestone: [Native acceptance blocker and real primi
 
 
 Owner-confirmed hosting contract (2026-12-09): Apache document root meshable.org; established cPanel application root meshable.org/backend; retain backend startup and existing interpreter. Both portable guards lack host-managed registration, so a clean wipe cannot recover it from public source. One complete public ZIP; preserve host configuration outside portable marked guard, restore via cPanel without Bash; never publish host paths. HTTP 403 live cause unverified. [Hosting registration recovery](../docs/long-term-memory/reports/hosting-registration-recovery-proof.md#implemented-contract).
+
+Canonical source manifest is exact; runtime portable guard blocks and root launcher are separately checked, mutable host overlays reported but not certified. Startup snapshot and fresh identity govern readiness. [Current quality contract](../docs/long-term-memory/reports/production-quality-proof.md#implemented-contract).

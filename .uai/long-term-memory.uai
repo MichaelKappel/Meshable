@@ -2,7 +2,7 @@
 record: dualmesh.long-term-memory
 review_state: inspected; human review pending
 
-Pointer ledger only. Durable target: [docs index](../docs/long-term-memory/index.md). Current ledger: Meshable OS 0.1.156 unpublished local continuation; stable legacy record IDs retained; prior v153 remote head observed, current local archive not published. Recompute hashes after reviewing changed bodies. Prior reports retained as historical evidence.
+Pointer ledger only. Durable target: [docs index](../docs/long-term-memory/index.md). Current ledger: Meshable OS 0.1.163 unpublished local continuation; stable legacy record IDs retained; v156 remote head observed, current local archive not published. Recompute hashes after reviewing changed bodies. Prior reports retained as historical evidence.
 
 stable_id: dualmesh.distribution
 path: docs/long-term-memory/decisions/distribution.md
@@ -734,7 +734,7 @@ supersedes: current status only; prior evidence retained
 
 stable_id: dualmesh.execution-log-inventory
 path: docs/long-term-memory/reports/evidence/README.md
-sha256: c632cd55b4e19bc97a5b8400584faab514c0035eb9089bf5076f7c4a8b397d93
+sha256: c97db057b8684205947ca1ebcec901fe699ea51278d2774bed20f76eeaa5e591
 label: [Exact historical execution logs](../docs/long-term-memory/reports/evidence/README.md#exact-log-inventory)
 routing_summary: Byte-preserved prior and current pre-package execution logs; fresh extraction log resides in outer handoff until next round
 authority: verified incoming manifests and actual current executions
@@ -2048,3 +2048,80 @@ authority: owner report, exact supplied files and local tests
 truth_boundary: live cause and cPanel routing remain unverified; no native or physical acceptance
 review_status: human review pending
 source_identity: Meshable 0.1.156 unpublished checkpoint
+
+
+stable_id: dualmesh.diagnostic-redemption-identity-proof
+path: docs/long-term-memory/reports/diagnostic-redemption-identity-proof.md
+sha256: 04af1ae6398cc4b0de9124d8eada3dd2bdf537f62137c6b0609bd526521da150
+label: [Diagnostic redemption and deployment identity](../docs/long-term-memory/reports/diagnostic-redemption-identity-proof.md#implemented-contract)
+routing_summary: optional newline review marker; explicit diagnostic loaded and disk identity
+authority: owner-provided live report and local source tests
+truth_boundary: exact live mismatch cause and rotation unverified; no hardware or release proof
+review_status: human review pending
+source_identity: Meshable 0.1.157 unpublished checkpoint
+
+
+stable_id: dualmesh.production-quality-proof
+path: docs/long-term-memory/reports/production-quality-proof.md
+sha256: 2994cce9a3e02c04762af6adb9fa44fdacd5954010a3318ad2efdced7e5d4497
+label: [Production quality and deployment acceptance](../docs/long-term-memory/reports/production-quality-proof.md#implemented-contract)
+routing_summary: canonical source, runtime identity, host overlays, admin lifecycle, readiness and integrated testing
+authority: local source, actual tests and read-only GitHub observations
+truth_boundary: no actual Passenger/TLS, remote CI repair, native or physical acceptance
+review_status: human review pending
+source_identity: Meshable 0.1.158 unpublished checkpoint
+
+
+stable_id: dualmesh.deployment-generation-proof
+path: docs/long-term-memory/reports/deployment-generation-proof.md
+sha256: e42d064eb78d9da926da4e5401a246e8b162e6884dc0963011b2cc477b47ccca
+label: [Required deployment layout and interpreter generation](../docs/long-term-memory/reports/deployment-generation-proof.md#implemented-contract)
+routing_summary: required project layout, import source observation, diagnostic acceptance gate, native summary inventory
+authority: local implementation and fresh regression
+truth_boundary: no loaded bytecode attestation, actual Passenger/TLS, native or release proof
+review_status: human review pending
+source_identity: Meshable 0.1.159 unpublished checkpoint
+
+
+stable_id: dualmesh.source-generation-execution-proof
+path: docs/long-term-memory/reports/source-generation-execution-proof.md
+sha256: 040cb129d6a0b9bd38736a0e5f9daf83176148fc1b470b0c80f17372273abe9b
+label: [Source-only application generation](../docs/long-term-memory/reports/source-generation-execution-proof.md#implemented-contract)
+routing_summary: scoped source snapshot, stale bytecode bypass, lazy imports, readiness and diagnostic acceptance
+authority: local implementation and fresh regression
+truth_boundary: no host/interpreter attestation, actual Passenger/TLS, native or release proof
+review_status: human review pending
+source_identity: Meshable 0.1.160 unpublished checkpoint
+
+
+stable_id: dualmesh.network-triage-proof
+path: docs/long-term-memory/reports/network-triage-proof.md
+sha256: 1918eb76f3264231271a534514806e62511310169fdb7fc1d84db3b5f6834fc7
+label: [Network-scoped message triage](../docs/long-term-memory/reports/network-triage-proof.md#implemented-contract)
+routing_summary: session view filters, exact reviews, mixed-network contacts/history, Control Center and guided workflow
+authority: local implementation and fresh regression
+truth_boundary: host application only; no target, RF, physical, deployment or release proof
+review_status: human review pending
+source_identity: Meshable 0.1.161 unpublished checkpoint
+
+
+stable_id: dualmesh.contextual-reply-proof
+path: docs/long-term-memory/reports/contextual-reply-proof.md
+sha256: a1ece56949827a8ffcb8fa4a514a89158ffb4c107ba3065ed9e3b3396ed18bfe
+label: [Contextual conversation editing](../docs/long-term-memory/reports/contextual-reply-proof.md#implemented-contract)
+routing_summary: fixed network-qualified recipient, reviewed saved draft, checked source-view return and exact recorded queued row
+authority: local implementation and fresh regression
+truth_boundary: host application only; no target, RF, durable delivery, deployment or release proof
+review_status: human review pending
+source_identity: Meshable 0.1.162 unpublished checkpoint
+
+
+stable_id: dualmesh.same-host-build-probe-proof
+path: docs/long-term-memory/reports/same-host-build-probe-proof.md
+sha256: 80193b7e5ca63da3679c3f4600f99c166eb30497871d0431c13836a100094af9
+label: [Same-host build compatibility](../docs/long-term-memory/reports/same-host-build-probe-proof.md#implemented-contract)
+routing_summary: owner-only bounded compatibility test and delegated passive observations
+authority: local implementation and tests
+truth_boundary: local prerequisite observation only; no actual hosting, SDK, worker, target or release proof
+review_status: human review pending
+source_identity: Meshable 0.1.163 unpublished checkpoint

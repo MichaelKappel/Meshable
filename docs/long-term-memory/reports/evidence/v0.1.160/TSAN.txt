@@ -1,0 +1,17 @@
+ninja: no work to do.
+Internal ctest changing into directory: /tmp/mesh159-tsan
+Test project /tmp/mesh159-tsan
+    Start  3: storage_revalidation_integration
+1/5 Test  #3: storage_revalidation_integration ......   Passed    0.33 sec
+    Start  4: archive_task_integration
+2/5 Test  #4: archive_task_integration ..............   Passed    0.19 sec
+    Start  5: archive_seal_task_integration
+3/5 Test  #5: archive_seal_task_integration .........   Passed    0.10 sec
+    Start  7: storage_task_handoff_integration
+4/5 Test  #7: storage_task_handoff_integration ......   Passed    0.13 sec
+    Start 36: native_mounted_fat_stub_integration
+5/5 Test #36: native_mounted_fat_stub_integration ...   Passed    0.53 sec
+
+100% tests passed, 0 tests failed out of 5
+
+Total Test time (real) =   1.28 sec

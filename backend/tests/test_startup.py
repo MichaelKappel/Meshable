@@ -3,6 +3,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+import source_test_bootstrap
 
 
 class StartupTests(unittest.TestCase):

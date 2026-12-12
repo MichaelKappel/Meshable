@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from wsgiref.util import setup_testing_defaults
+import source_test_bootstrap  # production entry, once per test interpreter
 from app import create_app
 from app.interfaces.admin import verifier
 
@@ -38,6 +39,51 @@ class AdminTests(unittest.TestCase):
         if header:env['HTTP_X_MESHABLE_ADMIN']=operation
         out=[];body=b''.join(self.app(env,lambda s,h:out.extend([s,dict(h)])))
         return out[0],out[1],body
+    def test_same_host_probe_owner_only_explicit_and_accepted(self):
+        from app.application import build_host_report as host
+        route='/admin/api/build-host'
+        with patch.object(host, '_child', return_value='observed') as child:
+            self.assertEqual(self.request(route,'POST',auth=False,data=b'check',operation='build-host-v1')[0],'401 Unauthorized')
+            self.assertEqual(self.request(route,'POST',scheme='http',data=b'check',operation='build-host-v1')[0],'403 Forbidden')
+            self.assertEqual(self.request(route,'GET')[0],'404 Not Found')
+            self.assertEqual(self.request(route,'POST',data=b'check',origin='https://wrong.test',operation='build-host-v1')[0],'403 Forbidden')
+            self.assertEqual(self.request(route,'POST',data=b'check',operation='candidate-v1')[0],'403 Forbidden')
+            self.assertEqual(self.request(route,'POST',data=b'other',operation='build-host-v1')[0],'400 Bad Request')
+            with patch.object(self.app,'diagnostics_accepted',return_value=False):
+                self.assertEqual(self.request(route,'POST',data=b'check',operation='build-host-v1')[0],'503 Service Unavailable')
+            child.assert_not_called()
+            status,headers,body=self.request(route,'POST',data=b'check',operation='build-host-v1')
+            self.assertEqual(status,'200 OK',body)
+            data=json.loads(body)
+            self.assertEqual(data['fixed_python_child'],'observed')
+            self.assertEqual(set(data['direct_tls_http_response']),set(host.HOSTS))
+            self.assertFalse(data['build_authorized']);self.assertFalse(data['flashing_enabled'])
+            self.assertTrue(data['candidate_directory_outside_source'])
+            self.assertEqual(data['temporary_write_readback'],'observed')
+            self.assertEqual(headers['Cache-Control'],'no-store')
+            self.assertNotIn(str(self.base).encode(),body)
+            self.assertEqual(child.call_count,3)
+            self.assertEqual(sorted(p.name for p in self.base.iterdir()),['admin.json'])
+            self.assertIn(b'Run hosting compatibility test',self.request('/admin')[2])
+            self.assertEqual(child.call_count,3)
+            status,_,body=self.request('/admin/api/diagnostics')
+            self.assertEqual(status,'200 OK')
+            self.assertIn('build_host_observations',json.loads(body))
+            self.assertEqual(child.call_count,3)
+
+    def test_same_host_probe_failed_child_no_network_or_source_write(self):
+        from app.application import build_host_report as host
+        with patch.object(host,'_child',return_value='timed_out') as child:
+            result=host.owner_probe(Path(__file__).resolve().parents[2],Path(__file__).resolve().parents[2])
+            self.assertFalse(result['candidate_directory_outside_source'])
+            self.assertEqual(result['temporary_write_readback'],'not_attempted')
+            self.assertEqual(result['fixed_python_child'],'timed_out')
+            self.assertEqual(set(result['direct_tls_http_response'].values()),{'not_attempted'})
+            child.assert_called_once()
+        self.assertEqual(host._child('raise SystemExit(0)',timeout=2),'observed')
+        self.assertEqual(host._child('raise SystemExit(2)',timeout=2),'failed')
+        self.assertEqual(host._child('import time; time.sleep(2)',timeout=.05),'timed_out')
+
     def test_exact_zip_import(self):
         from zipfile import ZipFile,ZIP_STORED
         from app.domain.flash_validation import unpack_candidate
@@ -87,7 +133,12 @@ class AdminTests(unittest.TestCase):
         self.assertEqual(self.request('/admin')[0],'200 OK')
         self.assertEqual(self.request('/admin.json')[0],'404 Not Found')
         self.assertEqual(self.request('/admin/api/candidates',auth=False)[0],'401 Unauthorized')
-        with patch.dict(os.environ,{'MESHABLE_ADMIN_DIR':''}): self.assertEqual(self.request('/admin')[0],'503 Service Unavailable')
+        with patch.dict(os.environ,{'MESHABLE_ADMIN_DIR':'', 'MESHABLE_DIAGNOSTICS_AUTO':'0'}):
+            status, headers, body = self.request('/admin')
+            self.assertEqual(status,'200 OK')
+            self.assertIn(b'Administration setup.',body)
+            self.assertNotIn(b'id="admin-upload"',body)
+            self.assertEqual(self.request('/admin/api/candidates')[0],'503 Service Unavailable')
     def test_store_and_download_never_promote(self):
         s,_,body=self.request('/admin/api/candidates','POST',data=candidate());self.assertEqual(s,'201 Created',body)
         name=json.loads(body)['candidate'];self.assertEqual(self.request('/admin/download/'+name,auth=False)[0],'401 Unauthorized')

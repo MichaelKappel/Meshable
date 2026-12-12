@@ -15,6 +15,7 @@ import time
 import unittest
 from unittest.mock import patch
 
+import source_test_bootstrap  # production entry, once per test interpreter
 from app.interfaces import diagnostics as access
 
 
@@ -40,7 +41,7 @@ class ApacheProtectionTests(unittest.TestCase):
                 # Simulate the stale root website left by prior overlay deployments.
                 (root/'app').mkdir(exist_ok=True)
                 (root/'app'/'__init__.py').write_text('raise RuntimeError("stale root app")\n')
-                code = "import runpy,sys; app=runpy.run_path(sys.argv[1])['application']; assert app.identity['package_match']; from app.interfaces.diagnostics import site_root; from pathlib import Path; assert site_root()==Path(sys.argv[1]).parent"
+                code = "import runpy,sys; app=runpy.run_path(sys.argv[1])['application']; assert not app.identity['package_match']; assert not app.startup_detail['root_guard_matches']; from app.interfaces.diagnostics import site_root; from pathlib import Path; assert site_root()==Path(sys.argv[1]).parent"
                 subprocess.run([__import__('sys').executable,'-I','-c',code,str(root/'passenger_wsgi.py')],cwd=base,check=True,timeout=20)
             else:
                 root.mkdir(mode=0o755)
@@ -88,7 +89,7 @@ DocumentRoot "{root}"
                 else:
                     self.fail('Local Apache did not start')
                 runtime = root/access.AUTO_DIRECTORY
-                with patch.object(access,'APP_ROOT',root/'backend' if full else root), patch.object(access,'probe_http',side_effect=probe), patch.dict(os.environ,{},clear=False):
+                with patch.object(access,'APP_ROOT',root/'backend' if full else root), patch.object(access,'site_root', wraps=access.site_root if full else lambda: root), patch.object(access,'probe_http',side_effect=probe), patch.dict(os.environ,{},clear=False):
                     os.environ.pop('MESHABLE_ADMIN_DIR',None)
                     # Missing .htaccess: the positive control succeeds but root
                     # private fixture is exposed. No real capability is created.
@@ -141,3 +142,147 @@ DocumentRoot "{root}"
                     server.wait(timeout=5)
                 except subprocess.TimeoutExpired:
                     server.kill(); server.wait()
+
+    def test_complete_project_apache_wsgi_proxy_surrogate(self):
+        """Actual Apache + canonical WSGI worker over loopback, NOT Passenger.
+
+        ProxyPassMatch is a test-only routing adapter for explicit public URLs;
+        raw files and random fixtures still traverse Apache's real .htaccess.
+        Canonical HTTPS metadata is simulated inside the loopback-only worker.
+        """
+        import json
+        import sys
+        from contextlib import ExitStack
+        apache = shutil.which('apache2')
+        if not apache or os.geteuid() != 0:
+            self.fail('Opt-in requires Apache and a disposable root Linux container')
+        project = Path(__file__).resolve().parents[2]
+        with tempfile.TemporaryDirectory() as directory, ExitStack() as cleanup:
+            base = Path(directory); base.chmod(0o755)
+            root = base/'site'
+            shutil.copytree(project, root, ignore=shutil.ignore_patterns('.git','__pycache__','.pytest_cache'))
+            for guard in (root/'.htaccess', root/'backend/.htaccess'):
+                with guard.open('ab') as stream:
+                    stream.write(b'\n# Synthetic host-managed overlay (no paths or credentials)\n')
+            def free_port():
+                with socket.socket() as sock:
+                    sock.bind(('127.0.0.1',0)); return sock.getsockname()[1]
+            apache_port, wsgi_port = free_port(), free_port()
+            while wsgi_port == apache_port:
+                wsgi_port = free_port()
+            worker_code = r'''
+import http.client, os, runpy, sys
+from wsgiref.simple_server import make_server, WSGIRequestHandler
+from socketserver import ThreadingMixIn
+from wsgiref.simple_server import WSGIServer
+from pathlib import Path
+for key in ('MESHABLE_ADMIN_DIR','MESHABLE_DIAGNOSTICS_AUTO','MESHABLE_DIAGNOSTICS_DIR','MESHABLE_DIAGNOSTICS_QUERY_REVIEWED','MESHABLE_DIAGNOSTICS_GITHUB'):
+    os.environ.pop(key,None)
+portal=runpy.run_path(sys.argv[1])['application']
+from app.interfaces import diagnostics
+assert diagnostics.site_root()==Path(sys.argv[1]).parent.parent
+assert portal.identity['package_match']
+def probe(path):
+    conn=http.client.HTTPConnection('127.0.0.1',int(sys.argv[2]),timeout=2)
+    try:
+        conn.request('GET',path)
+        with conn.getresponse() as response:
+            return response.status,response.read(4097)
+    finally:
+        conn.close()
+diagnostics.probe_http=probe
+class Quiet(WSGIRequestHandler):
+    def log_message(self,*args): pass
+class Server(ThreadingMixIn,WSGIServer):
+    daemon_threads=True
+def app(env,start):
+    env.update(HTTP_HOST='meshable.org',**{'wsgi.url_scheme':'https'})
+    return portal(env,start)
+with make_server('127.0.0.1',int(sys.argv[3]),app,server_class=Server,handler_class=Quiet) as server:
+    server.serve_forever()
+'''
+            def stop(proc):
+                proc.terminate()
+                try: proc.wait(timeout=5)
+                except subprocess.TimeoutExpired: proc.kill(); proc.wait()
+            worker = subprocess.Popen([sys.executable,'-I','-c',worker_code,str(root/'backend/passenger_wsgi.py'),str(apache_port),str(wsgi_port)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+            cleanup.callback(stop,worker)
+            modules=Path('/usr/lib/apache2/modules')
+            config=base/'httpd.conf'
+            config.write_text(f'''ServerRoot "{base}"
+PidFile "{base}/httpd.pid"
+Listen 127.0.0.1:{apache_port}
+ServerName localhost
+LoadModule mpm_event_module "{modules}/mod_mpm_event.so"
+LoadModule authz_core_module "{modules}/mod_authz_core.so"
+LoadModule rewrite_module "{modules}/mod_rewrite.so"
+LoadModule dir_module "{modules}/mod_dir.so"
+LoadModule autoindex_module "{modules}/mod_autoindex.so"
+LoadModule proxy_module "{modules}/mod_proxy.so"
+LoadModule proxy_http_module "{modules}/mod_proxy_http.so"
+ProxyRequests Off
+ProxyPassMatch "^/((?:|docs/?|deployment|health/(?:live|ready)|api/v1/(?:deployment(?:/acceptance)?|releases)|static/site\\.css|admin(?:/setup|/access|/api/candidates)?))$" "http://127.0.0.1:{wsgi_port}/$1"
+DirectoryIndex index.html
+User www-data
+Group www-data
+ErrorLog "{base}/error.log"
+DocumentRoot "{root}"
+<Directory "{root}">
+    AllowOverride All
+    Require all granted
+    Options -Indexes +FollowSymLinks
+</Directory>
+''')
+            server=subprocess.Popen([apache,'-f',str(config),'-DFOREGROUND'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+            cleanup.callback(stop,server)
+            def request(url,method='GET'):
+                conn=http.client.HTTPConnection('127.0.0.1',apache_port,timeout=10)
+                try:
+                    conn.request(method,url)
+                    with conn.getresponse() as response:
+                        return response.status,dict(response.getheaders()),response.read(2_000_001)
+                finally: conn.close()
+            for _ in range(60):
+                if worker.poll() is not None or server.poll() is not None:
+                    self.fail('Apache/WSGI surrogate exited before readiness')
+                try:
+                    if request('/health/live')[0]==200: break
+                except OSError: pass
+                time.sleep(.05)
+            else: self.fail('Apache/WSGI surrogate did not become live')
+            self.assertEqual(request('/')[0],200)
+            self.assertEqual(request('/docs')[2],request('/docs/')[2])
+            self.assertEqual(request('/static/site.css')[2],(root/'backend/app/static/site.css').read_bytes())
+            self.assertEqual(request('/health/ready')[0],200)
+            accepted=json.loads(request('/api/v1/deployment/acceptance')[2]); self.assertTrue(accepted['identity']['package_match'])
+            self.assertTrue(accepted['detail']['root_host_overlay_present']); self.assertTrue(accepted['detail']['backend_host_overlay_present'])
+            self.assertEqual(request('/admin/setup',method='HEAD')[2],b'')
+            runtime=root/access.AUTO_DIRECTORY; self.assertFalse(runtime.exists())
+            self.assertEqual(request('/admin')[0],200)
+            self.assertTrue((runtime/access.NAME).is_file())
+            marker=runtime/access.REVIEW_NAME; marker.write_bytes(access.REVIEW_CONTENT); marker.chmod(0o600)
+            query=(runtime/access.NAME).read_text().splitlines()[1].split('?',1)[1]
+            self.assertEqual(request('/admin/api/candidates')[0],503)
+            for path in ('/backend/app/interfaces/http.py','/.uai/index.uai','/meshable-diagnostics/admin-access.private','/CMakeLists.txt'):
+                self.assertEqual(request(path)[0],403,path)
+            status, headers, body=request('/admin/access?'+query)
+            self.assertEqual(status,200); report=json.loads(body); self.assertTrue(report['all_local_checks_pass'])
+            self.assertFalse(report['flashing_enabled']); self.assertNotIn(query.encode(),body)
+            self.assertEqual(request('/admin/access?'+query)[0],403)
+            self.assertNotIn(query,(runtime/access.NAME).read_text())
+            # Real HTTP readiness must detect changes after worker startup.
+            entry=root/'passenger_wsgi.py'; original=entry.read_bytes(); entry.write_bytes(original+b'\n# drift\n')
+            self.assertEqual(request('/health/live')[0],200); self.assertEqual(request('/health/ready')[0],503)
+            self.assertFalse(json.loads(request('/api/v1/deployment/acceptance')[2])['detail']['root_loader_matches'])
+            self.assertIn(b'Package mismatch',request('/deployment')[2])
+            token_before=(runtime/access.NAME).read_bytes()
+            next_query=token_before.decode().splitlines()[1].split('?',1)[1]
+            self.assertIn(b'Setup is suspended',request('/admin/setup')[2])
+            self.assertEqual(request('/admin/access?'+next_query)[0],503)
+            self.assertEqual((runtime/access.NAME).read_bytes(),token_before)
+            entry.write_bytes(original)
+            self.assertEqual(request('/health/ready')[0],200)
+            asset=root/'backend/app/static/site.css'; original=asset.read_bytes(); asset.write_bytes(original+b'\n/* mixed */\n')
+            self.assertEqual(request('/health/ready')[0],503); self.assertEqual(request('/static/site.css')[2],original)
+            asset.write_bytes(original); self.assertEqual(request('/health/ready')[0],200)
+            self.assertEqual(json.loads(request('/api/v1/releases')[2]),{'releases':[],'flashing_enabled':False})

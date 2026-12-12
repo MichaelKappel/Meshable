@@ -11,6 +11,7 @@ import unittest
 from unittest.mock import patch
 from wsgiref.util import setup_testing_defaults
 
+import source_test_bootstrap  # production entry, once per test interpreter
 from app import create_app
 from app.application import diagnostic_report as reports
 from app.interfaces import diagnostics as access
@@ -32,7 +33,7 @@ class DiagnosticsTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)/'site'; self.root.mkdir()
         self.base = self.root/access.AUTO_DIRECTORY
-        for target, value in (('APP_ROOT', self.root), ('probe_http', lambda url: fake_probe(self.root, url))):
+        for target, value in (('APP_ROOT', self.root), ('site_root', lambda: self.root), ('probe_http', lambda url: fake_probe(self.root, url))):
             change = patch.object(access, target, value); change.start(); self.addCleanup(change.stop)
         self.admin = Path(self.tmp.name)/'owner'; self.admin.mkdir(mode=0o700)
         self.value = 'x'*48
@@ -213,9 +214,26 @@ class DiagnosticsTests(unittest.TestCase):
             with self.assertRaises(ValueError): access.private_path(str(path))
 
     def test_drift_is_not_reported_as_pass(self):
-        with patch.object(reports,'public_identity',return_value={'project_version':self.app.identity['project_version'],'build_id':'unavailable','package_match':False}):
-            obj=json.loads(self.request(self.query())[2])
-        self.assertFalse(obj['checks']['deployment_files_match']); self.assertFalse(obj['all_local_checks_pass'])
+        before = self.file.read_bytes()
+        query = self.query()
+        with patch.object(self.app,'deployment_acceptance',return_value=(dict(self.app.identity,package_match=False), {'current_file_build_id':'unavailable','manifest_matches_disk':False,'loaded_version_matches_disk':False})), patch.object(access, 'probe_http') as probe:
+            status, _, body = self.request(query)
+            self.assertEqual(status, '503 Service Unavailable')
+            self.assertEqual(json.loads(body), {'error':'deployment_identity_mismatch'})
+            probe.assert_not_called()
+        self.assertEqual(self.file.read_bytes(), before)
+        self.assertEqual(self.request(query)[0], '200 OK')
+
+    def test_generation_loss_during_proof_suspends_redemption(self):
+        query = self.query()
+        before = self.file.read_bytes()
+        with patch.object(self.app, 'diagnostics_accepted', side_effect=[True, True, False]):
+            status, _, body = self.request(query)
+        self.assertEqual(status, '503 Service Unavailable')
+        self.assertEqual(json.loads(body), {'error':'deployment_identity_mismatch'})
+        self.assertEqual(self.file.read_bytes(), before)
+        self.assertTrue((self.base / access.PENDING_NAME).is_file())
+        self.assertEqual(self.request(query)[0], '503 Service Unavailable')
 
 
 class GithubReportTests(unittest.TestCase):
@@ -250,7 +268,7 @@ class AutomaticDiagnosticsTests(unittest.TestCase):
         for key in ('MESHABLE_DIAGNOSTICS_DIR', 'MESHABLE_DIAGNOSTICS_QUERY_REVIEWED',
                     'MESHABLE_DIAGNOSTICS_AUTO', 'MESHABLE_ADMIN_DIR', 'MESHABLE_DIAGNOSTICS_GITHUB'):
             os.environ.pop(key, None)
-        for target, value in (('APP_ROOT', self.root), ('probe_http', lambda url: fake_probe(self.root, url))):
+        for target, value in (('APP_ROOT', self.root), ('site_root', lambda: self.root), ('probe_http', lambda url: fake_probe(self.root, url))):
             p=patch.object(access,target,value); p.start(); self.addCleanup(p.stop)
         self.app = create_app()
 
@@ -289,6 +307,25 @@ class AutomaticDiagnosticsTests(unittest.TestCase):
         self.assertEqual(self.request(access.PATH,token)[0],'403 Forbidden')
         self.marker.unlink()
         self.assertEqual(self.request(access.PATH,self.issue())[0],'503 Service Unavailable')
+
+    def test_review_marker_line_endings_and_rejection(self):
+        self.request()
+        for valid in access.REVIEW_VARIANTS:
+            with self.subTest(valid=valid):
+                self.marker.write_bytes(valid); self.marker.chmod(0o600)
+                self.assertEqual(self.request()[1]['X-Meshable-Diagnostics-Setup'], 'ready')
+                old = self.issue()
+                self.assertEqual(self.request(access.PATH,old)[0], '200 OK')
+                self.assertEqual(self.request(access.PATH,old)[0], '403 Forbidden')
+        for invalid in (b'', b'wrong', b' ' + access.REVIEW_CONTENT, access.REVIEW_CONTENT + b' ',
+                        access.REVIEW_CONTENT + b'\n\n', access.REVIEW_CONTENT + b'\r',
+                        b'\xef\xbb\xbf' + access.REVIEW_CONTENT, access.REVIEW_CONTENT + b'\x00'):
+            with self.subTest(invalid=invalid):
+                self.marker.write_bytes(invalid)
+                self.assertEqual(self.request()[1]['X-Meshable-Diagnostics-Setup'], 'review_required')
+                old = self.issue()
+                self.assertEqual(self.request(access.PATH,old)[0], '503 Service Unavailable')
+                self.assertEqual(self.issue(),old)
 
     def test_expired_refresh_on_ordinary_visit_not_redemption(self):
         self.request(); self.review(); old=self.issue()
@@ -339,8 +376,56 @@ class AutomaticDiagnosticsTests(unittest.TestCase):
             self.assertEqual(self.request()[1]['X-Meshable-Diagnostics-Setup'],'candidate_directory_overlap')
             self.assertFalse(self.base.exists())
 
+    def elapse_retry(self):
+        # Simulate passage of the cooldown without sleeping or weakening the production check.
+        marker = self.base / access.PENDING_NAME
+        if marker.exists():
+            stamp = marker.stat().st_mtime - access.RETRY_SECONDS - 1
+            os.utime(marker, (stamp, stamp))
+
+    def test_valid_token_observation_has_no_probe_or_write(self):
+        with patch.object(access, 'probe_http', side_effect=lambda url: fake_probe(self.root, url)) as probe:
+            self.request()
+            self.assertEqual(probe.call_count, 3)
+            before = self.file.stat(); old = self.issue()
+            for _ in range(10):
+                self.assertEqual(self.request()[1]['X-Meshable-Diagnostics-Setup'], 'review_required')
+            self.assertEqual(probe.call_count, 3)
+            self.assertEqual(self.file.stat().st_ino, before.st_ino)
+            self.assertEqual(self.file.stat().st_mtime_ns, before.st_mtime_ns)
+            self.assertEqual(self.issue(), old)
+            self.review()
+            self.assertEqual(self.request(access.PATH, old)[0], '200 OK')
+            self.assertEqual(probe.call_count, 6)
+            self.assertNotEqual(self.issue(), old)
+
+    def test_setup_page_and_unconfigured_admin_do_not_grant_owner_access(self):
+        self.assertFalse(self.base.exists())
+        self.assertEqual(self.request('/admin/setup', REQUEST_METHOD='HEAD')[0], '200 OK')
+        self.assertFalse(self.base.exists())
+        self.assertNotEqual(self.request('/admin/setup', REQUEST_METHOD='POST')[0], '200 OK')
+        self.assertFalse(self.base.exists())
+        status, headers, body = self.request('/admin')
+        self.assertEqual(status,'200 OK'); self.assertIn(b'Administration setup.', body)
+        self.assertNotIn(b'id="admin-upload"', body)
+        self.assertTrue(self.file.is_file())
+        self.assertNotIn(self.issue().encode(),body)
+        self.assertEqual(self.request('/admin/api/candidates')[0],'503 Service Unavailable')
+
+    def test_failed_automatic_attempt_cooldown(self):
+        with patch.object(access,'probe_http',side_effect=TimeoutError('synthetic')) as probe:
+            self.assertEqual(self.request()[1]['X-Meshable-Diagnostics-Setup'],'http_probe_unavailable')
+            for _ in range(10):
+                self.assertEqual(self.request()[1]['X-Meshable-Diagnostics-Setup'],'retry_later')
+            self.assertEqual(probe.call_count,1)
+            self.assertFalse(self.file.exists())
+        self.elapse_retry()
+        self.assertEqual(self.request()[1]['X-Meshable-Diagnostics-Setup'],'review_required')
+        self.assertTrue(self.file.exists())
+
     def test_denial_gate_and_visible_failure(self):
         for outcome in (200, 301, 404, 500):
+            self.elapse_retry()
             def probe(url):
                 return (outcome, b'not denied') if url.endswith('.private') else fake_probe(self.root, url)
             with patch.object(access, 'probe_http', side_effect=probe):
@@ -350,13 +435,16 @@ class AutomaticDiagnosticsTests(unittest.TestCase):
                 self.assertFalse(self.file.exists())
                 self.assertFalse(list(self.root.glob('meshable-probe-*')))
                 self.assertFalse(list(self.base.glob('meshable-probe-*')))
+        self.elapse_retry()
         with patch.object(access, 'probe_http', return_value=(200,b'wrong control')):
             self.assertEqual(self.request()[1]['X-Meshable-Diagnostics-Setup'],'http_mapping_unverified')
+        self.elapse_retry()
         with patch.object(access, 'probe_http', side_effect=TimeoutError('private details')):
             status,headers,body=self.request()
             self.assertEqual(headers['X-Meshable-Diagnostics-Setup'],'http_probe_unavailable')
             self.assertNotIn(b'private details',body)
         self.assertFalse(self.file.exists())
+        self.elapse_retry()
         self.assertEqual(self.request()[1]['X-Meshable-Diagnostics-Setup'],'review_required')
         self.assertTrue(self.file.exists())
 
@@ -368,6 +456,8 @@ class AutomaticDiagnosticsTests(unittest.TestCase):
             self.assertEqual(self.request(access.PATH,old)[0],'503 Service Unavailable')
             self.assertEqual(self.file.read_bytes(),original)
         self.assertEqual(self.request(access.PATH,old)[0],'503 Service Unavailable')
+        self.assertEqual(self.request()[1]['X-Meshable-Diagnostics-Setup'],'retry_later')
+        self.elapse_retry()
         self.assertEqual(self.request()[1]['X-Meshable-Diagnostics-Setup'],'ready')
         self.assertNotEqual(self.issue(),old)
         self.assertEqual(self.request(access.PATH,old)[0],'403 Forbidden')
@@ -378,6 +468,8 @@ class AutomaticDiagnosticsTests(unittest.TestCase):
         with access.locked(self.base) as fd:
             self.assertFalse(access.begin_proof(fd))
         self.assertEqual(self.request(access.PATH,old)[0], '503 Service Unavailable')
+        self.assertEqual(self.request()[1]['X-Meshable-Diagnostics-Setup'], 'retry_later')
+        self.elapse_retry()
         self.assertEqual(self.request()[1]['X-Meshable-Diagnostics-Setup'], 'ready')
         self.assertFalse((self.base/access.PENDING_NAME).exists())
         self.assertNotEqual(old,self.issue())

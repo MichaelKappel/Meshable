@@ -4,6 +4,17 @@ import json
 import os
 from pathlib import Path
 import secrets
+if __name__ == "__main__":
+    from hashlib import sha256 as _source_sha256
+    from pathlib import Path as _SourcePath
+    _source_root = _SourcePath(__file__).resolve().parent
+    _source_bootstrap = _source_root / 'source_bootstrap.py'
+    if _source_bootstrap.is_symlink():
+        raise RuntimeError('Invalid Meshable source bootstrap')
+    _source_raw = _source_bootstrap.read_bytes()
+    _source_namespace = {'__name__': '_meshable_source_bootstrap'}
+    exec(compile(_source_raw, str(_source_bootstrap), 'exec', dont_inherit=True), _source_namespace)
+    _source_namespace['install'](_source_root, _source_sha256(_source_raw).hexdigest())
 from app.interfaces.admin import APP_ROOT, verifier
 
 

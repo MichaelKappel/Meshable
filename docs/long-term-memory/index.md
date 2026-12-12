@@ -341,3 +341,17 @@ Back: [pointer ledger](../../.uai/long-term-memory.uai).
 - [Unified production deployment proof](reports/unified-production-deployment-proof.md#implemented-contract)
 
 - [Hosting registration recovery](reports/hosting-registration-recovery-proof.md#implemented-contract)
+
+- [Diagnostic redemption and deployment identity](reports/diagnostic-redemption-identity-proof.md#implemented-contract)
+
+- [Production quality and deployment acceptance](reports/production-quality-proof.md#implemented-contract)
+
+- [Required deployment layout and interpreter generation](reports/deployment-generation-proof.md#implemented-contract)
+
+- [Source-only application generation](reports/source-generation-execution-proof.md#implemented-contract)
+
+- [Network-scoped message triage](reports/network-triage-proof.md#implemented-contract)
+
+- [Contextual conversation editing](reports/contextual-reply-proof.md#implemented-contract)
+
+- [Same-host build compatibility](reports/same-host-build-probe-proof.md#implemented-contract)

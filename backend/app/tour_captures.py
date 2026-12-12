@@ -46,7 +46,7 @@ CAPTURES = (('home',
   'meshable. | Energy Saver OFF | Offline\n'
   'Battery 50% | MT:0 MC:0 In:2\n'
   'Inbox | 1/2 matches | Type to filter\n'
-  'Find: \n'
+  'All | Find: \n'
   'Meshtastic | Sender unverified\n'
   'demo-peer\n'
   '\n'
@@ -193,7 +193,7 @@ LESSON_CAPTURES = (('tx-hold',
     'Older results omitted: 0\n'
     'No destination or body retained here\n'
     'Wheel: browse | Back: queued outbox\n'
-    '\n'
+    'Control Center: view network filter\n'
     'Read only; no ACK or resend action\n'
     'Energy Saver OFF | Screen on')),
   'Does TX HOLD guarantee radio silence?',
@@ -250,7 +250,7 @@ LESSON_CAPTURES = (('tx-hold',
     'Older results omitted: 0\n'
     'No destination or body retained here\n'
     'Wheel: browse | Back: queued outbox\n'
-    '\n'
+    'Control Center: view network filter\n'
     'Read only; no ACK or resend action\n'
     'Energy Saver OFF | Screen on'),
    ('Return without replay',
@@ -356,7 +356,7 @@ LESSON_CAPTURES = (('tx-hold',
     'meshable. | Energy Saver OFF | Offline\n'
     'Battery 50% | MT:0 MC:0 In:2\n'
     'Inbox | 1/2 matches | Type to filter\n'
-    'Find: \n'
+    'All | Find: \n'
     'Meshtastic | Sender unverified\n'
     'demo-peer\n'
     '\n'
@@ -407,7 +407,7 @@ LESSON_CAPTURES = (('tx-hold',
     'meshable. | Energy Saver OFF | Offline\n'
     'Battery 50% | MT:0 MC:0 In:2\n'
     'Inbox | 1/2 matches | Type to filter\n'
-    'Find: \n'
+    'All | Find: \n'
     'Meshtastic | Sender unverified\n'
     'demo-peer\n'
     '\n'
@@ -504,7 +504,7 @@ LESSON_CAPTURES = (('tx-hold',
     'meshable. | Energy Saver OFF | Offline\n'
     'Battery 50% | MT:0 MC:0 In:2\n'
     'Inbox | 1/2 matches | Type to filter\n'
-    'Find: \n'
+    'All | Find: \n'
     'MeshCore | Sender unverified\n'
     'peer\n'
     '\n'
@@ -521,7 +521,7 @@ LESSON_CAPTURES = (('tx-hold',
     'meshable. | Energy Saver OFF | Offline\n'
     'Battery 50% | MT:0 MC:0 In:2\n'
     'Inbox | 1/2 matches | Type to filter\n'
-    'Find: \n'
+    'All | Find: \n'
     'MeshCore | Sender unverified\n'
     'peer\n'
     '\n'
@@ -540,7 +540,7 @@ LESSON_CAPTURES = (('tx-hold',
     'Review cleanup | already-read RAM only\n'
     '1 read matches in current view\n'
     'Unread arrivals remain; no archive changes\n'
-    'Find: \n'
+    'All | Find: \n'
     'All networks in current query\n'
     '\n'
     '\n'
@@ -555,7 +555,7 @@ LESSON_CAPTURES = (('tx-hold',
     'meshable. | Energy Saver OFF | Offline\n'
     'Battery 50% | MT:0 MC:0 In:1\n'
     'Inbox | 1/1 matches | Type to filter\n'
-    'Find: \n'
+    'All | Find: \n'
     'Meshtastic | Sender unverified\n'
     'other\n'
     '\n'
@@ -612,7 +612,7 @@ LESSON_CAPTURES = (('tx-hold',
     'meshable. | ENERGY SAVER ON | Offline\n'
     'Battery 50% | MT:0 MC:0 In:1\n'
     'Inbox | 1/1 matches | Type to filter\n'
-    'Find: \n'
+    'All | Find: \n'
     'Meshtastic | Sender unverified\n'
     'demo-peer\n'
     '\n'
@@ -652,7 +652,7 @@ LESSON_CAPTURES = (('tx-hold',
     'meshable. | Energy Saver OFF | Offline\n'
     'Battery 50% | MT:0 MC:0 In:2\n'
     'Inbox | 1/2 matches | Type to filter\n'
-    'Find: \n'
+    'All | Find: \n'
     'MeshCore | Sender unverified\n'
     'same\n'
     '\n'
@@ -686,7 +686,7 @@ LESSON_CAPTURES = (('tx-hold',
     'meshable. | Energy Saver OFF | Offline\n'
     'Battery 50% | MT:0 MC:0 In:2\n'
     'Inbox 1/2 | Local: Rover\n'
-    'Find: \n'
+    'All | Find: \n'
     'MeshCore | Sender unverified\n'
     'same\n'
     '\n'
@@ -703,7 +703,7 @@ LESSON_CAPTURES = (('tx-hold',
     'meshable. | Energy Saver OFF | Offline\n'
     'Battery 50% | MT:0 MC:0 In:2\n'
     'Inbox 1/1 | Local: Rover\n'
-    'Find: Ro\n'
+    'All | Find: Ro\n'
     'MeshCore | Sender unverified\n'
     'same\n'
     '\n'
@@ -743,7 +743,7 @@ LESSON_CAPTURES = (('tx-hold',
     '\n'
     'RAM changes; explicit SD save required\n'
     'Select compose | Confirm actions | Dismiss remove\n'
-    'Find: Tr\n'
+    'All | Find: Tr\n'
     'Messaging + message alerts independent of display\n'
     'Energy Saver OFF | Screen on'),
    ('Review the exact contact',
@@ -769,7 +769,7 @@ LESSON_CAPTURES = (('tx-hold',
     'meshable. | Energy Saver OFF | Offline\n'
     'Battery 50% | MT:0 MC:0 In:2\n'
     'Contact history | retained, not delivery proof\n'
-    'Find: \n'
+    'MeshCore | Find: \n'
     '1/1 | MeshCore | RX\n'
     'same\n'
     '\n'
@@ -786,16 +786,16 @@ LESSON_CAPTURES = (('tx-hold',
     'meshable. | Energy Saver OFF | Offline\n'
     'Battery 50% | MT:0 MC:0 In:2\n'
     'Compose | MeshCore | Wire limit unknown\n'
-    'Destination (4/80 bytes RAM)\n'
+    'Locked recipient (4/80 bytes RAM)\n'
     'same\n'
     '\n'
     '> Message (0/160 bytes RAM)\n'
     '\n'
     '\n'
     '\n'
-    'Select changes field / reviews\n'
+    'Select reviews | Recipient fixed\n'
     'Back: pause | Discard: review | Save draft shortcut\n'
-    'Messaging + message alerts independent of display\n'
+    'Queue/discard returns to source view\n'
     'Energy Saver OFF | Screen on')),
   'Does a conversation draft resend retained messages?',
   'No. It starts with an empty body.',
@@ -826,7 +826,7 @@ LESSON_CAPTURES = (('tx-hold',
     'meshable. | Energy Saver OFF | Offline\n'
     'Battery 50% | MT:0 MC:0 In:2\n'
     'History | archived, not live inbox/outbox\n'
-    'Find: \n'
+    'All | Find: \n'
     '1/1 | MeshCore | RX\n'
     'same\n'
     '\n'
@@ -860,7 +860,7 @@ LESSON_CAPTURES = (('tx-hold',
     'meshable. | Energy Saver OFF | Offline\n'
     'Battery 50% | MT:0 MC:0 In:2\n'
     'History | archived, not live inbox/outbox\n'
-    'Find: \n'
+    'All | Find: \n'
     'No selected match; type or turn wheel\n'
     '\n'
     '\n'
@@ -902,7 +902,7 @@ LESSON_CAPTURES = (('tx-hold',
     'Older results omitted: 0\n'
     'No destination or body retained here\n'
     'Wheel: browse | Back: queued outbox\n'
-    '\n'
+    'Control Center: view network filter\n'
     'Read only; no ACK or resend action\n'
     'Energy Saver OFF | Screen on'),
    ('Service a report while the screen is off',
@@ -919,7 +919,7 @@ LESSON_CAPTURES = (('tx-hold',
     'Older results omitted: 0\n'
     'No destination or body retained here\n'
     'Wheel: browse | Back: queued outbox\n'
-    '\n'
+    'Control Center: view network filter\n'
     'Read only; no ACK or resend action\n'
     'Energy Saver OFF | Screen on'),
    ('Reject a conflicting duplicate',
@@ -936,7 +936,7 @@ LESSON_CAPTURES = (('tx-hold',
     'Older results omitted: 0\n'
     'No destination or body retained here\n'
     'Wheel: browse | Back: queued outbox\n'
-    '\n'
+    'Control Center: view network filter\n'
     'Read only; no ACK or resend action\n'
     'Energy Saver OFF | Screen on'),
    ('Return to the empty queue',
@@ -958,4 +958,158 @@ LESSON_CAPTURES = (('tx-hold',
     'Energy Saver OFF | Screen on')),
   'Does a synthetic adapter report establish radio delivery?',
   'No. It is a local test observation only.',
-  'Yes. It proves recipient delivery.'))
+  'Yes. It proves recipient delivery.'),
+ ('network-triage',
+  'Triage mixed-network messages without switching radio',
+  '/docs/messaging#network-triage',
+  (('Start with both networks',
+    'archive-on\nreceive mt same MT message\nreceive mc same MC message\ninbox\nframe',
+    'Two messages remain in RAM, one on each network.',
+    'meshable. | Energy Saver OFF | Offline\n'
+    'Battery 50% | MT:0 MC:0 In:2\n'
+    'Inbox | 1/2 matches | Type to filter\n'
+    'All | Find: \n'
+    'Meshtastic | Sender unverified\n'
+    'same\n'
+    '\n'
+    'MT message\n'
+    '\n'
+    '\n'
+    'Confirm: sender view | Select reply | Dismiss: actions\n'
+    'Unread | Unread MT:1 MC:1 (RAM)\n'
+    'Save draft key: review copy to RAM history\n'
+    'Energy Saver OFF | Screen on'),
+   ('Choose Meshtastic in Control Center',
+    'control-center\nprevious\nselect\nframe',
+    'The viewing filter changes without activating a radio.',
+    'meshable. | Energy Saver OFF | Offline\n'
+    'Battery 50% | MT:0 MC:0 In:2\n'
+    'Inbox | 1/1 matches | Type to filter\n'
+    'Meshtastic | Find: \n'
+    'Meshtastic | Sender unverified\n'
+    'same\n'
+    '\n'
+    'MT message\n'
+    '\n'
+    '\n'
+    'Confirm: sender view | Select reply | Dismiss: actions\n'
+    'Unread | Unread MT:1 MC:1 (RAM)\n'
+    'Save draft key: review copy to RAM history\n'
+    'Energy Saver OFF | Screen on'),
+   ('Browse MeshCore only',
+    'view-network\nframe',
+    'Only the MeshCore row is visible; both messages are retained.',
+    'meshable. | Energy Saver OFF | Offline\n'
+    'Battery 50% | MT:0 MC:0 In:2\n'
+    'Inbox | 1/1 matches | Type to filter\n'
+    'MeshCore | Find: \n'
+    'MeshCore | Sender unverified\n'
+    'same\n'
+    '\n'
+    'MC message\n'
+    '\n'
+    '\n'
+    'Confirm: sender view | Select reply | Dismiss: actions\n'
+    'Unread | Unread MT:1 MC:1 (RAM)\n'
+    'Save draft key: review copy to RAM history\n'
+    'Energy Saver OFF | Screen on'),
+   ('Open independently filtered history',
+    'history-view\nview-network\nframe',
+    'The history filter is independent; retained records are not delivery evidence.',
+    'meshable. | Energy Saver OFF | Offline\n'
+    'Battery 50% | MT:0 MC:0 In:2\n'
+    'History | archived, not live inbox/outbox\n'
+    'Meshtastic | Find: \n'
+    '1/1 | Meshtastic | RX\n'
+    'same\n'
+    '\n'
+    'MT message\n'
+    '\n'
+    '\n'
+    'Wheel / Type filter | Confirm scope | Losses: 0\n'
+    'Discard: one | Select: reply | No clear-all\n'
+    'Messaging + message alerts independent of display\n'
+    'Energy Saver OFF | Screen on')),
+  'Does the viewing filter switch the active radio?',
+  'No. It changes only which local rows are visible.',
+  'Yes. It activates the selected network.'),
+ ('contextual-reply',
+  'Keep replies bound to the conversation',
+  '/docs/messaging#contextual-reply',
+  (('Choose a MeshCore sender',
+    'archive-on\n'
+    'receive mt same Other network\n'
+    'receive mc same Field check\n'
+    'inbox\n'
+    'view-network\n'
+    'view-network\n'
+    'frame',
+    'Same raw address, different network. Only MeshCore is visible.',
+    'meshable. | Energy Saver OFF | Offline\n'
+    'Battery 50% | MT:0 MC:0 In:2\n'
+    'Inbox | 1/1 matches | Type to filter\n'
+    'MeshCore | Find: \n'
+    'MeshCore | Sender unverified\n'
+    'same\n'
+    '\n'
+    'Field check\n'
+    '\n'
+    '\n'
+    'Confirm: sender view | Select reply | Dismiss: actions\n'
+    'Unread | Unread MT:1 MC:1 (RAM)\n'
+    'Save draft key: review copy to RAM history\n'
+    'Energy Saver OFF | Screen on'),
+   ('Compose with a fixed recipient',
+    'select\ntext On my way\nframe',
+    'The original network and address are fixed; only the body is editable.',
+    'meshable. | Energy Saver OFF | Offline\n'
+    'Battery 50% | MT:0 MC:0 In:2\n'
+    'Compose | MeshCore | Wire limit unknown\n'
+    'Locked recipient (4/80 bytes RAM)\n'
+    'same\n'
+    '\n'
+    '> Message (9/160 bytes RAM)\n'
+    'On my way\n'
+    '\n'
+    '\n'
+    'Select reviews | Recipient fixed\n'
+    'Back: pause | Discard: review | Save draft shortcut\n'
+    'Queue/discard returns to source view\n'
+    'Energy Saver OFF | Screen on'),
+   ('Review and queue locally',
+    'review\nconfirm\nframe',
+    'The exact inbox view returns. A queue item is not delivery.',
+    'meshable. | Energy Saver OFF | Offline\n'
+    'Battery 50% | MT:0 MC:1 In:2\n'
+    'Inbox | 1/1 matches | Type to filter\n'
+    'MeshCore | Find: \n'
+    'MeshCore | Sender unverified\n'
+    'same\n'
+    '\n'
+    'Field check\n'
+    '\n'
+    '\n'
+    'Confirm: sender view | Select reply | Dismiss: actions\n'
+    'Unread | Unread MT:1 MC:1 (RAM)\n'
+    'Save draft key: review copy to RAM history\n'
+    'Energy Saver OFF | Screen on'),
+   ('Visit conversation and start another draft',
+    'confirm\nconfirm\nconfirm\nframe',
+    'The retained conversation opens a blank locked draft, without replay.',
+    'meshable. | Energy Saver OFF | Offline\n'
+    'Battery 50% | MT:0 MC:1 In:2\n'
+    'Compose | MeshCore | Wire limit unknown\n'
+    'Locked recipient (4/80 bytes RAM)\n'
+    'same\n'
+    '\n'
+    '> Message (0/160 bytes RAM)\n'
+    '\n'
+    '\n'
+    '\n'
+    'Select reviews | Recipient fixed\n'
+    'Back: pause | Discard: review | Save draft shortcut\n'
+    'Queue/discard returns to source view\n'
+    'Energy Saver OFF | Screen on')),
+  'Does contextual reply change the active radio?',
+  'No. It captures the exact local recipient and queues only on explicit confirmation.',
+  'Yes. It activates the recipient network.'))

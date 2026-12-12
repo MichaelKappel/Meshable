@@ -480,5 +480,66 @@ int main() {
       CHECK(sh.open(Screen::history)&&press(Action::discard)==ActionResult::accepted&&c.rotate(true)==ActionResult::accepted&&press(Action::confirm)==ActionResult::accepted&&w.dropped()==1&&w.recording()&&w.history_size()==history_capacity-1);
       CHECK(!c.workspace_save_requested()&&m.pending()==0&&a.submissions==0&&b.submissions==0);
     }
+    // Independent network triage: navigation and reviewed actions remain exact.
+    {
+        Adapter mt2(Network::meshtastic),mc2(Network::meshcore);MessagingService service(mt2,mc2);Inbox in;Port io;pager_monitor::Monitor mon(io,io);Workspace ws;Shell sh(service,in,mon,&ws);Controller c(sh);
+        auto key=[&](Action action,char ch=0){auto result=c.key(1,true,action,ch);c.key(1,false,action,ch);return result;};
+        CHECK(in.receive(Network::meshtastic,"same","keep mt")==Error::none&&in.receive(Network::meshcore,"same","keep mc")==Error::none);
+        CHECK(sh.open(Screen::inbox)&&sh.inbox_matches()==2&&key(Action::control_center)==ActionResult::accepted&&c.rotate(false)==ActionResult::accepted&&c.overlay_focus()==7);
+        CHECK(std::string_view(make_frame(sh,c,0).lines[10].data()).find("View network: All")!=std::string_view::npos);
+        CHECK(key(Action::select)==ActionResult::accepted&&c.overlay()==Overlay::none&&sh.view_network()==Network::meshtastic&&sh.inbox_matches()==1);
+        IncomingMessage msg{};CHECK(sh.read(msg)&&msg.network==Network::meshtastic&&in.set_unread(msg.local_id,false));
+        CHECK(sh.type('k')&&sh.inbox_matches()==1);const auto review=sh.review_inbox_cleanup();CHECK(review&&review->count==1);
+        CHECK(in.receive(Network::meshcore,"other","keep other")==Error::none&&sh.inbox_cleanup_current(*review));
+        CHECK(key(Action::view_network)==ActionResult::accepted&&sh.view_network()==Network::meshcore&&sh.inbox_matches()==2&&!sh.cleanup_inbox(*review));
+        CHECK(sh.read(msg)&&msg.network==Network::meshcore&&in.set_unread(msg.local_id,false));
+        const auto cleanup=sh.review_inbox_cleanup();CHECK(cleanup&&cleanup->count==1&&sh.cleanup_inbox(*cleanup)&&in.pending()==2);
+        CHECK(sh.enter_sender_scope()&&!sh.cycle_view_network()&&sh.leave_sender_scope());
+        CHECK(sh.open(Screen::networks)&&sh.select(Network::meshtastic)==Error::none);
+        auto a=service.enqueue(Network::meshtastic,"same","mt"),b=service.enqueue(Network::meshcore,"same","mc");CHECK(a.error==Error::none&&b.error==Error::none);
+        CHECK(sh.open(Screen::outbox)&&sh.outbox_count()==2&&key(Action::view_network)==ActionResult::accepted&&sh.outbox_count()==1);
+        Message m{};CHECK(sh.read_outbox(m)&&m.id==a.id&&sh.review_outbox_cancel()&&!sh.cycle_view_network());
+        Outcome o{};CHECK(service.pump(o)&&!sh.confirm_outbox_cancel()&&service.pending()==1&&!sh.read_outbox(m));
+        CHECK(key(Action::character,'r')==ActionResult::accepted&&sh.view_network()==Network::meshtastic&&sh.tx_result_count()==1);
+        TerminalRecord t{};CHECK(sh.read_tx_result(t)&&t.id==a.id&&key(Action::view_network)==ActionResult::accepted&&sh.tx_result_count()==0&&!sh.read_tx_result(t));
+        CHECK(key(Action::back)==ActionResult::accepted&&sh.view_network()==Network::meshcore&&sh.read_outbox(m)&&m.id==b.id);
+        CHECK(ws.append_history(HistoryKind::received,Network::meshtastic,"same","mt")&&ws.append_history(HistoryKind::received,Network::meshcore,"same","mc"));
+        CHECK(sh.open(Screen::history)&&key(Action::view_network)==ActionResult::accepted&&sh.history_matches_count()==1&&sh.read_history()->network==Network::meshtastic);
+        CHECK(!sh.begin_remove(RemoveKind::history)&&sh.enter_history_scope()&&!sh.cycle_view_network()&&sh.leave_history_scope());
+        CHECK(ws.put_contact(Network::meshtastic,"same","MT label")&&ws.put_contact(Network::meshcore,"same","MC label"));
+        CHECK(sh.open(Screen::contacts)&&sh.contact_item_count()==3&&key(Action::view_network)==ActionResult::accepted&&sh.contact_item_count()==1&&sh.contact_index_at(0)==0&&!sh.contact_index_at(1));
+        CHECK(!sh.compose_contact(1)&&!sh.begin_remove(RemoveKind::contact,1)&&!sh.begin_contact_edit(1)&&!sh.open_contact_history(1));
+        CHECK(key(Action::view_network)==ActionResult::accepted&&sh.contact_index_at(0)==1&&sh.open_contact_history(1)&&sh.history_matches_count()==1&&sh.read_history()->network==Network::meshcore);
+        CHECK(!sh.cycle_view_network()&&sh.return_to_history_contact()==0&&sh.view_network()==Network::meshcore);
+        CHECK(service.active_network()==Network::meshtastic&&service.pending()==1&&mt2.submissions==1&&mc2.submissions==0&&!c.workspace_save_requested());
+    }
+    // Contextual conversation editing: fixed recipient, stable return, and
+    // no automatic delivery, save, replay, or substitution of a stale row.
+    {
+        Adapter a(Network::meshtastic),b(Network::meshcore);MessagingService m(a,b);Inbox in;Port io;pager_monitor::Monitor mon(io,io);Workspace w;Shell sh(m,in,mon,&w);Controller c(sh);
+        auto key=[&](Action action,char ch=0){auto result=c.key(1,true,action,ch);c.key(1,false,action,ch);return result;};
+        CHECK(in.receive(Network::meshtastic,"same","mt message")==Error::none&&in.receive(Network::meshcore,"same","mc message")==Error::none);
+        CHECK(sh.open(Screen::inbox)&&sh.cycle_view_network()&&sh.cycle_view_network()&&sh.type('m')&&sh.enter_sender_scope());
+        IncomingMessage row{};CHECK(sh.read(row)&&row.network==Network::meshcore);const auto id=row.local_id;
+        CHECK(key(Action::select)==ActionResult::accepted&&sh.recipient_locked()&&sh.draft_return()==Screen::inbox&&sh.destination()=="same"&&sh.draft_network()==Network::meshcore);
+        CHECK(!sh.focus(Field::destination)&&!sh.set_destination("other")&&sh.text().empty());
+        CHECK(std::string_view(make_frame(sh,c,0).lines[3].data()).find("Locked recipient")!=std::string_view::npos);
+        CHECK(key(Action::character,'x')==ActionResult::accepted&&key(Action::back)==ActionResult::accepted&&sh.draft_paused());
+        CHECK(key(Action::resume_draft)==ActionResult::accepted&&sh.recipient_locked()&&sh.draft_return()==Screen::inbox);
+        CHECK(key(Action::select)==ActionResult::accepted&&key(Action::confirm)==ActionResult::accepted&&sh.status().screen==Screen::inbox&&sh.sender_scope()&&sh.read(row)&&row.local_id==id&&row.unread);
+        Message queued{};CHECK(m.queued_at(0,queued)&&queued.network==Network::meshcore&&queued.destination.view()=="same"&&queued.text.view()=="x"&&m.pending()==1);
+        CHECK(key(Action::select)==ActionResult::accepted&&in.remove(id,row));
+        CHECK(key(Action::discard)==ActionResult::accepted&&c.rotate(true)==ActionResult::accepted&&key(Action::confirm)==ActionResult::accepted&&sh.status().screen==Screen::inbox&&!sh.read(row));
+        CHECK(sh.leave_sender_scope()&&sh.open(Screen::contacts)&&w.put_contact(Network::meshcore,"same","MC")&&w.put_contact(Network::meshtastic,"same","MT"));
+        sh.refresh_contact_view();CHECK(sh.compose_contact(1)&&sh.recipient_locked()&&sh.draft_network()==Network::meshtastic);
+        CHECK(w.remove_contact(Network::meshtastic,"same")&&key(Action::discard)==ActionResult::accepted&&c.rotate(true)==ActionResult::accepted&&key(Action::confirm)==ActionResult::accepted&&sh.status().screen==Screen::contacts&&!sh.contact_view_current()&&!sh.contact_index_at(c.focus_index()));
+        CHECK(sh.open(Screen::contacts)&&sh.open_contact_history(0)&&sh.history_matches_count()==0&&key(Action::confirm)==ActionResult::accepted&&sh.recipient_locked());
+        w.set_recording(true);CHECK(sh.set_text("new")&&key(Action::select)==ActionResult::accepted&&key(Action::confirm)==ActionResult::accepted&&sh.history_from_contact()&&sh.read_history()&&sh.read_history()->kind==HistoryKind::queued&&sh.read_history()->body.view()=="new");
+        CHECK(key(Action::confirm)==ActionResult::accepted&&sh.text().empty()&&sh.destination()=="same"&&sh.draft_network()==Network::meshcore);
+        CHECK(key(Action::back)==ActionResult::accepted&&sh.open(Screen::inbox)&&sh.open(Screen::home)&&key(Action::resume_draft)==ActionResult::accepted&&sh.recipient_locked()&&!sh.draft_return());
+        CHECK(!sh.set_destination("retarget")&&key(Action::discard)==ActionResult::accepted&&c.rotate(true)==ActionResult::accepted&&key(Action::confirm)==ActionResult::accepted&&sh.status().screen==Screen::home);
+        CHECK(sh.compose(Network::meshtastic)&&!sh.recipient_locked()&&sh.set_destination("editable"));sh.discard();
+        CHECK(m.pending()==2&&a.submissions==0&&b.submissions==0&&!m.active_network()&&!c.workspace_save_requested());
+    }
     return EXIT_SUCCESS;
 }

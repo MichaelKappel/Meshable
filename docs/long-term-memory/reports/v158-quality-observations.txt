@@ -1,0 +1,28 @@
+{
+  "loaded_python": {
+    "fresh_process_response": {
+      "status": "audit-test-only"
+    },
+    "loaded_response": {
+      "status": "ok"
+    },
+    "package_match": true,
+    "readiness": "200 OK"
+  },
+  "native_inventory": {
+    "file_count": 82,
+    "summary_helper_exists": true,
+    "summary_helper_included": false,
+    "workshop_included": true
+  },
+  "partial_root": {
+    "diagnostic_site_root": "backend",
+    "identity_layout": "complete_project",
+    "readiness": "200 OK"
+  },
+  "stripped_root": {
+    "identity_layout": "isolated_backend",
+    "readiness": "200 OK",
+    "strict_verify_passes": true
+  }
+}

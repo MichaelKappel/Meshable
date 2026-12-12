@@ -10,6 +10,8 @@ class NativeBuildTests(unittest.TestCase):
         self.assertIn('firmware/native-idf/sdkconfig.defaults', files)
         self.assertIn('firmware/native-idf/main/main.cpp', files)
         self.assertIn('firmware/core/src/messaging.cpp', files)
+        from build_native_idf import ROOT, digest
+        self.assertEqual(files['tools/public_native_summary.py'], digest(ROOT/'tools/public_native_summary.py'))
 
     def test_missing_crypto_config_fails_closed(self):
         from test_native_repeat import synthetic

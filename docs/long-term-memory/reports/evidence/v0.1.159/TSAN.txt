@@ -1,0 +1,41 @@
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found OpenSSL: /usr/lib/x86_64-linux-gnu/libcrypto.so (found suitable version "3.5.7", minimum required is "3.0") found components: Crypto
+-- Configuring done (0.4s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/mesh159-tsan
+[1/12] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/inbox.cpp.o
+[2/12] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/messaging.cpp.o
+[3/12] Building CXX object CMakeFiles/dualmesh_core.dir/firmware/core/src/wire_frame.cpp.o
+[4/12] Linking CXX static library libdualmesh_core.a
+[5/12] Building CXX object CMakeFiles/test_storage_revalidation.dir/firmware/tests/test_storage_revalidation.cpp.o
+[6/12] Building CXX object CMakeFiles/test_archive_task.dir/firmware/tests/test_archive_task.cpp.o
+[7/12] Building CXX object CMakeFiles/test_storage_task.dir/firmware/tests/test_storage_task.cpp.o
+[8/12] Linking CXX executable test_storage_revalidation
+[9/12] Linking CXX executable test_archive_task
+[10/12] Linking CXX executable test_storage_task
+[11/12] Building CXX object CMakeFiles/test_idf_mounted_fat.dir/firmware/tests/test_idf_mounted_fat.cpp.o
+[12/12] Linking CXX executable test_idf_mounted_fat
+Internal ctest changing into directory: /tmp/mesh159-tsan
+Test project /tmp/mesh159-tsan
+    Start  3: storage_revalidation_integration
+1/5 Test  #3: storage_revalidation_integration ......   Passed    0.33 sec
+    Start  4: archive_task_integration
+2/5 Test  #4: archive_task_integration ..............   Passed    0.06 sec
+    Start  5: archive_seal_task_integration
+3/5 Test  #5: archive_seal_task_integration .........   Passed    0.02 sec
+    Start  7: storage_task_handoff_integration
+4/5 Test  #7: storage_task_handoff_integration ......   Passed    0.37 sec
+    Start 36: native_mounted_fat_stub_integration
+5/5 Test #36: native_mounted_fat_stub_integration ...   Passed    0.41 sec
+
+100% tests passed, 0 tests failed out of 5
+
+Total Test time (real) =   1.20 sec

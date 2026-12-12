@@ -9,6 +9,17 @@ from pathlib import Path
 from urllib.parse import urlsplit, urljoin
 from urllib.error import HTTPError
 from urllib.request import Request, build_opener, HTTPRedirectHandler
+if __name__ == "__main__":
+    from hashlib import sha256 as _source_sha256
+    from pathlib import Path as _SourcePath
+    _source_root = _SourcePath(__file__).resolve().parent
+    _source_bootstrap = _source_root / 'source_bootstrap.py'
+    if _source_bootstrap.is_symlink():
+        raise RuntimeError('Invalid Meshable source bootstrap')
+    _source_raw = _source_bootstrap.read_bytes()
+    _source_namespace = {'__name__': '_meshable_source_bootstrap'}
+    exec(compile(_source_raw, str(_source_bootstrap), 'exec', dont_inherit=True), _source_namespace)
+    _source_namespace['install'](_source_root, _source_sha256(_source_raw).hexdigest())
 from app.deployment import MANIFEST, manifest, verify
 from app import create_app
 from app.interfaces.http import PAGE_ROUTES
@@ -59,6 +70,17 @@ def check_live(expected, url):
     ident = json.loads(get('/api/v1/deployment'))
     if ident != {'project_version': version, 'build_id': build_id, 'package_match': True}:
         raise ValueError('Running deployment does not match the extracted package')
+    acceptance = json.loads(get('/api/v1/deployment/acceptance'))
+    detail = acceptance.get('detail', {})
+    required = ('layout_requirements_match', 'import_source_generation_matches', 'manifest_matches_disk', 'loaded_version_matches_disk', 'loaded_identity_matches_current',
+                'loaded_layout_matches_current', 'loaded_content_matches_manifest', 'startup_snapshot_consistent', 'backend_guard_matches')
+    if (acceptance.get('identity') != ident or acceptance.get('flashing_enabled') is not False
+            or not all(detail.get(key) is True for key in required)
+            or detail.get('source_snapshot_matches_manifest') is not True
+            or detail.get('current_file_build_id') != build_id
+            or detail.get('layout') != local.startup_detail['layout']
+            or (detail.get('layout') == 'complete_project' and not all(detail.get(key) is True for key in ('root_loader_matches', 'root_guard_matches')))):
+        raise ValueError('Running deployment local acceptance failed')
     status = json.loads(get('/api/v1/status'))
     if status.get('portal_version') != version or status.get('documented_source_version') != version:
         raise ValueError('Status versions do not match')
@@ -88,14 +110,17 @@ def check_live(expected, url):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--url', help='Check served site after local package verification')
+    parser.add_argument('--isolated-preview', action='store_true', help='Verify only an explicitly isolated local backend; no deployed URL or manifest write')
     parser.add_argument('--write-manifest', action='store_true', help='Development only: write canonical build identity')
     args = parser.parse_args()
     try:
+        if args.isolated_preview and (args.url or args.write_manifest):
+            raise ValueError('Isolated preview is a local verification mode only')
         if args.write_manifest:
             if args.url:
                 raise ValueError('Manifest generation and live checking are separate')
             (ROOT / MANIFEST).write_text(json.dumps(manifest(ROOT), indent=2, sort_keys=True)+'\n', encoding='utf-8')
-        expected = verify(ROOT)
+        expected = verify(ROOT, isolated_preview=args.isolated_preview)
         print('Extracted website matches', expected['project_version'], expected['build_id'])
         if args.url:
             check_live(expected, args.url)
