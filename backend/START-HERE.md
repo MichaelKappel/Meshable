@@ -22,7 +22,7 @@ Read DEPLOY.md. Deploy the complete project ZIP to the configured project direct
 
 ## Private firmware admin
 
-On the verified hosted site, open `/admin/setup` and complete the private review marker steps in DEPLOY.md. Open `meshable-diagnostics/owner-access.private` using File Manager; visit the single-use HTTPS link yourself. It creates a short owner session and redirects to `/admin`. No password or verifier is needed for this dashboard or hosting compatibility test. Sign out when finished. Only the separate `admin-access.private` diagnostic link is intended for sharing. Candidate uploads require a separately configured, reviewed directory outside the application and public document root (`MESHABLE_ADMIN_DIR`). Existing legacy password authentication and the offline `setup_admin.py` tool remain compatible for prior deployments and local tests. No release or device writes are enabled.
+On the verified hosted site, open `/admin/setup`. No review marker is needed for owner access. Open `meshable-diagnostics/owner-access.private` using File Manager; visit the single-use HTTPS link yourself. It creates a short owner session and redirects to `/admin`. No password or verifier is needed for this dashboard or hosting compatibility test. Sign out when finished. Only the separate `admin-access.private` diagnostic link is intended for sharing. Candidate uploads require a separately configured, reviewed directory outside the application and public document root (`MESHABLE_ADMIN_DIR`). Existing legacy password authentication and the offline `setup_admin.py` tool remain compatible for prior deployments and local tests. No release or device writes are enabled.
 
 ## Inspect and optionally sign a candidate
 

@@ -1,7 +1,7 @@
 """Private file owner capability, distinct from the shareable diagnostic token.
 
 One revocable session per site, bounded absolute lifetime. No new build or
-release operations. Existing query privacy review applies to both URL scopes.
+release operations. Owner fragments are exchanged by a same-origin POST, not a URL query.
 """
 import hashlib
 import hmac
@@ -23,11 +23,8 @@ def digest(value):
 
 
 def enabled(fd):
-    # Owner elevation specifically requires the actual private review marker,
-    # not the legacy environment-only diagnostic review setting.
     return (os.environ.get('MESHABLE_DIAGNOSTICS_AUTO') != '0'
-            and os.environ.get('MESHABLE_DIAGNOSTICS_QUERY_REVIEWED') in (None, '1')
-            and access.reviewed_file(fd) and not access.pending(fd))
+            and not access.pending(fd))
 
 
 def read_session(fd):
@@ -107,10 +104,22 @@ def handle(env, accepted, build):
         return status, 'application/json; charset=utf-8', json.dumps({'error': code}).encode(), []
     if not access.canonical(env):
         return error('403 Forbidden', 'canonical_https_required')
-    if (env.get('REQUEST_METHOD') != 'GET' or any(env.get(h) for h in ('HTTP_SEC_PURPOSE', 'HTTP_PURPOSE', 'HTTP_X_MOZ'))):
+    method = env.get('REQUEST_METHOD')
+    if env.get('QUERY_STRING') or any(env.get(h) for h in ('HTTP_SEC_PURPOSE', 'HTTP_PURPOSE', 'HTTP_X_MOZ')):
         return error('403 Forbidden', 'explicit_navigation_required')
-    query = env.get('QUERY_STRING', '')
-    if len(query) != 70 or not query.startswith('token=') or not access.TOKEN.fullmatch(query[6:]):
+    if method == 'GET':
+        page = b'<!doctype html><html lang="en"><meta charset="utf-8"><title>Meshable owner access</title><h1>Meshable owner access</h1><p id="owner-access-status">Opening private owner access. JavaScript is required.</p><p><a href="/admin/setup">Return to setup</a></p><script src="/static/owner-access.js" defer></script></html>'
+        return '200 OK', 'text/html; charset=utf-8', page, []
+    if (method != 'POST' or env.get('HTTP_ORIGIN') != access.ORIGIN
+            or env.get('HTTP_X_MESHABLE_ADMIN') != 'owner-access-v1'
+            or env.get('CONTENT_TYPE') != 'application/octet-stream'
+            or env.get('CONTENT_LENGTH') != '64'):
+        return error('403 Forbidden', 'explicit_navigation_required')
+    try:
+        supplied = env['wsgi.input'].read(64).decode('ascii')
+    except (KeyError, OSError, UnicodeError):
+        return error('403 Forbidden', 'invalid_or_expired_access')
+    if not access.TOKEN.fullmatch(supplied):
         return error('403 Forbidden', 'invalid_or_expired_access')
     try:
         access.require_accepted(accepted)
@@ -119,13 +128,13 @@ def handle(env, accepted, build):
             if not enabled(fd):
                 return error('503 Service Unavailable', 'owner_access_unavailable')
             token, issued, expires = access.read_state(fd, access.OWNER_NAME)
-            if not (issued <= int(time.time()) < expires and hmac.compare_digest(token, query[6:])):
+            if not (issued <= int(time.time()) < expires and hmac.compare_digest(token, supplied)):
                 return error('403 Forbidden', 'invalid_or_expired_access')
             access.begin_proof(fd)
             access.verify_http_denial(fd, path)
             access.require_accepted(accepted)
             now = int(time.time())
-            if not issued <= now < expires or not access.reviewed_file(fd):
+            if not issued <= now < expires:
                 return error('403 Forbidden', 'invalid_or_expired_access')
             access.replace(fd, path, now, access.OWNER_NAME)
             owner, _, _ = access.read_state(fd, access.OWNER_NAME)
@@ -134,6 +143,8 @@ def handle(env, accepted, build):
                                     'issued': now, 'expires': now + TTL})
             access.finish_proof(fd)
         return '303 See Other', 'text/plain; charset=utf-8', b'', [('Location', '/admin'), ('Set-Cookie', cookie(session, TTL))]
+    except access.SetupBlocked as exc:
+        return error('503 Service Unavailable', 'deployment_identity_mismatch' if str(exc) == 'deployment_identity_mismatch' else 'owner_access_unavailable')
     except (OSError, ValueError, UnicodeError, TypeError, KeyError, OverflowError, RuntimeError):
         return error('503 Service Unavailable', 'owner_access_unavailable')
 

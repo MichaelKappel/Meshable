@@ -2,7 +2,7 @@
 record: dualmesh.long-term-memory
 review_state: inspected; human review pending
 
-Pointer ledger only. Durable target: [docs index](../docs/long-term-memory/index.md). Current ledger: Meshable OS 0.1.166 unpublished local continuation; stable legacy record IDs retained; v156 remote head observed, current local archive not published. Recompute hashes after reviewing changed bodies. Prior reports retained as historical evidence.
+Pointer ledger only. Durable target: [docs index](../docs/long-term-memory/index.md). Current ledger: Meshable OS 0.1.168 unpublished local continuation; stable legacy record IDs retained; v156 remote head observed, current local archive not published. Recompute hashes after reviewing changed bodies. Prior reports retained as historical evidence.
 
 stable_id: dualmesh.distribution
 path: docs/long-term-memory/decisions/distribution.md
@@ -2158,3 +2158,25 @@ authority: local source and tests
 truth_boundary: actual hosting, SDK and physical acceptance remain unverified
 review_status: human review pending
 source_identity: Meshable 0.1.166 unpublished checkpoint
+
+
+stable_id: dualmesh.deployment-repair-guidance-proof
+path: docs/long-term-memory/reports/deployment-repair-guidance-proof.md
+sha256: 9352daf2e2cf8701c066b9b04fa0ffb3b0c7f74524546c8e11d7b3ebf6e00257
+label: [Deployment repair guidance](../docs/long-term-memory/reports/deployment-repair-guidance-proof.md#implemented-contract)
+routing_summary: reviewed public file drift and actionable identity errors
+authority: local source and tests
+truth_boundary: live cause unconfirmed, no build or release authority
+review_status: human review pending
+source_identity: Meshable 0.1.167 unpublished checkpoint
+
+
+stable_id: dualmesh.automatic-owner-access-proof
+path: docs/long-term-memory/reports/automatic-owner-access-proof.md
+sha256: 6c389fff93de49495d0edaf58860e71ab69f685c1c84f968b4a767e396239d47
+label: [Automatic owner access](../docs/long-term-memory/reports/automatic-owner-access-proof.md#implemented-contract)
+routing_summary: marker-free private owner login, fragment POST exchange and separate delegated review
+authority: local source and tests
+truth_boundary: no live or native acceptance
+review_status: human review pending
+source_identity: Meshable 0.1.168 unpublished checkpoint

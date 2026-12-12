@@ -79,6 +79,48 @@ class DeploymentTests(unittest.TestCase):
             self.assertFalse(public_identity(dest, SOURCE_VERSION, isolated_preview=True)['package_match'])
             with self.assertRaises(ValueError): verify(dest, isolated_preview=True)
 
+    def test_repair_guidance_names_only_reviewed_public_files(self):
+        from app.deployment import PUBLIC_REPAIR_PATHS
+        self.assertEqual(PUBLIC_REPAIR_PATHS, set(self.expected['files']))
+        with tempfile.TemporaryDirectory() as td:
+            dest = self.disposable_project(Path(td))
+            stale = dest/'app/static/owner-setup.js'
+            stale.write_text('retired')
+            unknown = dest/'app/static/private-sensitive-example.js'
+            unknown.write_text('not for public disclosure')
+            changed = dest/'app/static/site.css'
+            changed.write_text('changed')
+            (dest/'app/static/manual.js').unlink()
+            identity, detail = inspect_identity(dest, SOURCE_VERSION)
+            self.assertFalse(identity['package_match'])
+            repair = detail['file_repairs']
+            self.assertEqual(repair['unexpected_files'], ['backend/app/static/owner-setup.js'])
+            self.assertIn('backend/app/static/manual.js', repair['missing_files'])
+            self.assertIn('backend/app/static/site.css', repair['changed_files'])
+            self.assertNotIn('private-sensitive-example', json.dumps(repair))
+            shutil.copyfile(ROOT/'app/static/manual.js', dest/'app/static/manual.js')
+            self.assertEqual(inspect_identity(dest, SOURCE_VERSION)[1]['file_repairs']['unlisted_unexpected_count'], 1)
+            # Fresh application can render repair guidance even with an extra file.
+            result = self.child(dest, r"""
+import json, runpy
+from wsgiref.util import setup_testing_defaults
+runpy.run_path('passenger_wsgi.py')
+from app import create_app
+app = create_app()
+env = {}; setup_testing_defaults(env)
+env.update(PATH_INFO='/admin/access', HTTP_HOST='meshable.org', QUERY_STRING='token='+'0'*64, REQUEST_METHOD='GET')
+env['wsgi.url_scheme']='https'
+status=[]
+body=b''.join(app(env, lambda s,h:status.append(s)))
+print(json.dumps([status[0],json.loads(body), 'backend/app/static/owner-setup.js' in app.acceptance_panel(app.deployment_acceptance()[1])]))
+""")
+            self.assertEqual(result[0], '503 Service Unavailable')
+            self.assertEqual(result[1]['error'], 'deployment_identity_mismatch')
+            self.assertEqual(result[1]['file_repairs']['unexpected_files'], ['backend/app/static/owner-setup.js'])
+            self.assertTrue(result[2])
+            stale.unlink(); unknown.unlink(); shutil.copyfile(ROOT/'app/static/site.css', changed)
+            self.assertTrue(inspect_identity(dest, SOURCE_VERSION)[0]['package_match'])
+
     def test_host_overlays_and_root_controls_are_separate(self):
         with tempfile.TemporaryDirectory() as td:
             project = Path(td); dest = project/'backend'; dest.mkdir()

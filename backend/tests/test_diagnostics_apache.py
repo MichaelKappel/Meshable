@@ -235,10 +235,10 @@ DocumentRoot "{root}"
 ''')
             server=subprocess.Popen([apache,'-f',str(config),'-DFOREGROUND'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
             cleanup.callback(stop,server)
-            def request(url,method='GET',headers=None):
+            def request(url,method='GET',headers=None,body=None):
                 conn=http.client.HTTPConnection('127.0.0.1',apache_port,timeout=20)
                 try:
-                    conn.request(method,url,headers=headers or {})
+                    conn.request(method,url,body=body,headers=headers or {})
                     with conn.getresponse() as response:
                         return response.status,dict(response.getheaders()),response.read(2_000_001)
                 finally: conn.close()
@@ -272,14 +272,17 @@ DocumentRoot "{root}"
             self.assertNotIn(query,(runtime/access.NAME).read_text())
             # Owner login and logout through real Apache, with canonical HTTPS
             # metadata simulated by the test worker (not a browser or TLS test).
-            owner_query=(runtime/access.OWNER_NAME).read_text().splitlines()[1].split('?',1)[1]
+            owner_query=(runtime/access.OWNER_NAME).read_text().splitlines()[1].split('#',1)[1]
+            marker.unlink()
+            owner_headers={'Origin':access.ORIGIN,'X-Meshable-Admin':'owner-access-v1','Content-Type':'application/octet-stream'}
+            self.assertEqual(request('/admin/owner-access')[0],200)
             self.assertEqual(request('/meshable-diagnostics/owner-access.private')[0],403)
             self.assertEqual(request('/admin/owner-access?'+query)[0],403)
-            status,headers,body=request('/admin/owner-access?'+owner_query)
+            status,headers,body=request('/admin/owner-access','POST',owner_headers,owner_query[6:].encode('ascii'))
             self.assertEqual((status,headers['Location'],body),(303,'/admin',b''))
             owner_cookie=headers['Set-Cookie'].split(';')[0]
             self.assertEqual(request('/meshable-diagnostics/owner-session.private')[0],403)
-            self.assertEqual(request('/admin/owner-access?'+owner_query)[0],403)
+            self.assertEqual(request('/admin/owner-access','POST',owner_headers,owner_query[6:].encode('ascii'))[0],403)
             self.assertIn(b'Meshable Admin Control Center',request('/admin',headers={'Cookie':owner_cookie})[2])
             self.assertEqual(request('/admin/api/candidates',headers={'Cookie':owner_cookie})[0],503)
             self.assertEqual(request('/admin/logout','POST',{'Cookie':owner_cookie,'Origin':'https://meshable.org','X-Meshable-Admin':'logout-v1'})[0],200)

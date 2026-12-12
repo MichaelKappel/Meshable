@@ -14,6 +14,80 @@ ROOT_LOADER_SHA256 = '8e39e3e639e0b361b1ca5a5bcb52d02c55a4a61f68e5463543e34ef40d
 GUARD_BEGIN = b'# BEGIN MESHABLE PORTABLE GUARD\n'
 GUARD_END = b'# END MESHABLE PORTABLE GUARD\n'
 MAX_GUARD_BYTES = 65536
+# Reviewed public package names only; never echo arbitrary hosting filenames.
+PUBLIC_REPAIR_PATHS = frozenset((
+    '.htaccess',
+    'DEPLOY.md',
+    'START-HERE.md',
+    'app/__init__.py',
+    'app/application/__init__.py',
+    'app/application/build_host_report.py',
+    'app/application/capabilities.py',
+    'app/application/catalog.py',
+    'app/application/diagnostic_report.py',
+    'app/deployment.py',
+    'app/domain/__init__.py',
+    'app/domain/candidate_review.py',
+    'app/domain/catalog.py',
+    'app/domain/flash_validation.py',
+    'app/handbook.py',
+    'app/infrastructure/__init__.py',
+    'app/infrastructure/catalog.py',
+    'app/interfaces/__init__.py',
+    'app/interfaces/admin.py',
+    'app/interfaces/diagnostics.py',
+    'app/interfaces/http.py',
+    'app/interfaces/owner_access.py',
+    'app/static/admin.js',
+    'app/static/deployment-check.js',
+    'app/static/favicon-16.png',
+    'app/static/favicon-32.png',
+    'app/static/file-check.js',
+    'app/static/flash-plan.js',
+    'app/static/installer.js',
+    'app/static/learn.js',
+    'app/static/manual.js',
+    'app/static/meshable-hero.webp',
+    'app/static/meshable-logo.png',
+    'app/static/site.css',
+    'app/static/support.js',
+    'app/templates/admin-setup.html',
+    'app/templates/admin.html',
+    'app/templates/build-readiness.html',
+    'app/templates/contribute.html',
+    'app/templates/deployment-check.html',
+    'app/templates/deployment.html',
+    'app/templates/devices.html',
+    'app/templates/disclaimer.html',
+    'app/templates/doc-controls.html',
+    'app/templates/doc-developer.html',
+    'app/templates/doc-getting-started.html',
+    'app/templates/doc-messaging.html',
+    'app/templates/doc-storage.html',
+    'app/templates/docs.html',
+    'app/templates/file-check.html',
+    'app/templates/flash-plan.html',
+    'app/templates/index.html',
+    'app/templates/install.html',
+    'app/templates/learn.html',
+    'app/templates/privacy.html',
+    'app/templates/recovery.html',
+    'app/templates/releases.html',
+    'app/templates/status.html',
+    'app/templates/support.html',
+    'app/templates/terms.html',
+    'app/templates/tour.html',
+    'app/tour_captures.py',
+    'passenger_wsgi.py',
+    'requirements.txt',
+    'review_candidate.py',
+    'run.py',
+    'setup_admin.py',
+    'setup_diagnostics.py',
+    'source_bootstrap.py',
+    'verify_deployment.py',
+))
+RETIRED_PUBLIC_PATHS = frozenset(('app/static/owner-setup.js',))
 
 
 def guard_content(path):
@@ -126,6 +200,76 @@ def verify(root, version=None, *, isolated_preview=False):
     return actual
 
 
+def repair_details(root, expected, actual, controls):
+    """Bounded repair guidance, never a deletion command or a private inventory."""
+    root = Path(root)
+    expected_files = expected.get('files') if isinstance(expected, dict) else None
+    expected_files = expected_files if isinstance(expected_files, dict) else {}
+    actual_files = actual['files'] if actual is not None else None
+    missing, changed, unsafe, unexpected = [], [], [], []
+    def state(base, name):
+        path = base
+        try:
+            for part in name.split('/'):
+                path = path / part
+                if path.is_symlink():
+                    return 'unsafe'
+            if not path.exists():
+                return 'missing'
+            return 'file' if path.is_file() else 'unsafe'
+        except OSError:
+            return 'unsafe'
+    def record(base, name, label, digest=None):
+        observed = state(base, name)
+        if observed == 'missing':
+            missing.append(label)
+        elif observed == 'unsafe':
+            unsafe.append(label)
+        elif digest is not None:
+            changed.append(label)
+    for name in sorted(PUBLIC_REPAIR_PATHS):
+        label = 'backend/' + name
+        observed = state(root, name)
+        if observed == 'missing':
+            missing.append(label)
+        elif observed == 'unsafe':
+            unsafe.append(label)
+        elif name == '.htaccess':
+            try:
+                block, _ = guard_content(root / name)
+                if expected_files.get(name) and hashlib.sha256(block).hexdigest() != expected_files[name]:
+                    changed.append(label)
+            except (OSError, ValueError):
+                changed.append(label)
+        elif name in expected_files:
+            try:
+                digest = actual_files.get(name) if actual_files is not None else hashlib.sha256((root / name).read_bytes()).hexdigest()
+                if digest != expected_files[name]:
+                    changed.append(label)
+            except OSError:
+                unsafe.append(label)
+    for name in sorted(RETIRED_PUBLIC_PATHS):
+        observed = state(root, name)
+        if observed == 'file':
+            unexpected.append('backend/' + name)
+        elif observed == 'unsafe':
+            unsafe.append('backend/' + name)
+    if expected is None:
+        record(root, MANIFEST, 'backend/' + MANIFEST, True)
+    if controls['layout'] == 'complete_project':
+        for name in ('AGENTS.md', 'CMakeLists.txt'):
+            record(root.parent, name, name)
+        for name, key in (('passenger_wsgi.py', 'root_loader_matches'), ('.htaccess', 'root_guard_matches')):
+            if not controls[key]:
+                record(root.parent, name, name, True)
+    return {'missing_files': missing, 'changed_files': changed, 'unsafe_files': unsafe,
+            'unexpected_files': unexpected,
+            'unlisted_unexpected_count': (len(set(actual_files) - PUBLIC_REPAIR_PATHS - RETIRED_PUBLIC_PATHS) if actual_files is not None else None),
+            'inventory_complete': actual_files is not None,
+            'manifest_available': expected is not None,
+            'instructions': 'Back up first. Remove only confirmed obsolete public files; restore missing or changed files from the verified ZIP. Preserve private runtime and host-managed Apache directives. Restart Passenger; never regenerate the live manifest to hide drift.'}
+
+
 def inspect_identity(root, loaded_version, *, isolated_preview=False):
     """Return existing public identity and bounded, non-secret diagnostic facts."""
     root = Path(root)
@@ -139,6 +283,7 @@ def inspect_identity(root, loaded_version, *, isolated_preview=False):
         actual = manifest(root, host_overlay=True)
         _, overlay = guard_content(root / '.htaccess')
     except (OSError, ValueError, TypeError):
+        detail['file_repairs'] = repair_details(root, expected, None, controls)
         return ({'project_version': loaded_version, 'build_id': 'unavailable', 'package_match': False}, detail)
     manifest_matches = actual == expected
     version_matches = actual['project_version'] == loaded_version
@@ -147,6 +292,8 @@ def inspect_identity(root, loaded_version, *, isolated_preview=False):
                   backend_guard_matches=actual['files']['.htaccess'] == guard_hash,
                   backend_host_overlay_present=overlay)
     root_matches = controls['layout_requirements_match'] and (controls['layout'] == 'isolated_backend' or (controls['root_loader_matches'] and controls['root_guard_matches']))
+    if not (manifest_matches and version_matches and root_matches):
+        detail['file_repairs'] = repair_details(root, expected, actual, controls)
     return ({'project_version': loaded_version, 'build_id': actual['build_id'],
              'package_match': bool(manifest_matches and version_matches and root_matches)}, detail)
 

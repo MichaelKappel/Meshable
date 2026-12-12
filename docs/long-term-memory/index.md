@@ -361,3 +361,7 @@ Back: [pointer ledger](../../.uai/long-term-memory.uai).
 - [Canonical administration redirects](reports/admin-canonical-routing-proof.md#implemented-contract)
 
 - [Private-file owner sessions and active hosting diagnostics](reports/private-owner-session-proof.md#implemented-contract)
+
+- [Deployment repair guidance](reports/deployment-repair-guidance-proof.md#implemented-contract)
+
+- [Automatic owner access](reports/automatic-owner-access-proof.md#implemented-contract)

@@ -23,7 +23,8 @@ NAME = 'admin-access.private'
 LEGACY_NAME = 'admin-access.txt'
 OWNER_NAME = 'owner-access.private'
 OWNER_PATH = '/admin/owner-access'
-OWNER_STATE = re.compile(r'Meshable owner access\nURL: https://meshable\.org/admin/owner-access\?token=([0-9a-f]{64})\nIssued: ([0-9]{1,12})\nExpires: ([0-9]{1,12})\nExpires UTC: ([^\n]{1,40})\n')
+OWNER_STATE = re.compile(r'Meshable owner access\nURL: https://meshable\.org/admin/owner-access#token=([0-9a-f]{64})\nIssued: ([0-9]{1,12})\nExpires: ([0-9]{1,12})\nExpires UTC: ([^\n]{1,40})\n')
+LEGACY_OWNER_STATE = re.compile(OWNER_STATE.pattern.replace('#token=', r'\?token='))
 TTL = 900
 RETRY_SECONDS = 30
 AUTO_DIRECTORY = 'meshable-diagnostics'
@@ -35,6 +36,10 @@ REVIEW_VARIANTS = (REVIEW_CONTENT, REVIEW_CONTENT + b'\n', REVIEW_CONTENT + b'\r
 REVIEW_MAX = len(REVIEW_CONTENT) + 2
 TOKEN = re.compile(r'[0-9a-f]{64}')
 STATE = re.compile(r'Meshable read-only diagnostics\nURL: https://meshable\.org/admin/access\?token=([0-9a-f]{64})\nIssued: ([0-9]{1,12})\nExpires: ([0-9]{1,12})\nExpires UTC: ([^\n]{1,40})\n')
+
+
+class LegacyOwnerState(ValueError):
+    """Old query-bearing owner link must be replaced before use."""
 
 
 class SetupBlocked(ValueError):
@@ -191,11 +196,11 @@ SETUP_MESSAGES = {
     'private_http_denial_unverified': 'HTTP 403 denial of a harmless .private fixture could not be verified. Check the active .htaccess rules.',
     'http_probe_unavailable': 'The server could not complete its own HTTPS protection probe. No credentials generated or rotated; any previous token is suspended.',
     'unavailable': 'Private storage, clock, permissions, locking or fixture cleanup failed. Reload or ask the hosting administrator.',
-    'review_required': 'Last HTTP protection checks passed. Access file is in the site folder. Complete the separate query-log and hosting review before sharing. Fresh protection is checked at redemption.',
+    'review_required': 'Last HTTP protection checks passed. Owner access is ready in File Manager without a review marker. Only delegated query-link sharing requires the separate query-log review. Fresh protection is checked at redemption.',
     'ready': 'Last HTTP protection checks passed and owner review is recorded. Retrieve the current access file using the file manager. Fresh protection is checked at redemption.',
     'retry_later': 'Previous protection attempt was interrupted or failed; tokens remain suspended. Automatic retry is limited to once every 30 seconds. Reload after the retry interval.',
     'busy': 'Another request is checking protection or rotating access. Refresh the page; no additional probe was started.',
-    'review_disabled': 'Diagnostic redemption is disabled by the hosting review setting. No URL can be redeemed.',
+    'review_disabled': 'Owner access is ready in File Manager. Delegated diagnostic redemption is disabled by the hosting review setting.',
 }
 
 
@@ -215,8 +220,6 @@ def automatic_refresh(env, *, accepted=None):
     try:
         require_accepted(accepted)
         path = automatic_path(env)
-        if os.environ.get('MESHABLE_DIAGNOSTICS_QUERY_REVIEWED') not in (None, '1'):
-            return 'review_disabled'
         try:
             path.mkdir(mode=0o700, exist_ok=True)
         except OSError:
@@ -249,11 +252,13 @@ def automatic_refresh(env, *, accepted=None):
                 if int(time.time()) < owner_issued:
                     raise ValueError('Owner clock regression')
                 needs_proof = needs_proof or int(time.time()) >= owner_expires
-            except FileNotFoundError:
+            except (FileNotFoundError, LegacyOwnerState):
                 needs_proof = True
             if needs_proof:
                 provision_locked(fd, path, refresh_expired=True, accepted=accepted)
             enabled = os.environ.get('MESHABLE_DIAGNOSTICS_QUERY_REVIEWED')
+            if enabled not in (None, '1'):
+                return 'review_disabled'
             return 'ready' if enabled == '1' or (enabled is None and reviewed_file(fd)) else 'review_required'
     except BlockingIOError:
         return 'busy'
@@ -298,7 +303,10 @@ def read_state(fd, name=NAME):
                 or info.st_uid != os.geteuid() or info.st_nlink != 1 or info.st_size > 512):
             raise ValueError('Private diagnostics file invalid')
         raw = stream.read(513)
-    match = (OWNER_STATE if name == OWNER_NAME else STATE).fullmatch(raw.decode('ascii'))
+    text = raw.decode('ascii')
+    match = (OWNER_STATE if name == OWNER_NAME else STATE).fullmatch(text)
+    if name == OWNER_NAME and not match and LEGACY_OWNER_STATE.fullmatch(text):
+        raise LegacyOwnerState('Legacy query-bearing owner link')
     if not match:
         raise ValueError('Private diagnostics state invalid')
     token, issued, expires, label = match.groups()
@@ -312,7 +320,8 @@ def replace(fd, path, now, name=NAME):
     token = secrets.token_hex(32)
     expires = now + TTL
     label, route = ('Meshable owner access', OWNER_PATH) if name == OWNER_NAME else ('Meshable read-only diagnostics', PATH)
-    text = (f'{label}\nURL: {ORIGIN}{route}?token={token}\n'
+    separator = '#' if name == OWNER_NAME else '?'
+    text = (f'{label}\nURL: {ORIGIN}{route}{separator}token={token}\n'
             f'Issued: {now}\nExpires: {expires}\nExpires UTC: {utc(expires)}\n')
     temp = '.access-' + secrets.token_hex(16) + '.private'
     file = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=fd)
@@ -423,7 +432,7 @@ def provision_locked(fd, path, *, rotate=False, refresh_expired=False, accepted=
         if now < oi:
             raise ValueError('Owner clock regression')
         owner_changed = recovery or rotate or now >= oe
-    except FileNotFoundError:
+    except (FileNotFoundError, LegacyOwnerState):
         owner_changed = True
     if owner_changed:
         replace(fd, path, now, OWNER_NAME)

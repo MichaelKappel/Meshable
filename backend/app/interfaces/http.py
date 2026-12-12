@@ -14,7 +14,7 @@ from app.tour_captures import CAPTURES, LESSON_CAPTURES
 from app.handbook import render as render_handbook, POLICY as HANDBOOK_POLICY
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE_VERSION = "0.1.166"
+SOURCE_VERSION = "0.1.168"
 PREVIEW_VERSION = SOURCE_VERSION
 MANUAL_CHAPTERS = (
     ('getting-started', 'Getting started', 'Build and run the simulator, understand versions and choose a safe starting point.'),
@@ -84,7 +84,7 @@ class Portal:
             return raw
         self.template = load(ROOT / 'templates/index.html').decode('utf-8').replace('<!-- PREVIEW_VERSION -->', PREVIEW_VERSION).replace('<!-- SOURCE_VERSION -->', SOURCE_VERSION)
         self.static = {f'/static/{name}': (kind, load(ROOT / 'static' / name))
-                       for name, kind in [('site.css', 'text/css'), ('installer.js', 'application/javascript'), ('file-check.js', 'application/javascript'), ('flash-plan.js', 'application/javascript'), ('admin.js', 'application/javascript'), ('manual.js', 'application/javascript'), ('support.js', 'application/javascript'), ('learn.js', 'application/javascript'), ('deployment-check.js', 'application/javascript'), ('meshable-logo.png', 'image/png'), ('favicon-16.png', 'image/png'), ('favicon-32.png', 'image/png'), ('meshable-hero.webp', 'image/webp')]}
+                       for name, kind in [('site.css', 'text/css'), ('installer.js', 'application/javascript'), ('file-check.js', 'application/javascript'), ('flash-plan.js', 'application/javascript'), ('admin.js', 'application/javascript'), ('owner-access.js', 'application/javascript'), ('manual.js', 'application/javascript'), ('support.js', 'application/javascript'), ('learn.js', 'application/javascript'), ('deployment-check.js', 'application/javascript'), ('meshable-logo.png', 'image/png'), ('favicon-16.png', 'image/png'), ('favicon-32.png', 'image/png'), ('meshable-hero.webp', 'image/webp')]}
         self.sections = {name: load(ROOT / 'templates' / f'{name}.html').decode('utf-8')
                          for name in ('install', 'recovery', 'releases', 'file-check', 'flash-plan', 'admin', 'admin-setup', 'docs', 'status', 'contribute', 'disclaimer', 'terms', 'privacy', 'devices', 'support', 'tour', 'deployment', 'learn', 'deployment-check', 'build-readiness', *('doc-' + slug for slug, _, _ in MANUAL_CHAPTERS))}
 
@@ -127,8 +127,7 @@ class Portal:
 
     @staticmethod
     def acceptance_panel(detail):
-        # Fixed labels and values only; never expose host configuration, paths,
-        # manifest filenames, credentials or raw exception text.
+        # Reviewed public filenames only; never expose private paths or raw errors.
         labels = (
             ('manifest_matches_disk', 'Canonical backend files'),
             ('layout_requirements_match', 'Expected deployment layout'),
@@ -146,7 +145,19 @@ class Portal:
             return 'Matches' if value is True else 'Mismatch' if value is False else 'Not applicable'
         rows = ''.join(f'<dt>{label}</dt><dd>{cell(detail.get(key))}</dd>' for key,label in labels)
         overlays = 'Present; independent hosting review required' if any(detail.get(k) is True for k in ('root_host_overlay_present','backend_host_overlay_present')) else 'None detected; independent hosting review still required'
-        return '<h3>Local acceptance detail</h3><dl class="acceptance-detail">'+rows+'<dt>Host configuration overlays</dt><dd>'+overlays+'</dd></dl><p class="small">This checks local files and startup observations, including the source-only application generation when selected; not interpreter or entry-script attestation, effective Apache/Passenger routing, TLS, upstream logs or native acceptance. Restart the worker after a source update.</p>'
+        repairs = detail.get('file_repairs', {})
+        repair_html = ''
+        if repairs:
+            repair_html = '<h3>Files to review in File Manager</h3>'
+            for key, label in (('unexpected_files', 'Unexpected retired public files (remove after backup)'), ('missing_files', 'Missing files (restore)'), ('changed_files', 'Changed files (restore; preserve hosting directives)'), ('unsafe_files', 'Unsafe paths (inspect)')):
+                if repairs.get(key):
+                    repair_html += '<h4>' + label + '</h4><ul>' + ''.join('<li><code>' + escape(name) + '</code></li>' for name in repairs[key]) + '</ul>'
+            if repairs.get('unlisted_unexpected_count'):
+                repair_html += '<p>Additional unexpected filenames withheld; compare the public application tree with the ZIP in File Manager.</p>'
+            if not repairs.get('inventory_complete'):
+                repair_html += '<p>Inventory incomplete; inspect missing or unsafe entries before retrying.</p>'
+            repair_html += '<p>' + escape(repairs['instructions']) + '</p>'
+        return '<h3>Local acceptance detail</h3><dl class="acceptance-detail">'+rows+'<dt>Host configuration overlays</dt><dd>'+overlays+'</dd></dl><p class="small">This checks local files and startup observations, including the source-only application generation when selected; not interpreter or entry-script attestation, effective Apache/Passenger routing, TLS, upstream logs or native acceptance. Restart the worker after a source update.</p>'+repair_html
 
     def page(self, path: str = "/", identity=None) -> str:
         if path == '/docs/offline':
@@ -216,7 +227,7 @@ class Portal:
     def owner_setup_page(self, identity, detail):
         from app.interfaces.admin import owner_configured
         owner = ('<p>Owner access uses a separate private file. No password generation or environment variable is required for the dashboard.</p>'
-                 '<ol><li>Complete the hosting and query-log review described above.</li><li>In hosting File Manager, open <code>meshable-diagnostics/owner-access.private</code> and visit its current single-use HTTPS URL yourself. Never share this owner link.</li><li>Successful redemption rotates the owner link and opens a 15-minute owner session. Sign out when finished. Refresh this setup page if the link expired.</li></ol>'
+                 '<ol><li>In hosting File Manager, open <code>meshable-diagnostics/owner-access.private</code> and visit its current single-use HTTPS URL yourself. Never share this owner link. No review marker or enablement step is required for owner access.</li><li>Successful redemption rotates the owner link and opens a 15-minute owner session. Sign out when finished. Refresh this setup page if the link expired.</li></ol>'
                  '<p>Only the separate read-only diagnostic link is intended for sharing. Candidate storage still needs its own reviewed private directory; no SDK or build operation is enabled.</p>')
         if owner_configured():
             owner += '<p>Existing legacy credentials remain supported. <a href="/admin">Sign in to owner administration</a> using the browser authentication prompt, or use the private owner link above.</p>'
@@ -347,6 +358,16 @@ class Portal:
                 status, data = '503 Service Unavailable', {'status': 'not_ready', 'reason': 'deployment_identity_mismatch'}
         else:
             status, data = '404 Not Found', {'error': 'not_found'}
+        # Attach only public repair facts to existing identity errors, without
+        # changing token redemption, authorization or status codes.
+        if path in ('/admin/access', '/admin/owner-access', '/admin/api/build-host', '/health/ready') and status == '503 Service Unavailable':
+            obj = json.loads(data) if isinstance(data, bytes) else data
+            if obj.get('error') in ('deployment_identity_mismatch', 'deployment_not_accepted') or obj.get('reason') == 'deployment_identity_mismatch':
+                _, detail = self.deployment_acceptance()
+                obj['deployment_acceptance'] = '/api/v1/deployment/acceptance'
+                obj['file_repairs'] = detail.get('file_repairs', {})
+                obj['message'] = 'Restore the listed public files or remove confirmed retired files, then restart Passenger. If no file discrepancy is listed, inspect worker identity and hosting layout.'
+                data = obj
         body = data if isinstance(data, bytes) else json.dumps(data).encode('utf-8')
         headers += [('X-Meshable-Version', SOURCE_VERSION), ('X-Meshable-Build', self.build_id), ('Content-Type', content_type), ('Content-Length', str(len(body)))]
         start_response(status, headers)
