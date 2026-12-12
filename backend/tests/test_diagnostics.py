@@ -45,6 +45,7 @@ class DiagnosticsTests(unittest.TestCase):
         env.start(); self.addCleanup(env.stop)
         access.provision(str(self.base)); self.file = self.base/access.NAME
         self.app = create_app()
+        child = patch('app.application.build_host_report._child', return_value='observed'); child.start(); self.addCleanup(child.stop)
 
     def query(self):
         return self.file.read_text().splitlines()[1].split('?',1)[1]
@@ -73,6 +74,60 @@ class DiagnosticsTests(unittest.TestCase):
         self.assertNotEqual(before,self.file.read_bytes()); self.assertEqual(self.file.stat().st_mode&0o777,0o600)
         self.assertEqual(self.request(old)[0],'403 Forbidden')
         self.assertEqual(self.request(self.query())[0],'200 OK')
+
+    def test_private_owner_session_without_password_and_separate_diagnostic_scope(self):
+        from app.interfaces import owner_access
+        owner = self.base/access.OWNER_NAME
+        query = owner.read_text().splitlines()[1].split('?',1)[1]
+        delegated = self.query()
+        with patch.dict(os.environ, {'MESHABLE_ADMIN_DIR':''}):
+            self.assertEqual(self.request(query,path=access.OWNER_PATH)[0], '503 Service Unavailable')
+            marker=self.base/access.REVIEW_NAME
+            marker.write_bytes(access.REVIEW_CONTENT); marker.chmod(0o600)
+            self.assertEqual(self.request(delegated,path=access.OWNER_PATH)[0], '403 Forbidden')
+            self.assertEqual(self.request(query)[0], '403 Forbidden')
+            self.assertEqual(self.request(query,path=access.OWNER_PATH,method='HEAD')[0], '403 Forbidden')
+            self.assertEqual(self.request(query,path=access.OWNER_PATH,HTTP_SEC_PURPOSE='prefetch')[0], '403 Forbidden')
+            self.assertEqual(self.request(query,path=access.OWNER_PATH,scheme='http')[0], '403 Forbidden')
+            status, headers, body=self.request(query,path=access.OWNER_PATH)
+            self.assertEqual((status,headers['Location'],body),('303 See Other','/admin',b''))
+            self.assertIn('Secure; HttpOnly; SameSite=Lax',headers['Set-Cookie'])
+            cookie=headers['Set-Cookie'].split(';')[0]
+            self.assertNotIn(cookie.split('=',1)[1],(self.base/owner_access.SESSION).read_text())
+            self.assertEqual(self.request(query,path=access.OWNER_PATH)[0], '403 Forbidden')
+            self.assertEqual(self.query(),delegated)
+            self.assertIn(b'Meshable Admin Control Center',self.request(path='/admin',HTTP_COOKIE=cookie)[2])
+            self.assertEqual(self.request(path='/admin/api/candidates',HTTP_COOKIE=cookie)[0], '503 Service Unavailable')
+            self.assertNotIn(b'Meshable Admin Control Center',self.request(path='/admin',HTTP_COOKIE=cookie,host='other.test')[2])
+            self.assertNotIn(b'Meshable Admin Control Center',self.request(path='/admin',HTTP_COOKIE=cookie+'; '+cookie)[2])
+            with patch.object(self.app,'diagnostics_accepted',return_value=False):
+                self.assertNotIn(b'Meshable Admin Control Center',self.request(path='/admin',HTTP_COOKIE=cookie)[2])
+            status,headers,body=self.request(delegated)
+            self.assertEqual(status,'200 OK')
+            self.assertNotIn('Set-Cookie',headers)
+            data=json.loads(body)['build_host_compatibility']
+            self.assertEqual(data['site_private_temporary_write_readback'],'observed')
+            self.assertEqual(data['fixed_python_child'],'observed')
+            self.assertFalse(data['build_authorized'])
+            self.assertEqual(self.request(path='/admin/logout',method='POST',HTTP_COOKIE=cookie,HTTP_ORIGIN='https://evil.test',HTTP_X_MESHABLE_ADMIN='logout-v1')[0],'403 Forbidden')
+            self.assertEqual(self.request(path='/admin/logout',method='POST',HTTP_COOKIE=cookie,HTTP_ORIGIN=access.ORIGIN,HTTP_X_MESHABLE_ADMIN='logout-v1')[0],'200 OK')
+            self.assertNotIn(b'Meshable Admin Control Center',self.request(path='/admin',HTTP_COOKIE=cookie)[2])
+
+    def test_owner_session_revoked_by_marker_removal_and_recovery(self):
+        from app.interfaces import owner_access
+        marker=self.base/access.REVIEW_NAME
+        marker.write_bytes(access.REVIEW_CONTENT); marker.chmod(0o600)
+        query=(self.base/access.OWNER_NAME).read_text().splitlines()[1].split('?',1)[1]
+        status,headers,_=self.request(query,path=access.OWNER_PATH)
+        self.assertEqual(status,'303 See Other')
+        cookie=headers['Set-Cookie'].split(';')[0]
+        marker.unlink()
+        self.assertFalse(owner_access.authorized({'HTTP_COOKIE':cookie,'HTTP_HOST':'meshable.org','wsgi.url_scheme':'https'},self.app.diagnostics_accepted,self.app.build_id))
+        marker.write_bytes(access.REVIEW_CONTENT); marker.chmod(0o600)
+        # Recovery rotates both scopes and invalidates the previous session.
+        with access.locked(self.base) as fd: access.begin_proof(fd)
+        access.provision(str(self.base),refresh_expired=True)
+        self.assertFalse(owner_access.authorized({'HTTP_COOKIE':cookie,'HTTP_HOST':'meshable.org','wsgi.url_scheme':'https'},self.app.diagnostics_accepted,self.app.build_id))
 
     def test_unauthorized_does_not_rotate(self):
         good=self.query(); original=self.file.read_bytes()
@@ -271,6 +326,7 @@ class AutomaticDiagnosticsTests(unittest.TestCase):
         for target, value in (('APP_ROOT', self.root), ('site_root', lambda: self.root), ('probe_http', lambda url: fake_probe(self.root, url))):
             p=patch.object(access,target,value); p.start(); self.addCleanup(p.stop)
         self.app = create_app()
+        child = patch('app.application.build_host_report._child', return_value='observed'); child.start(); self.addCleanup(child.stop)
 
     def request(self, path='/deployment', query='', **kwargs):
         env = {}; setup_testing_defaults(env)
@@ -358,7 +414,10 @@ class AutomaticDiagnosticsTests(unittest.TestCase):
         for kw in ({'HTTP_HOST':'evil.example'}, {'wsgi.url_scheme':'http','HTTP_X_FORWARDED_PROTO':'https'},
                    {'REQUEST_METHOD':'HEAD'}, {'REQUEST_METHOD':'POST'}, {'HTTP_SEC_PURPOSE':'prefetch'}):
             status,headers,_=self.request(**kw); self.assertFalse(self.base.exists())
-            if 'HTTP_HOST' in kw or 'wsgi.url_scheme' in kw:
+            if 'wsgi.url_scheme' in kw:
+                self.assertEqual(status,'308 Permanent Redirect')
+                self.assertNotIn('X-Meshable-Diagnostics-Setup',headers)
+            elif 'HTTP_HOST' in kw:
                 self.assertEqual(headers['X-Meshable-Diagnostics-Setup'],'canonical_https_required')
         self.request(query='build='+self.app.build_id); self.assertFalse(self.base.exists())
         self.request('/'); self.assertFalse(self.base.exists())
@@ -408,6 +467,10 @@ class AutomaticDiagnosticsTests(unittest.TestCase):
         status, headers, body = self.request('/admin')
         self.assertEqual(status,'200 OK'); self.assertIn(b'Administration setup.', body)
         self.assertNotIn(b'id="admin-upload"', body)
+        self.assertIn(b'Owner access uses a separate private file',body)
+        self.assertNotIn(b'Generate owner credentials locally',body)
+        self.assertNotIn(b'Sign in to owner administration',body)
+        self.assertNotIn(b'Open owner administration',body)
         self.assertTrue(self.file.is_file())
         self.assertNotIn(self.issue().encode(),body)
         self.assertEqual(self.request('/admin/api/candidates')[0],'503 Service Unavailable')

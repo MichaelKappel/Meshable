@@ -39,6 +39,29 @@ class AdminTests(unittest.TestCase):
         if header:env['HTTP_X_MESHABLE_ADMIN']=operation
         out=[];body=b''.join(self.app(env,lambda s,h:out.extend([s,dict(h)])))
         return out[0],out[1],body
+    def test_configured_setup_links_to_actual_challenge(self):
+        status, _, body = self.request('/admin/setup', auth=False)
+        self.assertEqual(status,'200 OK')
+        self.assertIn(b'Sign in to owner administration',body)
+        self.assertNotIn(b'Generate owner credentials locally',body)
+        status, headers, _ = self.request('/admin',auth=False)
+        self.assertEqual(status,'401 Unauthorized')
+        self.assertIn('Basic realm=',headers['WWW-Authenticate'])
+        self.assertIn(b'Run hosting compatibility test',self.request('/admin')[2])
+
+    def test_slash_redirect_preserves_owner_boundary(self):
+        for auth in (False, True):
+            status, headers, body = self.request('/admin/', auth=auth)
+            self.assertEqual((status, headers['Location'], body), ('308 Permanent Redirect', '/admin', b''))
+            self.assertEqual(self.request(headers['Location'], auth=auth)[0], '200 OK' if auth else '401 Unauthorized')
+        with patch.dict(os.environ, {'MESHABLE_ADMIN_DIR':'', 'MESHABLE_DIAGNOSTICS_AUTO':'0'}):
+            status, headers, _ = self.request('/admin/', auth=False)
+            self.assertEqual((status, headers['Location']), ('308 Permanent Redirect', '/admin'))
+            status, _, body = self.request(headers['Location'], auth=False)
+            self.assertEqual(status, '200 OK')
+            self.assertIn(b'Owner access uses a separate private file', body)
+            self.assertNotIn(b'id="admin-upload"', body)
+
     def test_same_host_probe_owner_only_explicit_and_accepted(self):
         from app.application import build_host_report as host
         route='/admin/api/build-host'

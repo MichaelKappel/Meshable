@@ -2,7 +2,7 @@
 record: dualmesh.long-term-memory
 review_state: inspected; human review pending
 
-Pointer ledger only. Durable target: [docs index](../docs/long-term-memory/index.md). Current ledger: Meshable OS 0.1.163 unpublished local continuation; stable legacy record IDs retained; v156 remote head observed, current local archive not published. Recompute hashes after reviewing changed bodies. Prior reports retained as historical evidence.
+Pointer ledger only. Durable target: [docs index](../docs/long-term-memory/index.md). Current ledger: Meshable OS 0.1.166 unpublished local continuation; stable legacy record IDs retained; v156 remote head observed, current local archive not published. Recompute hashes after reviewing changed bodies. Prior reports retained as historical evidence.
 
 stable_id: dualmesh.distribution
 path: docs/long-term-memory/decisions/distribution.md
@@ -2125,3 +2125,36 @@ authority: local implementation and tests
 truth_boundary: local prerequisite observation only; no actual hosting, SDK, worker, target or release proof
 review_status: human review pending
 source_identity: Meshable 0.1.163 unpublished checkpoint
+
+
+stable_id: dualmesh.admin-access-https-proof
+path: docs/long-term-memory/reports/admin-access-https-proof.md
+sha256: 2fff186e6668a4dd9eeaf7176e7164231aeba31da0f3266b87e8b3b78f63caa3
+label: [Owner onboarding and HTTPS navigation](../docs/long-term-memory/reports/admin-access-https-proof.md#implemented-contract)
+routing_summary: owner configuration, local verifier and safe redirect
+authority: local implementation and tests
+truth_boundary: local application only; actual hosting and browser acceptance pending
+review_status: human review pending
+source_identity: Meshable 0.1.164 unpublished checkpoint
+
+
+stable_id: dualmesh.admin-canonical-routing-proof
+path: docs/long-term-memory/reports/admin-canonical-routing-proof.md
+sha256: e6c9218815be3e30663b0c68a6a40895072b5f2765bf80bd63a412522d3ca37b
+label: [Canonical administration routing](../docs/long-term-memory/reports/admin-canonical-routing-proof.md#implemented-contract)
+routing_summary: exact admin page redirects and owner hosting observation
+authority: local implementation and owner report
+truth_boundary: no actual v165 deployment, build or hardware acceptance
+review_status: human review pending
+source_identity: Meshable 0.1.165 unpublished checkpoint
+
+
+stable_id: dualmesh.private-owner-session-proof
+path: docs/long-term-memory/reports/private-owner-session-proof.md
+sha256: 3a22833ece82aea1ee0623edf35700ebfd5e7732fffe0467483fec04cf2f1a71
+label: [Private owner sessions](../docs/long-term-memory/reports/private-owner-session-proof.md#implemented-contract)
+routing_summary: independent private owner and delegated token scopes, bounded session and hosting probe
+authority: local source and tests
+truth_boundary: actual hosting, SDK and physical acceptance remain unverified
+review_status: human review pending
+source_identity: Meshable 0.1.166 unpublished checkpoint

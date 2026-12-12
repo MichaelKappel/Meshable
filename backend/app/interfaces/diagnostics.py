@@ -21,6 +21,9 @@ PATH = '/admin/access'
 ORIGIN = 'https://meshable.org'
 NAME = 'admin-access.private'
 LEGACY_NAME = 'admin-access.txt'
+OWNER_NAME = 'owner-access.private'
+OWNER_PATH = '/admin/owner-access'
+OWNER_STATE = re.compile(r'Meshable owner access\nURL: https://meshable\.org/admin/owner-access\?token=([0-9a-f]{64})\nIssued: ([0-9]{1,12})\nExpires: ([0-9]{1,12})\nExpires UTC: ([^\n]{1,40})\n')
 TTL = 900
 RETRY_SECONDS = 30
 AUTO_DIRECTORY = 'meshable-diagnostics'
@@ -241,6 +244,13 @@ def automatic_refresh(env, *, accepted=None):
                 pass
             else:
                 needs_proof = True
+            try:
+                _, owner_issued, owner_expires = read_state(fd, OWNER_NAME)
+                if int(time.time()) < owner_issued:
+                    raise ValueError('Owner clock regression')
+                needs_proof = needs_proof or int(time.time()) >= owner_expires
+            except FileNotFoundError:
+                needs_proof = True
             if needs_proof:
                 provision_locked(fd, path, refresh_expired=True, accepted=accepted)
             enabled = os.environ.get('MESHABLE_DIAGNOSTICS_QUERY_REVIEWED')
@@ -288,7 +298,7 @@ def read_state(fd, name=NAME):
                 or info.st_uid != os.geteuid() or info.st_nlink != 1 or info.st_size > 512):
             raise ValueError('Private diagnostics file invalid')
         raw = stream.read(513)
-    match = STATE.fullmatch(raw.decode('ascii'))
+    match = (OWNER_STATE if name == OWNER_NAME else STATE).fullmatch(raw.decode('ascii'))
     if not match:
         raise ValueError('Private diagnostics state invalid')
     token, issued, expires, label = match.groups()
@@ -298,10 +308,11 @@ def read_state(fd, name=NAME):
     return token, issued, expires
 
 
-def replace(fd, path, now):
+def replace(fd, path, now, name=NAME):
     token = secrets.token_hex(32)
     expires = now + TTL
-    text = (f'Meshable read-only diagnostics\nURL: {ORIGIN}{PATH}?token={token}\n'
+    label, route = ('Meshable owner access', OWNER_PATH) if name == OWNER_NAME else ('Meshable read-only diagnostics', PATH)
+    text = (f'{label}\nURL: {ORIGIN}{route}?token={token}\n'
             f'Issued: {now}\nExpires: {expires}\nExpires UTC: {utc(expires)}\n')
     temp = '.access-' + secrets.token_hex(16) + '.private'
     file = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=fd)
@@ -311,10 +322,10 @@ def replace(fd, path, now):
             stream.flush()
             os.fsync(stream.fileno())
         check_dir(fd, path)
-        os.replace(temp, NAME, src_dir_fd=fd, dst_dir_fd=fd)
+        os.replace(temp, name, src_dir_fd=fd, dst_dir_fd=fd)
         os.fsync(fd)
         check_dir(fd, path)
-        if read_state(fd) != (token, now, expires):
+        if read_state(fd, name) != (token, now, expires):
             raise ValueError('Private diagnostics readback failed')
     finally:
         try:
@@ -405,6 +416,17 @@ def provision_locked(fd, path, *, rotate=False, refresh_expired=False, accepted=
             raise ValueError('Existing state; explicitly rotate')
     if changed or legacy:
         replace(fd, path, now)
+    # Owner token has independent scope and expiry. Recovery rotates both
+    # scopes; existing sessions are bound to the current owner token digest.
+    try:
+        _, oi, oe = read_state(fd, OWNER_NAME)
+        if now < oi:
+            raise ValueError('Owner clock regression')
+        owner_changed = recovery or rotate or now >= oe
+    except FileNotFoundError:
+        owner_changed = True
+    if owner_changed:
+        replace(fd, path, now, OWNER_NAME)
     if legacy:
         os.unlink(LEGACY_NAME, dir_fd=fd)
         os.fsync(fd)

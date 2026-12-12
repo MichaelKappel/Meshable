@@ -22,20 +22,7 @@ Read DEPLOY.md. Deploy the complete project ZIP to the configured project direct
 
 ## Private firmware admin
 
-The `/admin` page is password protected and disabled until configured. Use the separate owner password file and verifier provided privately, or generate a new pair:
-
-```sh
-python setup_admin.py /absolute/private/meshable-admin /absolute/private/meshable-admin-password.txt
-```
-
-Choose locations outside the application and public document root; the first directory must not exist yet. Set the environment variable `MESHABLE_ADMIN_DIR` to the absolute verifier directory, and restart. For local testing on Linux/macOS:
-
-```sh
-export MESHABLE_ADMIN_DIR=/absolute/private/meshable-admin
-python run.py
-```
-
-Open http://127.0.0.1:8000/admin and use username `admin` with the generated password. On Windows use PowerShell `$env:MESHABLE_ADMIN_DIR = 'C:\private\meshable-admin'` and `py -3 run.py` (ensure private ACLs). The admin accepts the plan and exactly three compile-only binary files; validates them on the server; stores a private downloadable ZIP. It does not publish releases or enable device writes. On a hosted site use HTTPS and hosting-managed throttling, pass the Authorization header to WSGI, and allow request bodies up to 17 MiB. No password file belongs on the server or in the web ZIP.
+On the verified hosted site, open `/admin/setup` and complete the private review marker steps in DEPLOY.md. Open `meshable-diagnostics/owner-access.private` using File Manager; visit the single-use HTTPS link yourself. It creates a short owner session and redirects to `/admin`. No password or verifier is needed for this dashboard or hosting compatibility test. Sign out when finished. Only the separate `admin-access.private` diagnostic link is intended for sharing. Candidate uploads require a separately configured, reviewed directory outside the application and public document root (`MESHABLE_ADMIN_DIR`). Existing legacy password authentication and the offline `setup_admin.py` tool remain compatible for prior deployments and local tests. No release or device writes are enabled.
 
 ## Inspect and optionally sign a candidate
 
@@ -54,6 +41,8 @@ Run `python verify_deployment.py` from the extracted website folder. The version
 
 ## Share one read-only diagnostic report
 
-After deployment, visit `/deployment` over canonical HTTPS. The page shows whether a harmless public control and two `.private` fixtures passed live HTTP mapping/denial checks. On a compatible host the app automatically creates `meshable-diagnostics/admin-access.private` **inside the deployed site directory**, beside `passenger_wsgi.py`. No terminal, external directory or new environment variables. Preserve the active `.htaccess` denial rule. Before sharing, complete the separate hosting security review in DEPLOY.md, then create the non-secret `query-reviewed.private` marker through the hosting file manager. Reload `/deployment` to refresh an expired URL and reopen the access file; successful redemption rechecks protection and rotates it. If setup is blocked, use the visible reason rather than weakening security. Existing external diagnostics settings are disabled, not migrated. Owner authentication and native/release gates are unchanged.
+After deployment, visit `/deployment` over canonical HTTPS. The page shows whether a harmless public control and two `.private` fixtures passed live HTTP mapping/denial checks. On a compatible host the app automatically creates `meshable-diagnostics/admin-access.private` **inside the deployed site directory**, beside `passenger_wsgi.py`. No terminal, external directory or new environment variables. Preserve the active `.htaccess` denial rule. Before sharing, complete the separate hosting security review in DEPLOY.md, then create the non-secret `query-reviewed.private` marker through the hosting file manager. Reload `/deployment` to refresh an expired URL and reopen the access file; successful redemption rechecks protection and rotates it. If setup is blocked, use the visible reason rather than weakening security. Existing external diagnostics settings are disabled, not migrated. Delegated access includes bounded active hosting checks, but cannot grant owner authority. Native/release gates are unchanged.
 
 For an intentionally extracted backend-only local preview, use `python run.py --isolated-preview`. This is not a production layout and cannot issue or redeem delegated diagnostics. Normal deployment always requires the complete project. On a failed acceptance observation restore the verified source tree and restart all workers; do not regenerate the live manifest.
+
+For owner access, use the separate private owner URL described above; no browser password generator or mandatory verifier.

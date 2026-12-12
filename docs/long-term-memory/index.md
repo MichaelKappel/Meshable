@@ -355,3 +355,9 @@ Back: [pointer ledger](../../.uai/long-term-memory.uai).
 - [Contextual conversation editing](reports/contextual-reply-proof.md#implemented-contract)
 
 - [Same-host build compatibility](reports/same-host-build-probe-proof.md#implemented-contract)
+
+- [Owner onboarding and HTTPS navigation](reports/admin-access-https-proof.md#implemented-contract)
+
+- [Canonical administration redirects](reports/admin-canonical-routing-proof.md#implemented-contract)
+
+- [Private-file owner sessions and active hosting diagnostics](reports/private-owner-session-proof.md#implemented-contract)

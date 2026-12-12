@@ -45,6 +45,15 @@ def config(path):
     return obj
 
 
+def owner_configured():
+    """Public setup reports only a boolean; never expose filesystem details."""
+    try:
+        base = configured_dir()
+        return base is not None and bool(config(base))
+    except (OSError, ValueError, TypeError, KeyError):
+        return False
+
+
 def authorized(env, obj):
     raw=env.get('HTTP_AUTHORIZATION','')
     if len(raw)>512 or not raw.startswith('Basic '):
@@ -158,7 +167,7 @@ def store_review(base,name,raw):
         os.unlink(tmp)
     return fingerprint
 
-def handle(env, page, report=None, *, setup_page=None, build_accepted=None):
+def handle(env, page, report=None, *, setup_page=None, build_accepted=None, build_id=None):
     """Return status, media type, body, additional headers; no public write routes."""
     def result(status, obj, headers=()):
         return status,'application/json; charset=utf-8',json.dumps(obj).encode(),list(headers)
@@ -169,21 +178,40 @@ def handle(env, page, report=None, *, setup_page=None, build_accepted=None):
             # No candidate controls, candidate configuration details, or owner authority.
             return '200 OK', 'text/html; charset=utf-8', html.encode(), [('X-Meshable-Diagnostics-Setup', state)]
         return result('503 Service Unavailable',{'error':'admin_not_configured'})
-    try:
-        base=configured_dir()
-        if base is None:
-            return unconfigured()
-        obj=config(base)
-    except (OSError,ValueError,TypeError,KeyError):
-        return unconfigured()
+    from app.interfaces import owner_access
     if not secure(env):
         return result('403 Forbidden',{'error':'https_required'})
-    if not authorized(env,obj):
-        return result('401 Unauthorized',{'error':'authentication_required'},[('WWW-Authenticate','Basic realm="Meshable private admin", charset="UTF-8"')])
+    base = None
+    obj = None
+    try:
+        base = configured_dir()
+        if base is not None:
+            try:
+                obj = config(base)  # Existing explicitly configured legacy access only.
+            except (OSError,ValueError,TypeError,KeyError):
+                pass
+    except (OSError,ValueError,TypeError,KeyError):
+        pass
+    session = owner_access.authorized(env, build_accepted, build_id)
+    if not session:
+        if obj is None:
+            return unconfigured()
+        if not authorized(env,obj):
+            return result('401 Unauthorized',{'error':'authentication_required'},[('WWW-Authenticate','Basic realm="Meshable private admin", charset="UTF-8"')])
+    # Cookie sessions require canonical HTTPS and current deployment identity.
+    # Private candidate storage is independently configured and never moved
+    # into the served tree just to make the dashboard available.
+    if session and base is not None:
+        root = APP_ROOT.parent
+        try:
+            if base.is_relative_to(root) or root.is_relative_to(base) or base.stat().st_uid != os.geteuid():
+                base = None
+        except OSError:
+            base = None
     path, method=env.get('PATH_INFO'),env.get('REQUEST_METHOD')
     try:
         if path=='/admin' and method in ('GET','HEAD'):
-            return '200 OK','text/html; charset=utf-8',page.encode(),[]
+            return '200 OK','text/html; charset=utf-8',page.replace('<!-- CANDIDATE_BEGIN -->', '<div id="candidate-controls">' if base is not None else '<div id="candidate-controls" hidden>').replace('<!-- CANDIDATE_END -->', '</div>').replace('<!-- OWNER_SESSION_CONTROL -->', '<button id="owner-logout" type="button">Sign out</button>' if session else '<p>Legacy configured authentication.</p>').replace('<!-- CANDIDATE_STORAGE_STATE -->', 'Private candidate storage configured.' if base is not None else 'Candidate storage not configured. Build compatibility tests are available; candidate operations are disabled.').encode(),[]
         if path=='/admin/api/diagnostics' and method=='GET' and report is not None:
             try:
                 return result('200 OK', report())
@@ -195,7 +223,12 @@ def handle(env, page, report=None, *, setup_page=None, build_accepted=None):
             if build_accepted is None or not build_accepted():
                 return result('503 Service Unavailable', {'error':'deployment_not_accepted'})
             from app.application.build_host_report import owner_probe
+            if session:
+                from app.interfaces import diagnostics
+                return result('200 OK', owner_probe(APP_ROOT.parent, base, site_private=diagnostics.automatic_path(env)))
             return result('200 OK', owner_probe(APP_ROOT.parent, base))
+        if base is None:
+            return result('503 Service Unavailable', {'error':'candidate_storage_not_configured'})
         if path=='/admin/api/candidates' and method in ('GET','HEAD'):
             return result('200 OK',{'candidates':list_candidates(base),'flashing_enabled':False})
         if path=='/admin/api/candidates' and method=='POST':

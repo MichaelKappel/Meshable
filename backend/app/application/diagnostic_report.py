@@ -63,7 +63,7 @@ def github_status():
         return {'state':'unavailable'}
 
 
-def smoke(portal, version, root):
+def smoke(portal, version, root, *, delegated_env=None):
     """Check loaded WSGI behavior in-process, not external HTTP/TLS/Apache."""
     accepted, detail = portal.deployment_acceptance()
     checks = {'deployment_files_match': accepted['package_match']}
@@ -92,10 +92,19 @@ def smoke(portal, version, root):
     checks['private_file_route_denied'] = all(request(path)[0] == '404 Not Found' for path in ('/admin-access.private', '/admin-access.txt', '/admin/query-reviewed.PRIVATE', '/static/sample.private'))
     checks['public_write_denied'] = request('/api/v1/releases','POST')[0] == '405 Method Not Allowed'
     from app.application.build_host_report import passive
-    return {'build_host_observations':passive(root), 'schema':1, 'scope':'one read-only diagnostic report', 'project_version':version,
+    result = {'build_host_observations':passive(root), 'schema':1, 'scope':'one read-only diagnostic report', 'project_version':version,
             'loaded_build_id':portal.build_id, 'current_file_build_id':detail['current_file_build_id'], 'deployment_identity_detail':detail,
             'checks':checks, 'all_local_checks_pass':all(checks.values()),
             'github':github_status(), 'flashing_enabled':False,
             'limitations':['In-process WSGI checks only; not external TLS, web-server access controls or deployment proof.',
                            'GitHub observation is optional and public; no authenticated CI logs or workflow dispatch.',
                            'No native build, physical hardware test, candidate access or release authority.']}
+
+    if delegated_env is not None:
+        # Called only after committed one-time diagnostic redemption; fixed
+        # subprocess and HTTPS observations, no commands or supplied targets.
+        from app.interfaces import diagnostics
+        from app.application.build_host_report import owner_probe
+        if portal.diagnostics_accepted():
+            result['build_host_compatibility'] = owner_probe(root, None, site_private=diagnostics.automatic_path(delegated_env))
+    return result

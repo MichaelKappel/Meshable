@@ -1,5 +1,5 @@
 """Bounded same-host compatibility observations, never SDK installation or build.
-Only the authenticated explicit POST runs the fixed child processes. No supplied
+Only an authenticated explicit POST or redeemed diagnostic capability runs the fixed child processes. No supplied
 commands, paths, hostnames, environment, logs, or executable output are returned.
 """
 import os
@@ -72,7 +72,7 @@ def _child(code, *args, timeout):
         return 'unavailable'
 
 
-def owner_probe(root, base):
+def owner_probe(root, base, *, site_private=None):
     """Short explicit owner test. No build or persistent workspace is created."""
     observations = passive(root)
     private = False
@@ -82,7 +82,7 @@ def owner_probe(root, base):
                    and not storage.is_relative_to(project) and not project.is_relative_to(storage)
                    and not storage.stat().st_mode & 0o077
                    and hasattr(os, 'geteuid') and storage.stat().st_uid == os.geteuid())
-    except (OSError, ValueError):
+    except (OSError, ValueError, TypeError):
         pass
     write = 'not_attempted'
     space = None
@@ -94,12 +94,26 @@ def owner_probe(root, base):
                 write = 'observed' if stream.read(64) == b'meshable-host-probe-v1' else 'failed'
         except OSError:
             write = 'failed'
+    site_write = 'not_attempted'
+    if site_private is not None:
+        from app.interfaces import diagnostics
+        try:
+            path = diagnostics.private_path(str(site_private))
+            with diagnostics.locked(path) as fd:
+                if diagnostics.pending(fd):
+                    raise ValueError('Protection suspended')
+                with tempfile.TemporaryFile(dir=path) as stream:
+                    stream.write(b'meshable-site-probe-v1'); stream.flush(); stream.seek(0)
+                    site_write = 'observed' if stream.read(64) == b'meshable-site-probe-v1' else 'failed'
+                diagnostics.check_dir(fd, path)
+        except (OSError, ValueError):
+            site_write = 'failed'
     child = _child('raise SystemExit(0)', timeout=2)
     network = {host: _child(TLS_PROBE, host, timeout=4) if child == 'observed' else 'not_attempted'
                for host in HOSTS}
     return {'schema': 1, 'scope': 'same-host build prerequisites only', 'host': observations,
             'candidate_directory_outside_source': private, 'private_filesystem_free_mib': space,
-            'temporary_write_readback': write, 'fixed_python_child': child,
+            'temporary_write_readback': write, 'site_private_temporary_write_readback': site_write, 'fixed_python_child': child,
             'direct_tls_http_response': network, 'build_authorized': False, 'flashing_enabled': False,
             'limitations': ['A response from a fixed HTTPS host is not proof of SDK or tool downloads.',
                             'No external web privacy, background worker, account quotas, compiler execution, SDK pin, or native build verified.',

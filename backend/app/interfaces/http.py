@@ -4,6 +4,7 @@ from html import escape
 from html.parser import HTMLParser
 import re
 import json
+from urllib.parse import quote
 from pathlib import Path
 from app.application.catalog import CatalogService
 from app.application.capabilities import CAPABILITIES, MATURITY_LABELS
@@ -13,7 +14,7 @@ from app.tour_captures import CAPTURES, LESSON_CAPTURES
 from app.handbook import render as render_handbook, POLICY as HANDBOOK_POLICY
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE_VERSION = "0.1.163"
+SOURCE_VERSION = "0.1.166"
 PREVIEW_VERSION = SOURCE_VERSION
 MANUAL_CHAPTERS = (
     ('getting-started', 'Getting started', 'Build and run the simulator, understand versions and choose a safe starting point.'),
@@ -23,6 +24,7 @@ MANUAL_CHAPTERS = (
     ('developer', 'Developer build and testing', 'ESP-IDF SDK compile-only prerequisites, evidence and contribution boundaries.'),
 )
 PAGE_ROUTES = frozenset(('/', '/install', '/devices', '/downloads', '/releases', '/recovery', '/docs', '/status', '/contribute', '/disclaimer', '/terms', '/privacy', '/tools/file-check', '/tools/flash-plan', '/support', '/tour', '/deployment', '/learn', '/docs/offline', '/tools/deployment-check', '/build-readiness')) | frozenset('/docs/' + slug for slug, _, _ in MANUAL_CHAPTERS)
+ADMIN_PAGE_ALIASES = {'/admin/': '/admin', '/admin/setup/': '/admin/setup'}
 HEADERS = (
     ('X-Content-Type-Options', 'nosniff'),
     ('Referrer-Policy', 'no-referrer'),
@@ -211,9 +213,58 @@ class Portal:
         from app.interfaces.diagnostics import automatic_refresh
         return automatic_refresh(environ, accepted=self.diagnostics_accepted)
 
+    def owner_setup_page(self, identity, detail):
+        from app.interfaces.admin import owner_configured
+        owner = ('<p>Owner access uses a separate private file. No password generation or environment variable is required for the dashboard.</p>'
+                 '<ol><li>Complete the hosting and query-log review described above.</li><li>In hosting File Manager, open <code>meshable-diagnostics/owner-access.private</code> and visit its current single-use HTTPS URL yourself. Never share this owner link.</li><li>Successful redemption rotates the owner link and opens a 15-minute owner session. Sign out when finished. Refresh this setup page if the link expired.</li></ol>'
+                 '<p>Only the separate read-only diagnostic link is intended for sharing. Candidate storage still needs its own reviewed private directory; no SDK or build operation is enabled.</p>')
+        if owner_configured():
+            owner += '<p>Existing legacy credentials remain supported. <a href="/admin">Sign in to owner administration</a> using the browser authentication prompt, or use the private owner link above.</p>'
+        if not identity['package_match']:
+            owner += '<p>Restore the verified deployment and restart before using owner access.</p>'
+        return self.page('/admin/setup', identity).replace('<!-- ACCEPTANCE_DETAILS -->', self.acceptance_panel(detail)).replace('<!-- OWNER_SETUP_STATE -->', owner)
+
     def __call__(self, environ, start_response):
         path = environ.get('PATH_INFO', '/')
         method = environ.get('REQUEST_METHOD', 'GET')
+        # Trust the managed WSGI scheme, not client-supplied proxy headers.
+        # Redirect only safe navigation on the canonical host. Never reflect
+        # credentials, diagnostic tokens, or replay insecure mutations.
+        if (environ.get('HTTP_HOST', '').lower() in ('meshable.org', 'meshable.org:80')
+                and environ.get('wsgi.url_scheme') == 'http'):
+            query = environ.get('QUERY_STRING', '')
+            sensitive = (bool(environ.get('HTTP_AUTHORIZATION')) or path.startswith(('/admin/access', '/admin/owner-access'))
+                         or (path.startswith('/admin') and bool(query)))
+            valid = (path.startswith('/') and not path.startswith('//')
+                     and all(33 <= ord(c) < 127 for c in query) and '#' not in query
+                     and all(32 <= ord(c) <= 255 and ord(c) != 127 for c in path))
+            headers = list(HEADERS) + [('Content-Type', 'text/plain; charset=utf-8'), ('Content-Length', '0')]
+            if method in ('GET', 'HEAD') and valid and not sensitive:
+                target = 'https://meshable.org' + quote(ADMIN_PAGE_ALIASES.get(path, path), safe="/!$&'()*+,;=:@-._~", encoding='latin-1')
+                if query:
+                    target += '?' + query
+                start_response('308 Permanent Redirect', headers + [('Location', target)])
+            else:
+                start_response('403 Forbidden', headers)
+            return [b'']
+        # Canonicalize only the two browser-facing admin pages. Never redirect
+        # access capabilities, private downloads, API requests or mutations.
+        if path in ADMIN_PAGE_ALIASES:
+            from app.interfaces.admin import secure
+            query = environ.get('QUERY_STRING', '')
+            headers = list(HEADERS) + [('Content-Type', 'text/plain; charset=utf-8'), ('Content-Length', '0')]
+            if not secure(environ):
+                status = '403 Forbidden'
+            elif method not in ('GET', 'HEAD'):
+                status = '405 Method Not Allowed'
+                headers.append(('Allow', 'GET, HEAD'))
+            elif not all(33 <= ord(c) < 127 for c in query) or '#' in query:
+                status = '400 Bad Request'
+            else:
+                status = '308 Permanent Redirect'
+                headers.append(('Location', ADMIN_PAGE_ALIASES[path] + ('?' + query if query else '')))
+            start_response(status, headers)
+            return [b'']
         # Accept one trailing slash only for known public pages. Apache may
         # add it when the project root has a physical docs/ directory.
         if path.endswith('/') and path != '/' and path[:-1] in PAGE_ROUTES:
@@ -227,10 +278,15 @@ class Portal:
             headers.append(('X-Meshable-Diagnostics-Setup', setup))
         if re.search(r'(?i)\.private(?:$|[./~])', path) or re.search(r'(?i)(?:^|/)(?:admin-access\.txt|query-reviewed\.txt)(?:$|/)|(?:^|/)\.access-', path):
             status, data = '404 Not Found', {'error': 'not_found'}
+        elif path in ('/admin/owner-access', '/admin/logout'):
+            from app.interfaces import owner_access
+            operation = owner_access.handle if path == '/admin/owner-access' else owner_access.logout
+            status, content_type, data, extra = operation(environ, self.diagnostics_accepted, self.build_id)
+            headers.extend(extra)
         elif path == '/admin/access':
             from app.interfaces.diagnostics import handle
             from app.application.diagnostic_report import smoke
-            status, content_type, data, extra = handle(environ, lambda: smoke(self, SOURCE_VERSION, ROOT.parent), accepted=self.diagnostics_accepted)
+            status, content_type, data, extra = handle(environ, lambda: smoke(self, SOURCE_VERSION, ROOT.parent, delegated_env=environ), accepted=self.diagnostics_accepted)
             headers = [(key, val) for key, val in headers if key != 'Content-Security-Policy']
             headers.append(('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"))
             headers.extend(extra)
@@ -238,7 +294,7 @@ class Portal:
             from app.interfaces.diagnostics import SETUP_MESSAGES
             identity, detail = self.deployment_acceptance()
             content_type = 'text/html; charset=utf-8'
-            data = self.page(path, identity).replace('<!-- ACCEPTANCE_DETAILS -->', self.acceptance_panel(detail)).replace(SETUP_MESSAGES['not_attempted'], SETUP_MESSAGES[setup], 1).encode('utf-8')
+            data = self.owner_setup_page(identity, detail).replace(SETUP_MESSAGES['not_attempted'], SETUP_MESSAGES[setup], 1).encode('utf-8')
         elif path == '/admin' or path.startswith('/admin/'):
             from app.interfaces.admin import handle
             from app.application.diagnostic_report import smoke
@@ -246,9 +302,9 @@ class Portal:
                 from app.interfaces.diagnostics import SETUP_MESSAGES
                 result = self.diagnostic_setup(environ)
                 identity, detail = self.deployment_acceptance()
-                page = self.page('/admin/setup', identity).replace('<!-- ACCEPTANCE_DETAILS -->', self.acceptance_panel(detail))
+                page = self.owner_setup_page(identity, detail)
                 return page.replace(SETUP_MESSAGES['not_attempted'], SETUP_MESSAGES[result], 1), result
-            status, content_type, data, extra = handle(environ, self.page('/admin'), lambda: smoke(self, SOURCE_VERSION, ROOT.parent), setup_page=setup_page, build_accepted=self.diagnostics_accepted)
+            status, content_type, data, extra = handle(environ, self.page('/admin'), lambda: smoke(self, SOURCE_VERSION, ROOT.parent), setup_page=setup_page, build_accepted=self.diagnostics_accepted, build_id=self.build_id)
             headers.extend(extra)
         elif method not in ('GET', 'HEAD'):
             status, data = '405 Method Not Allowed', {'error': 'method_not_allowed'}

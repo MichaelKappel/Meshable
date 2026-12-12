@@ -221,7 +221,7 @@ LoadModule autoindex_module "{modules}/mod_autoindex.so"
 LoadModule proxy_module "{modules}/mod_proxy.so"
 LoadModule proxy_http_module "{modules}/mod_proxy_http.so"
 ProxyRequests Off
-ProxyPassMatch "^/((?:|docs/?|deployment|health/(?:live|ready)|api/v1/(?:deployment(?:/acceptance)?|releases)|static/site\\.css|admin(?:/setup|/access|/api/candidates)?))$" "http://127.0.0.1:{wsgi_port}/$1"
+ProxyPassMatch "^/((?:|docs/?|deployment|health/(?:live|ready)|api/v1/(?:deployment(?:/acceptance)?|releases)|static/site\\.css|admin(?:/setup|/access|/owner-access|/logout|/api/candidates)?))$" "http://127.0.0.1:{wsgi_port}/$1"
 DirectoryIndex index.html
 User www-data
 Group www-data
@@ -235,10 +235,10 @@ DocumentRoot "{root}"
 ''')
             server=subprocess.Popen([apache,'-f',str(config),'-DFOREGROUND'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
             cleanup.callback(stop,server)
-            def request(url,method='GET'):
-                conn=http.client.HTTPConnection('127.0.0.1',apache_port,timeout=10)
+            def request(url,method='GET',headers=None):
+                conn=http.client.HTTPConnection('127.0.0.1',apache_port,timeout=20)
                 try:
-                    conn.request(method,url)
+                    conn.request(method,url,headers=headers or {})
                     with conn.getresponse() as response:
                         return response.status,dict(response.getheaders()),response.read(2_000_001)
                 finally: conn.close()
@@ -270,6 +270,20 @@ DocumentRoot "{root}"
             self.assertFalse(report['flashing_enabled']); self.assertNotIn(query.encode(),body)
             self.assertEqual(request('/admin/access?'+query)[0],403)
             self.assertNotIn(query,(runtime/access.NAME).read_text())
+            # Owner login and logout through real Apache, with canonical HTTPS
+            # metadata simulated by the test worker (not a browser or TLS test).
+            owner_query=(runtime/access.OWNER_NAME).read_text().splitlines()[1].split('?',1)[1]
+            self.assertEqual(request('/meshable-diagnostics/owner-access.private')[0],403)
+            self.assertEqual(request('/admin/owner-access?'+query)[0],403)
+            status,headers,body=request('/admin/owner-access?'+owner_query)
+            self.assertEqual((status,headers['Location'],body),(303,'/admin',b''))
+            owner_cookie=headers['Set-Cookie'].split(';')[0]
+            self.assertEqual(request('/meshable-diagnostics/owner-session.private')[0],403)
+            self.assertEqual(request('/admin/owner-access?'+owner_query)[0],403)
+            self.assertIn(b'Meshable Admin Control Center',request('/admin',headers={'Cookie':owner_cookie})[2])
+            self.assertEqual(request('/admin/api/candidates',headers={'Cookie':owner_cookie})[0],503)
+            self.assertEqual(request('/admin/logout','POST',{'Cookie':owner_cookie,'Origin':'https://meshable.org','X-Meshable-Admin':'logout-v1'})[0],200)
+            self.assertIn(b'Administration setup.',request('/admin',headers={'Cookie':owner_cookie})[2])
             # Real HTTP readiness must detect changes after worker startup.
             entry=root/'passenger_wsgi.py'; original=entry.read_bytes(); entry.write_bytes(original+b'\n# drift\n')
             self.assertEqual(request('/health/live')[0],200); self.assertEqual(request('/health/ready')[0],503)

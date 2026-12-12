@@ -11,6 +11,8 @@
       hostStatus.textContent='Observations returned. Build and flashing remain locked.';
     }catch(e){hostStatus.textContent=e.message;}finally{hostCheck.disabled=false;}
   });
+  const candidateControls=document.getElementById('candidate-controls');
+  if (!candidateControls || candidateControls.hidden) return;
   const plan=document.getElementById('admin-plan'), bins=document.getElementById('admin-bins'), upload=document.getElementById('admin-upload'), status=document.getElementById('admin-status'), list=document.getElementById('admin-list');
   const reviewFile=document.getElementById('review-file'), reviewUpload=document.getElementById('review-upload'), reviewStatus=document.getElementById('review-status'), reviewDetails=document.getElementById('review-details');
   let busy=false, selected=null, revision=0, reviewing=false;
@@ -63,3 +65,15 @@
   });
   document.getElementById('admin-refresh').addEventListener('click',refresh);ready();refresh();
 })();
+
+// Private-file owner sessions are revoked on the server, not just in the browser.
+const ownerLogout = document.getElementById('owner-logout');
+if (ownerLogout) ownerLogout.addEventListener('click', async () => {
+  ownerLogout.disabled = true;
+  try {
+    const response = await fetch('/admin/logout', {method:'POST', headers:{'X-Meshable-Admin':'logout-v1'}, credentials:'same-origin'});
+    if (response.ok) { window.location.assign('/admin/setup'); return; }
+  } catch (_) { /* Do not claim logout if request failed. */ }
+  ownerLogout.disabled = false;
+  ownerLogout.textContent = 'Sign-out not confirmed — retry';
+});

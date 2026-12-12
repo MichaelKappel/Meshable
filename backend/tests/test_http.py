@@ -14,10 +14,11 @@ class PortalTests(unittest.TestCase):
     def setUp(self):
         self.app = validator(create_app())
 
-    def request(self, path, method='GET', query=''):
+    def request(self, path, method='GET', query='', **extra):
         env = {}
         setup_testing_defaults(env)
         env.update(PATH_INFO=path, REQUEST_METHOD=method, QUERY_STRING=query, **{'wsgi.input': io.BytesIO()})
+        env.update(extra)
         result = []
         def start(status, headers, exc_info=None):
             result.extend((status, dict(headers)))
@@ -48,6 +49,44 @@ class PortalTests(unittest.TestCase):
         self.assertIn(b'Prepared radio continuity', body)
         self.assertIn(b'continuity epoch changes', body)
         self.assertIn(b'not prove wiring or physical radio support', body)
+
+    def test_canonical_http_redirect(self):
+        for path, query in (('/build-readiness','utm_source=example&x=%2F'),('/admin',''),('/docs/messaging/','')):
+            status, headers, body = self.request(path, query=query, HTTP_HOST='meshable.org', **{'wsgi.url_scheme':'http'})
+            self.assertEqual(status,'308 Permanent Redirect')
+            self.assertEqual(headers['Location'],'https://meshable.org'+path+('?' + query if query else ''))
+            self.assertEqual(body,b'')
+        status, headers, _ = self.request('/build-readiness', 'HEAD', HTTP_HOST='meshable.org:80', HTTP_X_FORWARDED_PROTO='https', **{'wsgi.url_scheme':'http'})
+        self.assertEqual(status,'308 Permanent Redirect')
+        self.assertEqual(headers['Location'],'https://meshable.org/build-readiness')
+        self.assertEqual(self.request('/build-readiness',HTTP_HOST='meshable.org',**{'wsgi.url_scheme':'https'})[0],'200 OK')
+        self.assertEqual(self.request('/build-readiness',HTTP_HOST='localhost')[0],'200 OK')
+        for path,method,query,extra in (('/admin/access','GET','token=private-test',{}),('/admin','POST','',{}),('/admin','GET','',{'HTTP_AUTHORIZATION':'Basic invalid'}),('/build-readiness','GET','x=bad\r\nHeader: value',{}),('//evil.test','GET','',{})):
+            status, headers, body = self.request(path,method,query,HTTP_HOST='meshable.org',**{'wsgi.url_scheme':'http'},**extra)
+            self.assertEqual(status,'403 Forbidden')
+            self.assertNotIn('Location',headers)
+            self.assertEqual(body,b'')
+
+    def test_admin_page_slash_redirects_are_exact_and_safe(self):
+        for alias in ('/admin/', '/admin/setup/'):
+            for method in ('GET', 'HEAD'):
+                status, headers, body = self.request(alias, method, 'x=%2F&y=1', HTTP_HOST='meshable.org', **{'wsgi.url_scheme':'https'})
+                self.assertEqual(status, '308 Permanent Redirect')
+                self.assertEqual(headers['Location'], alias[:-1] + '?x=%2F&y=1')
+                self.assertEqual(headers['Cache-Control'], 'no-store')
+                self.assertEqual(headers['Referrer-Policy'], 'no-referrer')
+                self.assertEqual(body, b'')
+            status, headers, _ = self.request(alias, HTTP_HOST='meshable.org', **{'wsgi.url_scheme':'http'})
+            self.assertEqual(status, '308 Permanent Redirect')
+            self.assertEqual(headers['Location'], 'https://meshable.org' + alias[:-1])
+            for method, query, expected in (('POST', '', '405 Method Not Allowed'), ('GET', 'x=a\r\nHeader:b', '400 Bad Request')):
+                status, headers, _ = self.request(alias, method, query, HTTP_HOST='meshable.org', **{'wsgi.url_scheme':'https'})
+                self.assertEqual(status, expected)
+                self.assertNotIn('Location', headers)
+        for path in ('/admin//', '/admin/setup//', '/admin/access/', '/admin/api/build-host/', '/admin/download/example/'):
+            status, headers, _ = self.request(path, HTTP_HOST='meshable.org', **{'wsgi.url_scheme':'https'})
+            self.assertFalse(status.startswith('3'))
+            self.assertNotIn('Location', headers)
 
     def test_home(self):
         status, headers, body = self.request('/')
@@ -110,8 +149,8 @@ class PortalTests(unittest.TestCase):
     def test_portal_version(self):
         status, headers, body = self.request('/api/v1/status')
         self.assertEqual(status, '200 OK')
-        self.assertEqual(json.loads(body), {'portal_version': '0.1.163', 'kind': 'development-preview', 'documented_source_version': '0.1.163'})
-        self.assertIn(b'Meshable OS v0.1.163', self.request('/install')[2])
+        self.assertEqual(json.loads(body), {'portal_version': '0.1.166', 'kind': 'development-preview', 'documented_source_version': '0.1.166'})
+        self.assertIn(b'Meshable OS v0.1.166', self.request('/install')[2])
         self.assertEqual(headers['Cache-Control'], 'no-store')
         self.assertEqual(self.request('/api/v1/status', 'POST')[0], '405 Method Not Allowed')
 
@@ -207,7 +246,7 @@ class PortalTests(unittest.TestCase):
                 self.assertEqual(status, '200 OK')
                 self.assertIn(heading, body)
                 self.assertNotIn(b'<!-- SOURCE_VERSION -->', body)
-                self.assertIn(b'Meshable OS v0.1.163', body)
+                self.assertIn(b'Meshable OS v0.1.166', body)
                 self.assertIn(b'/terms', body)
                 self.assertIn(b'/privacy', body)
                 self.assertIn('serial=()', headers['Permissions-Policy'])
